@@ -10,7 +10,7 @@ const base=path.dirname(fileURLToPath(import.meta.url)),root=path.join(base,'web
 const port=Number(process.env.PORT||4175),host=process.env.HOST||'0.0.0.0';
 const addresses=Object.values(os.networkInterfaces()).flat().filter(x=>x.family==='IPv4'&&!x.internal&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(x.address)).map(x=>`http://${x.address}:${port}/`);
 const api=multiplayerHandler(new RoomService({directory:process.env.ROOM_DIRECTORY||path.join(base,'work','rooms')}),{addresses});
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.m4a':'audio/mp4','.wav':'audio/wav'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.m4a':'audio/mp4','.wav':'audio/wav'};
 http.createServer(async(req,res)=>{
  if(await api(req,res))return;
  let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);}catch{res.writeHead(400).end();return;}

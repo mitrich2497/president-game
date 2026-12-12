@@ -47,6 +47,7 @@ export function arrivalPanel(s,{busy=false,die=()=>''}={}){
  const id=actionPlayerId(s),actor=s.players[id],p=s.players[s.current],d=s.decision,roll=currentRoll(s);
  const disabled=!canControl(s)||busy,identity=arrivalIdentity(s);
  const dice=roll?`<div class="arrival-dice completed-roll"><span class="dice-pair">${roll.dice.map(n=>die(n)).join('')}</span><strong class="dice-equation">${roll.dice[0]} + ${roll.dice[1]} = ${roll.dice[0]+roll.dice[1]}${roll.steps>roll.dice[0]+roll.dice[1]?` → ${roll.steps}`:''}</strong></div>`:'';
+ const blizzard=kind==='swan'&&d.card.id==='blizzard';
  let content='';
  if(kind==='city'){
   const c=CITY_BY_ID[p.position],r=s.regions[p.position],owner=r?s.players[r.owner]:null,own=owner?.id===p.id,level=r?.level||'base',options=arrivalCityOptions(s),forecast=options.find(o=>o.allowed);
@@ -65,7 +66,7 @@ export function arrivalPanel(s,{busy=false,die=()=>''}={}){
  }else{
   const c=d.card;
   const description=kind==='swan'&&c.penalty&&actor.persona==='catherine_i'?'Екатерина I превращает неудачу в возможность: выберите деньги или поддержку. Карта не оставляет долга.':c.text;
-  const art=kind==='swan'&&c.id==='blizzard'?'<img src="./assets/reference-v30/blizzard.png" alt="Метель над городом" draggable="false">':deckPainting(kind);
+  const art=blizzard?'<img src="./assets/reference-v45/blizzard-decision.jpg" alt="Чёрный лебедь на заснеженной реке" draggable="false">':deckPainting(kind);
   let actions='',note='';
   if(kind==='swan'){
    const reverse=!!c.penalty&&actor.persona==='catherine_i',choices=swanDecisionOptions(s);
@@ -83,5 +84,5 @@ export function arrivalPanel(s,{busy=false,die=()=>''}={}){
   }
   content=`<header class="arrival-heading arrival-event-heading"><span class="arrival-deck-label">${DECK_NAMES[kind]}</span><button class="arrival-detail" data-action="eventCard" aria-label="Подробнее о карте ${arrivalEscape(c.name)}" ${busy?'disabled':''}>i</button></header><div class="arrival-art arrival-event-art">${art}<span class="arrival-light" aria-hidden="true"></span><h2>${arrivalEscape(c.name)}</h2></div><p class="arrival-event-description">${arrivalEscape(description)}</p><div class="arrival-actions main-command arrival-event-actions">${actions}</div>${note?`<p class="arrival-note">${note}</p>`:''}${d.recipient!==undefined?`<p class="arrival-note arrival-recipient">Решает ${arrivalEscape(actor.name)}. Ход: ${arrivalEscape(p.name)}.</p>`:''}`;
  }
- return `<section class="campaign-dock arrival-dock arrival-${kind}" aria-label="Панель хода" aria-busy="${busy}" data-arrival-key="${identity}" data-arrival-kind="${kind}" data-arrival-position="${p.position}" style="--actor-color:${CAMPAIGN_COLORS[id]}">${referenceTexture()}${referenceCorners()}<div class="arrival-turn"><span><small>${actorHeading(s)}</small><strong>${arrivalEscape(actor.name)}</strong></span>${dice}</div><div class="arrival-card">${content}</div><div class="arrival-next">${arrivalNext(s)}</div></section>`;
+ return `<section class="campaign-dock arrival-dock arrival-${kind}${blizzard?' arrival-blizzard':''}" aria-label="Панель хода" aria-busy="${busy}" data-arrival-key="${identity}" data-arrival-kind="${kind}" data-arrival-position="${p.position}" style="--actor-color:${CAMPAIGN_COLORS[id]}">${referenceTexture()}${referenceCorners()}<div class="arrival-turn"><span><small>${actorHeading(s)}</small><strong>${arrivalEscape(actor.name)}</strong></span>${dice}</div><div class="arrival-card">${content}</div><div class="arrival-next">${arrivalNext(s)}</div></section>`;
 }
