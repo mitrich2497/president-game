@@ -1,0 +1,246 @@
+/* City atlas, with live labels on separately illustrated panels. */
+dialog:has(.collection-atlas-dialog) {
+ width:min(1720px,100vw);max-width:none;height:min(100svh,1060px);max-height:none;
+ padding:0;margin:auto;border:0;border-radius:0;overflow:hidden;color:#fae8bf;background:#061a14;
+}
+dialog:has(.collection-atlas-dialog)> .metal-frame,.collection-atlas-dialog>.modal-top {display:none}
+dialog .collection-atlas-dialog.modal-body {
+ width:100%;max-width:none;height:100%;min-height:0;padding:0;overflow:hidden;
+}
+.atlas-screen {
+ --atlas-line:#c39752;--atlas-light:#f8daa0;--atlas-ink:#061d16;
+ width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,1.1vh,12px);
+ padding:clamp(6px,.8vw,14px);
+ background:
+  radial-gradient(ellipse at 62% 14%,#2c564b44,transparent 75%),
+  linear-gradient(#071d18b3,#061b15db),
+  url("./assets/reference-v45/emerald-grain.jpg") center/420px repeat;
+ color:#f8e5bc;font-family:Cormorant,Georgia,serif;
+}
+.atlas-screen button,.atlas-screen input {font-family:inherit}
+.atlas-screen button:focus-visible,.atlas-screen input:focus-visible {outline:2px solid #ffde97;outline-offset:1px}
+.atlas-heading {display:grid;grid-template-columns:minmax(85px,1fr) 4fr minmax(42px,1fr);align-items:center;gap:10px;padding-inline:clamp(7px,1.1vw,20px);height:clamp(52px,8.1vh,82px)}
+.atlas-heading h2 {
+ display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.45vw,24px);
+ margin:0;text-align:center;color:#f9dfab;letter-spacing:.031em;text-transform:uppercase;
+ font:600 clamp(32px,4.3vw,76px)/1 Cormorant,Georgia,serif;text-shadow:0 2px 2px #140b02;
+ white-space:nowrap;
+}
+.atlas-heading h2::before,.atlas-heading h2::after {
+ content:"";flex:1 0 18px;max-width:120px;height:1px;background:linear-gradient(90deg,transparent,#b18043);
+ box-shadow:0 1px 1px #0008;
+}
+.atlas-heading h2::after {transform:scaleX(-1)}
+.atlas-heading .atlas-secondary {justify-self:start;padding:5px clamp(7px,1.1vw,19px);font-size:clamp(18px,1.75vw,30px)}
+.atlas-compass {justify-self:end;color:#e4b768;display:grid;place-items:center;width:clamp(39px,5vw,75px);aspect-ratio:1;border:3px double #c69850;border-radius:50%;box-shadow:0 3px 6px #0010,inset 0 0 12px #b6802a60;background:radial-gradient(#77512788,#05221b 68%)}
+.atlas-compass .ui-icon {width:75%;height:75%;filter:drop-shadow(0 1px 1px #1d0c04)}
+.atlas-layout {display:grid;grid-template-columns:minmax(180px,27.5%) minmax(0,1fr);gap:clamp(6px,.65vw,11px);min-height:0}
+.atlas-sidebar,.atlas-city-frame {
+ position:relative;min-height:0;min-width:0;border:3px double var(--atlas-line);border-radius:clamp(8px,1vw,18px);
+ background:linear-gradient(#091e18d9,#082119e6),url("./assets/reference-v45/emerald-grain.jpg") center/450px repeat;
+ box-shadow:0 4px 18px #0006,inset 0 0 0 1px #0d110a;
+}
+.atlas-sidebar {display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(5px,1.5vh,15px);padding:clamp(5px,1.1vw,17px)}
+.atlas-search,.atlas-district,.atlas-secondary,.atlas-levels button,.atlas-history-trigger {
+ display:flex;align-items:center;gap:8px;color:#fee5b7;background:linear-gradient(150deg,#163b2e,#082018 72%);
+ border:3px double #af864b;border-radius:clamp(5px,.85vw,12px);box-shadow:inset 0 0 0 1px #48331788,0 2px 7px #0004;
+ text-shadow:0 1px 2px #000;font-weight:600;
+}
+.atlas-search {gap:10px;padding-inline:clamp(7px,1.05vw,16px);height:clamp(42px,6.4vh,66px)}
+.atlas-search svg {width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.7;flex:none;font-size:clamp(19px,1.95vw,33px)}
+.atlas-search input {
+ width:100%;min-width:0;padding:0;background:transparent;border:0;color:#f9e5be;font-size:clamp(20px,2.0vw,35px);
+}
+.atlas-search input::placeholder {color:#e6ce9a;opacity:1}
+.atlas-search:focus-within {border-color:#ffe79f}
+.atlas-search input:focus-visible {outline:0}
+.atlas-navigation {min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(5px,1.7vh,18px)}
+.atlas-district {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px;min-height:clamp(40px,6.2vh,62px);text-align:center}
+.atlas-district strong {grid-column:2;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:clamp(19px,1.85vw,33px);font-weight:600;line-height:1}
+.atlas-district button {display:grid;place-items:center;width:clamp(29px,3.3vw,53px);min-height:36px;border:0;border-radius:6px;background:transparent;color:#fee6ae;font-size:clamp(29px,3.25vw,56px);line-height:.83;padding:0 0 .105em}
+.atlas-district button:hover {background:#efc78124}
+.atlas-thumbnails {min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.25vh,14px)}
+.atlas-town {
+ position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;padding:0;
+ border:3px double #d5ab65;border-radius:clamp(5px,1vw,16px);background:#122f26;
+ box-shadow:inset 0 0 0 1px #af763133,0 4px 11px #0008;color:#ffe6a9;
+}
+.atlas-town img,.atlas-landscape>img {width:100%;height:100%;object-fit:cover;display:block;user-select:none}
+.atlas-town img {position:absolute;inset:0;z-index:-2;object-position:center 51%;transition:filter .15s ease}
+.atlas-town::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 58%,#090c04b7)}
+.atlas-town strong {
+ position:absolute;bottom:7%;left:50%;transform:translateX(-50%);max-width:96%;min-width:47%;padding:.13em .73em;
+ background:linear-gradient(#204b3b,#061f17);border:1px solid #d9a961;border-radius:4px 11px;color:#ffe7b0;
+ text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:clamp(20px,2.25vw,38px);font-weight:600;line-height:1.03;
+ text-shadow:0 2px 2px #090704;box-shadow:0 2px 8px #000b,inset 0 0 0 2px #98753c80;
+}
+.atlas-town:hover img {filter:brightness(1.1)}
+.atlas-town[aria-pressed=true] {border-color:#ffdf83;box-shadow:0 0 12px #f1b0497d,0 0 1px 1px #ffcf6e}
+.atlas-no-results {padding:1em .7em;margin:0;border:1px solid #b791554a;border-radius:7px;text-align:center;color:#eccda0;font-size:clamp(16px,1.5vw,23px)}
+.atlas-detail {min-width:0;min-height:0;max-width:none;margin:0;padding:0;display:grid}
+.atlas-city-frame {isolation:isolate;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.atlas-city-frame>.reference-corners {z-index:4;opacity:.65}
+.atlas-city-frame>.reference-corners .ref-corner {width:clamp(20px,3.7vw,62px);height:auto}
+.atlas-landscape {position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;background:#142f32}
+.atlas-landscape>img {object-position:center 56%}
+.atlas-landscape::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(95deg,#10181968,transparent 54%),linear-gradient(#0d17194f,transparent 32%);z-index:0}
+.atlas-city-name {position:absolute;z-index:1;top:clamp(12px,2.2vh,29px);left:clamp(11px,2.05vw,34px);display:flex;align-items:center;gap:clamp(8px,1.35vw,24px);color:#feeac1;max-width:95%}
+.atlas-city-name>.moscow-crest,.atlas-city-name>.district-emblem {
+ width:clamp(50px,7.05vw,114px);height:clamp(63px,13vh,126px);flex:none;
+ filter:drop-shadow(0 2px 4px #090603ab);
+}
+.atlas-city-name h3 {
+ margin:0;display:block;font:600 clamp(34px,4.7vw,84px)/.89 Cormorant,Georgia,serif;
+ color:#ffe8b7;text-shadow:0 2px 2px #130e09,0 3px 10px #000b;
+}
+.atlas-city-name p {margin:.25em 0 0;border-top:1px solid #f1ce8f99;padding:.2em 0 0;font:600 italic clamp(16px,2vw,35px)/1 Cormorant,Georgia,serif;letter-spacing:.045em;color:#ffebc4;text-shadow:0 2px 4px #000}
+.atlas-history-trigger {z-index:1;position:absolute;right:12px;bottom:12px;padding:4px 11px;font-size:clamp(16px,1.4vw,23px)}
+.atlas-history-trigger .ui-icon {width:1em;height:1em}
+.atlas-history {position:absolute;z-index:3;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(4px,1vh,12px);padding:6px 18px;text-align:center;background:radial-gradient(#1e453ae8,#081a15f3);color:#f6deb0;overflow:hidden}
+.atlas-history>span {display:flex;gap:.5em;align-items:center;font-size:clamp(16px,1.5vw,23px)}
+.atlas-history .ui-icon {width:1em;height:1em}
+.atlas-history h3 {font:600 clamp(28px,3.75vw,62px)/.95 Cormorant,Georgia,serif;margin:0}
+.atlas-history p {font-size:clamp(16px,1.7vw,29px);margin:0}
+.atlas-history small {color:#eac68c;font-size:clamp(14px,1.3vw,22px)}
+.atlas-history button {padding:4px 12px;font-size:clamp(16px,1.45vw,24px)}
+.atlas-metrics {
+ z-index:2;position:relative;display:grid;gap:clamp(5px,1vh,12px);
+ margin:0;padding:clamp(6px,1vw,17px);border-top:3px double #d6aa63;border-radius:clamp(6px,1.3vw,21px) clamp(6px,1.3vw,21px) 0 0;
+ background:linear-gradient(135deg,#0b251cda,#051d16e1),url("./assets/reference-v45/emerald-grain.jpg") center/420px repeat;
+}
+.atlas-levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(3px,.65vw,10px)}
+.atlas-levels button {gap:.42em;justify-content:center;min-width:0;min-height:clamp(40px,6.1vh,62px);padding:.12em .28em;font-size:clamp(21px,2.55vw,42px);line-height:1}
+.atlas-levels button:not(:disabled):hover,.atlas-secondary:hover,.atlas-history-trigger:hover {border-color:#ffe4a0}
+.atlas-levels button .ui-icon {width:.9em;height:.9em;color:#e9c683;flex:none}
+.atlas-levels button[aria-selected=true] {
+ background:radial-gradient(ellipse at 50% 1%,#34705ccf,transparent 70%),linear-gradient(#18533f,#073024);
+ box-shadow:inset 0 0 5px #88e0b462,inset 0 0 0 1px #ecbd668c,0 1px 5px #0009;border-color:#f6d488;color:#fff0cb;
+}
+.atlas-levels button:disabled {opacity:.48}
+.atlas-economy dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;min-height:clamp(65px,13.6vh,139px);color:#f9e4b2}
+.atlas-economy dl>div {min-width:0;display:grid;grid-template-columns:clamp(30px,6.65vw,120px) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:.16em .48em;padding:clamp(4px,.82vw,16px)}
+.atlas-economy dl>div+div {border-left:1px solid #c3995b6e}
+.atlas-economy dl img {
+ width:100%;max-height:clamp(30px,11vh,106px);object-fit:contain;grid-row:1/3;
+ mix-blend-mode:screen;mask-image:radial-gradient(ellipse 85% 75%,black 52%,transparent 78%);
+}
+.atlas-economy dt {margin:0;font-size:clamp(18px,1.75vw,31px);line-height:1.06;font-weight:600}
+.atlas-economy dd {margin:0;color:#ffe7b3;font-size:clamp(24px,3.35vw,58px);line-height:.95;font-weight:600;white-space:nowrap;text-shadow:0 2px 3px #201303}
+.atlas-level-hint {min-width:0;margin:0;text-align:center;border-top:1px solid #c39a5d96;padding:clamp(4px,1vh,13px) 5px 2px;color:#f6dfac;font:600 italic clamp(15px,2vw,30px)/1.02 Cormorant,Georgia,serif}
+.atlas-level-hint small {display:block;margin:.3em 0 0;font-size:.73em;font-style:normal;color:#e4c999}
+.atlas-to-list {display:none}
+@media(max-width:720px) and (orientation:portrait) {
+ .atlas-screen {gap:5px;padding:4px 5px max(5px,env(safe-area-inset-bottom))}
+ .atlas-heading {height:clamp(39px,7.9vh,62px);grid-template-columns:clamp(34px,10vw,44px) minmax(0,1fr) clamp(29px,8.9vw,37px);padding-inline:3px;gap:4px}
+ .atlas-heading h2 {font-size:clamp(22px,6.65vw,37px);letter-spacing:.022em;gap:4px}
+ .atlas-heading h2::before,.atlas-heading h2::after {flex-basis:5px}
+ .atlas-heading .atlas-secondary {padding:0 6px;width:100%;min-height:34px;justify-content:center;font-size:21px}
+ .atlas-subtitle {display:none}
+ .atlas-compass {width:100%}
+ .atlas-layout {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:5px}
+ .atlas-sidebar {background:none;border:0;box-shadow:none;padding:0 4px;grid-template-rows:auto auto;gap:5px}
+ .atlas-search {height:clamp(32px,5.55vh,53px);border-width:2px}
+ .atlas-search input {font-size:clamp(18px,5vw,28px)}
+ .atlas-navigation {grid-template-rows:auto auto;gap:5px}
+ .atlas-district {min-height:clamp(30px,5.2vh,48px);border-width:2px}
+ .atlas-district strong {font-size:clamp(17px,5vw,28px)}
+ .atlas-district button {width:34px;min-height:28px;font-size:29px}
+ .atlas-thumbnails {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:clamp(44px,10.75vh,108px);gap:5px}
+ .atlas-town {border-width:2px}
+ .atlas-town strong {font-size:clamp(12px,3.7vw,21px);padding:.07em .36em;bottom:6%}
+ .atlas-no-results {grid-column:1/-1;padding:4px;align-self:stretch;display:grid;place-content:center}
+ .atlas-city-frame {border-width:2px}
+ .atlas-city-name {top:7px;left:7px;gap:4px}
+ .atlas-city-name>.moscow-crest,.atlas-city-name>.district-emblem {width:clamp(37px,12vw,62px);height:clamp(45px,14vw,75px)}
+ .atlas-city-name h3 {font-size:clamp(29px,8.2vw,47px)}
+ .atlas-city-name p {font-size:clamp(14px,4vw,23px);letter-spacing:0}
+ .atlas-history-trigger {right:5px;bottom:5px;padding:1px 5px;font-size:clamp(13px,3.55vw,18px);border-width:2px}
+ .atlas-metrics {border-top-width:2px;gap:4px;padding:4px 5px}
+ .atlas-levels {gap:4px}
+ .atlas-levels button {min-height:clamp(31px,5.25vh,51px);border-width:2px;border-radius:4px;font-size:clamp(17px,4.65vw,25px)}
+ .atlas-levels button .ui-icon {width:.73em;height:.73em}
+ .atlas-economy dl {grid-template-columns:1fr;min-height:0}
+ .atlas-economy dl>div {grid-template-columns:clamp(41px,15vw,82px) 1fr auto;grid-template-rows:auto;min-height:clamp(31px,6.6vh,57px);gap:.3em;padding:0 7px}
+ .atlas-economy dl>div+div {border-left:0;border-top:1px solid #c3995b70}
+ .atlas-economy dl img {grid-row:auto;max-height:clamp(30px,6.1vh,57px)}
+ .atlas-economy dt {font-size:clamp(14px,4.12vw,24px)}
+ .atlas-economy dd {font-size:clamp(20px,6.25vw,35px)}
+ .atlas-level-hint {padding:4px 0 1px;font-size:clamp(13px,3.85vw,22px)}
+ .atlas-level-hint small {font-size:.86em;margin:.14em 0 0}
+ .atlas-to-list {display:flex;justify-content:center;min-height:34px;width:84%;margin:0 auto;font-size:clamp(18px,4.8vw,26px);padding:2px 6px}
+}
+@media(max-height:620px) and (orientation:portrait) {
+ .atlas-screen {gap:3px}
+ .atlas-heading {height:39px}
+ .atlas-sidebar,.atlas-navigation {gap:4px}
+ .atlas-search,.atlas-district {height:31px}
+ .atlas-district button {min-height:27px}
+ .atlas-thumbnails {grid-template-rows:clamp(39px,10vh,60px)}
+ .atlas-to-list {min-height:30px;font-size:17px;border-width:2px}
+ .atlas-economy dl>div {min-height:clamp(27px,5.9vh,35px)}
+}
+@media(max-height:460px) and (orientation:landscape) {
+ .atlas-screen {gap:4px;padding:4px}
+ .atlas-heading {height:39px}
+ .atlas-heading h2 {font-size:clamp(22px,5.1vw,39px)}
+ .atlas-compass {width:34px}
+ .atlas-layout {grid-template-columns:minmax(123px,27.5%) minmax(0,1fr)}
+ .atlas-sidebar,.atlas-navigation {gap:5px}
+ .atlas-search,.atlas-district {height:31px;min-height:0}
+ .atlas-district strong,.atlas-search input {font-size:16px}
+ .atlas-district button {min-height:26px}
+ .atlas-town strong {font-size:17px}
+ .atlas-city-name {top:5px;left:9px}
+ .atlas-city-name>.moscow-crest,.atlas-city-name>.district-emblem {height:52px}
+ .atlas-city-name h3 {font-size:37px}
+ .atlas-city-name p {font-size:16px}
+ .atlas-levels button {min-height:29px;font-size:18px;border-width:2px}
+ .atlas-metrics {gap:4px;padding:4px 6px}
+ .atlas-economy dl {min-height:47px}
+ .atlas-economy dl>div {grid-template-columns:clamp(25px,4vw,42px) minmax(0,1fr);padding:2px 4px}
+ .atlas-economy dt {font-size:clamp(12px,2.4vw,17px)}
+ .atlas-economy dd {font-size:clamp(16px,3.15vw,23px)}
+ .atlas-level-hint {font-size:14px;padding:4px 0 0}
+ .atlas-level-hint small {margin:.15em 0 0}
+}
+@media(prefers-reduced-motion:reduce) {.atlas-town img {transition:none}}
+
+/* Prefer the atlas typography over the stock modal paragraph treatment. */
+.atlas-screen .atlas-level-hint {
+ margin:0;padding:clamp(4px,.95vh,11px) 3px 1px;
+ font:500 italic clamp(16px,1.5vw,28px)/1.08 Cormorant,Georgia,serif;
+ color:#fae3b4;text-shadow:0 1px 1px #120904;
+}
+.atlas-screen .atlas-level-hint small {font-size:max(12px,.78em);font-family:inherit;color:#e1c58f}
+.atlas-district-short {display:none}
+.atlas-city-name>.atlas-moscow-shield {
+ width:clamp(52px,6.6vw,113px);height:auto;aspect-ratio:105/119;object-fit:contain;
+ clip-path:polygon(1% 1%,99% 1%,99% 78%,96% 85%,90% 89%,57% 91%,50% 99%,43% 91%,10% 89%,4% 85%,1% 78%);
+ filter:drop-shadow(0 2px 2px #100802);
+}
+.atlas-economy dl>div {grid-template-rows:minmax(20px,2em) auto;align-items:start}
+.atlas-economy dl img {align-self:center}
+.atlas-economy dt {font-size:clamp(17px,1.62vw,27px);font-weight:600;align-self:start}
+.atlas-economy dd {align-self:start}
+.atlas-levels button[aria-selected=true] {
+ background:radial-gradient(ellipse at 51% 4%,#609b7aaa,transparent 71%),linear-gradient(165deg,#21624b,#08352a 72%);
+ color:#ffefc5;border-color:#fbd98b;
+ box-shadow:inset 0 0 4px #8ebf956b,inset 0 0 0 1px #e9c078b9,0 0 8px #dbac596b,0 4px 8px #0006;
+}
+@media(max-width:720px) and (orientation:portrait) {
+ .atlas-city-name>.atlas-moscow-shield {width:clamp(36px,12vw,65px)}
+ .atlas-screen .atlas-level-hint {font-size:clamp(13px,3.85vw,22px);padding:4px 1px 1px}
+ .atlas-economy dl>div {grid-template-rows:auto;align-items:center}
+ .atlas-economy dt,.atlas-economy dd {align-self:center}
+ .atlas-economy dt {font-size:clamp(15px,4.15vw,24px)}
+}
+@media(max-width:780px) and (orientation:landscape) {
+ .atlas-district-full {display:none}
+ .atlas-district-short {display:inline}
+}
+@media(max-height:460px) and (orientation:landscape) {
+ .atlas-city-name>.atlas-moscow-shield {width:43px}
+ .atlas-screen .atlas-level-hint {font-size:15px;padding:3px 0 1px}
+ .atlas-economy dt {font-size:clamp(12px,2.1vw,17px)}
+ .atlas-economy dl>div {grid-template-rows:minmax(18px,1.62em) auto}
+}

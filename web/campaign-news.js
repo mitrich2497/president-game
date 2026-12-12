@@ -1,5 +1,7 @@
 import {CITY_BY_ID,PERSONAS,infrastructureLimit,actionPlayerId} from './engine.js';
 
+const CITY_DEVELOPMENT_ORDER={base:0,headquarters:1,regional_office:2};
+
 export const NEWS_DEFAULTS={enabled:true,filter:'all',duration:6,sound:false,format:'full'};
 export function newsPreferences(value={}){
  const v=value&&typeof value==='object'?value:{};
@@ -15,7 +17,7 @@ export function collectCampaignNews(before,after,action){
   const pos=Number(key),old=before.regions[key];
   if(!old||old.owner!==r.owner){
    add(old?'capture':'acquire',r.owner,pos,{previousOwner:old?.owner??null,level:r.level,cost:paid,count:action.type==='INFRA_PLACE'?infrastructureLimit(after,r.owner):null,limit:infrastructureLimit(after,r.owner)});
-  }else if(old.level!==r.level){add(r.level==='regional_office'?'office':'hq',r.owner,pos,{level:r.level,cost:paid});}
+  }else if(CITY_DEVELOPMENT_ORDER[r.level]>CITY_DEVELOPMENT_ORDER[old.level]){add(r.level==='regional_office'?'office':'hq',r.owner,pos,{level:r.level,cost:paid});}
   if(old&&old.owner===r.owner){
    const builders=new Set([...Object.keys(old.infrastructure||{}),...Object.keys(r.infrastructure||{})]);
    for(const id of builders){const count=r.infrastructure?.[id]||0,prior=old.infrastructure?.[id]||0;

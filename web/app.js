@@ -5,18 +5,19 @@ import {createArrivalDirector} from './arrival-motion.js';
 import {worldScreen,worldPrologue,worldChoice,worldStep,worldReadingCount} from './campaign-world.js';
 import {arrivalKind} from './arrival-ui.js';
 import {newsPreferences,withCampaignNews} from './campaign-news.js';
-import {createNewsOverlay,newsSettingsContent,newsJournalContent,newsStoryCard,newsCard,NEWS_SAMPLE} from './news-ui.js';
+import {createNewsOverlay,newsJournalContent,newsStoryCard,newsCard,NEWS_SAMPLE} from './news-ui.js';
 import {heroChoiceState,heroHistoryDetails,heroMeaningDetails,setupRosterContent} from './character-selection.js';
 import {infrastructurePanel} from './infrastructure-ui.js';
 import {installFullscreen} from './fullscreen.js';
-import {CAMPAIGN_PLAYLIST,musicDuration} from './ambient-music.js';
+import {CAMPAIGN_PLAYLIST} from './ambient-music.js';
+import {settingsContent,settingsEffect,animateMotionPreview,SETTINGS_TABS} from './settings-edition.js';
 import {presentationPlayerId} from './campaign-ui.js';
 import {createCampaignEntrance} from './campaign-entrance.js';
-import {DECK_NAMES,deckEventContent,swanDebtContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent} from './deck-ui.js';
+import {DECK_NAMES,deckEventContent,swanDebtContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,retainedCampaignCards} from './deck-ui.js';
 import {botTurnAction} from './ability-actions.js';
 import {rulesContent,ruleLocation,ruleStep,ruleSearchMarkup} from './rulebook.js';
 import {adaptRuleLayout,ruleReadingLayout} from './rulebook-layout.js';
-import {airportInstrument,INSTRUMENT_LABELS} from './airport-instrument.js';
+import {airportArrival,airportDirection} from './airport-instrument.js';
 import {palaceFlourish} from './palace-art.js';
 import {launchScreen,setupScreen,heroesContent,defaultRoster,resizeRoster,chooseHero} from './lobby.js';
 import {animateDice,settleDice} from './dice-motion.js';
@@ -29,7 +30,7 @@ import {menuContent,newCampaignContent,lawyerHandContent,chronicleContent,illust
 import {parseCampaign,campaignForArchive,createCampaignStorage} from './storage.js';
 import {presentTurn} from './turn-flow.js';
 import {DESIGN_ASSETS,DISTRICT_IDS,designImage,CITY_ICON_ASSETS} from './design-assets.js';
-import {CITY_ART} from './city-catalog.js';
+import {newAtlasView,atlasCities,selectAtlasCity,stepAtlasDistrict,atlasNavigation,atlasCity,atlasContent} from './city-atlas.js';
 import {DISTRICT_STYLE,emblem} from './emblems.js';
 import {CITIES,TILES} from './data.js';
 import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,LAWYERS,newGame,reduce,scenario,getVotes,money,canHQ,canOffice,tileName,viewerId,cityVotes,actionPlayerId,canControl,lawsuitTargets,infrastructureTurn,canSettleSwan} from './engine.js';
@@ -64,7 +65,8 @@ const WORLD_SEEN='president.world.seen.v1';
 let worldView={tab:'premise',faction:'empresses',persona:'catherine',detail:'ability',page:0,origin:'menu'},worldOnboarding=false;
 let forecast=false,forecastSum=7;
 let soundPreferences={};try{soundPreferences=JSON.parse(storage.read('president.audio.v2')||'{}')||{};}catch{}
-const soundscape=createSoundscape({enabled:storage.read('president.sound.v1')!=='off',effectsVolume:soundPreferences.effectsVolume,musicVolume:soundPreferences.musicVolume,musicEnabled:soundPreferences.musicEnabled===true,onChange:enabled=>storage.write('president.sound.v1',enabled?'on':'off'),onSettingsChange:value=>{storage.write('president.audio.v2',JSON.stringify(value));updateMusicStatus();},onMusicStateChange:()=>updateMusicStatus()});
+let lastEffectsVolume=Number(soundPreferences.effectsVolume)||Number(soundPreferences.lastEffectsVolume)||.65;
+const soundscape=createSoundscape({enabled:storage.read('president.sound.v1')!=='off',effectsVolume:soundPreferences.effectsVolume,musicVolume:soundPreferences.musicVolume,musicEnabled:soundPreferences.musicEnabled===true,onChange:enabled=>storage.write('president.sound.v1',enabled?'on':'off'),onSettingsChange:value=>{if(value.effectsVolume>0)lastEffectsVolume=value.effectsVolume;storage.write('president.audio.v2',JSON.stringify({...value,lastEffectsVolume}));updateMusicStatus();},onMusicStateChange:()=>updateMusicStatus()});
 let newsSettings;try{newsSettings=newsPreferences(JSON.parse(storage.read('president.news.v1')||'{}'));}catch{newsSettings=newsPreferences();}
 const newsOverlay=createNewsOverlay({document,initial:state.news||[],onSound:()=>soundscape.play('arrival',{gain:.35})});
 let campaignPaused=false;
@@ -204,8 +206,8 @@ function visualFeedback(before,after,action){
  showResourceFeedback(before,after);
  if(before.current!==after.current) $('.candidate-portrait.current')?.classList.add('new-turn');
 }
-function openCity(){soundscape.play('page');modal(CITY_BY_ID[selected]?.city||tileName(selected),cityDetails(state,selected,{interactive:screen==='game'&&!busy&&!botRunning&&canControl(state),atlas:screen!=='game'}),'Регионы кампании',CITY_BY_ID[selected]?'city-dialog palace-city-dialog':'special-city-dialog');}
-function closePanel(){dismissVisualDialog(dialog);if(campaignPaused){campaignPaused=false;setTimeout(runBot,350);}}
+function openCity(){if(screen!=='game'&&CITY_BY_ID[selected]){openCities(selected);return;}soundscape.play('page');modal(CITY_BY_ID[selected]?.city||tileName(selected),cityDetails(state,selected,{interactive:screen==='game'&&!busy&&!botRunning&&canControl(state),atlas:screen!=='game'}),'Регионы кампании',CITY_BY_ID[selected]?'city-dialog palace-city-dialog':'special-city-dialog');}
+function closePanel(){if(dialog.querySelector('.settings-example')){openNewsSettings();return;}dismissVisualDialog(dialog);if(campaignPaused){campaignPaused=false;setTimeout(runBot,350);}}
 function openPause(){
  if(state.network){showRoomInfo();return;}
  if(busy){toast('Дождитесь завершения броска.');return;}
@@ -220,35 +222,64 @@ function musicStatusText(){
  return {playing:'Сейчас звучит',loading:'Подготовка музыки…',error:'Не удалось включить. Нажмите «Послушать тему» ещё раз.',paused:'На паузе',idle:'Готова к прослушиванию'}[soundscape.musicState];
 }
 function updateMusicStatus(){
- const label=document.querySelector('#music-track-status');if(label)label.textContent=musicStatusText();
- const card=document.querySelector('.music-track');if(!card)return;
- card.dataset.playing=String(soundscape.enabled&&soundscape.musicState==='playing');
- const track=soundscape.musicTrack;
- card.querySelector('h4').textContent=track.title;
- card.querySelector('.music-track-meta').textContent='Оригинальная тема · '+musicDuration(track.duration);
- card.querySelector('.music-track-description').textContent=track.description;
- card.querySelectorAll('[data-action="musicSelect"]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===soundscape.musicIndex)));
+ const root=dialog.querySelector('.edition-settings-shell'),label=root?.querySelector('#music-track-status');
+ if(label)label.textContent=musicStatusText();
+ const track=root?.querySelector('[data-setting-track]');
+ if(track)track.textContent=soundscape.musicTrack.title;
+ const play=root?.querySelector('[data-action="previewMusic"]');
+ if(play){
+  const playing=soundscape.enabled&&soundscape.musicState==='playing';
+  play.textContent=playing?'Ⅱ':'▶';
+  play.setAttribute('aria-pressed',String(playing));play.setAttribute('aria-label',playing?'Приостановить тему':'Послушать тему');
+ }
 }
 function refreshAudioSettings(){
- const root=dialog.querySelector('.settings-dialog');if(!root)return;
- const controls=[['settingsSound',soundscape.enabled,'Включены','Выключены'],['settingsMusic',soundscape.settings.musicEnabled,'Включён','Выключен']];
- for(const [action,on,yes,no] of controls){const button=root.querySelector('[data-action="'+action+'"]');if(button){button.setAttribute('aria-pressed',String(on));button.textContent=on?yes:no;}}
- const note=root.querySelector('#audio-muted-note');if(note)note.textContent=soundscape.enabled?'Нажмите, чтобы послушать пример.':'Включите звуки игры, чтобы послушать примеры.';
+ const root=dialog.querySelector('.edition-settings-shell');if(!root)return;
+ const controls=[['settingsSound',soundscape.enabled],['settingsMusic',soundscape.settings.musicEnabled],['settingsEffects',soundscape.settings.effectsVolume>0]];
+ for(const [action,on] of controls)root.querySelector('[data-action="'+action+'"]')?.setAttribute('aria-pressed',String(on));
+ const master=root.querySelector('[data-action="settingsSound"] span');
+ if(master)master.textContent=soundscape.enabled?'♪':'♪̸';
+ const note=root.querySelector('#audio-muted-note');
+ if(note)note.textContent=soundscape.enabled?'':'Включите звуки игры, чтобы послушать примеры.';
  updateMusicStatus();
 }
-function musicPlaylistMarkup(){return '<div class="music-playlist" role="group" aria-label="Музыка кампании">'+CAMPAIGN_PLAYLIST.map((t,i)=>'<button data-action="musicSelect" data-track="'+i+'" aria-pressed="'+(i===soundscape.musicIndex)+'"><span>'+String(i+1).padStart(2,'0')+'</span><strong>'+t.title+'</strong><small>'+musicDuration(t.duration)+'</small></button>').join('')+'</div><p class="playlist-note">Две разные по звучанию темы сменяют друг друга автоматически.</p>';}
-function openNewsSettings(){modal('Уведомления',newsSettingsContent(newsSettings,state),'Сводка действий соперников','news-settings-dialog');}
+function openNewsSettings(){openSettings('news');}
 function refreshNewsSettings(){
  const root=dialog.querySelector('.news-settings-content');if(!root)return;
- root.querySelectorAll('[data-action="newsOption"]').forEach(el=>{const key=el.dataset.key;if(key==='format')el.setAttribute('aria-pressed',String(el.dataset.value===newsSettings.format));else if(key==='duration')el.setAttribute('aria-pressed',String(Number(el.dataset.value)===newsSettings.duration));else el.setAttribute('aria-checked',String(newsSettings[key]));});
- root.querySelectorAll('[name="news-filter"]').forEach(el=>el.checked=el.value===newsSettings.filter);
+ root.querySelectorAll('[data-action="newsOption"]').forEach(el=>{
+  const key=el.dataset.key;
+  if(key==='format'||key==='filter')el.setAttribute('aria-pressed',String(el.dataset.value===newsSettings[key]));
+  else if(key==='duration')el.setAttribute('aria-pressed',String(Number(el.dataset.value)===newsSettings.duration));
+  else el.setAttribute('aria-checked',String(newsSettings[key]));
+ });
 }
 function saveNewsSettings(){storage.write('president.news.v1',JSON.stringify(newsSettings));refreshNewsSettings();syncNews();}
-function openSettings(){
- const reduced=document.body.classList.contains('reduce-motion'),audio=soundscape.settings;
- modal('Настройки','<div class="palace-settings"><p>Настройте атмосферу вашей кампании.</p><button class="news-settings-link" data-action="newsSettings"><div><strong>Уведомления</strong><small>Сводка действий соперников · поверх поля</small></div><span aria-hidden="true">↗</span></button><section><div><h3>Звуки игры</h3><p>Перекат кубиков, шелест карт, монеты и отклик поддержки.</p></div><button class="palace-toggle" data-action="settingsSound" aria-label="Звуки игры" aria-pressed="'+soundscape.enabled+'">'+(soundscape.enabled?'Включены':'Выключены')+'</button></section><div class="audio-mixer"><label for="effects-volume"><span>Громкость эффектов</span><output id="effects-volume-value">'+Math.round(audio.effectsVolume*100)+'%</output></label><input id="effects-volume" type="range" min="0" max="100" step="5" value="'+Math.round(audio.effectsVolume*100)+'" aria-describedby="audio-muted-note"><div class="audio-preview" role="group" aria-label="Послушать звуки"><button data-action="previewSound" data-cue="roll">Бросок кубиков</button><button data-action="previewSound" data-cue="draw">Взять карту</button><button data-action="previewSound" data-cue="shuffle">Тасовка</button><button data-action="previewSound" data-cue="cardFlip">Перевернуть карту</button><button data-action="previewSound" data-cue="page">Листать</button><button data-action="previewSound" data-cue="coinCount">Покупка</button><button data-action="previewSound" data-cue="coin">Доход</button><button data-action="previewSound" data-cue="payment">Выплата</button><button data-action="previewSound" data-cue="supportUp">Рост поддержки</button><button data-action="previewSound" data-cue="supportDown">Спад поддержки</button><button data-action="previewSound" data-cue="build">Постройка</button></div><p id="audio-muted-note">'+(soundscape.enabled?'Нажмите, чтобы послушать пример.':'Включите звуки игры, чтобы послушать примеры.')+'</p></div><section><div><h3>Музыкальный фон</h3><p>Фортепианная тема и акустический сад: арфа, маримба, струнные.</p></div><button class="palace-toggle" data-action="settingsMusic" aria-label="Музыкальный фон" aria-pressed="'+audio.musicEnabled+'">'+(audio.musicEnabled?'Включён':'Выключен')+'</button></section><div class="music-track" data-playing="'+(soundscape.enabled&&soundscape.musicState==='playing')+'"><div class="music-track-heading"><span class="music-track-mark" aria-hidden="true">♫</span><div><h4>'+soundscape.musicTrack.title+'</h4><span class="music-track-meta">Оригинальная тема · '+musicDuration(soundscape.musicTrack.duration)+'</span></div><span class="music-track-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><p class="music-track-description">'+soundscape.musicTrack.description+'</p>'+musicPlaylistMarkup()+'<div class="music-track-footer"><span id="music-track-status" role="status">'+musicStatusText()+'</span><button data-action="previewMusic">Послушать тему</button></div></div><div class="audio-mixer"><label for="music-volume"><span>Громкость музыки</span><output id="music-volume-value">'+Math.round(audio.musicVolume*100)+'%</output></label><input id="music-volume" type="range" min="0" max="100" step="5" value="'+Math.round(audio.musicVolume*100)+'"></div><section><div><h3>Спокойные анимации</h3><p>Короткие переходы и мгновенное движение.</p></div><button class="palace-toggle" data-action="settingsMotion" aria-label="Спокойные анимации" aria-pressed="'+reduced+'">'+(reduced?'Включены':'Выключены')+'</button></section><p class="palace-hint">Настройки сохраняются на устройстве. Системное уменьшение движения учитывается автоматически.</p>'+secondary('Готово','close')+'</div>','Звук и движение','settings-dialog');
+function openSettings(tab='audio'){
+ if(!SETTINGS_TABS.includes(tab))return;
+ const body=settingsContent(tab,{
+  reduced:document.body.classList.contains('reduce-motion'),audio:soundscape.settings,sound:soundscape.enabled,
+  track:soundscape.musicTrack,playing:soundscape.enabled&&soundscape.musicState==='playing',
+  status:musicStatusText(),news:newsSettings
+ });
+ const root=dialog.querySelector('.edition-settings-shell');
+ if(dialog.open&&root){root.outerHTML=body;dialog.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true});}
+ else modal('Настройки',body,'','settings-dialog edition-settings-dialog');
 }
-function openCities(){modal('Города на поле','<p class="cities-intro">24 архитектурные иллюстрации. Откройте город, чтобы рассмотреть его и спланировать развитие кампании.</p><div class="cities-index">'+Object.entries(DISTRICT_STYLE).map(([id,d])=>'<section><div class="cities-index-heading">'+emblem(id)+'<h3>'+id+'</h3></div>'+CITIES.filter(c=>c.district_on_board===id).map(c=>'<button data-action="cityDetails" data-position="'+c.position+'"><img src="'+CITY_ICON_ASSETS[c.position]+'" alt=""><strong>'+c.city+'</strong><span>'+CITY_ART[c.position].motif+'</span><i>↗</i></button>').join('')+'</section>').join('')+'</div>','Архитектура России','cities-dialog');}
+let atlasView=newAtlasView();
+function openCities(position=null){
+ if(position!==null)atlasView=selectAtlasCity(atlasView,position);
+ atlasView={...atlasView,query:'',page:0,history:false};
+ modal('Атлас городов',atlasContent(atlasView,screen==='game'),'Кампания','collection-atlas-dialog');
+}
+function refreshAtlas({focus=null,nav=true,detail=true}={}){
+ const body=dialog.querySelector('.collection-atlas-dialog');
+ if(!body)return;
+ const search=body.querySelector('[data-atlas-search]');
+ if(search.value!==atlasView.query)search.value=atlasView.query;
+ if(nav)body.querySelector('[data-atlas-navigation]').innerHTML=atlasNavigation(atlasView);
+ if(detail)body.querySelector('[data-atlas-detail]').innerHTML=atlasCity(atlasView);
+ if(focus)body.querySelector(focus)?.focus({preventScroll:true});
+}
 
 function openOverview(){modal('Обзор кампании',overviewContent(state).replace('Партия автоматически сохраняется в этом браузере.',storageAvailable?'Партия автоматически сохраняется в этом браузере.':'Сохранение в браузере недоступно. Партия и возврат из сценариев доступны до закрытия вкладки.'),'Президент','overview-dialog');}
 function openCandidate(id){modal(state.players[id].name,candidateContent(state,id)+secondary('История и досье кандидата','world','data-persona="'+state.players[id].persona+'"'),'Историческая личность','candidate-dialog');}
@@ -264,17 +295,39 @@ function modal(title,body,eyebrow='Президент',extraClass=''){
  dialog.setAttribute('aria-label',title);
  dialog.innerHTML=frame()+'<div class="modal-body '+extraClass+'"><div class="modal-top"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+title+'</h2></div><button class="icon-button" data-action="close" aria-label="Закрыть">×</button></div>'+body+'</div>';dialog.showModal();dialog.scrollTop=0;revealVisualDialog(dialog);
 }
-function openDecks(kind='lawyer',card=null){if(!Object.hasOwn(DECK_NAMES,kind))return;soundscape.play(card?'cardFlip':'shuffle');modal('Колоды кампании',deckCollection(kind,card),'Иллюстрированный справочник','deck-dialog deck-library-dialog');}
-function openEvent(announce=true){if(screen!=='game'||busy||!['swan','travel'].includes(state.decision?.kind))return;if(announce)soundscape.play('cardFlip');modal(DECK_NAMES[state.decision.kind],deckEventContent(state),'Президент · дела особой важности','deck-dialog deck-event-dialog');}
-// Landing events are revealed in the live panel, so the board stays visible.
+let deckView={kind:null,selected:null,filter:'',side:'face'};
+function openDecks(next={kind:null,selected:null,filter:'',side:'face'}){
+ deckView={...deckView,...next};
+ const body=deckCollection(deckView),root=dialog.querySelector('.deck-library-dialog');
+ if(dialog.open&&root){
+  const previous=root.querySelector('[data-action]:focus');
+  const action=previous?.dataset.action;
+  root.querySelector('.folio-collection-lobby,.folio-index,.folio-reading').outerHTML=body;
+  if(action==='deckFlip'||action==='deckStep')root.querySelector('[data-action="deckFlip"]')?.focus({preventScroll:true});
+  else root.querySelector('[data-deck-search],.folio-back,.folio-library-top button')?.focus({preventScroll:true});
+ }else modal('Колоды кампании',body,'','deck-dialog deck-library-dialog');
+}
+let lastDeckEvent=null;
+function openEvent(announce=true){
+ const d=state.decision;
+ if(screen!=='game'||busy||!['swan','travel','cardChoice'].includes(d?.kind))return;
+ if(announce)soundscape.play('cardFlip');
+ modal(DECK_NAMES[d.deck||d.kind],deckEventContent(state),'','deck-dialog deck-event-dialog folio-event-dialog');
+}
 let lastCourtOffer=null;
+let lastAirportPrompt=null;
 function showPendingEvent(){
  if(screen!=='game'||busy||campaignPaused||campaignEntrance.active||dialog.open)return;
+ if(showPendingAirport())return;
  if(state.decision?.kind==='courtAccusation'&&canControl(state)){
   const key=[state.round,state.current,state.serial,state.decision.actor].join(':');
   if(lastCourtOffer!==key){lastCourtOffer=key;modal('Судебное следствие',courtOfferContent(state),'Соперник на судебной клетке','court-offer-dialog');}
  }
- if(['swan','travel'].includes(state.decision?.kind))app.querySelector('.arrival-actions')?.setAttribute('aria-label','Решение по карте «'+state.decision.card.name+'»');
+ const d=state.decision;
+ if(d&&['swan','travel','cardChoice'].includes(d.kind)){
+  app.querySelector('.arrival-actions')?.setAttribute('aria-label','Решение по карте «'+d.card.name+'»');
+  if(canControl(state)&&lastDeckEvent!==d){lastDeckEvent=d;openEvent();}
+ }
 }
 let ruleView={chapter:'preparation',page:0,hero:0};
 function openRules(chapter='preparation',page=0,hero=0,step=0){
@@ -339,7 +392,7 @@ function openHand(kind='view',target=null){
  soundscape.play('card');
  if(kind==='sue'&&target===null){const rivals=lawsuitTargets(state);if(rivals.length===1)return openHand('sue',rivals[0].id);modal('Выберите ответчика','<p class="dialog-lead">Выберите кандидата, затем одну из его закрытых карт.</p><div class="law-target-list">'+rivals.map(p=>'<button data-action="sueTarget" data-target="'+p.id+'">'+portrait(p.persona)+'<strong>'+p.name+'</strong><small>'+getVotes(state,p.id)+'% поддержки</small></button>').join('')+'</div>','Судебная практика');return;}
  const id=kind==='sue'?target:viewerId(state);
- modal(kind==='sue'?'Предъявить иск':kind==='swap'?'Заменить карту':'Карты кампании',lawyerHandContent(state.players[id],kind)+(kind==='view'?swanDebtContent(state,id):''),'Юрист · судебная практика','hand-dialog deck-dialog');
+ modal(kind==='sue'?'Предъявить иск':kind==='swap'?'Заменить карту':'Карты кампании',lawyerHandContent(state.players[id],kind)+(kind==='view'?swanDebtContent(state,id)+retainedCampaignCards(state.players[id]):''),'Юрист · судебная практика','hand-dialog deck-dialog');
 }
 function openInfrastructure(mode='place',position=null,target=null){
  if(screen!=='game'||busy||!infrastructureTurn(state)||state.players[state.current].bot)return;
@@ -347,43 +400,89 @@ function openInfrastructure(mode='place',position=null,target=null){
  if(position!==null&&matchMedia('(max-width:700px)').matches){requestAnimationFrame(()=>dialog.querySelector('.infra-preview')?.scrollIntoView({block:'start',behavior:'instant'}));}
 }
 function openHQ(){const cities=CITIES.filter(c=>canHQ(state,c.position));modal('Где открыть штаб?',cities.length?cities.map(c=>'<button class="city-choice" data-action="buildHQ" data-position="'+c.position+'"><img class="city-choice-art" src="'+CITY_ICON_ASSETS[c.position]+'" alt=""><span><strong>'+c.city+'</strong><small>'+cityVotes(state,c.position,state.current,'base')+'% → '+cityVotes(state,c.position,state.current,'headquarters')+'% поддержки</small></span><span class="cost">'+money(c.headquarters_cost_million_rub)+'</span></button>').join(''):'<p>Пока нет собственного города, в котором хватает средств на штаб.</p>','Инфраструктура');}
+function showPendingAirport(){
+ const player=state.players[state.current];
+ if(!player.airportPending||player.bot||!canControl(state))return false;
+ const arrived=state.phase==='decision'&&state.decision?.kind==='end';
+ if(!arrived&&state.phase!=='airport')return false;
+ const identity=[campaignEpoch,state.current,state.round,state.serial,state.phase].join(':');
+ if(identity===lastAirportPrompt)return false;
+ lastAirportPrompt=identity;
+ if(arrived)modal('Пересадка',airportArrival(primary),'Аэропорт','airport-reference airport-arrival');
+ else openAirport();
+ focusAirportHeading();
+ return true;
+}
+function focusAirportHeading(){
+ const title=dialog.querySelector('.airport-direction>.modal-top h2,.airport-arrival-copy h2');
+ title?.setAttribute('tabindex','-1');
+ title?.focus({preventScroll:true});
+}
 function openAirport(infoOnly=false){
  if(infoOnly||state.phase!=='airport'||!canControl(state)){
   modal('Аэропорт','<div class="airport-intro">'+designImage('airport')+'</div><p>Светлые стрелки ведут в аэропорт. Бирюзовые — к городам. 6, 18, 30 и 42 — одна общая клетка. При проходе через аэропорт сохраняется нумерация: 6 → 7, 18 → 19, 30 → 31 и 42 → 43.</p><div class="route-grid">'+EXITS.map(e=>'<div><b>'+e.value+'</b>'+(e.district?emblem(e.district):designImage(e.value===5?'president':'court'))+'<span>'+e.name+'</span><small>'+(e.district||'Особый исход')+'</small></div>').join('')+'</div><p>Остановились здесь — в следующий ход определите направление стрелкой. Если шаги остались, продолжайте движение по номерам.</p>','Маршруты кампании');return;
  }
- wheelValue=null;wheelBusy=false;
- modal('Аэропорт',`<div class="airport-navigation">
-  <div class="wheel-wrap"><div class="wheel">${airportInstrument()}${EXITS.map((e,i)=>
-   `<span class="wheel-label" role="img" aria-label="${e.value}: ${e.name}" title="${e.name}" style="left:${INSTRUMENT_LABELS[i][0]}%;top:${INSTRUMENT_LABELS[i][1]}%">${e.district||e.name}</span>`).join('')}
-  </div><div class="wheel-hub" aria-hidden="true">${icon('airport')}</div><div class="wheel-needle" aria-hidden="true"><i></i></div></div>
-  <section class="airport-route-panel" aria-label="Маршрут кампании">
-   <div class="route-landscape"><img id="route-landscape-image" src="./assets/reference-v45/airport-terminal.jpg" alt=""></div>
-   <ol class="airport-route-steps"><li aria-current="step">1. Маршрут</li><li>2. Кубики</li></ol>
-   <div class="wheel-outcome" id="wheel-outcome" role="status" aria-live="polite"></div><p class="wheel-description" id="wheel-description">Шесть равных секторов</p>
-   <div id="wheel-action">${primary('Определить маршрут','spin')}</div>
-  </section></div>`,'Маршруты кампании','airport-dialog airport-reference');
+ wheelValue=null;
+ wheelBusy=false;
+ modal('Аэропорт',airportDirection(EXITS,primary),'Выбор направления','airport-dialog airport-reference airport-direction');
+ focusAirportHeading();
 }
 async function spin(){
- if(wheelBusy||wheelValue||busy||!canControl(state))return;wheelBusy=true;wheelValue=state.network?null:randomDie();
+ if(wheelBusy||wheelValue||busy||state.phase!=='airport'||!canControl(state))return;
+ const wheel=dialog.querySelector('.wheel-wrap');
+ const button=dialog.querySelector('#wheel-action button');
+ const output=dialog.querySelector('#wheel-outcome');
+ const description=dialog.querySelector('#wheel-description');
+ const note=dialog.querySelector('.airport-route-note');
+ if(!wheel||!button||!output||!description||!note)return;
+ wheelBusy=true;
+ button.disabled=true;
+ const epoch=campaignEpoch;
  try{
-  if(state.network){if(!await network.play({type:'AIRPORT'}))return;wheelValue=network.snapshot.event.action.value;}else{state=reduce(state,{type:'AIRPORT',value:wheelValue});persist();}
-  $('#wheel-action button').disabled=true;$('#wheel-outcome').textContent='Выбираем направление…';
-  $('.wheel-wrap').classList.add('is-routing');
-  if(!document.body.classList.contains('reduce-motion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)soundscape.play('wheel');
-  $('.wheel-needle').style.transform='rotate('+(2160+(wheelValue-1)*60)+'deg)';
-  await delay(2900);selected=state.players[state.current].position;render();if(!dialog.open||!$('#wheel-outcome'))return;
-  const e=EXITS[wheelValue-1];$('#wheel-outcome').textContent=e.name;
-  const steps=$('.airport-route-steps');
-  steps.firstElementChild.removeAttribute('aria-current');
-  if(wheelValue<=4)steps.lastElementChild.setAttribute('aria-current','step');
-  else steps.hidden=true;
-  $('#route-landscape-image').src=DESIGN_ASSETS[e.district?DISTRICT_IDS[e.district]:wheelValue===5?'president':'court'];
-  $('#route-landscape-image').classList.add('route-outcome-art');
-  $('#wheel-description').textContent=wheelValue<=4?'Идите через '+e.name+'. Затем бросьте кубики.':wheelValue===5?'Встреча с президентом · Клетка 24':'Судебное следствие · Клетка 12';
-  $('#wheel-action').innerHTML=primary(wheelValue<=4?'Перейти к броску':'Продолжить','confirmRoute');
-  revealAirportRoute(wheelValue);soundscape.play('route');
- }catch(error){toast(error.message);dialog.close();render();}
- finally{wheelBusy=false;}
+  let result;
+  if(state.network){
+   if(!await network.play({type:'AIRPORT'}))return;
+   result=network.snapshot.event?.action?.value;
+  }else{
+   result=randomDie();
+   state=reduce(state,{type:'AIRPORT',value:result});
+   persist();
+  }
+  if(epoch!==campaignEpoch||!dialog.open||!wheel.isConnected)return;
+  const exit=EXITS[result-1];
+  if(!exit){dialog.close();render();return;}
+  wheelValue=result;
+  wheel.closest('.airport-navigation').classList.add('route-in-motion');
+  wheel.classList.add('is-routing');
+  output.textContent='Выбираем направление…';
+  description.hidden=true;
+  note.hidden=true;
+  const reduced=document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced)soundscape.play('wheel');
+  wheel.querySelector('.wheel-needle').style.transform='rotate('+((reduced?0:2160)+(result-1)*60)+'deg)';
+  if(!reduced)await delay(2700);
+  if(epoch!==campaignEpoch||!dialog.open||!wheel.isConnected)return;
+  selected=state.players[state.current].position;
+  render();
+  wheel.closest('.airport-navigation').classList.replace('route-in-motion','route-result');
+  output.textContent=exit.name;
+  const art=dialog.querySelector('#route-landscape-image');
+  art.src=DESIGN_ASSETS[exit.district?DISTRICT_IDS[exit.district]:result===5?'president':'court'];
+  art.classList.add('route-outcome-art');
+  description.hidden=false;
+  description.textContent=result<=4?'Бросьте кубики, чтобы продолжить.':result===5?'Встреча с президентом · Клетка 24':'Судебное следствие · Клетка 12';
+  dialog.querySelector('#wheel-action').innerHTML=primary(result<=4?'Перейти к броску':'Продолжить','confirmRoute');
+  revealAirportRoute(result);
+  wheel.querySelector('.airport-dial-number[data-number="'+result+'"]')?.classList.add('airport-number-chosen');
+  dialog.querySelector('[data-action="confirmRoute"]')?.focus({preventScroll:true});
+  soundscape.play('route');
+ }catch(error){
+  toast(error.message);
+  if(wheel.isConnected){dialog.close();render();}
+ }finally{
+  wheelBusy=false;
+  if(!wheelValue&&button.isConnected)button.disabled=false;
+ }
 }
 async function animateMove(transition){revealMovementPhase();await animateJourney(transition,{onStep:()=>soundscape.play('step')});}
 async function commit(action,{dice=false,remote=null}={}){
@@ -400,7 +499,7 @@ async function commit(action,{dice=false,remote=null}={}){
  if(remote&&remoteEpoch!==campaignEpoch)return false;
  try{visualFeedback(before,state,action);if(next.transition)celebrateArrival(next.transition.to,point(next.transition.to,next.transition.player));}catch(error){console.warn('Feedback effect unavailable.',error);}
  const court=state.phase!=='finished'?(remote?remote.event?.court:courtResult(before,state,action)):null;
- if(court&&(state.network?[court.plaintiff.id,court.defendant.id].includes(viewerId(state)):(!court.plaintiff.bot||!court.defendant.bot)))modal('Решение суда',deckVerdictContent(state,court),'Юрист · дело рассмотрено','deck-dialog deck-event-dialog');
+ if(court&&(state.network?[court.plaintiff.id,court.defendant.id].includes(viewerId(state)):(!court.plaintiff.bot||!court.defendant.bot)))modal('Решение суда',deckVerdictContent(state,court),'','deck-dialog deck-event-dialog folio-event-dialog');
  else if(!dialog.open)showPendingEvent();
  const moment=momentFor(before,state,action);if(moment&&!(moment.kind==='development'&&actionPlayerId(before)!==viewerId(before)))showMoment(moment);
  for(const {name,delay,gain} of actionSoundCues(before,state,action,{court,moment}))soundscape.play(name,{delay,gain});
@@ -421,7 +520,7 @@ async function runBot(){
  }
  }finally{botRunning=false;}
  if(screen==='game'&&!campaignPaused&&!dialog.open&&!failed&&state.players[actionPlayerId(state)].bot&&state.phase!=='finished')setTimeout(runBot,400);
- else if(screen==='game'&&!campaignPaused&&state.phase==='airport'&&!dialog.open)openAirport();
+ else showPendingEvent();
 }
 async function handleClick(event){
  soundscape.unlock();
@@ -478,7 +577,10 @@ async function handleClick(event){
  if(a==='worldPage'&&screen==='world'){worldView.page=Number(b.dataset.page);render();return;}
  if(a==='setupRoster'&&screen==='setup'){openSetupRoster();return;}
  if(a==='heroHistory'&&PERSONAS[b.dataset.persona]){modal('История персонажа',heroHistoryDetails(b.dataset.persona),'История и игровая интерпретация','hero-history-dialog');return;}
- if(a==='heroMeaning'&&PERSONAS[b.dataset.persona]){modal('Почему такая способность',heroMeaningDetails(b.dataset.persona),'Авторская интерпретация','hero-history-dialog');return;}
+ if(a==='heroMeaning'&&PERSONAS[b.dataset.persona]){
+  modal('Почему такая способность?',heroMeaningDetails(b.dataset.persona),'Замысел авторов','hero-meaning-dialog');
+  return;
+ }
  if(a==='faction'&&screen==='setup'){const choice=heroChoiceState(roster,activeSeat,{faction:b.dataset.faction});selectedFaction=choice.faction;previewPersona=choice.persona;render();return;}
  if(a==='previewHero'&&screen==='setup'){const choice=heroChoiceState(roster,activeSeat,{faction:selectedFaction});if(choice.ids.includes(b.dataset.persona))previewPersona=b.dataset.persona;render();return;}
  if(a==='playerCount'&&screen==='setup'){roster=resizeRoster(roster,Number(b.dataset.count));activeSeat=Math.min(activeSeat,roster.length-1);render();refreshSetupRoster();return;}
@@ -489,15 +591,45 @@ async function handleClick(event){
  if(a==='newsSettings'){if(busy){toast('Дождитесь завершения перемещения.');return;}if(event.target.closest('#campaign-news'))newsOverlay.dismiss();openNewsSettings();return;}
  if(a==='newsDismiss'){newsOverlay.dismiss();return;}
  if(a==='newsCity'){if(busy){toast('Город можно открыть после перемещения фишки.');return;}selected=Number(b.dataset.position);newsOverlay.dismiss();render();openCity();return;}
- if(a==='newsOption'){const key=b.dataset.key;if(key==='format')newsSettings.format=b.dataset.value;else if(key==='duration')newsSettings.duration=Number(b.dataset.value);else if(['enabled','sound'].includes(key))newsSettings[key]=!newsSettings[key];newsSettings=newsPreferences(newsSettings);saveNewsSettings();return;}
- if(a==='newsPreview'){const full=newsSettings.format==='full';modal('Пример сводки',full?newsStoryCard(NEWS_SAMPLE,state,{preview:true}):newsCard(NEWS_SAMPLE,state,{preview:true}),'Предпросмотр · данные партии не меняются',full?'world-news-preview-dialog':'news-compact-preview-dialog');if(newsSettings.sound)soundscape.play('arrival',{gain:.35});return;}
+ if(a==='newsOption'){const key=b.dataset.key;if(key==='format')newsSettings.format=b.dataset.value;else if(key==='duration')newsSettings.duration=Number(b.dataset.value);else if(key==='filter')newsSettings.filter=b.dataset.value;else if(['enabled','sound'].includes(key))newsSettings[key]=!newsSettings[key];newsSettings=newsPreferences(newsSettings);saveNewsSettings();return;}
+ if(a==='newsPreview'){const full=newsSettings.format==='full';modal('Пример сводки',full?newsStoryCard(NEWS_SAMPLE,state,{preview:true}):newsCard(NEWS_SAMPLE,state,{preview:true}),'Предпросмотр · данные партии не меняются',(full?'world-news-preview-dialog':'news-compact-preview-dialog')+' settings-example');if(newsSettings.sound)soundscape.play('arrival',{gain:.35});return;}
  if(a==='settings'){openSettings();return;}
+ if(a==='settingsTab'){openSettings(b.dataset.tab);return;}
+ if(a==='musicStep'){
+  if(!soundscape.enabled)await soundscape.toggle();
+  if(!await soundscape.unlock())return;
+  const count=CAMPAIGN_PLAYLIST.length;
+  await soundscape.selectMusic((soundscape.musicIndex+Number(b.dataset.direction)+count)%count);
+  refreshAudioSettings();return;
+ }
  if(a==='settingsSound'){await soundscape.toggle();render();refreshAudioSettings();return;}
+ if(a==='settingsEffects'){
+  soundscape.setEffectsVolume(soundscape.settings.effectsVolume>0?0:lastEffectsVolume);
+  const input=dialog.querySelector('#effects-volume'),percent=Math.round(soundscape.settings.effectsVolume*100);
+  if(input){input.value=String(percent);input.style.setProperty('--level',percent+'%');}
+  const output=dialog.querySelector('#effects-volume-value');if(output)output.textContent=percent+'%';
+  refreshAudioSettings();return;
+ }
  if(a==='settingsMusic'){soundscape.setMusicEnabled(!soundscape.settings.musicEnabled);await soundscape.unlock();refreshAudioSettings();return;}
  if(a==='musicSelect'){if(!soundscape.enabled)await soundscape.toggle();await soundscape.unlock();await soundscape.selectMusic(Number(b.dataset.track));soundscape.setMusicEnabled(true);refreshAudioSettings();return;}
- if(a==='previewMusic'){if(!soundscape.enabled)await soundscape.toggle();soundscape.setMusicEnabled(true);await soundscape.unlock();render();refreshAudioSettings();return;}
- if(a==='previewSound'){await soundscape.unlock();soundscape.preview(b.dataset.cue);const note=$('#audio-muted-note');if(note)note.textContent=!soundscape.enabled?'Включите звуки игры, чтобы послушать примеры.':soundscape.settings.effectsVolume===0?'Увеличьте громкость эффектов, чтобы послушать пример.':'Прослушивание: '+b.textContent+'.';return;}
- if(a==='settingsMotion'){const reduced=document.body.classList.toggle('reduce-motion');storage.write('president.motion.v1',reduced?'reduced':'full');if(reduced){settleAnimations();settleDice();clearVisualEffects();}openSettings();return;}
+ if(a==='previewMusic'){
+  if(soundscape.enabled&&soundscape.musicState==='playing'){soundscape.setMusicEnabled(false);refreshAudioSettings();return;}
+  if(!soundscape.enabled)await soundscape.toggle();
+  soundscape.setMusicEnabled(true);await soundscape.unlock();refreshAudioSettings();return;
+ }
+ if(a==='previewSound'||a==='settingsCuePlay'){
+  const cue=settingsEffect(a==='previewSound'?b.dataset.cue:dialog.querySelector('[data-setting-effect]')?.value);
+  if(!cue)return;
+  await soundscape.unlock();soundscape.preview(cue[0]);
+  const note=$('#audio-muted-note');if(note)note.textContent=!soundscape.enabled?'Включите звуки игры, чтобы послушать примеры.':soundscape.settings.effectsVolume===0?'Увеличьте громкость эффектов, чтобы послушать пример.':'Прослушивание · '+cue[1];
+  return;
+ }
+ if(a==='settingsMotion'){
+  const reduced=document.body.classList.toggle('reduce-motion');storage.write('president.motion.v1',reduced?'reduced':'full');
+  if(reduced){settleAnimations();settleDice();clearVisualEffects();}
+  b.setAttribute('aria-pressed',String(reduced));return;
+ }
+ if(a==='settingsMotionPreview'){animateMotionPreview(dialog,document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches);return;}
  if(a==='sound'){const enabled=await soundscape.toggle();if(!busy)render();toast(enabled?'Звуки кампании включены':'Звуки кампании выключены');return;}
  if(a==='focusTurn'){$('.campaign-dock')?.scrollIntoView({block:'start',behavior:document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
  if(a==='forecast'){if(state.phase!=='ready'||busy)return;forecast=!forecast;render();soundscape.play('click');return;}
@@ -505,6 +637,34 @@ async function handleClick(event){
  if(!['roll','jailTry','spin'].includes(a))soundscape.play('click');
  if(a==='menu'){openPause();return;}
  if(a==='cities'){openCities();return;}
+ if(a==='atlasDistrict'&&dialog.querySelector('.collection-atlas-dialog')){
+  const direction=Number(b.dataset.direction);
+  if(direction!==1&&direction!==-1)return;
+  atlasView=stepAtlasDistrict(atlasView,direction);
+  refreshAtlas({focus:`[data-action="atlasDistrict"][data-direction="${direction}"]`});return;
+ }
+ if(a==='atlasPage'&&dialog.querySelector('.collection-atlas-dialog')){
+  const direction=Number(b.dataset.direction),pages=Math.ceil(atlasCities(atlasView).length/3);
+  if(pages>1&&(direction===1||direction===-1)){atlasView.page=(atlasView.page+direction+pages)%pages;refreshAtlas({detail:false,focus:`[data-action="atlasPage"][data-direction="${direction}"]`});}
+  return;
+ }
+ if(a==='atlasCity'&&dialog.querySelector('.collection-atlas-dialog')){
+  const position=Number(b.dataset.position);
+  atlasView=selectAtlasCity(atlasView,position);
+  refreshAtlas({focus:`[data-action="atlasCity"][data-position="${atlasView.position}"]`});return;
+ }
+ if(a==='atlasLevel'&&dialog.querySelector('.collection-atlas-dialog')){
+  if(Number(b.dataset.position)!==atlasView.position||!Object.hasOwn(CITY_BY_ID[atlasView.position].levels,b.dataset.level))return;
+  atlasView.level=b.dataset.level;
+  refreshAtlas({nav:false,focus:`[data-action="atlasLevel"][data-level="${atlasView.level}"]`});return;
+ }
+ if(a==='atlasHistory'&&dialog.querySelector('.collection-atlas-dialog')){
+  atlasView.history=!atlasView.history;
+  refreshAtlas({nav:false,focus:atlasView.history?'.atlas-history button':'.atlas-history-trigger'});return;
+ }
+ if(a==='atlasSearchFocus'&&dialog.querySelector('.collection-atlas-dialog')){
+  dialog.querySelector('[data-atlas-search]')?.focus({preventScroll:true});return;
+ }
  if(a==='miniatures'){openMiniatures();return;}
  if(a==='rules'){openRules(ruleView.chapter,ruleView.page,ruleView.hero,ruleView.step);return;}
  if(a==='ruleSearch'){const panel=dialog.querySelector('.rb-search-panel'),trigger=dialog.querySelector('.rb-search-trigger');panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.querySelector('input').focus();else if(trigger.getClientRects().length)trigger.focus();else dialog.querySelector('[data-rule-select]')?.focus();return;}
@@ -514,8 +674,27 @@ async function handleClick(event){
  if(a==='log'){if(busy){toast('Дождитесь завершения перемещения.');return;}if(event.target.closest('#campaign-news'))newsOverlay.dismiss();modal('Сводка кампании',newsJournalContent(state),'Новости участников','news-journal-dialog');return;}
  if(a==='fullLog'){modal('Хроника кампании',chronicleContent(state),'Летопись вашей партии','chronicle-dialog');return;}
  if(a==='cards'){openHand();return;}
- if(a==='decks'){openDecks();return;}
- if(a==='deckKind'||a==='deckCard'){openDecks(b.dataset.deck,b.dataset.card);return;}
+ if(a==='decks'||a==='deckHome'){soundscape.play('shuffle');openDecks();return;}
+ if(a==='deckKind'||a==='deckSearchOpen'){
+  const kind=b.dataset.deck||'all';
+  if(kind!=='all'&&!Object.hasOwn(DECK_NAMES,kind))return;
+  soundscape.play('page');openDecks({kind,selected:null,filter:'',side:'face'});
+  if(a==='deckSearchOpen')dialog.querySelector('[data-deck-search]')?.focus();
+  return;
+ }
+ if(a==='deckCard'){
+  const selected=matchingDeckCards(deckView.kind,deckView.filter).find(item=>item.key===b.dataset.deck&&item.card.id===b.dataset.card);
+  if(selected){soundscape.play('cardFlip');openDecks({selected,side:'face'});}
+  return;
+ }
+ if(a==='deckFlip'&&deckView.selected){soundscape.play('cardFlip');openDecks({side:deckView.side==='back'?'face':'back'});return;}
+ if(a==='deckStep'&&deckView.selected){
+  const list=matchingDeckCards(deckView.kind,deckView.filter),i=list.findIndex(item=>item.key===deckView.selected.key&&item.card.id===deckView.selected.card.id);
+  const next=list[i+Number(b.dataset.direction)];
+  if(i>=0&&next){soundscape.play('page');openDecks({selected:next,side:'face'});}
+  return;
+ }
+ if(a==='deckBackToList'){openDecks({selected:null,side:'face'});return;}
  if(a==='eventCard'){openEvent();return;}
  if(a==='overview'){openOverview();return;}
  if(a==='holdings'){openCandidate(viewerId(state));return;}
@@ -571,6 +750,7 @@ async function handleClick(event){
  if(a==='buildHQ')action={type:'HQ',position:Number(b.dataset.position)};
  if(a==='buildOffice')action={type:'OFFICE',position:Number(b.dataset.position)};
  if(a==='travel')action={type:'TRAVEL'};
+ if(a==='cardChoice')action={type:'CARD_CHOICE',value:b.dataset.value};
  if(a==='swanSettle')action={type:'SWAN_SETTLE',index:Number(b.dataset.index)};
  if(a==='swanYes'||a==='swanNo')action={type:'SWAN',accept:a==='swanYes'};
  if(a==='swapCard')action={type:'LAW_SWAP',index:Number(b.dataset.index)};
@@ -585,7 +765,7 @@ async function handleClick(event){
  if(cityCommand&&applied&&state.phase!=='finished'){selected=cityPosition;if(infrastructureTurn(state)&&state.decision.followup)openInfrastructure(state.decision.followup.mode);else openCity();}
  if(a==='swanSettle'&&applied&&state.phase!=='finished')openHand();
  runBot();
- if(state.phase==='airport'&&canControl(state)&&!dialog.open)openAirport();
+ showPendingEvent();
 }
 app.addEventListener('click',handleClick);dialog.addEventListener('click',handleClick);newsOverlay.host.addEventListener('click',handleClick);
 app.addEventListener('input',event=>{
@@ -594,14 +774,41 @@ app.addEventListener('input',event=>{
 });
 new MutationObserver(syncNews).observe(dialog,{attributes:true,attributeFilter:['open']});
 dialog.addEventListener('change',e=>{if(e.target.matches('[data-rule-select]'))openRules(e.target.value);});
+dialog.addEventListener('input',e=>{
+ if(!e.target.matches('[data-deck-search]'))return;
+ deckView.filter=e.target.value;
+ const results=dialog.querySelector('.folio-index-results');
+ if(results){results.innerHTML=searchDeckCollection(deckView.kind,deckView.filter);results.scrollTop=0;}
+});
+dialog.addEventListener('input',event=>{
+ if(!event.target.matches('[data-atlas-search]'))return;
+ atlasView.query=event.target.value;
+ atlasView.page=0;
+ refreshAtlas({detail:false});
+});
+dialog.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&event.target.matches('[data-atlas-search]')){
+  const option=dialog.querySelector('[data-action="atlasCity"]');
+  if(option){event.preventDefault();option.click();}
+ }
+});
 dialog.addEventListener('input',e=>{if(e.target.matches('[data-rule-search]'))dialog.querySelector('.rb-search-results').innerHTML=ruleSearchMarkup(e.target.value);});
+dialog.addEventListener('keydown',e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ if(!dialog.querySelector('.folio-reading')||e.target.matches('input, textarea,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+ const step=dialog.querySelector('[data-action="deckStep"][data-direction="'+(e.key==='ArrowLeft'?-1:1)+'"]');
+ if(step&&!step.disabled){e.preventDefault();step.click();}
+});
 dialog.addEventListener('keydown',e=>{
  const search=dialog.querySelector('.rb-search-panel:not([hidden])');if(search&&e.key==='Escape'){e.preventDefault();e.stopPropagation();search.hidden=true;const trigger=dialog.querySelector('.rb-search-trigger');trigger.setAttribute('aria-expanded','false');trigger.focus();return;}
  if(search)return;
  if(!dialog.querySelector('.visual-rulebook')||e.target.matches('select,input,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advanceRules(e.key==='ArrowLeft'?-1:1);}
 });
-dialog.addEventListener('change',e=>{if(e.target.name==='news-filter'){newsSettings.filter=e.target.value;saveNewsSettings();}});
+dialog.addEventListener('change',e=>{
+ if(e.target.name==='news-filter'){newsSettings.filter=e.target.value;saveNewsSettings();}
+ if(e.target.matches('[data-setting-effect]'))dialog.querySelector('[data-action="settingsCuePlay"]').disabled=!settingsEffect(e.target.value);
+});
 app.addEventListener('keydown',e=>{if(e.key==='Escape'&&['world','prologue'].includes(screen)&&!dialog.open){e.preventDefault();if(screen==='prologue')beginFromWorld();else returnFromWorld();}});
 app.addEventListener('keydown',e=>{if(e.key==='Escape'&&boardExpanded&&!dialog.open){e.preventDefault();setBoardExpanded(false);}});
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-tile],[data-airport],[data-district],g.pawn')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
@@ -610,7 +817,10 @@ dialog.addEventListener('input',event=>{
  const input=event.target;if(!['effects-volume','music-volume'].includes(input.id))return;
  const value=Number(input.value)/100;
  if(input.id==='effects-volume')soundscape.setEffectsVolume(value);else soundscape.setMusicVolume(value);
- const output=dialog.querySelector('#'+input.id+'-value');if(output)output.textContent=Math.round(value*100)+'%';
+ const percent=Math.round(value*100)+'%';
+ input.style.setProperty('--level',percent);
+ const output=dialog.querySelector('#'+input.id+'-value');if(output)output.textContent=percent;
+ if(input.id==='effects-volume')dialog.querySelector('[data-action="settingsEffects"]')?.setAttribute('aria-pressed',String(value>0));
 });
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(!wheelBusy)closePanel();});
 // Reading a city, card or reference pauses computer decisions until the window closes.

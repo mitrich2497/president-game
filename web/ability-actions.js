@@ -1,4 +1,4 @@
-import {actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,AIRPORTS,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS} from './engine.js';
+import {actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,AIRPORTS,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
 
 // Decisions use public board information and the bot's own cards only.
 // The same policy is used by the application and by complete-game tests.
@@ -6,15 +6,15 @@ export function botAbilityAction(s,random=Math.random){
  const p=s.players[actionPlayerId(s)],d=s.decision;if(s.phase!=='decision')return null;
  if(d.kind==='moveChoice'){
   const score=steps=>{const route=planMove(p.position,steps),c=CITY_BY_ID[route.to],r=s.regions[route.to];
-   if(p.cash+route.startPasses*1000>=15000)return 10000;
-   return route.startPasses*4+(c?(!r?(p.cash+route.startPasses*1000>=c.acquisition_cost_million_rub?3:0):r.owner===p.id?2:-c.levels[r.level].money_million_rub/200):AIRPORTS.includes(route.to)?-1:route.to===24?-3:1);};
+   if(p.cash+route.startPasses*lapIncome(s,p.id)>=15000)return 10000;
+   return route.startPasses*4+(c?(!r?(p.cash+route.startPasses*lapIncome(s,p.id)>=c.acquisition_cost_million_rub?3:0):r.owner===p.id?2:-c.levels[r.level].money_million_rub/200):AIRPORTS.includes(route.to)?-1:route.to===24?-3:1);};
   return {type:'KOLCHAK_MOVE',double:score(d.steps*2)>score(d.steps)};
  }
  // Court choices use no opponent card information: the slot is chosen blindly.
  if(d.kind==='courtAccusation')return p.cash<300&&p.persona!=='stalin'?{type:'COURT_RESPONSE',accept:false}:{type:'COURT_RESPONSE',accept:true,index:Math.floor(random()*2)};
  if(d.kind==='reaction')return {type:'KERENSKY_RESPONSE',accept:true,index:Math.floor(random()*2)};
  if(d.kind==='lawyerSecond'){const targets=lawsuitTargets(s);return targets.length?{type:'LAW_SUE',target:targets[Math.floor(random()*targets.length)].id,index:Math.floor(random()*2)}:{type:'END_TURN'};}
- if(d.kind==='swan'&&p.persona==='milyukov'&&d.recipient===undefined&&d.card.penalty){
+ if(d.kind==='swan'&&p.persona==='milyukov'&&d.recipient===undefined&&(d.card.penalty||['penalty-die','sabotage'].includes(d.card.effect))){
   // Do not turn a penalty into a gift for Catherine I.
   const target=s.players.filter(x=>x.id!==p.id&&x.persona!=='catherine_i').sort((a,b)=>getVotes(s,b.id)/voteTarget(s)+b.cash/15000-getVotes(s,a.id)/voteTarget(s)-a.cash/15000)[0];
   if(target)return {type:'SWAN_PASS',target:target.id};
@@ -40,6 +40,7 @@ export function botTurnAction(s,random=Math.random){
  if(infrastructureTurn(s))return botInfrastructureAction(s);
  if(d.kind==='swan'){
   const c=d.card;
+  if(c.effect)return {type:'SWAN',accept:true};
   if(c.penalty){
    if(p.persona==='catherine_i')return {type:'SWAN',accept:p.cash+c.penalty.cash>=15000?true:votes+c.penalty.votes>=target?false:p.cash<600};
    return {type:'SWAN',accept:p.cash-c.penalty.cash>=400};
@@ -48,6 +49,17 @@ export function botTurnAction(s,random=Math.random){
   return {type:'SWAN',accept:!cost||p.cash>=cost&&(win||p.cash-cost>=400)};
  }
  if(d.kind==='travel')return {type:'TRAVEL'};
+ if(d.kind==='cardChoice'){
+  const choices=cardChoice(s).filter(option=>!option.disabled),meaningful=choices.filter(option=>option.value!=='continue');
+  let choice=(d.purpose==='freedom'?meaningful.find(option=>option.value.endsWith(':forward')&&Number(option.value.split(':')[0])===0):null)||meaningful[0]||choices[0];
+  if(['penalty-die','sabotage'].includes(d.purpose)&&p.persona!=='catherine_i'&&p.cash-d.card.cash<500){
+   choice=choices.find(option=>option.value!=='pay')||choice;
+  }
+  if(d.purpose==='vote-die'&&d.card.cost&&p.cash-d.card.cost*(p.persona==='catherine'?2:1)<400&&votes+d.card.votes*(p.persona==='catherine'?2:1)<target){
+   choice=choices.find(option=>option.value==='continue')||choice;
+  }
+  return choice?{type:'CARD_CHOICE',value:choice.value}:null;
+ }
  if(d.kind==='lawyer'){
   // A dangerous card is known to its owner. Never inspect a rival's hand.
   const unsafe=p.hand.findIndex(id=>LAWYERS.find(c=>c.id===id)?.payer==='defendant');

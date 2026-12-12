@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit} from './engine.js';
+import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -18,15 +18,28 @@ export function parseCampaign(raw){
   valid(Array.isArray(s.lastDice)&&s.lastDice.length===2&&s.lastDice.every(n=>integer(n,1,6)));
   s.players=s.players.map((p,id)=>{
    valid(record(p)&&p.id===id&&Object.hasOwn(PERSONAS,p.persona)&&typeof p.bot==='boolean');
-   valid(integer(p.cash,-1e12,1e12)&&integer(p.bonusVotes,0,1e6)&&integer(p.position,0,47));
+   valid(integer(p.cash,-1e12,1e12)&&integer(p.bonusVotes,-1e6,1e6)&&integer(p.position,0,47));
    valid(integer(p.jail,0,3)&&integer(p.skip,0,1)&&typeof p.airportPending==='boolean');
    valid(!p.jail||p.position===12);
    valid(!p.airportPending||AIRPORTS.includes(p.position));
    valid(Array.isArray(p.hand)&&p.hand.length===2&&p.hand.every(id=>LAWYERS.some(c=>c.id===id)));
    if(p.swanDebts!==undefined)valid(Array.isArray(p.swanDebts)&&p.swanDebts.length<=1000&&p.swanDebts.every(key=>SWAN.some(c=>c.id===key&&c.penalty)));
-   return {id,persona:p.persona,name:PERSONAS[p.persona].name,cash:p.cash,bonusVotes:p.bonusVotes,position:p.position,jail:p.jail,skip:p.skip,airportPending:p.airportPending,hand:p.hand,bot:p.bot,...(p.swanDebts?{swanDebts:[...p.swanDebts]}:{})};
+   const retainedSwan={};
+   if(p.retainedSwan!==undefined){
+    valid(record(p.retainedSwan));
+    for(const [key,value] of Object.entries(p.retainedSwan)){
+     const card=catalogueCard('swan',key);
+     valid(card&&integer(value,-8,8)&&value!==0&&(card.effect==='factory'&&value>0&&value<=2||card.effect==='penalty-die'&&value===-card.votes||!card.penalty&&card.votes>0&&[card.votes,card.votes*2].includes(value)));
+     retainedSwan[key]=value;
+    }
+   }
+   if(p.extraPersonas!==undefined)valid(Array.isArray(p.extraPersonas)&&p.extraPersonas.length<=Object.keys(PERSONAS).length&&p.extraPersonas.every(persona=>Object.hasOwn(PERSONAS,persona)));
+   return {id,persona:p.persona,name:PERSONAS[p.persona].name,cash:p.cash,bonusVotes:p.bonusVotes,position:p.position,jail:p.jail,skip:p.skip,airportPending:p.airportPending,hand:p.hand,bot:p.bot,...(p.swanDebts?{swanDebts:[...p.swanDebts]}:{}),...(p.retainedSwan?{retainedSwan}:{}),...(p.extraPersonas?{extraPersonas:[...p.extraPersonas]}:{})};
   });
   valid(s.players.some(p=>!p.bot)&&s.mode===(s.players.some(p=>p.bot)?'bot':'manual'));
+  const personas=[...s.players.map(p=>p.persona),...s.players.flatMap(p=>p.extraPersonas||[])];
+  valid(new Set(personas).size===personas.length);
+
   valid(record(s.regions));const regions={};
   for(const [pos,r] of Object.entries(s.regions)){
    valid(Object.hasOwn(CITY_BY_ID,pos)&&record(r)&&integer(r.owner,0,last)&&Object.hasOwn(CITY_BY_ID[pos].levels,r.level));
@@ -40,16 +53,77 @@ export function parseCampaign(raw){
    }
   }
   s.regions=regions;valid(record(s.decks));
-  for(const [key,items] of [['swan',SWAN],['travel',TRAVEL]])valid(Array.isArray(s.decks[key])&&s.decks[key].length<=items.length&&new Set(s.decks[key]).size===s.decks[key].length&&s.decks[key].every(id=>items.some(c=>c.id===id)));
+  const checkCards=(deck,items)=>valid(Array.isArray(deck)&&deck.length<=items.length&&new Set(deck).size===deck.length&&deck.every(id=>items.some(c=>c.id===id)));
+  checkCards(s.decks.swan,SWAN);
+  checkCards(s.decks.travel,TRAVEL);
+  valid(s.decks.edition===undefined||s.decks.edition===2);
+  if(s.decks.edition===2)checkCards(s.decks.lawyer,LAWYERS);
+  let cardChain;
+  if(s.cardChain!==undefined){
+   const chain=s.cardChain;
+   valid(record(chain)&&record(chain.used)&&Array.isArray(chain.queue)&&chain.queue.length<=80);
+   checkCards(chain.used.swan,SWAN);
+   checkCards(chain.used.travel,TRAVEL);
+   cardChain={used:{swan:[...chain.used.swan],travel:[...chain.used.travel]},queue:chain.queue.map(entry=>{
+    valid(record(entry)&&['swan','travel'].includes(entry.deck)&&integer(entry.actor,0,last));
+    return {deck:entry.deck,actor:entry.actor};
+   })};
+   if(chain.borrowed!==undefined){
+    const loan=chain.borrowed;
+    valid(record(loan)&&integer(loan.current,0,last)&&typeof loan.extraRoll==='boolean');
+    cardChain.borrowed={current:loan.current,extraRoll:loan.extraRoll};
+   }
+  }
+  function caseResult(c){
+   valid(record(c)&&typeof c.title==='string'&&c.title.length<300&&typeof c.text==='string'&&c.text.length<3000&&typeof c.verdict==='string'&&c.verdict.length<300&&typeof c.paid==='boolean');
+   const result={title:c.title,text:c.text,verdict:c.verdict,paid:c.paid};
+   if(c.cardId!==undefined){
+    valid(!!catalogueCard('lawyer',c.cardId)&&integer(c.plaintiff,0,last)&&integer(c.defendant,0,last)&&c.plaintiff!==c.defendant&&Array.isArray(c.jail)&&c.jail.length<=2&&c.jail.every(id=>id===c.plaintiff||id===c.defendant));
+    Object.assign(result,{cardId:c.cardId,plaintiff:c.plaintiff,defendant:c.defendant,jail:[...c.jail]});
+   }
+   return result;
+  }
+  function playableCourtDecision(d){
+   valid(record(d)&&['end','lawyerSecond','courtAccusation'].includes(d.kind)&&typeof d.title==='string'&&d.title.length<300&&typeof d.text==='string'&&d.text.length<3000);
+   const result={kind:d.kind,title:d.title,text:d.text};
+   if(d.kind==='lawyerSecond'){
+    valid(p.persona==='khrushchev'&&TILE_BY_ID[p.position]?.kind==='lawyer'&&!p.jail&&last>=2&&Array.isArray(d.accused)&&d.accused.length===1&&integer(d.accused[0],0,last)&&d.accused[0]!==p.id&&typeof d.costsPaid==='boolean');
+    result.accused=[...d.accused];result.costsPaid=d.costsPaid;
+   }
+   if(d.kind==='courtAccusation'){
+    const order=Array.from({length:last},(_,i)=>(p.id+i+1)%s.players.length),start=order.indexOf(d.actor);
+    valid(p.position===12&&!p.jail&&d.target===p.id&&integer(d.actor,0,last)&&start>=0&&Array.isArray(d.queue)&&JSON.stringify(d.queue)===JSON.stringify(order.slice(start)));
+    Object.assign(result,{actor:d.actor,target:d.target,queue:[...d.queue]});
+   }
+   if(d.caseResult!==undefined)result.caseResult=caseResult(d.caseResult);
+   if(d.verdict!==undefined){valid(typeof d.verdict==='string'&&d.verdict.length<300);result.verdict=d.verdict;}
+   return result;
+  }
+
   valid(Array.isArray(s.log)&&s.log.length<=60);
   s.log=s.log.map(l=>{valid(record(l)&&integer(l.id,0,s.serial)&&integer(l.turn,1,s.round)&&integer(l.player,0,last)&&typeof l.text==='string'&&l.text.length<3000);return {id:l.id,turn:l.turn,player:l.player,text:l.text};});
   const p=s.players[s.current],d=s.decision;
   if(s.phase==='decision'){
-   valid(record(d)&&['city','owncity','swan','travel','lawyer','hq','infrastructure','president','end','moveChoice','lawyerSecond','reaction','courtAccusation'].includes(d.kind));
+   valid(record(d)&&['city','owncity','swan','travel','lawyer','hq','infrastructure','president','end','moveChoice','lawyerSecond','reaction','courtAccusation','cardChoice'].includes(d.kind));
    if(['swan','travel'].includes(d.kind)){
     const card=(d.kind==='swan'?SWAN:TRAVEL).find(c=>c.id===d.card?.id);
-    valid(!!card&&TILE_BY_ID[p.position]?.kind===d.kind);s.decision={kind:d.kind,card:{...card}};
-    if(d.recipient!==undefined){valid(d.kind==='swan'&&p.persona==='milyukov'&&integer(d.recipient,0,last)&&d.recipient!==p.id);s.decision.recipient=d.recipient;}
+    const actor=d.actor??p.id;
+    valid(!!card&&integer(actor,0,last)&&(cardChain?.used[d.kind].includes(card.id)||actor===p.id&&TILE_BY_ID[p.position]?.kind===d.kind));
+    s.decision={kind:d.kind,card:{...card},...(actor!==p.id?{actor}:{})};
+    if(d.recipient!==undefined){valid(d.kind==='swan'&&s.players[actor].persona==='milyukov'&&integer(d.recipient,0,last)&&d.recipient!==actor);s.decision.recipient=d.recipient;}
+   }else if(d.kind==='cardChoice'){
+    const context=d.context===undefined?undefined:{};
+    if(context){
+     valid(record(d.context));
+     if(d.context.remaining!==undefined){valid(integer(d.context.remaining,1,2));context.remaining=d.context.remaining;}
+     if(d.context.target!==undefined){valid(integer(d.context.target,0,last));context.target=d.context.target;}
+     if(d.context.builders!==undefined){valid(Array.isArray(d.context.builders)&&d.context.builders.length<=1&&d.context.builders.every(id=>integer(id,0,last)&&id!==d.actor));context.builders=[...d.context.builders];}
+     if(d.context.resume!==undefined)context.resume=playableCourtDecision(d.context.resume);
+    }
+    const event=d.caseResult===undefined?undefined:caseResult(d.caseResult);
+    valid(integer(d.actor,0,last)&&typeof d.prompt==='string'&&d.prompt.length<300);
+    valid(d.deck==='lawyer'?record(event)&&event.cardId===d.card?.id&&[event.plaintiff,event.defendant].includes(d.actor):cardChain?.used[d.deck]?.includes(d.card?.id));
+    valid(restoreCardChoice(s,{kind:d.kind,deck:d.deck,card:d.card,actor:d.actor,purpose:d.purpose,prompt:d.prompt,context,caseResult:event}));
    }else{
     valid(typeof d.title==='string'&&d.title.length<300&&typeof d.text==='string'&&d.text.length<3000);
     s.decision={kind:d.kind,title:d.title,text:d.text};
@@ -71,19 +145,7 @@ export function parseCampaign(raw){
      valid(s.lastRoll?.purpose==='move'&&s.lastRoll.player===p.id&&s.lastRoll.round===s.round&&Array.isArray(s.lastRoll.dice)&&s.lastRoll.dice.length===2&&s.lastRoll.dice.every(n=>integer(n,1,6))&&s.lastRoll.dice[0]+s.lastRoll.dice[1]===d.steps);
      s.decision.steps=d.steps;
     }
-    if(d.kind==='lawyerSecond'){
-     valid(p.persona==='khrushchev'&&TILE_BY_ID[p.position]?.kind==='lawyer'&&!p.jail&&last>=2&&Array.isArray(d.accused)&&d.accused.length===1&&integer(d.accused[0],0,last)&&d.accused[0]!==p.id&&typeof d.costsPaid==='boolean');
-     s.decision.accused=[...d.accused];s.decision.costsPaid=d.costsPaid;
-    }
-    if(d.kind==='courtAccusation'){
-     const order=Array.from({length:last},(_,i)=>(p.id+i+1)%s.players.length),start=order.indexOf(d.actor);
-     valid(p.position===12&&!p.jail&&d.target===p.id&&integer(d.actor,0,last)&&start>=0&&Array.isArray(d.queue)&&JSON.stringify(d.queue)===JSON.stringify(order.slice(start)));
-     s.decision.actor=d.actor;s.decision.target=d.target;s.decision.queue=[...d.queue];
-     if(d.caseResult!==undefined){
-      const c=d.caseResult;valid(record(c)&&typeof c.title==='string'&&c.title.length<300&&typeof c.text==='string'&&c.text.length<3000&&typeof c.verdict==='string'&&c.verdict.length<300&&typeof c.paid==='boolean');
-      s.decision.caseResult={title:c.title,text:c.text,verdict:c.verdict,paid:c.paid};
-     }
-    }
+    if(['end','lawyerSecond','courtAccusation'].includes(d.kind))s.decision=playableCourtDecision(d);
     if(d.kind==='reaction'){
      valid(integer(d.actor,0,last)&&d.actor!==p.id&&s.players[d.actor].persona==='kerensky'&&!s.players[d.actor].jail&&d.target===p.id&&TILE_BY_ID[p.position]?.kind==='lawyer');
      s.decision.actor=d.actor;s.decision.target=d.target;
@@ -102,7 +164,7 @@ export function parseCampaign(raw){
   if(s.phase==='ready')valid(!p.airportPending&&!p.jail&&!p.skip);
   if(s.phase==='finished')valid(integer(s.winner,0,last)&&(s.players[s.winner].cash>=15000||getVotes(s,s.winner)>=voteTarget(s)));
   else valid(s.winner===null);
-  const result={version:1,players:s.players,current:s.current,round:s.round,phase:s.phase,decision:s.decision,lastDice:s.lastDice,extraRoll:s.extraRoll,regions:s.regions,log:s.log,serial:s.serial,winner:s.winner,mode:s.mode,scenario:s.scenario,decks:{swan:s.decks.swan,travel:s.decks.travel},transition:null};
+  const result={version:1,players:s.players,current:s.current,round:s.round,phase:s.phase,decision:s.decision,lastDice:s.lastDice,extraRoll:s.extraRoll,regions:s.regions,log:s.log,serial:s.serial,winner:s.winner,mode:s.mode,scenario:s.scenario,decks:{swan:s.decks.swan,travel:s.decks.travel,...(s.decks.edition===2?{edition:2,lawyer:s.decks.lawyer}:{})},...(cardChain?{cardChain}:{}),transition:null};
   result.lastRoll=null;
   if(s.lastRoll){const r=s.lastRoll;if(record(r)&&integer(r.player,0,last)&&integer(r.round,1,s.round)&&['move','jail'].includes(r.purpose)&&Array.isArray(r.dice)&&r.dice.length===2&&r.dice.every(n=>integer(n,1,6)))result.lastRoll={player:r.player,round:r.round,purpose:r.purpose,dice:[...r.dice]};}
   if(s.lastRoll?.steps!==undefined){

@@ -1,4 +1,6 @@
 import { CITIES, TILES } from './data.js';
+import { LAWYERS, SWAN, TRAVEL } from './card-catalog.js';
+export { LAWYERS, SWAN, TRAVEL };
 export const CITY_BY_ID = Object.fromEntries(CITIES.map(c=>[c.position,c]));
 export const TILE_BY_ID = Object.fromEntries(TILES.map(t=>[t.n,t]));
 export const AIRPORTS=[6,18,30,42];
@@ -21,7 +23,7 @@ export const PERSONAS={
  milyukov:{name:'Павел Милюков',short:'Милюков',portrait:9,era:'Российская империя',style:'Передача инициативы',ability:'Может передать вытянутого «Чёрного лебедя» любому сопернику. Получатель решает, оплачивать ли необязательное событие.'},
  khrushchev:{name:'Никита Хрущёв',short:'Хрущёв',portrait:10,era:'СССР',style:'Двойной иск',ability:'На клетке «Юрист» может предъявить иски двум разным соперникам. Издержки платит только по первому проигранному делу. Следствие прерывает серию.'},
  kerensky:{name:'Александр Керенский',short:'Керенский',portrait:11,era:'Революция',style:'Ответный иск',ability:'Когда соперник заменяет карту на клетке «Юрист», может сразу предъявить ему иск вне своего хода. Автоматическое пополнение после суда не запускает новый иск.'},
- catherine_i:{name:'Екатерина I',short:'Екатерина I',portrait:12,era:'Императрицы',style:'Поворот судьбы',ability:'Штрафные события «Чёрного лебедя» превращает в бонусы: вместо выплаты получает деньги, вместо потери — голоса. Выбирает один результат.'},
+ catherine_i:{name:'Екатерина I',short:'Екатерина I',portrait:12,era:'Императрицы',style:'Поворот судьбы',ability:'Если «Чёрный лебедь» предлагает заплатить или потерять голоса, получите один бонус на выбор: сумму штрафа или столько голосов, сколько могли потерять.'},
  anna:{name:'Анна Иоанновна',short:'Анна',portrait:13,era:'Императрицы',style:'Защита владений',ability:'На клетке «Инфраструктура» может бесплатно убрать по одному чужому объекту из двух разных своих городов.'},
  witte:{name:'Сергей Витте',short:'Витте',portrait:14,era:'Российская империя',style:'Ответное развитие',ability:'На клетке «Инфраструктура» после бесплатного удаления чужого объекта может бесплатно поставить свой в городе соперника.'},
  stolypin:{name:'Пётр Столыпин',short:'Столыпин',portrait:15,era:'Российская империя',style:'Развитие территорий',ability:'На клетке «Инфраструктура» может бесплатно поставить по одному объекту в двух разных городах соперников.'},
@@ -31,37 +33,10 @@ export const PERSONAS={
 export const PLAYER_COLORS=['#83d8bd','#edc47b','#bd9ae0','#e89782','#82bbeb','#d0d88b'];
 export function voteTarget(s){const count=typeof s==='number'?s:s.players.length;return count===2?51:count<=4?41:31;}
 export function cityVotes(s,pos,id=s.regions[pos]?.owner,level=s.regions[pos]?.level||'base'){const c=CITY_BY_ID[pos];return c.levels[level].votes_percent*(s.players[id]?.persona==='elizabeth'&&c.district_on_board==='СФО'?2:1);}
-export function actionPlayerId(s){return s.phase==='decision'?(s.decision?.actor??s.decision?.recipient??s.current):s.current;}
+export function actionPlayerId(s){return s.phase==='decision'?(s.decision?.recipient??s.decision?.actor??s.current):s.current;}
 export function canControl(s){return !s.players[actionPlayerId(s)].bot&&(!s.network||(s.network.connected&&s.network.viewer===actionPlayerId(s)));}
 export function viewerId(s){if(s.network)return s.network.viewer;const id=actionPlayerId(s);return s.players[id].bot?s.players.find(p=>!p.bot).id:id;}
 export function lawsuitTargets(s){const d=s.decision;return s.players.filter(p=>['reaction','courtAccusation'].includes(d?.kind)?p.id===d.target:p.id!==s.current&&!d?.accused?.includes(p.id));}
-export const SWAN=[
- {id:'treasury',name:'Казна',text:'Госбюджет выделил срочные средства.',cash:250},
- {id:'recognition',name:'Признание народа',text:'Твои заслуги заметили избиратели.',votes:1},
- {id:'growth',name:'Рост',text:'Экономика бьёт рекорды.',cash:1000},
- {id:'debates',name:'Дебаты',text:'Ты блистаешь на экране. Вложись в кампанию или сохрани средства.',cost:500,votes:2},
- {id:'work',name:'Работа',text:'Новые рабочие места радуют жителей.',cost:750,votes:3},
- {id:'meeting',name:'Митинг',text:'Народ собрался в поддержку.',cost:500,votes:2},
- {id:'celebration',name:'Праздник',text:'Гуляния сплотили народ.',cost:500,votes:2},
- {id:'success',name:'Успех',text:'Регион процветает под твоим руководством.',cost:500,votes:2},
- {id:'blizzard',name:'Метель',text:'Снегопад парализовал регионы. Заплатите 500 млн ₽ или потеряйте 2% голосов до уплаты. Поздняя оплата — 1 млрд ₽.',penalty:{cash:500,votes:2}},
- {id:'leak',name:'Утечка',text:'Секреты штаба попали в прессу. Заплатите 250 млн ₽ или потеряйте 1% голосов до уплаты. Поздняя оплата — 500 млн ₽.',penalty:{cash:250,votes:1}}
-];
-export const TRAVEL=[
- {id:'industry',name:'Трудолюбие',text:'Идите вперёд до ближайшей клетки «Инфраструктура».'},
- {id:'luck',name:'Удача',text:'Перейдите к ближайшему свободному городу и получите его бесплатно. Если свободных нет — вернитесь к аэропорту.'},
- {id:'humility',name:'Смирение',text:'Вернитесь на «Старт» без выплаты за круг.'},
- {id:'practical',name:'Практичность',text:'Перейдите вперёд до ближайшей клетки «Инфраструктура».'},
- {id:'resolve',name:'Решительность',text:'Двигайтесь вперёд до ближайшей клетки «Инфраструктура».'}
-];
-export const LAWYERS=[
- {id:'false-votes',name:'Фальшивые голоса',text:'Ответчик платит истцу 300 млн ₽ и отправляется под судебное следствие.',payer:'defendant',amount:300,jail:'defendant'},
- {id:'clean',name:'Чистая репутация',text:'Истец платит ответчику 200 млн ₽. Ответчик получает +1% поддержки. Без следствия.',payer:'plaintiff',amount:200,votes:'defendant'},
- {id:'evidence',name:'Фальшивые улики',text:'Истец платит ответчику 300 млн ₽ и отправляется под судебное следствие.',payer:'plaintiff',amount:300,jail:'plaintiff'},
- {id:'unproven',name:'Недоказанная взятка',text:'Истец платит ответчику 200 млн ₽. Без следствия.',payer:'plaintiff',amount:200},
- {id:'false-report',name:'Ложный донос',text:'Истец платит ответчику 300 млн ₽. Без следствия.',payer:'plaintiff',amount:300},
- {id:'fair',name:'Честная игра',text:'Истец платит ответчику 200 млн ₽. Без следствия.',payer:'plaintiff',amount:200}
-];
 const clone=s=>structuredClone(s);
 export class RuleViolation extends Error {}
 const assert=(v,m)=>{if(!v)throw new RuleViolation(m);};
@@ -70,6 +45,12 @@ export function money(n){return Math.abs(n)>=1000?new Intl.NumberFormat('ru-RU',
 export function tileName(n){return AIRPORTS.includes(n)?'Аэропорт':TILE_BY_ID[n]?.name||'Старт';}
 export function getVotes(s,id){return Math.max(0,s.players[id].bonusVotes-(s.players[id].swanDebts||[]).reduce((sum,key)=>sum+(SWAN.find(c=>c.id===key)?.penalty?.votes||0),0)+Object.entries(s.regions).reduce((sum,[pos,r])=>sum+(r.owner===id?cityVotes(s,+pos,id,r.level):0),0));}
 export function canSettleSwan(s,index){const p=s.players[s.current],c=SWAN.find(c=>c.id===p.swanDebts?.[index]);return (s.phase==='ready'||s.phase==='decision'&&s.decision?.kind==='end')&&Number.isInteger(index)&&!!c?.penalty&&p.cash>=c.penalty.cash*2;}
+const LEGACY_CARDS={
+ swan:['treasury','recognition','growth','debates','work','meeting','celebration','success','blizzard','leak'],
+ travel:['industry','luck','humility','practical','resolve']
+};
+const DECKS={lawyer:LAWYERS,swan:SWAN,travel:TRAVEL};
+export function catalogueCard(deck,id){return DECKS[deck]?.find(card=>card.id===id);}
 export function newGame({human='catherine',mode='bot',players:roster}={}){
  const other=human==='catherine'?'nicholas':'catherine';
  const seats=roster||[human,other].map((persona,i)=>({persona,bot:mode==='bot'&&i===1}));
@@ -77,20 +58,87 @@ export function newGame({human='catherine',mode='bot',players:roster}={}){
  assert(seats.every(p=>p&&Object.hasOwn(PERSONAS,p.persona)&&typeof p.bot==='boolean')&&new Set(seats.map(p=>p.persona)).size===seats.length,'У каждого участника должна быть своя личность.');
  assert(seats.some(p=>!p.bot),'Нужен хотя бы один игрок-человек.');
  mode=seats.some(p=>p.bot)?'bot':'manual';
+ const lawyer=shuffle(LAWYERS.map(card=>card.id));
  const s={version:1,current:0,round:1,phase:'ready',decision:null,lastDice:[1,1],lastRoll:null,extraRoll:false,regions:{},log:[],serial:0,winner:null,mode,scenario:null,
- players:seats.map(({persona,bot},i)=>({id:i,persona,name:PERSONAS[persona].name,cash:2000,bonusVotes:0,position:0,airportPending:false,jail:0,skip:0,hand:shuffle(LAWYERS.map(x=>x.id)).slice(0,2),bot})),
- decks:{swan:shuffle(SWAN.map(x=>x.id)),travel:shuffle(TRAVEL.map(x=>x.id))}};
+ players:seats.map(({persona,bot},i)=>({id:i,persona,name:PERSONAS[persona].name,cash:2000,bonusVotes:0,position:0,airportPending:false,jail:0,skip:0,hand:lawyer.splice(-2),bot})),
+ decks:{edition:2,lawyer,swan:shuffle(SWAN.map(x=>x.id)),travel:shuffle(TRAVEL.map(x=>x.id))}};
  log(s,'Начало кампании. У каждого кандидата — 2 млрд ₽.');return s;
+}
+export function adoptFullDecks(s){
+ if(!s.decks||s.decks.edition===2)return;
+ const held=new Set(s.players.flatMap(p=>p.hand));
+ s.decks.lawyer=shuffle(LAWYERS.filter(card=>!held.has(card.id)).map(card=>card.id));
+ for(const [key,legacy] of Object.entries(LEGACY_CARDS)){
+  const known=new Set([...legacy,...s.decks[key]]);
+  const additions=DECKS[key].filter(card=>!known.has(card.id)).map(card=>card.id);
+  s.decks[key]=shuffle([...s.decks[key],...additions]);
+ }
+ s.decks.edition=2;
 }
 function log(s,message){s.log.unshift({id:++s.serial,turn:s.round,player:s.current,text:message});s.log=s.log.slice(0,60);}
 function checkVictory(s){if(s.phase==='finished')return;const p=s.players.find(p=>p.cash>=15000||getVotes(s,p.id)>=voteTarget(s));if(p){s.winner=p.id;s.phase='finished';log(s,p.name+' побеждает: '+(p.cash>=15000?'накоплено 15 млрд ₽.':'получено не менее '+voteTarget(s)+'% поддержки.'));}}
 function current(s){return s.players[s.current];}
 function done(s,title,text){s.phase='decision';s.decision={kind:'end',title,text};}
-function draw(s,deck){const items=deck==='swan'?SWAN:TRAVEL,held=new Set(deck==='swan'?s.players.flatMap(p=>p.swanDebts||[]):[]);s.decks[deck]=s.decks[deck].filter(id=>!held.has(id));if(!s.decks[deck].length)s.decks[deck]=shuffle(items.filter(x=>!held.has(x.id)).map(x=>x.id));const id=s.decks[deck].pop();return items.find(x=>x.id===id);}
+function draw(s,deck,exclude=[]){
+ // Network previews can project public effects without access to any future card.
+ if(!s.decks)return null;
+ const items=DECKS[deck];
+ const held=new Set(deck==='lawyer'
+  ?s.players.flatMap(p=>p.hand)
+  :deck==='swan'?s.players.flatMap(p=>[...(p.swanDebts||[]),...Object.keys(p.retainedSwan||{})]):[]);
+ for(const id of [...(s.cardChain?.used?.[deck]||[]),...exclude])held.add(id);
+ const available=s.decks[deck].filter(id=>!held.has(id));
+ if(available.length){
+  const id=available.pop();s.decks[deck]=available;return catalogueCard(deck,id);
+ }
+ // If pending cards are all temporarily ineligible, retain their place in the deck.
+ const restored=shuffle(items.filter(card=>!held.has(card.id)).map(card=>card.id));
+ if(!restored.length)return null;
+ const id=restored.pop();s.decks[deck]=restored;return catalogueCard(deck,id);
+}
+function rememberCard(s,deck,id){
+ s.cardChain??={used:{swan:[],travel:[]},queue:[]};
+ const used=s.cardChain.used[deck];
+ if(!used.includes(id))used.push(id);
+}
+function beginCard(s,deck,actor=s.current){
+ const card=draw(s,deck);
+ if(!card)return false;
+ rememberCard(s,deck,card.id);
+ s.phase='decision';
+ s.decision={kind:deck,card,...(actor!==s.current?{actor}:{})};
+ return true;
+}
+function queueCards(s,deck,actor,count){
+ for(let i=0;i<count;i++)s.cardChain.queue.push({deck,actor});
+}
+function nextQueuedCard(s){
+ while(s.cardChain?.queue.length){
+  const {deck,actor}=s.cardChain.queue.shift();
+  if(!s.players[actor].jail&&beginCard(s,deck,actor))return true;
+ }
+ return false;
+}
+function finishCard(s,title,message){
+ done(s,title,message);
+ checkVictory(s);
+ if(s.phase!=='finished')nextQueuedCard(s);
+}
+export function lapIncome(s,id=s.current){
+ const p=s.players[id];
+ return (p.persona==='brezhnev'?1500:1000)+200*(p.retainedSwan?.factory||0);
+}
 export function planMove(from,steps){assert(Number.isInteger(from)&&from>=0&&from<48,'Неверная позиция.');assert(Number.isInteger(steps)&&steps>0&&steps<=48,'Неверное число шагов.');const path=Array.from({length:steps},(_,i)=>(from+i+1)%48);return {from,to:path.at(-1),path,startPasses:path.filter(n=>n===0).length};}
-function move(s,steps){const p=current(s),route=planMove(p.position,steps);p.position=route.to;p.airportPending=false;
- if(route.startPasses){const income=(p.persona==='brezhnev'?1500:1000)*route.startPasses;p.cash+=income;log(s,p.name+': проход «Старта», +'+money(income)+'.');}
+function moveOnRoute(s,route){
+ const p=current(s);
+ p.position=route.to;p.airportPending=false;
+ if(route.startPasses){const income=lapIncome(s)*route.startPasses;p.cash+=income;log(s,p.name+': проход «Старта», +'+money(income)+'.');}
  s.transition={...route,id:++s.serial,player:s.current};checkVictory(s);return route;
+}
+function move(s,steps){return moveOnRoute(s,planMove(current(s).position,steps));}
+function backwardRoute(from,to){
+ const steps=(from-to+48)%48;
+ return {from,to,path:Array.from({length:steps},(_,i)=>(from-i+47)%48),startPasses:0};
 }
 function teleport(s,id,to){const p=s.players[id];s.transition={id:++s.serial,player:id,from:p.position,to,path:[to],startPasses:0};p.position=to;p.airportPending=false;}
 function sendJail(s,id){const p=s.players[id];teleport(s,id,12);p.jail=3;if(id===s.current)s.extraRoll=false;}
@@ -118,8 +166,8 @@ function arrive(s){
   log(s,p.name+' → '+s.players[r.owner].name+': '+money(amount)+' за остановку в '+city.city+'.');
   done(s,'Поддержка соперника',city.city+': '+money(amount)+' перечислено кандидату '+s.players[r.owner].name+'.');checkVictory(s);return;
  }
- if(t.kind==='swan'){s.decision={kind:'swan',card:draw(s,'swan')};return;}
- if(t.kind==='travel'){s.decision={kind:'travel',card:draw(s,'travel')};return;}
+ if(t.kind==='swan'){if(!beginCard(s,'swan'))finishCard(s,'Колода «Чёрный лебедь»','Нет доступных карт события.');return;}
+ if(t.kind==='travel'){if(!beginCard(s,'travel'))finishCard(s,'Колода «Командировка»','Нет доступных карт маршрута.');return;}
  if(t.kind==='lawyer'){s.decision={kind:'lawyer',title:'Юрист',text:'Обновите одну свою карту или предъявите иск, выбрав закрытую карту соперника.'};return;}
  if(t.kind==='infra'){s.decision={kind:'infrastructure',title:'Инфраструктура',text:['anna','witte','stolypin'].includes(p.persona)?PERSONAS[p.persona].ability:'Одно действие: бесплатно разместите объект в чужом городе, уберите чужой объект из своего города или постройте платный штаб.'};return;}
  if(t.kind==='president'){p.skip=p.persona==='lenin'?0:1;s.extraRoll=false;s.decision={kind:'president',title:'Встреча с президентом',text:p.persona==='lenin'?'Способность Ленина: следующий ход не пропускается.':'Вы на встрече с президентом. Следующий ход будет пропущен.'};log(s,p.name+' прибывает на встречу с президентом.');return;}
@@ -168,13 +216,17 @@ export function canOffice(s,pos){const r=s.regions[pos],c=CITY_BY_ID[pos];if(!r|
  return CITIES.filter(x=>x.district_on_board===c.district_on_board).every(x=>s.regions[x.position]?.owner===s.current&&s.regions[x.position].level!=='base');
 }
 function advanceTurn(s){
+ if(nextQueuedCard(s))return;
+ const borrowed=s.cardChain?.borrowed;
+ delete s.cardChain;
+ if(borrowed){s.current=borrowed.current;s.extraRoll=borrowed.extraRoll;}
  s.lastRoll=null;
  s.notice=null;
  const p=current(s);
  if(s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip){s.extraRoll=false;s.phase='ready';s.decision=null;log(s,p.name+': дубль даёт дополнительный бросок.');return;}
  s.extraRoll=false;
  for(let i=0;i<s.players.length*2+1;i++){s.current=(s.current+1)%s.players.length;if(s.current===0)s.round++;const n=current(s);
-  if(n.skip){n.skip--;log(s,n.name+' пропускает ход после встречи с президентом.');continue;}
+  if(n.skip){n.skip--;log(s,n.name+' пропускает ход.');continue;}
   s.decision=null;s.phase=n.jail?'jailed':n.airportPending?'airport':'ready';return;
  }
  throw new Error('Не удалось передать ход.');
@@ -182,33 +234,378 @@ function advanceTurn(s){
 // A normal visit opens a finite clockwise response window. Detention and
 // teleports from verdicts bypass arrive(), so they cannot start another window.
 function offerCourtAccusation(s,queue,result=null){
- if(!queue.length||current(s).jail){
+ if(!queue.length||current(s).jail||current(s).position!==12){
   done(s,result?.title||'Проверка завершена',result?.text||'Все соперники ответили. Кандидат остаётся на свободе и может завершить ход.');
-  if(result)s.decision.verdict=result.verdict;
+  if(result){s.decision.verdict=result.verdict;s.decision.caseResult=result;}
   return;
  }
  s.phase='decision';s.decision={kind:'courtAccusation',actor:queue[0],target:s.current,queue:[...queue],title:'Возможность обвинить',text:current(s).name+' на клетке «Судебное следствие». Выберите закрытую карту этого кандидата или откажитесь от иска.',...(result?{caseResult:result}:{})};
 }
 
-// Court resolution is shared by a normal turn and Kerensky's out-of-turn response.
-// Replenishment is not a fresh Lawyer action: it cannot recurse into another case.
+function cardDie(a){return Number.isInteger(a.die)&&a.die>=1&&a.die<=6?a.die:1+Math.floor(Math.random()*6);}
+function rollForCard(s,player,card,a){
+ const die=cardDie(a);
+ log(s,player.name+', «'+card.name+'»: выпало '+die+'.');
+ return die;
+}
+function nextRoute(from,test){return planMove(from,Array.from({length:48},(_,i)=>i+1).find(n=>test((from+n)%48)));}
+function forwardTo(from,to){return nextRoute(from,n=>n===to);}
+export function travelRoute(s,c=s.decision?.card){
+ const id=actionPlayerId(s),from=s.players[id].position;
+ if(!c)return null;
+ let route,note;
+ const effect=c.effect||catalogueCard('travel',c.id)?.effect;
+ switch(effect){
+ case 'back-start':route=backwardRoute(from,0);note='Возвращение на «Старт» без выплаты за круг.';break;
+ case 'start':route=forwardTo(from,0);note='Завершите круг и получите выплату за «Старт».';break;
+ case 'free-city':{
+  const free=CITIES.some(city=>!s.regions[city.position]);
+  route=free?nextRoute(from,n=>CITY_BY_ID[n]&&!s.regions[n]):backwardRoute(from,Array.from({length:48},(_,i)=>(from+47-i)%48).find(n=>AIRPORTS.includes(n)));
+  note=free?'Кампания в этом городе откроется бесплатно.':'Свободных городов нет. Вернитесь в предыдущий аэропорт.';
+  break;
+ }
+ case 'infra':case 'infra-remove':
+  route=nextRoute(from,n=>TILE_BY_ID[n]?.kind==='infra');
+  note=effect==='infra'?'После перемещения выполните действие клетки. Штаб оплачивается отдельно.':'После прибытия уберите один чужой объект в своём городе.';break;
+ case 'airport':route=nextRoute(from,n=>AIRPORTS.includes(n));note='Сразу выберите один из четырёх округов.';break;
+ case 'president':case 'president-persona':
+  route=forwardTo(from,24);note=effect==='president-persona'?'На встрече получите дополнительную карту личности.':'После встречи следующий ход пропускается. Владимир Ленин продолжает кампанию без пропуска.';break;
+ case 'court-skip':case 'court-swap':
+  route=forwardTo(from,12);note=effect==='court-skip'?'Пропустите следующий ход.':'Можно заменить одну свою карту «Юрист».';break;
+ case 'swan':case 'swan-double':route=nextRoute(from,n=>TILE_BY_ID[n]?.kind==='swan');note=effect==='swan'?'Возьмите одну карту события.':'Разыграйте две карты события по очереди.';break;
+ case 'travel':route=nextRoute(from,n=>TILE_BY_ID[n]?.kind==='travel');note='Возьмите ещё одну карту «Командировка».';break;
+ default:return null;
+ }
+ return {...route,steps:route.path.length,income:route.startPasses*lapIncome(s,id),note};
+}
+function availableCities(s,actor,kind,context={}){
+ switch(kind){
+ case 'hq':
+  return CITIES.filter(c=>s.regions[c.position]?.owner===actor&&s.regions[c.position].level==='base'&&!infrastructureEntries(s,c.position).length);
+ case 'infra':
+  return CITIES.filter(c=>s.regions[c.position]&&s.regions[c.position].owner!==actor&&(context.target===undefined||s.regions[c.position].owner===context.target)&&!infrastructureProtected(s,c.position));
+ case 'sabotage':return CITIES.filter(c=>s.regions[c.position]?.owner===actor&&s.regions[c.position].level==='headquarters');
+ case 'visit':return CITIES.filter(c=>s.regions[c.position]&&s.regions[c.position].owner!==actor);
+ default:return [];
+ }
+}
+function cardChoiceOptions(s,d){
+ const p=s.players[d.actor],c=d.card,context=d.context||{},options=[];
+ const reverse=p.persona==='catherine_i',f=p.persona==='catherine'?2:1;
+ const add=(value,label,details='',disabled=false)=>options.push({value,label,details,disabled});
+ const cities=(kind)=>{for(const c of availableCities(s,d.actor,kind,context))add(String(c.position),c.city,c.district_on_board);};
+ const remove=()=>{for(const city of CITIES){
+  if(s.regions[city.position]?.owner!==d.actor)continue;
+  for(const {player,count} of infrastructureEntries(s,city.position))add(city.position+':'+player,city.city,s.players[player].name+' · объектов: '+count);
+ }};
+ switch(d.purpose){
+ case 'hq':cities('hq');break;
+ case 'infra':cities('infra');break;
+ case 'legal-hq':cities('hq');add('continue','Пропустить');break;
+ case 'legal-infra':cities('infra');break;
+ case 'remove':remove();break;
+ case 'airport':for(const exit of EXITS.slice(0,4))add(String(exit.value),exit.name,CITY_BY_ID[exit.city].city);break;
+ case 'visit':cities('visit');break;
+ case 'follow':for(const other of s.players.filter(x=>x.id!==d.actor))add(String(other.id),other.name,tileName(other.position));break;
+ case 'freedom':for(const n of Array.from({length:48},(_,i)=>i).filter(n=>n!==p.position)){
+  add(n+':forward',tileName(n)+' · вперёд',String(n).padStart(2,'0'));
+  add(n+':backward',tileName(n)+' · назад',String(n).padStart(2,'0'));
+ }break;
+ case 'swap':add('0','Заменить карту 1');add('1','Заменить карту 2');add('continue','Оставить карты');break;
+ case 'vote-die':
+  add('roll',c.cost?'Заплатить '+money(c.cost*f)+' и бросить кубик':'Бросить кубик',c.threshold+'–6 на кубике · +'+(c.votes*f)+'% поддержки',!!c.cost&&p.cash<c.cost*f);
+  if(c.cost)add('continue','Отказаться от вложения');
+  break;
+ case 'penalty-die':
+  add('pay',(reverse?'Получить ':'Заплатить ')+money(c.cash),'Без изменения поддержки',!reverse&&p.cash<c.cash);
+  add('roll','Бросить кубик','1–3 на кубике · '+(reverse?'+':'−')+c.votes+'% поддержки');
+  break;
+ case 'sabotage':
+  add('pay',(reverse?'Получить ':'Заплатить ')+money(c.cash),'Штабы сохранятся',!reverse&&p.cash<c.cash);
+  cities(reverse?'hq':'sabotage');
+  if(!reverse&&!availableCities(s,d.actor,'sabotage').length)add('continue','Нет штаба для потери');
+  break;
+ }
+ return options;
+}
+function makeCardChoice(s,{deck,card,actor,purpose,prompt,context,caseResult}){
+ const d={kind:'cardChoice',deck,card,actor,purpose,title:card.name,text:card.text,prompt,...(context?{context}:{}),...(caseResult?{caseResult}:{})};
+ d.options=cardChoiceOptions(s,d);
+ if(!d.options.length)return false;
+ s.phase='decision';
+ s.decision=d;
+ return true;
+}
+export function cardChoice(s){return s.phase==='decision'&&s.decision?.kind==='cardChoice'?cardChoiceOptions(s,s.decision):[];}
+const CHOICE_TYPES={
+ swan:{'free-hq':'hq','free-infra':'infra',cleanup:'remove','vote-die':'vote-die','penalty-die':'penalty-die',sabotage:'sabotage'},
+ travel:{airport:'airport','rival-city':'visit',player:'follow','any-tile':'freedom','infra-remove':'remove','court-swap':'swap'},
+ lawyer:{'legal-hq':'legal-hq','legal-infra':'legal-infra'}
+};
+export function restoreCardChoice(s,d){
+ if(!d||!s.players[d.actor]||!Object.hasOwn(CHOICE_TYPES,d.deck))return false;
+ const card=catalogueCard(d.deck,d.card?.id);
+ if(!card||CHOICE_TYPES[d.deck][card.effect]!==d.purpose)return false;
+ const context=d.context;
+ if(context!==undefined&&(!context||typeof context!=='object'||Array.isArray(context)))return false;
+ if(context?.remaining!==undefined&&(!Number.isInteger(context.remaining)||context.remaining<1||context.remaining>4))return false;
+ if(context?.target!==undefined&&!s.players[context.target])return false;
+ if(d.deck==='lawyer'){
+  if(!d.caseResult||d.caseResult.cardId!==card.id||!s.players[d.caseResult.plaintiff]||!s.players[d.caseResult.defendant]||d.caseResult.plaintiff===d.caseResult.defendant)return false;
+  if(!['courtAccusation','lawyerSecond','end','legal-hq'].includes(context?.resume?.kind))return false;
+ }
+ if(d.deck!=='lawyer'&&context?.resume!==undefined)return false;
+ if(typeof d.prompt!=='string'||d.prompt.length>300)return false;
+ return makeCardChoice(s,{...d,card});
+}
+function placeInfrastructure(s,actor,pos,count=1){
+ const r=s.regions[pos],c=CITY_BY_ID[pos],p=s.players[actor],limit=infrastructureLimit(s,actor),formerOwner=r.owner;
+ r.infrastructure??={};r.infrastructure[actor]=(r.infrastructure[actor]||0)+count;
+ if(r.infrastructure[actor]<limit){
+  log(s,p.name+' размещает инфраструктуру в городе '+c.city+': '+r.infrastructure[actor]+'/'+limit+'.');
+  return c.city+' · '+r.infrastructure[actor]+'/'+limit+' объектов.';
+ }
+ r.owner=actor;delete r.infrastructure[actor];if(!Object.keys(r.infrastructure).length)delete r.infrastructure;
+ log(s,p.name+' перехватывает '+c.city+' у '+s.players[formerOwner].name+'.');
+ return c.city+' переходит под вашу кампанию.';
+}
+function removeInfrastructure(s,position,target){
+ const r=s.regions[position];
+ r.infrastructure[target]--;
+ if(!r.infrastructure[target])delete r.infrastructure[target];
+ if(!Object.keys(r.infrastructure).length)delete r.infrastructure;
+}
+function freeHQ(s,actor,position){
+ s.regions[position].level='headquarters';
+ const text='В городе '+CITY_BY_ID[position].city+' открыт бесплатный штаб.';
+ log(s,s.players[actor].name+'. '+text);return text;
+}
+function retainSwan(p,c,value){
+ p.retainedSwan??={};
+ p.retainedSwan[c.id]=value;
+}
+function resolveSwanEffect(s,d,a){
+ const c=d.card,actor=actionPlayerId(s),p=s.players[actor],f=p.persona==='catherine'?2:1;
+ if(c.effect==='factory'){
+  retainSwan(p,c,f);
+  finishCard(s,c.name,'За каждый новый круг: +'+money(c.cashPerLap*f)+'.');
+  return;
+ }
+ if(c.effect==='travel'){
+  queueCards(s,'travel',actor,f);
+  finishCard(s,c.name,'Получите карту «Командировка».');
+  return;
+ }
+ const purpose=CHOICE_TYPES.swan[c.effect];
+ const prompt={
+  hq:'Выберите свой город для бесплатного штаба.',
+  infra:'Выберите город соперника для инфраструктуры.',
+  remove:'Выберите чужой объект в одном из своих городов.',
+  'vote-die':'Выполните проверку на одном кубике.',
+  'penalty-die':p.persona==='catherine_i'?'Штраф превращается в награду. Выберите деньги или бросок за голоса.':'Выберите оплату или бросок кубика.',
+  sabotage:p.persona==='catherine_i'?'Выберите денежный бонус или бесплатный штаб.':'Заплатите или выберите штаб, который будет закрыт.'
+ }[purpose];
+ const context={remaining:f};
+ if(!makeCardChoice(s,{deck:'swan',card:c,actor,purpose,prompt,context})){
+  finishCard(s,c.name,'На поле пока нет подходящих городов или объектов.');
+ }
+}
+function borrowTurn(s,id){
+ if(id===s.current)return;
+ s.cardChain.borrowed??={current:s.current,extraRoll:s.extraRoll};
+ s.current=id;s.extraRoll=false;
+}
+function resolveTravel(s,d){
+ const c=d.card,actor=actionPlayerId(s);
+ const route=travelRoute(s,c);
+ const purpose=CHOICE_TYPES.travel[c.effect];
+ if(!route){
+  if(!makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:{
+   visit:'Выберите город соперника. Остановка будет бесплатной.',
+   follow:'Выберите участника, к которому хотите отправиться.',
+   freedom:'Выберите клетку и направление движения.'
+  }[purpose]}))finishCard(s,c.name,'Подходящих пунктов назначения сейчас нет.');
+  return;
+ }
+ borrowTurn(s,actor);
+ const p=current(s);
+ moveOnRoute(s,route);
+ if(s.phase==='finished')return;
+ switch(c.effect){
+ case 'back-start':finishCard(s,c.name,route.note);return;
+ case 'free-city':
+  if(route.to===0||!CITY_BY_ID[route.to]){arrive(s);return;}
+  s.regions[route.to]={owner:actor,level:'base'};
+  log(s,p.name+' получает '+CITY_BY_ID[route.to].city+' бесплатно.');
+  finishCard(s,c.name,CITY_BY_ID[route.to].city+' теперь поддерживает вас. Вложение не требуется.');return;
+ case 'airport':
+  s.extraRoll=false;
+  makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:'Выберите округ, из которого начнётся следующий бросок.'});return;
+ case 'infra-remove':
+  if(!makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:'Уберите один чужой объект из своего города.'}))finishCard(s,c.name,'На вашей территории нет чужих объектов.');return;
+ case 'president-persona':{
+  p.extraPersonas??=[];
+  const taken=new Set(s.players.flatMap(player=>[player.persona,...(player.extraPersonas||[])]));
+  const pool=Object.keys(PERSONAS).filter(persona=>!taken.has(persona));
+  const gift=pool[Math.floor(Math.random()*pool.length)];
+  if(gift){p.extraPersonas.push(gift);log(s,p.name+' получает дополнительную карту личности «'+PERSONAS[gift].name+'».');}
+  arrive(s);
+  if(gift)s.decision.text+=' Получена карта личности «'+PERSONAS[gift].name+'».';
+  return;
+ }
+ case 'court-skip':
+  if(p.persona!=='lenin')p.skip=1;
+  s.extraRoll=false;
+  finishCard(s,c.name,p.persona==='lenin'?'Способность Ленина сохраняет следующий ход.':'Вы пропустите следующий ход.');
+  return;
+ case 'court-swap':makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:'Можете заменить одну карту «Юрист».'});return;
+ case 'swan-double':queueCards(s,'swan',actor,1);break;
+ }
+ arrive(s);
+}
+function resolveCardChoice(s,a){
+ const d=s.decision,c=d.card,actor=d.actor,p=s.players[actor],context=d.context||{};
+ const chosen=cardChoiceOptions(s,d).find(option=>option.value===a.value&&!option.disabled);
+ assert(chosen,'Выберите доступный вариант карты.');
+ const position=Number(a.value),reverse=p.persona==='catherine_i',f=p.persona==='catherine'?2:1;
+ let message;
+ switch(d.purpose){
+ case 'hq':case 'legal-hq':
+  message=a.value==='continue'?'Штаб не строится.':freeHQ(s,actor,position);
+  if(d.purpose==='hq'&&context.remaining>1&&makeCardChoice(s,{...d,context:{remaining:context.remaining-1}}))return;
+  break;
+ case 'infra':case 'legal-infra':
+  message=placeInfrastructure(s,actor,position,d.purpose==='infra'?c.objects*f:1);break;
+ case 'remove':{
+  const [pos,target]=a.value.split(':').map(Number);
+  removeInfrastructure(s,pos,target);
+  message='В городе '+CITY_BY_ID[pos].city+' убран чужой объект.';
+  if(d.deck==='swan'){
+   sendJail(s,target);message+=' Застройщик отправлен под следствие.';
+   if(context.remaining>1&&makeCardChoice(s,{...d,context:{remaining:context.remaining-1}}))return;
+  }
+  break;
+ }
+ case 'airport':{
+  const exit=EXITS[position-1];
+  p.position=exit.position;p.airportPending=false;
+  s.phase='ready';s.decision=null;
+  s.lastRoll=null;s.lastExit=exit;s.notice='Идите через '+exit.name+'. Бросьте кубики.';
+  log(s,p.name+' выбирает направление: '+exit.name+'.');
+  return;
+ }
+ case 'visit':case 'follow':case 'freedom':{
+  borrowTurn(s,actor);
+  const [tile,direction]=a.value.split(':');
+  const to=d.purpose==='follow'?s.players[position].position:d.purpose==='freedom'?Number(tile):position;
+  if(to!==p.position)moveOnRoute(s,direction==='backward'?backwardRoute(p.position,to):forwardTo(p.position,to));
+  if(s.phase==='finished')return;
+  if(d.purpose==='visit'){finishCard(s,c.name,CITY_BY_ID[to].city+' · остановка без оплаты.');return;}
+  arrive(s);return;
+ }
+ case 'swap':{
+  if(a.value==='continue'){message='Карты остаются у вас.';break;}
+  const card=replaceLawyer(s,p,position);
+  log(s,p.name+' заменяет карту «Юрист».');
+  message=card?'Карта заменена.':'Нет свободных карт для замены.';break;
+ }
+ case 'vote-die':{
+  if(a.value==='continue'){message='Вложение пропущено. Средства сохранены.';break;}
+  p.cash-=(c.cost||0)*f;
+  const die=rollForCard(s,p,c,a),votes=die>=c.threshold?c.votes*f:0;
+  p.bonusVotes+=votes;
+  if(votes)retainSwan(p,c,votes);
+  message='Выпало '+die+'. '+(votes?'+'+votes+'% поддержки.':'Поддержка не начислена.');break;
+ }
+ case 'penalty-die':{
+  if(a.value==='pay'){p.cash+=reverse?c.cash:-c.cash;message=(reverse?'+':'−')+money(c.cash)+'. Поддержка сохранена.';break;}
+  const die=rollForCard(s,p,c,a),delta=die<=3?c.votes*(reverse?1:-1):0;
+  if(delta){p.bonusVotes+=delta;if(!reverse)retainSwan(p,c,delta);}
+  message='Выпало '+die+'. '+(delta?(delta>0?'+':'')+delta+'% поддержки.':'Поддержка сохранена.');break;
+ }
+ case 'sabotage':
+  if(a.value==='pay'){p.cash+=reverse?c.cash:-c.cash;message=(reverse?'+':'−')+money(c.cash)+'. Штабы сохранены.';}
+  else if(a.value==='continue')message='Штраф за штаб неприменим.';
+  else if(reverse)message=freeHQ(s,actor,position);
+  else{s.regions[position].level='base';message='В городе '+CITY_BY_ID[position].city+' закрыт штаб.';}
+  break;
+ }
+ if(d.deck==='lawyer'){resumeLawsuit(s,d,message);return;}
+ log(s,p.name+' · «'+c.name+'»: '+message);
+ finishCard(s,c.name,message);
+}
+
+// Keep active hands disjoint. The old card becomes eligible the next time
+// the deck is shuffled, along with all other previously played cards.
+function replaceLawyer(s,player,index){
+ const replacement=draw(s,'lawyer');
+ if(replacement)player.hand[index]=replacement.id;
+ return replacement;
+}
+// A verdict may open choices for two different participants. The decision
+// which was scheduled after the case is restored after both respond.
+function beginLawsuitChoices(s,result){
+ const c=catalogueCard('lawyer',result.cardId),resume=s.decision;
+ const purpose=c.effect;
+ if(purpose==='legal-infra'){
+  makeCardChoice(s,{deck:'lawyer',card:c,actor:result.plaintiff,purpose,prompt:'Выберите город ответчика для одного бесплатного объекта.',caseResult:result,context:{resume,target:result.defendant}});
+ }
+ if(purpose==='legal-hq'){
+  const builders=[result.plaintiff,result.defendant].filter(id=>!s.players[id].jail&&availableCities(s,id,'hq').length);
+  if(builders.length)makeCardChoice(s,{deck:'lawyer',card:c,actor:builders[0],purpose,prompt:'Вы можете бесплатно открыть штаб в своём городе.',caseResult:result,context:{resume,builders:builders.slice(1)}});
+ }
+}
+function resumeLawsuit(s,d,message){
+ const result={...d.caseResult,text:d.caseResult.text+' '+message};
+ const remaining=d.context.builders||[];
+ if(remaining.length){
+  const [actor,...builders]=remaining;
+  if(availableCities(s,actor,'hq').length&&makeCardChoice(s,{...d,actor,caseResult:result,context:{...d.context,builders}}))return;
+ }
+ s.phase='decision';s.decision={...d.context.resume,caseResult:result};
+ if(['end','lawyerSecond'].includes(s.decision.kind))s.decision.text=result.text;
+}
+// Court resolution is shared by a normal turn, a court visit and Kerensky.
 function resolveLawsuit(s,plaintiffId,target,index,{waiveCosts=false}={}){
  assert(index===0||index===1,'Выберите закрытую карту.');
  const plaintiff=s.players[plaintiffId],defendant=s.players[target];
- const c=LAWYERS.find(x=>x.id===defendant.hand[index]),roles={plaintiff,defendant},payer=roles[c.payer],payee=payer===plaintiff?defendant:plaintiff;
- const stalin=[plaintiff.persona,defendant.persona].includes('stalin');
- const waived=waiveCosts&&c.payer==='plaintiff',amount=waived?0:c.amount*(stalin?2:1);
- payer.cash-=amount;payee.cash+=amount;if(c.votes)roles[c.votes].bonusVotes++;
- if(c.jail)sendJail(s,roles[c.jail].id);if(stalin&&c.jail!=='defendant')sendJail(s,defendant.id);
- defendant.hand[index]=LAWYERS[Math.floor(Math.random()*LAWYERS.length)].id;
- const text=(waived?'Способность Хрущёва: повторные издержки не выплачиваются.':payer.name+' → '+payee.name+': '+money(amount)+'.')+(c.votes?' Ответчик получает +1% поддержки.':'')+(stalin?' Способность Сталина: двойная выплата, ответчик под следствием.':c.jail?' '+roles[c.jail].name+' отправляется под следствие.':' Без следствия.');
+ const c=catalogueCard('lawyer',defendant.hand[index]),roles={plaintiff,defendant};
+ assert(c,'Закрытая карта недоступна.');
+ const stalin=[plaintiff.persona,defendant.persona].includes('stalin'),factor=stalin?2:1;
+ const amounts=[],jail=new Set(c.jail==='both'?[plaintiffId,target]:c.jail?[roles[c.jail].id]:[]);
+ if(stalin)jail.add(target);
+ let paid=false,waived=false;
+ const transfer=(from,to,nominal)=>{
+  if(waiveCosts&&from===plaintiff){waived=true;return;}
+  if(from===plaintiff)paid=true;
+  const amount=nominal*factor;
+  if(from)from.cash-=amount;
+  if(to)to.cash+=amount;
+  amounts.push((from?.name||'Казна')+' → '+(to?.name||'Казна')+': '+money(amount)+'.');
+ };
+ if(c.payer)transfer(roles[c.payer],c.treasury?null:c.payer==='plaintiff'?defendant:plaintiff,c.amount);
+ if(c.levy)transfer(plaintiff,null,c.levy);
+ if(c.effect==='both-start')for(const player of [plaintiff,defendant]){
+  teleport(s,player.id,0);player.jail=0;if(player.id===s.current)s.extraRoll=false;
+ }
+ if(c.award)for(const player of [plaintiff,defendant])transfer(null,player,c.award);
+ if(c.bothLevy)for(const player of [plaintiff,defendant])transfer(player,null,c.bothLevy);
+ if(c.votes){roles[c.votes].bonusVotes++;amounts.push(roles[c.votes].name+': +1% поддержки.');}
+ for(const id of jail)sendJail(s,id);
+ if(waived)amounts.push('Способность Хрущёва: повторные издержки не выплачиваются.');
+ if(stalin)amounts.push('Способность Сталина: выплаты удвоены.');
+ amounts.push(jail.size?'Под следствием: '+[...jail].map(id=>s.players[id].name).join(', ')+'.':'Без следствия.');
+ if(c.effect==='legal-infra'&&!availableCities(s,plaintiffId,'infra',{target}).length)amounts.push('Нет подходящего города ответчика для инфраструктуры.');
+ replaceLawyer(s,defendant,index);
+ const text=amounts.join(' '),verdict=c.number<=10?'Ответчик проиграл':c.number<=20?'Истец проиграл':'Общее решение';
  log(s,'«'+c.name+'»: '+text);
- return {title:c.name,text,verdict:c.payer==='plaintiff'?'Истец проиграл':'Ответчик проиграл',paid:c.payer==='plaintiff'&&amount>0};
+ return {title:c.name,text,verdict,paid,cardId:c.id,plaintiff:plaintiffId,defendant:target,jail:[...jail]};
 }
 export function reduce(state,a){
  assert(state&&state.version===1,'Сохранение несовместимо.');const s=clone(state);s.transition=null;const p=current(s);
  if(a.type==='NEW_GAME')return newGame(a.options);
  assert(s.phase!=='finished','Партия уже завершена.');
+ adoptFullDecks(s);
  switch(a.type){
  case 'ROLL':{
   assert(s.phase==='ready','Сначала завершите текущее действие.');assert(Array.isArray(a.dice)&&a.dice.length===2&&a.dice.every(x=>Number.isInteger(x)&&x>=1&&x<=6),'Неверные кубики.');
@@ -267,24 +664,35 @@ export function reduce(state,a){
   const c=CITY_BY_ID[a.position];p.cash-=c.regional_office_cost_million_rub;s.regions[a.position].level='regional_office';log(s,p.name+' открывает региональное отделение в '+c.city+'.');done(s,'Региональное отделение',c.city+': '+cityVotes(s,a.position)+'% поддержки всего.');checkVictory(s);break;
  }
  case 'SWAN_PASS':{
-  assert(s.phase==='decision'&&s.decision?.kind==='swan'&&p.persona==='milyukov'&&s.decision.recipient===undefined,'Передача события недоступна.');
-  assert(Number.isInteger(a.target)&&s.players[a.target]&&a.target!==p.id,'Выберите другого кандидата.');
-  s.decision.recipient=a.target;log(s,p.name+' передаёт «'+s.decision.card.name+'» кандидату '+s.players[a.target].name+'.');break;
+  const actor=s.players[actionPlayerId(s)];
+  assert(s.phase==='decision'&&s.decision?.kind==='swan'&&actor.persona==='milyukov'&&s.decision.recipient===undefined,'Передача события недоступна.');
+  assert(Number.isInteger(a.target)&&s.players[a.target]&&a.target!==actor.id,'Выберите другого кандидата.');
+  s.decision.recipient=a.target;log(s,actor.name+' передаёт «'+s.decision.card.name+'» кандидату '+s.players[a.target].name+'.');break;
  }
  case 'SWAN':{
-  assert(s.phase==='decision'&&s.decision?.kind==='swan','Нет карты события.');const recipient=s.players[actionPlayerId(s)],c=s.decision.card,f=recipient.persona==='catherine'?2:1;
+  assert(s.phase==='decision'&&s.decision?.kind==='swan','Нет карты события.');
+  const d=s.decision,recipient=s.players[actionPlayerId(s)],c=catalogueCard('swan',d.card?.id),f=recipient.persona==='catherine'?2:1;
+  assert(c,'Нет карты события.');
+  rememberCard(s,'swan',c.id);
+  if(c.effect){
+   assert(a.accept!==false,'Откройте варианты этой карты.');
+   resolveSwanEffect(s,{...d,card:c},a);
+   break;
+  }
   if(c.penalty){
    const reverse=recipient.persona==='catherine_i',n=c.penalty;let text;
    if(a.accept===false){
     if(reverse){recipient.bonusVotes+=n.votes;text='+'+n.votes+'% поддержки благодаря способности Екатерины I.';}
     else{(recipient.swanDebts??=[]).push(c.id);text='−'+n.votes+'% поддержки до уплаты. Поздняя оплата: '+money(n.cash*2)+'. Откройте «Карты» в свой ход.';}
    }else{assert(reverse||recipient.cash>=n.cash,'Не хватает средств.');recipient.cash+=reverse?n.cash:-n.cash;text=(reverse?'+':'−')+money(n.cash)+(reverse?' благодаря способности Екатерины I.':'. Поддержка сохранена.');}
-   log(s,c.name+': '+recipient.name+', '+text);done(s,c.name,recipient.name+': '+text);break;
+   log(s,c.name+': '+recipient.name+', '+text);finishCard(s,c.name,recipient.name+': '+text);break;
   }
-  if(a.accept===false){assert(c.cost,'Эту карту нужно выполнить.');done(s,'Средства сохранены',recipient.name+' отказывается от дополнительных вложений.');break;}
+  if(a.accept===false){assert(c.cost,'Эту карту нужно выполнить.');finishCard(s,'Средства сохранены',recipient.name+' отказывается от дополнительных вложений.');break;}
   assert(!c.cost||recipient.cash>=c.cost*f,'Не хватает средств.');recipient.cash+=(c.cash||0)*f-(c.cost||0)*f;recipient.bonusVotes+=(c.votes||0)*f;
+  if(c.votes)retainSwan(recipient,c,c.votes*f);
   const details=[c.cash?'+'+money(c.cash*f):'',c.cost?'−'+money(c.cost*f):'',c.votes?'+'+c.votes*f+'% поддержки':''].filter(Boolean).join(' · ');
-  log(s,c.name+': '+recipient.name+', '+details+'.');done(s,c.name,(recipient.id!==p.id?recipient.name+': ':'')+details+(f===2?' · Способность Екатерины II.':''));checkVictory(s);break;
+  log(s,c.name+': '+recipient.name+', '+details+'.');finishCard(s,c.name,(recipient.id!==p.id?recipient.name+': ':'')+details+(f===2?' · Способность Екатерины II.':''));
+  break;
  }
  case 'SWAN_SETTLE':{
   assert(canSettleSwan(s,a.index),'Оплата доступна в свой ход перед броском или после завершения действия, если хватает средств.');
@@ -292,17 +700,19 @@ export function reduce(state,a){
   log(s,p.name+' оплачивает «'+c.name+'»: '+money(c.penalty.cash*2)+'. Штраф поддержки снят.');break;
  }
  case 'TRAVEL':{
-  assert(s.phase==='decision'&&s.decision?.kind==='travel','Нет карты командировки.');const c=s.decision.card;log(s,'Командировка «'+c.name+'».');
-  if(c.id==='humility'){s.transition={id:++s.serial,player:s.current,path:[0],from:p.position,to:0,startPasses:0};p.position=0;p.airportPending=false;done(s,'Возвращение на старт','Выплата за круг не начисляется.');break;}
-  if(c.id==='luck'){
-   let steps=Array.from({length:48},(_,i)=>i+1).find(n=>CITY_BY_ID[(p.position+n)%48]&&!s.regions[(p.position+n)%48]);
-   if(steps){move(s,steps);if(s.phase==='finished')break;s.regions[p.position]={owner:p.id,level:'base'};done(s,'Удача',CITY_BY_ID[p.position].city+' теперь поддерживает вас. Вложение не требуется.');log(s,p.name+' получает '+CITY_BY_ID[p.position].city+' бесплатно.');checkVictory(s);}
-   else{let previous=p.position;do{previous=(previous+47)%48;}while(!AIRPORTS.includes(previous));teleport(s,p.id,previous);arrive(s);}break;
-  }
-  const steps=Array.from({length:48},(_,i)=>i+1).find(n=>TILE_BY_ID[(p.position+n)%48]?.kind==='infra');move(s,steps);arrive(s);break;
+  assert(s.phase==='decision'&&s.decision?.kind==='travel','Нет карты командировки.');
+  const d=s.decision,c=catalogueCard('travel',d.card?.id);
+  assert(c,'Нет карты командировки.');
+  rememberCard(s,'travel',c.id);log(s,'Командировка «'+c.name+'».');
+  resolveTravel(s,{...d,card:c});break;
+ }
+ case 'CARD_CHOICE':{
+  assert(s.phase==='decision'&&s.decision?.kind==='cardChoice','Нет открытого решения карты.');
+  assert(typeof a.value==='string'&&a.value.length<=24,'Выберите вариант карты.');
+  resolveCardChoice(s,a);break;
  }
  case 'LAW_SWAP':{
-  assert(s.phase==='decision'&&s.decision?.kind==='lawyer','Замена доступна на клетке «Юрист».');assert(a.index===0||a.index===1,'Выберите карту.');const choices=LAWYERS.filter(x=>!p.hand.includes(x.id));const card=choices[Math.floor(Math.random()*choices.length)];p.hand[a.index]=card.id;done(s,'Карта заменена','Новая карта: «'+card.name+'». Её исход может определить дело против вас.');log(s,p.name+' заменяет карту «Юрист».');
+  assert(s.phase==='decision'&&s.decision?.kind==='lawyer','Замена доступна на клетке «Юрист».');assert(a.index===0||a.index===1,'Выберите карту.');const card=replaceLawyer(s,p,a.index);assert(card,'Нет карты для замены.');done(s,'Карта заменена','Новая карта: «'+card.name+'». Её исход может определить дело против вас.');log(s,p.name+' заменяет карту «Юрист».');
   const responder=s.players.find(x=>x.persona==='kerensky'&&x.id!==p.id&&!x.jail);
   if(responder)s.decision={kind:'reaction',actor:responder.id,target:p.id,title:'Ответный иск Керенского',text:p.name+' заменяет карту «Юрист». '+responder.name+' может предъявить немедленный иск или отказаться.'};
   break;
@@ -312,23 +722,23 @@ export function reduce(state,a){
   const d=s.decision,target=a.target??lawsuitTargets(s)[0]?.id;
   assert(lawsuitTargets(s).some(x=>x.id===target),'Выберите другого кандидата, против которого ещё не было иска.');
   const result=resolveLawsuit(s,p.id,target,a.index,{waiveCosts:!!d.costsPaid});
-  done(s,result.title,result.text);s.decision.verdict=result.verdict;
-  if(p.persona==='khrushchev'&&d.kind==='lawyer'&&s.players.length>2&&!p.jail){s.decision={...s.decision,kind:'lawyerSecond',accused:[target],costsPaid:result.paid};}
-  checkVictory(s);break;
+  done(s,result.title,result.text);s.decision.verdict=result.verdict;s.decision.caseResult=result;
+  if(p.persona==='khrushchev'&&d.kind==='lawyer'&&s.players.length>2&&!p.jail&&TILE_BY_ID[p.position]?.kind==='lawyer'){s.decision={...s.decision,kind:'lawyerSecond',accused:[target],costsPaid:result.paid};}
+  beginLawsuitChoices(s,result);checkVictory(s);break;
  }
  case 'COURT_RESPONSE':{
   assert(s.phase==='decision'&&s.decision?.kind==='courtAccusation','Нет предложения обвинить на судебной клетке.');
   const d=s.decision;assert(typeof a.accept==='boolean','Выберите: обвинить или отказаться.');
   assert(d.target===s.current&&d.actor!==d.target&&d.queue[0]===d.actor&&!p.jail,'Предложение обвинения уже недоступно.');
   if(!a.accept){log(s,s.players[d.actor].name+' отказывается от иска к '+p.name+'.');offerCourtAccusation(s,d.queue.slice(1));}
-  else{const result=resolveLawsuit(s,d.actor,d.target,a.index);offerCourtAccusation(s,d.queue.slice(1),result);}
+  else{const result=resolveLawsuit(s,d.actor,d.target,a.index);offerCourtAccusation(s,d.queue.slice(1),result);beginLawsuitChoices(s,result);}
   break;
  }
  case 'KERENSKY_RESPONSE':{
   assert(s.phase==='decision'&&s.decision?.kind==='reaction','Нет ответного иска.');
   const d=s.decision;
   if(a.accept===false){log(s,s.players[d.actor].name+' отказывается от ответного иска.');done(s,'Карта заменена','Ответный иск не предъявлен. Можно завершить ход.');}
-  else{assert(a.accept===true,'Выберите ответ на замену карты.');const result=resolveLawsuit(s,d.actor,d.target,a.index);done(s,result.title,result.text);s.decision.verdict=result.verdict;}
+  else{assert(a.accept===true,'Выберите ответ на замену карты.');const result=resolveLawsuit(s,d.actor,d.target,a.index);done(s,result.title,result.text);s.decision.verdict=result.verdict;s.decision.caseResult=result;beginLawsuitChoices(s,result);}
   checkVictory(s);break;
  }
  case 'LENIN_CONTINUE':assert(s.phase==='jailed'&&p.persona==='lenin','Эта способность сейчас недоступна.');s.lastRoll=null;releaseInvestigation(s,'Выход из-под следствия бесплатно — способность Ленина.');break;
@@ -339,7 +749,7 @@ export function reduce(state,a){
   else waitInvestigation(s,a.dice);break;
  }
  case 'JAIL_WAIT':assert(s.phase==='jailed','Ожидание сейчас недоступно.');s.lastRoll=null;waitInvestigation(s);break;
- case 'END_TURN':assert(s.phase==='decision'&&!['swan','travel','moveChoice','reaction','courtAccusation'].includes(s.decision?.kind),'Сначала выполните карту.');advanceTurn(s);break;
+ case 'END_TURN':assert(s.phase==='decision'&&!['swan','travel','moveChoice','reaction','courtAccusation','cardChoice'].includes(s.decision?.kind),'Сначала выполните карту.');advanceTurn(s);break;
  default:throw new Error('Неизвестное действие.');
  }
  checkVictory(s);return s;

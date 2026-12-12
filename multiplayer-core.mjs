@@ -15,7 +15,7 @@ function roomCode(token,attempt){
  const hash=createHash('sha256').update('room:'+token+':'+attempt).digest();
  return Array.from(hash.subarray(0,6),byte=>alphabet[byte%alphabet.length]).join('');
 }
-const fields={ROLL:[],AIRPORT:[],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['position'],INFRA_PLACE:['position'],INFRA_REMOVE:['position','target'],KOLCHAK_MOVE:['double'],SWAN:['accept'],SWAN_PASS:['target'],SWAN_SETTLE:['index'],TRAVEL:[],LAW_SWAP:['index'],LAW_SUE:['index','target'],COURT_RESPONSE:['accept','index'],KERENSKY_RESPONSE:['accept','index'],LENIN_CONTINUE:[],JAIL_PAY:[],JAIL_WAIT:[],END_TURN:[]};
+const fields={ROLL:[],AIRPORT:[],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['position'],INFRA_PLACE:['position'],INFRA_REMOVE:['position','target'],KOLCHAK_MOVE:['double'],SWAN:['accept'],SWAN_PASS:['target'],SWAN_SETTLE:['index'],TRAVEL:[],CARD_CHOICE:['value'],LAW_SWAP:['index'],LAW_SUE:['index','target'],COURT_RESPONSE:['accept','index'],KERENSKY_RESPONSE:['accept','index'],LENIN_CONTINUE:[],JAIL_PAY:[],JAIL_WAIT:[],END_TURN:[]};
 const cleanName=value=>String(value||'Игрок').replace(/[\p{C}<>]/gu,'').trim().slice(0,28)||'Игрок';
 const memberPublic=(m,now)=>({id:m.id,name:m.name,persona:m.persona,ready:m.ready,connected:now-m.seen<12000});
 
@@ -91,6 +91,7 @@ export class RoomCore {
    const source=input.action;if(!source||!Object.hasOwn(fields,source.type))fail('Неизвестное игровое действие.');
    const action={type:source.type};for(const key of fields[source.type])if(Object.hasOwn(source,key))action[key]=source[key];
    if(['ROLL','JAIL_TRY'].includes(action.type))action.dice=[this.die(),this.die()];if(action.type==='AIRPORT')action.value=this.die();
+   if(action.type==='CARD_CHOICE'&&action.value==='roll')action.die=this.die();
    const before=room.game;
    try{room.game=withCampaignNews(before,reduce(before,action),action);}
    catch(error){if(error instanceof RuleViolation)fail(error.message,422);throw error;}

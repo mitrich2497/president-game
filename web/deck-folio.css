@@ -1,0 +1,472 @@
+/* The campaign folios use enamel, gilt pinlines and the approved card artwork. */
+#dialog:has(.deck-library-dialog),#dialog:has(.folio-event-dialog){
+ --folio-ink:#fff0c7;--folio-gold:#e5b977;--folio-serif:'Cormorant Garamond',Georgia,serif;
+ --folio-field:#061c16;
+ padding:0;border:2px solid #edc07b;outline:1px solid #6c4120;
+ overflow:hidden;color:var(--folio-ink);background:var(--folio-field);
+ box-shadow:0 25px 85px #000c,inset 0 0 0 2px #774318,inset 0 0 0 4px #d7a65d;
+ border-radius:19px;
+}
+#dialog:has(.deck-library-dialog):has(.folio-collection-lobby){
+ width:100%;height:100dvh;max-width:none;max-height:none;
+ margin:0;border:0;outline:0;border-radius:0;
+}
+#dialog:has(.deck-library-dialog):not(:has(.folio-collection-lobby)){
+ width:min(1120px,97vw);height:min(870px,96dvh);max-height:96dvh;
+}
+#dialog:has(.folio-event-dialog){
+ width:min(1230px,77vw);max-height:94dvh;
+}
+#dialog:has(.folio-event-dialog)::backdrop{
+ background:#06110ba1;backdrop-filter:blur(7px) brightness(.54);
+}
+#dialog:has(.folio-swan){width:min(1290px,87vw)}
+#dialog .deck-library-dialog,#dialog .folio-event-dialog{
+ display:block;height:100%;padding:0;background:none;color:var(--folio-ink);
+}
+#dialog .deck-library-dialog>.modal-top,#dialog .folio-event-dialog>.modal-top{display:none}
+#dialog :is(.folio-collection-lobby,.folio-index,.folio-reading,.folio-game){
+ min-width:0;isolation:isolate;
+}
+.folio-collection-lobby,.folio-index,.folio-reading{
+ display:flex;flex-direction:column;min-height:0;height:100%;gap:clamp(6px,1.4vmin,16px);
+}
+.folio-collection-lobby{
+ position:relative;overflow:hidden;
+ padding:clamp(7px,2.4dvh,32px) clamp(10px,4.6vw,78px) clamp(8px,3dvh,32px);
+ background:
+ radial-gradient(ellipse at 50% 10%,#020d0be8,transparent 64%),
+ linear-gradient(150deg,#051713 1%,#123127 79%,#071a15);
+}
+.folio-collection-lobby:before,.folio-collection-lobby:after{
+ position:absolute;content:'';inset:0;z-index:-1;pointer-events:none;
+}
+.folio-collection-lobby:before{
+ background:url('./assets/collection-decks/study-left.webp') center left/auto 100% no-repeat,
+ url('./assets/collection-decks/study-right.webp') center right/auto 100% no-repeat;
+ opacity:.9;
+}
+.folio-collection-lobby:after{
+ background:url('./assets/collection-decks/study-bottom.webp') bottom center/100% auto no-repeat;
+ box-shadow:inset 0 0 100px #000a;opacity:.92;
+}
+.folio-library-top{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(7px,1.6vw,24px);
+ align-items:center;min-width:0;text-align:center;
+}
+#dialog .folio-library-top h2{
+ font:600 clamp(23px,4.1vw,64px)/.96 var(--folio-serif);color:var(--folio-ink);
+ margin:0;text-shadow:0 2px 0 #a57b46,0 4px 7px #000;
+}
+.folio-collection-lobby .folio-library-top h2{text-transform:uppercase;letter-spacing:.016em}
+.folio-divider{
+ display:flex;align-items:center;justify-content:center;gap:0;min-width:0;color:#e8bc76;height:clamp(10px,3dvh,30px);
+}
+.folio-divider:before,.folio-divider:after{
+ content:'';display:block;width:min(28vw,250px);height:1px;background:linear-gradient(90deg,#b48f5500,#f5d48c);
+ box-shadow:0 1px 2px #070904;
+}
+.folio-divider:after{transform:scaleX(-1)}
+.folio-divider svg{width:clamp(36px,6vw,84px);height:100%;filter:drop-shadow(0 2px 1px #010402)}
+.folio-utility,.folio-all{
+ min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:.42em;
+ position:relative;padding:.3em .62em;border-radius:9px;background:linear-gradient(135deg,#17372b,#071d17);
+ border:1px solid #d4ae68;box-shadow:inset 0 0 0 2px #533e21,0 2px 4px #0007;
+ color:var(--folio-ink);font:600 clamp(19px,2.15vw,32px)/1 var(--folio-serif);
+ text-shadow:0 2px 3px #000;text-decoration:none;white-space:nowrap;
+}
+.folio-utility span[aria-hidden]{font-style:normal}
+.folio-x{width:clamp(36px,4vw,52px);height:clamp(36px,4vw,52px);padding:0}
+.folio-utility[aria-pressed=true],.folio-utility:hover:not(:disabled){
+ background:linear-gradient(135deg,#1b5342,#0b2b20);
+}
+.folio-all{
+ margin:clamp(4px,1.2dvh,13px) auto 0;padding:.25em .9em;font-size:clamp(23px,3.3vw,49px);
+ background:transparent;border-color:#b9965b44;box-shadow:none;text-shadow:0 3px 5px #000;
+}
+.folio-all span{color:#e8bc76}
+.folio-collection-lobby>footer{text-align:center}
+.folio-shelves{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,38px);flex:1;min-height:0;
+ width:min(100%,1320px);margin:0 auto;justify-items:center;align-items:center;
+}
+.folio-shelf{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ position:relative;height:100%;width:100%;min-height:0;padding:0 2px 0;
+ gap:clamp(6px,1.2dvh,15px);isolation:isolate;
+ background:none;border:0;color:var(--folio-ink);text-shadow:0 2px 1px #8e6834,0 4px 9px #000;
+}
+.folio-stack{
+ position:relative;display:block;width:min(90%, calc(51dvh * 2 / 3));
+ aspect-ratio:2/3;isolation:isolate;
+}
+.folio-stack:before{
+ content:'';position:absolute;inset:4px -5% -1.5% 6%;border-radius:22px;
+ background:repeating-linear-gradient(90deg,#1d1107,#896139 1px,#f1c479 2px,#a77b45 3px,#341906 4px);
+ box-shadow:0 6px 0 #311b12,0 17px 15px #000a;z-index:-1;
+}
+.folio-back-picture{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.folio-stack>.folio-back-picture{
+ border:1px solid #e5bc77;border-radius:5%/3.333%;
+ box-shadow:0 0 0 1px #ffe2a0,0 5px 15px #0008;
+}
+.folio-shelf-title>strong{display:block;font:600 clamp(26px,3.3vw,53px)/.97 var(--folio-serif);margin-bottom:.19em;letter-spacing:-.025em;white-space:nowrap}
+.folio-shelf-title>small{display:flex;align-items:center;justify-content:center;gap:.55em;font:italic 600 clamp(21px,2.5vw,37px)/1 var(--folio-serif);color:#ffe3a8}
+.folio-shelf-title>small:before,.folio-shelf-title>small:after{content:'';width:1.15em;height:1px;background:#deb674}
+.folio-shelf>i{display:none}
+.folio-index,.folio-reading{
+ padding:clamp(10px,2vw,29px);overflow:hidden;
+ background:radial-gradient(ellipse at 45% 0,#1a4937aa,transparent 66%),#051c16 url('./assets/collection-airport/panel-leather.webp') repeat;
+}
+#dialog :is(.folio-index,.folio-reading) .folio-library-top h2{font-size:clamp(26px,4vw,49px)}
+.folio-library-tabs{display:flex;justify-content:center;gap:6px;min-width:0;flex:none;}
+.folio-library-tabs .folio-utility{font-size:clamp(16px,2vw,25px);min-width:0;white-space:normal;text-align:center;min-height:38px}
+.folio-search{
+ display:flex;align-items:center;gap:.4em;min-height:40px;width:min(100%,470px);align-self:center;
+ color:var(--folio-gold);font:700 25px/1 var(--folio-serif);padding:0 .6em;
+ background:#041913;border:1px solid #9f8250;border-radius:9px;
+}
+.folio-search input{
+ width:100%;min-width:0;border:none;background:none;color:var(--folio-ink);outline:none;
+ font:600 16px/1.2 'Golos Text',sans-serif;
+}
+.folio-index-results{min-height:0;flex:1;overflow:auto;padding:0 4px 6px;overscroll-behavior:contain;scrollbar-width:thin}
+.folio-result-count{padding:3px 0 8px;font:500 13px/1.4 'Golos Text',sans-serif;color:#e4c48d}
+.folio-card-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px;
+ align-items:stretch;grid-auto-rows:minmax(140px,max-content);
+}
+.folio-index-card{
+ display:grid;min-width:0;grid-template-rows:auto auto 1fr;padding:5px 5px 9px;gap:4px;
+ background:#0d2e22;border:1px solid #c1a06a;color:var(--folio-ink);border-radius:8px;
+ box-shadow:inset 0 0 0 2px #6b5438,0 6px 10px #0006;text-align:left;
+}
+.folio-index-image{display:block;aspect-ratio:16/8.7;overflow:hidden;background:#040d0a;border:1px solid #a88b52;border-radius:4px}
+.folio-index-image>img,.folio-read-image img,.folio-read-image picture{display:block;width:100%;height:100%;object-fit:cover}
+.folio-index-card>small{padding:0 5px;color:#efd6a1;font:500 10px/1.2 'Golos Text',sans-serif}
+.folio-index-card>strong{padding:0 5px;font:700 25px/.93 var(--folio-serif);overflow-wrap:anywhere}
+.folio-read-body{display:grid;grid-template-columns:.9fr 1.1fr;flex:1;gap:clamp(10px,3vw,38px);align-items:center;min-height:0}
+.folio-read-image{height:min(100%,57dvh);width:100%;border-radius:14px;border:2px solid #d7b078;box-shadow:0 10px 24px #0009;overflow:hidden}
+.folio-read-image:not(.is-back) img{object-fit:cover}
+.folio-read-image.is-back{justify-self:center;width:auto;aspect-ratio:2/3}
+.folio-read-text{display:grid;justify-items:center;text-align:center;align-content:center;max-height:100%;overflow:auto;padding:10px 4px;overscroll-behavior:contain}
+.folio-read-text .folio-number{font:700 clamp(16px,2vw,25px)/1 var(--folio-serif);letter-spacing:.05em;text-transform:uppercase;color:#e6bf7f}
+#dialog .folio-read-text h3{
+ font:600 clamp(25px,4.45vw,57px)/.98 var(--folio-serif);color:var(--folio-ink);margin:.27em 0 .15em;
+ overflow-wrap:anywhere;
+}
+#dialog .folio-read-text p{
+ font:500 clamp(17px,2.15vw,30px)/1.12 var(--folio-serif);color:#f4e3bb;margin:6px auto;max-width:68ch;
+}
+.folio-reading-controls{display:flex;justify-content:center;gap:8px;flex:none}
+.folio-reading-controls .folio-utility{font-size:clamp(19px,2vw,30px)}
+.folio-game{
+ position:relative;padding:clamp(11px,2vw,28px);
+ background:radial-gradient(ellipse at 55% 0,#193f3066,transparent 65%),#071f18 url('./assets/collection-airport/panel-leather.webp') repeat;
+}
+.folio-game>.reference-corners{pointer-events:none;opacity:.82}
+.folio-game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 6px;min-width:0}
+#dialog .folio-game-head h2{
+ color:#ffedbf;font:600 clamp(20px,2.2vw,37px)/1 var(--folio-serif);text-transform:uppercase;letter-spacing:.055em;
+ margin:0;text-wrap:balance;
+}
+.folio-game-head h2>span{color:#dcaa5c}
+.folio-verdict .folio-game-head h2{font-size:clamp(24px,3.65vw,43px)!important;}
+.folio-verdict .folio-game-head{border-bottom:1px solid #d1a967;margin-bottom:clamp(8px,2.1dvh,22px)}
+.folio-game-body{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:clamp(14px,2.85vw,44px);align-items:center}
+.folio-game-art{
+ height:min(67dvh,690px);min-height:245px;position:relative;width:100%;isolation:isolate;
+ border:2px solid #eac383;border-radius:21px 10px;background:#071d16;
+ box-shadow:0 2px 0 2px #865727,0 0 0 4px #372b18,0 0 0 5px #dba85c,0 9px 16px #0007;
+ overflow:hidden;
+}
+.folio-game-art img,.folio-game-art picture,.folio-swan-illustration img,.folio-swan-illustration picture,
+.arrival-event-art picture,.arrival-event-art picture>img{
+ display:block;width:100%;height:100%;object-fit:cover;
+}
+.folio-game-art>.reference-corners{inset:3px;pointer-events:none;color:#e4ba76}
+.folio-game-art .ref-corner{width:clamp(33px,4.1vw,68px);height:clamp(33px,4.1vw,68px)}
+.folio-game-art .folio-plaque{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:clamp(17px,2.6vw,33px);white-space:nowrap}
+.folio-game-detail{min-width:0;text-align:center}
+#dialog .folio-game-detail>h3,#dialog .folio-plaque{
+ font:600 clamp(32px,4.5vw,70px)/.96 var(--folio-serif);color:#fff0c7;
+ text-shadow:0 1px 1px #815729,0 3px 5px #000;margin:4px 0 11px;text-wrap:balance;
+}
+#dialog .folio-game-art .folio-plaque{font-size:clamp(16px,2.4vw,31px);margin:0}
+#dialog .folio-play-description{
+ color:#fff0ca;margin:clamp(4px,1.15dvh,12px) auto;
+ font:italic 500 clamp(19px,2.35vw,32px)/1.1 var(--folio-serif);text-wrap:balance;
+}
+#dialog .folio-note{
+ color:#f5d6a0;font:600 clamp(12px,1.4vw,18px)/1.2 'Golos Text',sans-serif;
+ margin:4px 0 2px;text-align:center;
+}
+.folio-game .deck-button{
+ min-height:clamp(47px,8dvh,78px);font:600 clamp(20px,2.6vw,43px)/.98 var(--folio-serif);color:#fff1c7;
+ padding:.27em .38em;text-shadow:0 1px 1px #92713a,0 3px 5px #021812;
+ background:radial-gradient(ellipse at 45% -25%,#55bd947a,transparent 68%),
+ linear-gradient(165deg,#247566,#0a4834 54%,#072f24);
+ border:2px solid #f2ca86;border-radius:13px 7px;
+ box-shadow:inset 0 0 0 2px #543f22,inset 0 0 0 4px #b48b52,inset 0 6px 8px #dbf8c546,0 4px 13px #0008;
+ overflow-wrap:break-word;
+}
+.folio-game .deck-button-secondary{background:linear-gradient(150deg,#334c37,#0b271d 85%);font-size:clamp(18px,2.45vw,33px)}
+.folio-game .deck-button:disabled{opacity:.53;box-shadow:inset 0 0 0 2px #513d28}
+.folio-arrow{
+ display:block;color:#ffdd89;filter:drop-shadow(0 2px 7px #cf721b) drop-shadow(0 1px 0 #472d0d);
+ font:700 clamp(28px,5vw,75px)/1 Georgia,serif;
+}
+.folio-arrow-reverse{transform:scaleX(-1)}
+.folio-route,.folio-parties{
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-items:center;
+ gap:clamp(3px,1.4vw,25px);margin:clamp(8px,2dvh,23px) 0;
+}
+.folio-route-tile{display:grid;justify-items:center;gap:7px;min-width:0}
+.folio-route-tile>strong,.folio-party>strong{
+ font:600 clamp(18px,2.15vw,30px)/1 var(--folio-serif);color:#f8e8bd;text-wrap:balance;text-shadow:0 2px 4px #000;
+}
+.folio-route-art{
+ position:relative;display:grid;place-items:center;overflow:hidden;width:min(100%,22dvh);aspect-ratio:1;
+ background:#152b20;border:2px solid #eac282;border-radius:12px 5px;
+ box-shadow:0 0 0 3px #50361e,0 0 0 4px #aa793c,0 9px 14px #0007;
+}
+.folio-route-art img{display:block;width:100%;height:100%;object-fit:cover}
+.folio-route-art b{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);min-width:48%;padding:1px 3px 0;text-align:center;
+ border:1px solid #e9ba75;border-radius:12px 12px 0 0;color:#fff0ba;background:#0b3026;
+ font:700 clamp(22px,3.4vw,45px)/.94 var(--folio-serif);
+}
+.folio-party{display:grid;justify-items:center;align-content:start;text-align:center;gap:3px;min-width:0}
+.folio-party .deck-portrait,.folio-event-player .deck-portrait{
+ width:min(13vw,18dvh);height:auto;aspect-ratio:1;border:2px solid #f0c478;border-radius:50%;
+ box-shadow:0 0 0 2px #846431,0 6px 10px #0008;
+}
+.folio-party i{font:italic 600 clamp(18px,1.9vw,28px)/1 var(--folio-serif);color:#f8df9f}
+.folio-party small{font:600 clamp(11px,1vw,15px)/1.2 'Golos Text',sans-serif;color:#cbe7bf}
+.folio-verdict-payment{display:grid;gap:6px;text-align:center;justify-content:center;color:#f9dfa2}
+.folio-verdict-payment strong{font:600 clamp(18px,2.85vw,41px)/1 var(--folio-serif);white-space:nowrap}
+#dialog .folio-investigation{
+ display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.1vw,17px);
+ color:#ffebb0;font:italic 600 clamp(20px,2.5vw,33px)/1 var(--folio-serif);margin:4px 0 clamp(7px,1.8dvh,20px);
+}
+.folio-investigation:before,.folio-investigation:after{content:'';height:1px;background:linear-gradient(90deg,#b48f5500,#f5d48c);flex:1 1 35px;max-width:100px}
+.folio-investigation:after{transform:scaleX(-1)}
+#dialog .folio-investigation.has-investigation{color:#ffd0a4}
+.folio-event-player{display:flex;align-items:center;gap:11px;min-width:0;color:var(--folio-ink)}
+.folio-event-player .deck-portrait{width:clamp(40px,6vw,86px)}
+.folio-event-player>strong{font:600 clamp(20px,3vw,49px)/.98 var(--folio-serif);text-shadow:0 3px 5px #000}
+.folio-swan .folio-game-head{padding-bottom:clamp(4px,1.2dvh,14px)}
+.folio-swan-illustration{
+ overflow:hidden;height:clamp(150px,40dvh,450px);border:2px solid #ddb774;border-radius:14px 8px;
+ box-shadow:0 0 0 2px #50381e,0 0 0 3px #dcad66,0 7px 14px #0007;
+}
+#dialog .folio-plaque{
+ position:relative;z-index:1;display:table;text-align:center;margin:-.34em auto 0;
+ padding:.09em .7em .14em;background:linear-gradient(155deg,#2b4532,#072e22 72%);
+ border:2px solid #dcad63;border-radius:13px 7px;box-shadow:inset 0 0 0 2px #64502f,0 3px 0 #624018,0 6px 14px #0008;
+}
+.folio-swan-details{text-align:center;padding-top:5px;}
+.folio-ability{
+ color:#f4d591;font:italic 700 clamp(22px,3.1vw,42px)/1 var(--folio-serif);
+}
+.folio-ability>span{color:#efc06e;margin-right:.22em}
+.folio-swan-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1.6vw,21px);align-items:center}
+.folio-reversal .folio-swan-options{
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(5px,1.6vw,23px);
+}
+.folio-swan-choice{gap:.2em;}
+.folio-swan-choice>span:not(.folio-bonus-icon),.folio-choice-list .deck-button>span{display:grid;gap:4px;text-align:center;min-width:0}
+.folio-swan-choice small,.folio-choice-list .deck-button small{font:600 clamp(10px,1.1vw,14px)/1.14 'Golos Text',sans-serif;color:#f3dbac}
+.folio-bonus-icon{display:block;flex:none;width:min(8vw,110px);aspect-ratio:1.7}
+.folio-bonus-icon>img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:lighten}
+.folio-or{font:italic 700 clamp(18px,2.6vw,37px)/1 var(--folio-serif);color:#ffe9b2}
+.folio-swan-details>.deck-button{margin:6px auto 0;max-width:425px}
+.folio-choice-list{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+ max-height:min(56dvh,470px);min-height:0;padding:2px 3px 8px;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+}
+.folio-choice-list .deck-button{min-height:45px;font-size:clamp(18px,2.2vw,31px)}
+.folio-followup .folio-game-art{height:min(59dvh,575px)}
+.folio-followup .folio-game-head{padding-bottom:13px}
+.deck-hand-closed .folio-back-picture{max-height:54dvh;object-fit:contain;}
+.deck-hand-closed .deck-back{height:min(54dvh,440px);width:auto;aspect-ratio:2/3;margin:auto}
+.court-offer-art>img,.court-offer-art>picture{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:1100px) and (min-width:701px){
+ #dialog:has(.folio-event-dialog){width:93vw}
+}
+@media (max-width:700px) and (orientation:portrait){
+ #dialog:has(.folio-event-dialog){width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:12px}
+ #dialog:has(.deck-library-dialog):not(:has(.folio-collection-lobby)){width:calc(100vw - 12px);height:calc(100dvh - 12px);max-height:none;border-radius:12px}
+ .folio-library-top{gap:5px;}
+ #dialog .folio-library-top h2{font-size:clamp(21px,6.8vw,43px)}
+ .folio-collection-lobby .folio-library-top{grid-template-columns:40px minmax(0,1fr) 40px}
+ .folio-collection-lobby .folio-library-top h2{grid-column:2;font-size:clamp(22px,6vw,40px)!important}
+ .folio-collection-lobby .folio-library-top .folio-back span:last-child{display:none}
+ .folio-collection-lobby .folio-library-top [data-action=deckSearchOpen]{
+  position:absolute;top:clamp(46px,8.4dvh,82px);justify-self:center;width:min(80vw,305px);z-index:1;
+ }
+ .folio-collection-lobby>.folio-divider{margin:0 0 45px}
+ .folio-collection-lobby:before{
+  background-position:top left,top right;background-size:23% auto,23% auto;
+  -webkit-mask-image:linear-gradient(#000 9%,transparent 48%);mask-image:linear-gradient(#000 9%,transparent 48%);
+ }
+ .folio-shelves{display:flex;flex-direction:column;gap:clamp(8px,1.7dvh,20px);margin-top:0}
+ .folio-shelf{
+  flex:1;display:grid;grid-template-columns:minmax(65px,.64fr) minmax(0,1.36fr);justify-content:start;
+  justify-items:start;align-items:center;padding:2px 24px 2px 14px;gap:clamp(8px,4vw,22px);
+  background-color:#112e26;background-position:right bottom;background-size:86% 95%;background-repeat:no-repeat;text-align:left;
+  border:2px solid #e5b874;border-radius:19px 9px;box-shadow:inset 0 0 0 2px #5d4327,0 6px 8px #0009;
+ }
+ .folio-shelf-lawyer{background-image:linear-gradient(90deg,#130e0ae8 18%,transparent 70%),url('./assets/collection-decks/lawyer-banner.webp')}
+ .folio-shelf-swan{background-image:linear-gradient(90deg,#071619e8 18%,transparent 70%),url('./assets/collection-decks/swan-banner.webp')}
+ .folio-shelf-travel{background-image:linear-gradient(90deg,#111903e8 18%,transparent 70%),url('./assets/collection-decks/travel-banner.webp')}
+ .folio-shelf-title>strong{font-size:clamp(22px,7vw,37px);text-wrap:nowrap}
+ .folio-shelf-title>small{font-size:clamp(17px,5vw,25px);justify-content:start}
+ .folio-shelf-title>small:before,.folio-shelf-title>small:after{width:.58em}
+ .folio-stack{width:min(96%,13.9dvh);height:auto;}
+ .folio-shelf>i{display:block;position:absolute;right:7px;font:700 39px/1 var(--folio-serif);color:#fff0c6}
+ .folio-collection-lobby footer .folio-all{font-size:clamp(24px,7vw,34px);padding:.22em .7em;min-height:40px;border:1px solid #bfa26b;background:#0b2d22;box-shadow:inset 0 0 0 2px #674723;}
+ .folio-shelves .folio-shelf:nth-child(3) .folio-shelf-title>strong{font-size:clamp(20px,6.5vw,35px)}
+ .folio-library-tabs{gap:4px;align-items:stretch;}
+ .folio-library-tabs button{padding:2px 5px;font-size:clamp(14px,4.2vw,21px)}
+ .folio-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(102px,max-content);gap:7px}
+ .folio-index-card>strong{font-size:clamp(18px,5.2vw,28px)}
+ .folio-index-card>small{font-size:9px}
+ .folio-read-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1.22fr) minmax(0,1fr);gap:5px}
+ .folio-read-image{height:100%;max-height:50dvh}
+ .folio-read-text{height:100%;align-content:start;padding-top:5px}
+ .folio-game{padding:9px 12px 13px}
+ .folio-game-head{gap:5px;padding:0 1px 8px}
+ #dialog .folio-game-head h2{font-size:clamp(16px,4.8vw,29px);letter-spacing:.017em}
+ .folio-verdict .folio-game-head h2{font-size:clamp(25px,7.1vw,34px)!important;}
+ .folio-event-player{gap:6px;flex:1}
+ .folio-event-player>strong{font-size:clamp(17px,5.6vw,27px);text-wrap:balance}
+ .folio-event-player .deck-portrait{width:clamp(34px,10vw,50px)}
+ .folio-game-body{grid-template-columns:1fr;gap:clamp(6px,1.4dvh,14px)}
+ .folio-game-art{height:clamp(95px,32dvh,348px);min-height:0}
+ #dialog .folio-game-detail h3{font-size:clamp(29px,8.4vw,53px);margin:3px 0 5px}
+ #dialog .folio-game-art .folio-plaque{bottom:4px}
+ .folio-game-detail .folio-divider{height:clamp(10px,2.4dvh,24px)}
+ #dialog .folio-play-description{font-size:clamp(17px,5.1vw,26px);margin:4px auto 7px}
+ .folio-game .deck-button{font-size:clamp(23px,7.1vw,35px);min-height:clamp(45px,7.8dvh,62px)}
+ .folio-route,.folio-parties{margin:6px 0 10px;gap:5px}
+ .folio-party .deck-portrait{width:min(20vw,10dvh)}
+ .folio-route-art{width:min(26vw,13dvh);max-width:100%;border-radius:8px 5px}
+ .folio-route-tile>strong,.folio-party>strong{font-size:clamp(15px,4.3vw,22px);overflow-wrap:anywhere}
+ .folio-route-tile{gap:4px}
+ .folio-route-art b{font-size:clamp(20px,6vw,30px)}
+ .folio-arrow{font-size:clamp(24px,8vw,53px)}
+ #dialog .folio-investigation{font-size:clamp(17px,4.8vw,25px);margin:3px 0 9px}
+ .folio-swan-illustration{height:clamp(130px,38dvh,380px)}
+ #dialog .folio-plaque{font-size:clamp(34px,11vw,58px)}
+ .folio-swan-options,.folio-reversal .folio-swan-options{grid-auto-flow:row;grid-template-columns:1fr;gap:4px}
+ .folio-or{font-size:clamp(14px,5vw,23px)}
+ .folio-ability{font-size:clamp(21px,6vw,30px)}
+ .folio-bonus-icon{width:clamp(42px,17vw,80px);}
+ .folio-swan-choice{justify-content:center!important;font-size:clamp(21px,6.9vw,35px)!important;}
+ .folio-game .deck-button-secondary{font-size:clamp(19px,6vw,30px)}
+ .folio-swan .folio-game-head{display:grid;grid-template-columns:1fr auto}
+ .folio-swan .folio-game-head h2{grid-column:1;grid-row:1}
+ .folio-swan .folio-game-head .folio-x{grid-column:2;grid-row:1}
+ .folio-swan .folio-event-player{grid-column:1/-1;justify-content:center}
+ .folio-followup .folio-game-head h2{font-size:clamp(14px,4.2vw,22px)}
+ .folio-followup .folio-game-art{height:min(27dvh,220px)}
+ .folio-choice-list{max-height:39dvh;max-height:min(40dvh,385px)}
+ .folio-choice-list .deck-button{font-size:clamp(18px,5.5vw,24px);min-height:44px}
+}
+@media (max-width:700px) and (max-height:640px) and (orientation:portrait){
+ .folio-collection-lobby .folio-library-top [data-action=deckSearchOpen]{min-height:33px;}
+ .folio-collection-lobby>.folio-divider{margin-bottom:32px}
+ .folio-stack{width:min(95%,13dvh)}
+ .folio-shelf-title>strong{font-size:clamp(21px,6.5vw,30px)}
+ .folio-game .folio-game-art{height:min(24dvh,158px)}
+ .folio-verdict .folio-parties{margin:4px 0 8px}
+ .folio-reading .folio-library-top{grid-template-columns:37px minmax(0,1fr) 37px}
+ .folio-reading .folio-library-top button:first-child>span{display:none}
+ .folio-reading .folio-read-body{grid-template-rows:minmax(0,.95fr) minmax(0,1fr)}
+ .folio-swan-illustration{height:min(32dvh,205px)}
+ .folio-swan .folio-game-head .folio-event-player .deck-portrait{width:32px}
+ .folio-followup .folio-game-art{height:min(20dvh,135px)}
+ .folio-followup .folio-game-head{padding-bottom:8px}
+}
+@media (max-height:560px) and (orientation:landscape){
+ #dialog:has(.folio-event-dialog){max-height:calc(100dvh - 12px);width:min(1200px,95vw)}
+ .folio-game{padding:8px 12px}
+ .folio-game-art{min-height:0;height:65dvh}
+ .folio-game-head{padding:0 2px 4px}
+ .folio-verdict .folio-game-head{margin-bottom:5px}
+ #dialog .folio-game-detail>h3{font-size:clamp(25px,7dvh,42px);margin:3px 0}
+ #dialog .folio-play-description{font-size:clamp(17px,4.8dvh,25px);margin:4px 0;}
+ .folio-party .deck-portrait{width:min(11vw,14dvh)}
+ .folio-route,.folio-parties{margin:3px 0 5px}
+ .folio-route-art{width:min(16vw,18dvh)}
+ .folio-party strong,.folio-route-tile strong{font-size:clamp(15px,4.6dvh,23px)}
+ #dialog .folio-investigation{font-size:clamp(15px,4.6dvh,23px);margin:4px 0}
+ .folio-game .deck-button{font-size:clamp(19px,6.2dvh,31px);min-height:38px}
+ .folio-swan .folio-game-head .deck-portrait{width:37px}
+ .folio-swan-illustration{height:37dvh;min-height:90px}
+ #dialog .folio-plaque{font-size:clamp(27px,8dvh,38px)}
+ .folio-ability{font-size:clamp(17px,5.9dvh,27px)}
+ .folio-swan .folio-game-head h2{font-size:clamp(16px,5.7dvh,23px)}
+ .folio-swan-details .folio-swan-choice small{font-size:10px}
+ .folio-bonus-icon{width:min(7vw,14dvh)}
+ .folio-shelf-title>strong{font-size:clamp(22px,7dvh,35px)}
+ .folio-collection-lobby .folio-library-top h2{font-size:clamp(26px,9dvh,43px)}
+}
+
+.folio-game .folio-only-voice{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+ white-space:nowrap;
+}
+#dialog .folio-verdict .folio-legal-notes{
+ font:600 13px/1.25 'Golos Text',sans-serif;color:#f2d9ab;margin:0 auto 6px;max-width:50ch;
+}
+@media(max-width:700px){
+ #dialog .folio-verdict .folio-legal-notes{font-size:10px;}
+ .folio-travel .folio-route strong{font-size:clamp(13px,4.4vw,22px)}
+}
+.folio-infra-short{display:none}
+@media(max-width:350px){.folio-infra-long{display:none}.folio-infra-short{display:inline}}
+
+/* Keep the catalogue's search action in the mobile header's own layout. */
+@media (max-width:700px) and (orientation:portrait){
+ #dialog .folio-collection-lobby .folio-library-top{
+  grid-template-columns:36px minmax(0,1fr) 36px;
+  grid-template-rows:auto auto;
+  align-items:center;
+  gap:5px 3px;
+ }
+ #dialog .folio-collection-lobby .folio-library-top .folio-back{
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
+  min-height:34px;
+  padding:0;
+ }
+ #dialog .folio-collection-lobby .folio-library-top h2{
+  grid-column:2;
+  grid-row:1;
+  font-size:clamp(20px,6.12vw,38px)!important;
+  line-height:1.03;
+  letter-spacing:.005em;
+  overflow-wrap:normal;
+ }
+ #dialog .folio-collection-lobby .folio-library-top [data-action=deckSearchOpen]{
+  position:static;
+  grid-column:1/-1;
+  grid-row:2;
+  justify-self:center;
+  width:min(76vw,320px);
+  min-height:34px;
+  padding:.15em .62em;
+  font-size:clamp(19px,5.4vw,25px);
+ }
+ #dialog .folio-collection-lobby>.folio-divider{margin:0}
+}
+@media (max-width:720px) and (orientation:landscape){
+ .folio-route-tile{width:100%}
+ .folio-route-tile>strong{max-width:100%;font-size:16px;overflow-wrap:anywhere;text-align:center}
+ .folio-route-tile .folio-infra-long{display:none}
+ .folio-route-tile .folio-infra-short{display:inline}
+}

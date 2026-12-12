@@ -1,18 +1,76 @@
-// The instrument and its six equal sectors remain live, aligned with the game's outcomes.
-export const INSTRUMENT_LABELS=[[50,19],[76,35],[76,66],[50,80],[24,66],[24,35]];
+// The original embossed leather plate is reused as artwork. The pointer, six
+// numbers, sector states and labels are independently rendered and remain live.
+export const AIRPORT_ART = './assets/collection-airport/';
+const DIAL_SIZE = 640;
+const DIAL_CENTER = [320, 315];
+const SECTOR_RADIUS = 273;
+const labelCenters = [[320,88], [480,248], [480,348], [320,543], [160,348], [170,240]];
+const badgeCenters = [[319,40], [551,171], [553,449], [320,591], [81,449], [80,173]];
+const labels = ['УФО', 'СФО', 'СКФО', 'ПФО', 'Президент', 'Следствие'];
 
-export function airportInstrument(){
- const point=(r,a)=>[250+Math.sin(a*Math.PI/180)*r,250-Math.cos(a*Math.PI/180)*r];
- const colors=['#8b6035','#245459','#73383b','#355944','#2b4662','#483751'];
- return `<svg class="instrument-plate" viewBox="0 0 500 500" aria-hidden="true"><defs>
- <linearGradient id="instrument-gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff5c3"/><stop offset=".22" stop-color="#a3773a"/><stop offset=".45" stop-color="#ffe2a1"/><stop offset=".7" stop-color="#a67239"/><stop offset="1" stop-color="#eac98c"/></linearGradient>
- <radialGradient id="instrument-shade"><stop stop-color="#0a1c17" stop-opacity=".85"/><stop offset=".58" stop-color="#0a1c17" stop-opacity="0"/><stop offset="1" stop-color="#080907" stop-opacity=".36"/></radialGradient>
- </defs><circle cx="250" cy="250" r="247" fill="#141d16" stroke="#997447" stroke-width="4"/><circle cx="250" cy="250" r="240" fill="none" stroke="url(#instrument-gold)" stroke-width="10"/>
- ${colors.map((color,i)=>{const a=point(227,i*60-30),b=point(227,i*60+30);return `<path class="instrument-sector" data-sector="${i+1}" d="M250 250L${a}A227 227 0 0 1 ${b}Z" fill="${color}" stroke="#cda568" stroke-width="1.5"/>`;}).join('')}
- <circle cx="250" cy="250" r="226" fill="url(#instrument-shade)" pointer-events="none"/>
- <circle cx="250" cy="250" r="234" fill="none" stroke="#e9c27b" stroke-width="1"/>
- ${Array.from({length:120},(_,i)=>{const a=point(i%5===0?227:230,i*3),b=point(234,i*3);return `<path d="M${a}L${b}" stroke="#fae3a6" stroke-width="${i%5===0?1.4:.6}" opacity=".72"/>`;}).join('')}
- ${colors.map((_,i)=>{const [x,y]=point(229,i*60);return `<g transform="translate(${x} ${y})"><circle r="19" fill="#09231d" stroke="url(#instrument-gold)" stroke-width="2.5"/><circle r="16" fill="none" stroke="#e8c48466"/><text text-anchor="middle" y="7" font-family="Georgia,serif" font-size="24" font-weight="600" fill="#ffebba">${i+1}</text></g>`;}).join('')}
- <circle cx="250" cy="250" r="55" fill="#071d17" stroke="url(#instrument-gold)" stroke-width="6"/><circle cx="250" cy="250" r="48" fill="none" stroke="#c69951" stroke-width="1"/>
- </svg>`;
+function point(radius, degrees) {
+ const radians = degrees * Math.PI / 180;
+ return [DIAL_CENTER[0] + Math.sin(radians) * radius, DIAL_CENTER[1] - Math.cos(radians) * radius];
+}
+
+function sectorPath(index) {
+ const angle = index * 60;
+ const start = point(SECTOR_RADIUS, angle - 30);
+ const end = point(SECTOR_RADIUS, angle + 30);
+ return `M${DIAL_CENTER.join(' ')}L${start.join(' ')}A${SECTOR_RADIUS} ${SECTOR_RADIUS} 0 0 1 ${end.join(' ')}Z`;
+}
+
+const planeSilhouette = 'M320 146l5 35-1 104 4 27 32 23v5l-32-7-2 11 8 7v5l-14-4-14 4v-5l8-7-2-11-32 7v-5l32-23 4-27-1-104Z';
+
+export function airportPlane(className = '') {
+ return `<svg class="${className}" viewBox="271 141 98 223" aria-hidden="true"><path class="airport-plane-icon" d="${planeSilhouette}"/></svg>`;
+}
+
+export function airportCompass() {
+ return '<svg class="airport-compass" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="24" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m40 4 6 26 20-16-16 20 26 6-26 6 16 20-20-16-6 26-6-26-20 16 16-20-26-6 26-6-16-20 20 16z" fill="currentColor" stroke="#ffe3a1" stroke-width=".8"/><path d="m40 6 1 34 33 0-33 1-1 33-1-33-33-1 33-1z" fill="#54320f"/><circle cx="40" cy="40" r="3.5" fill="#f6dd9c"/></svg>';
+}
+
+export function airportInstrument(exits) {
+ return `<div class="wheel-wrap" role="img" aria-label="Колесо направлений. ${exits.map((exit, i)=>`${exit.value}. ${labels[i]}`).join(', ')}">
+  <img class="airport-dial-art" src="${AIRPORT_ART}wheel-plate.webp" alt="" width="${DIAL_SIZE}" height="${DIAL_SIZE}" draggable="false">
+  <div class="airport-dial-shine" aria-hidden="true"></div>
+  <svg class="instrument-plate" viewBox="0 0 ${DIAL_SIZE} ${DIAL_SIZE}" aria-hidden="true">
+   ${exits.map((exit, i)=>`<path class="instrument-sector" data-sector="${exit.value}" d="${sectorPath(i)}"/>`).join('')}
+   ${exits.map((exit, i)=>`<text class="airport-dial-number" x="${badgeCenters[i][0]}" y="${badgeCenters[i][1]+9}" data-number="${exit.value}">${exit.value}</text>`).join('')}
+  </svg>
+  ${exits.map((exit, i)=>`<span class="wheel-label" aria-hidden="true" title="${exit.name}" style="left:${labelCenters[i][0]/6.4}%;top:${labelCenters[i][1]/6.4}%">${labels[i]}</span>`).join('')}
+  <span class="wheel-hub" aria-hidden="true"></span>
+  <svg class="wheel-needle" viewBox="0 0 ${DIAL_SIZE} ${DIAL_SIZE}" aria-hidden="true"><defs>
+   <linearGradient id="airport-needle-metal"><stop stop-color="#9e5e24"/><stop offset=".15" stop-color="#edb959"/><stop offset=".495" stop-color="#ffefbd"/><stop offset=".505" stop-color="#de9a48"/><stop offset=".88" stop-color="#a96927"/><stop offset="1" stop-color="#f9d587"/></linearGradient>
+  </defs><path d="${planeSilhouette}" fill="url(#airport-needle-metal)" stroke="#ffe6a5" stroke-width="1.25" stroke-linejoin="round"/><path d="M320 148v199m-39-10 34-18m10 0 34 18" fill="none" stroke="#ffe9ad" stroke-opacity=".6" stroke-width="1.1"/></svg>
+ </div>`;
+}
+
+export function airportDirection(exits, primary) {
+ return `<div class="airport-navigation">
+  ${airportInstrument(exits)}
+  <div class="route-landscape"><img id="route-landscape-image" src="${AIRPORT_ART}terminal.webp" alt="" width="716" height="371" draggable="false"></div>
+  <section class="airport-route-panel" aria-label="Маршрут кампании">
+   <strong class="wheel-outcome" id="wheel-outcome" role="status" aria-live="polite"></strong>
+   <p class="wheel-description" id="wheel-description">Колесо определит направление.</p>
+   <p class="airport-route-note">Если выпадет округ, бросьте кубики.</p>
+   <div id="wheel-action">${primary(airportCompass()+'<span>Определить маршрут</span>','spin')}</div>
+  </section>
+ </div>`;
+}
+
+export function airportArrival(primary) {
+ return `<div class="airport-arrival-card">
+  <picture class="airport-arrival-art">
+   <source media="(max-width:700px) and (orientation:portrait)" srcset="${AIRPORT_ART}transfer-portrait.webp">
+   <img src="${AIRPORT_ART}transfer-wide.webp" alt="" width="1012" height="344" draggable="false">
+  </picture>
+  <div class="airport-arrival-copy">
+   <span class="airport-arrival-crest" aria-hidden="true">${airportPlane('airport-arrival-plane')}</span>
+   <span class="airport-arrival-kicker">Аэропорт</span>
+   <h2>Пересадка</h2>
+   <p>В начале следующего хода колесо определит направление.</p>
+   ${primary('Завершить ход','end')}
+  </div>
+ </div>`;
 }
