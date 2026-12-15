@@ -243,10 +243,26 @@ function offerCourtAccusation(s,queue,result=null){
 }
 
 function cardDie(a){return Number.isInteger(a.die)&&a.die>=1&&a.die<=6?a.die:1+Math.floor(Math.random()*6);}
+export function isDieCard(card){return card?.effect==='vote-die'||card?.effect==='penalty-die';}
+export function cardDieCost(player,card){return (card.cost||0)*(player.persona==='catherine'?2:1);}
+// Preview and settlement read the same face. Neither may draw another number.
+export function cardDieOutcome(player,card,value){
+ const award=card.effect==='vote-die';
+ const delta=award
+  ?(value>=card.threshold?card.votes*(player.persona==='catherine'?2:1):0)
+  :(value<=3?card.votes*(player.persona==='catherine_i'?1:-1):0);
+ const summary=delta?(delta>0?'+':'')+delta+'% поддержки.':award?'Поддержка не начислена.':'Поддержка сохранена.';
+ return {delta,summary};
+}
 function rollForCard(s,player,card,a){
  const die=cardDie(a);
+ // Movement (including doubles) and a card check are independent rolls.
+ s.cardRoll={player:player.id,cardId:card.id,value:die};
  log(s,player.name+', «'+card.name+'»: выпало '+die+'.');
- return die;
+ const {delta,summary}=cardDieOutcome(player,card,die);
+ player.bonusVotes+=delta;
+ if(delta&&(card.effect==='vote-die'||delta<0))retainSwan(player,card,delta);
+ return 'Выпало '+die+'. '+summary;
 }
 function nextRoute(from,test){return planMove(from,Array.from({length:48},(_,i)=>i+1).find(n=>test((from+n)%48)));}
 function forwardTo(from,to){return nextRoute(from,n=>n===to);}
@@ -318,10 +334,12 @@ function cardChoiceOptions(s,d){
    add('continue','Сохранить обе карты «Юрист»');
   }
   break;
- case 'vote-die':
-  add('roll',c.cost?'Заплатить '+money(c.cost*f)+' и бросить кубик':'Бросить кубик',c.threshold+'–6 на кубике · +'+(c.votes*f)+'% поддержки',!!c.cost&&p.cash<c.cost*f);
-  if(c.cost)add('continue','Отказаться от вложения');
+ case 'vote-die':{
+  const cost=cardDieCost(p,c);
+  add('roll',cost?'Заплатить '+money(cost)+' и бросить кубик':'Бросить кубик',c.threshold+'–6 на кубике · +'+(c.votes*f)+'% поддержки',!!cost&&p.cash<cost);
+  if(cost)add('continue','Отказаться от вложения');
   break;
+ }
  case 'penalty-die':
   add('pay',(reverse?'Получить ':'Заплатить ')+money(c.cash),'Без изменения поддержки',!reverse&&p.cash<c.cash);
   add('roll','Бросить кубик','1–3 на кубике · '+(reverse?'+':'−')+c.votes+'% поддержки');
@@ -521,17 +539,12 @@ function resolveCardChoice(s,a){
  }
  case 'vote-die':{
   if(a.value==='continue'){message='Вложение пропущено. Средства сохранены.';break;}
-  p.cash-=(c.cost||0)*f;
-  const die=rollForCard(s,p,c,a),votes=die>=c.threshold?c.votes*f:0;
-  p.bonusVotes+=votes;
-  if(votes)retainSwan(p,c,votes);
-  message='Выпало '+die+'. '+(votes?'+'+votes+'% поддержки.':'Поддержка не начислена.');break;
+  p.cash-=cardDieCost(p,c);
+  message=rollForCard(s,p,c,a);break;
  }
  case 'penalty-die':{
   if(a.value==='pay'){p.cash+=reverse?c.cash:-c.cash;message=(reverse?'+':'−')+money(c.cash)+'. Поддержка сохранена.';break;}
-  const die=rollForCard(s,p,c,a),delta=die<=3?c.votes*(reverse?1:-1):0;
-  if(delta){p.bonusVotes+=delta;if(!reverse)retainSwan(p,c,delta);}
-  message='Выпало '+die+'. '+(delta?(delta>0?'+':'')+delta+'% поддержки.':'Поддержка сохранена.');break;
+  message=rollForCard(s,p,c,a);break;
  }
  case 'sabotage':
   if(a.value==='pay'){p.cash+=reverse?c.cash:-c.cash;message=(reverse?'+':'−')+money(c.cash)+'. Штабы сохранены.';}
@@ -613,6 +626,7 @@ function resolveLawsuit(s,plaintiffId,target,index,{waiveCosts=false}={}){
 }
 export function reduce(state,a){
  assert(state&&state.version===1,'Сохранение несовместимо.');const s=clone(state);s.transition=null;const p=current(s);
+ delete s.cardRoll;
  if(a.type==='NEW_GAME')return newGame(a.options);
  assert(s.phase!=='finished','Партия уже завершена.');
  adoptFullDecks(s);

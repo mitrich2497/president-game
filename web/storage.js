@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice} from './engine.js';
+import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -166,6 +166,10 @@ export function parseCampaign(raw){
   else valid(s.winner===null);
   const result={version:1,players:s.players,current:s.current,round:s.round,phase:s.phase,decision:s.decision,lastDice:s.lastDice,extraRoll:s.extraRoll,regions:s.regions,log:s.log,serial:s.serial,winner:s.winner,mode:s.mode,scenario:s.scenario,decks:{swan:s.decks.swan,travel:s.decks.travel,...(s.decks.edition===2?{edition:2,lawyer:s.decks.lawyer}:{})},...(cardChain?{cardChain}:{}),transition:null};
   result.lastRoll=null;
+  const check=s.cardRoll;
+  if(record(check)&&integer(check.player,0,last)&&integer(check.value,1,6)&&isDieCard(catalogueCard('swan',check.cardId))){
+   result.cardRoll={player:check.player,cardId:check.cardId,value:check.value};
+  }
   if(s.lastRoll){const r=s.lastRoll;if(record(r)&&integer(r.player,0,last)&&integer(r.round,1,s.round)&&['move','jail'].includes(r.purpose)&&Array.isArray(r.dice)&&r.dice.length===2&&r.dice.every(n=>integer(n,1,6)))result.lastRoll={player:r.player,round:r.round,purpose:r.purpose,dice:[...r.dice]};}
   if(s.lastRoll?.steps!==undefined){
    const r=result.lastRoll,n=s.lastRoll.steps,total=r?.dice[0]+r?.dice[1];

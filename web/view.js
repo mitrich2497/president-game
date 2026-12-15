@@ -1,5 +1,5 @@
 import {GATES,EXIT_GATES} from './airport-hub.js';
-import {canControl} from './engine.js';
+import {canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
 import {turnMast,turnRoster} from './turn-roster.js';
 import {turnBrief} from './turn-brief.js';
@@ -56,9 +56,32 @@ export function point(pos,player=0){
  if(AIRPORTS.includes(pos))return {x:516+(player%3)*27,y:player<2?691:654+Math.floor((player-2)/3)*37};
  const r=tileRect(TILE_BY_ID[pos]);return CITY_BY_ID[pos]?{x:r.x+at[0],y:r.y+at[1]}:{x:r.x+at[0]+(player<2?18:0),y:r.y+at[1]-6};
 }
-export function die(value,rolling=false){
+function diePips(value){
  const pips={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
- return `<span class="ivory-die ${rolling?'rolling':''}" role="img" aria-label="Кубик: ${value}">${Array.from({length:9},(_,i)=>`<i class="${pips[value].includes(i+1)?'pip':''}"></i>`).join('')}</span>`;
+ return Array.from({length:9},(_,i)=>`<i class="${pips[value].includes(i+1)?'pip':''}"></i>`).join('');
+}
+export function die(value,rolling=false){
+ return `<span class="ivory-die ${rolling?'rolling':''}" role="img" aria-label="Кубик: ${value}">${diePips(value)}</span>`;
+}
+function cardToss(s,value){
+ const player=s.players[actionPlayerId(s)],card=s.decision.card;
+ const {delta,summary}=cardDieOutcome(player,card,value);
+ const rule=cardChoice(s).find(option=>option.value==='roll').details;
+ // All six faces belong to one physical die. Opposite faces add up to seven.
+ const [right,top]=[null,[2,3],[3,1],[1,2],[2,1],[1,3],[3,2]][value];
+ const sides=[right,7-right,top,7-top,7-value].map(n=>`<span class="die-side">${diePips(n)}</span>`).join('');
+ return `<section class="dice-theatre card-toss" role="status" aria-label="Бросок одного кубика">
+  <div class="toss-panel">
+   <div class="toss-caption">Чёрный лебедь · № ${card.number}</div>
+   <h2>${esc(card.name)}</h2><div class="toss-player">${esc(player.name)}</div>
+   <div class="dice-stage" aria-hidden="true"><div class="card-cube">${die(value)}${sides}</div></div>
+   <div class="toss-rule">${esc(rule)}</div>
+   <div class="dice-outcome ${delta>0?'bonus':delta<0?'penalty':''}" aria-hidden="true">
+    <strong>Выпало ${value}</strong><span>${summary}</span>
+   </div>
+   <button class="dice-skip" data-action="skipDice">Показать результат</button>
+  </div>
+ </section>`;
 }
 export function campaignSeal(office=false){return campaignFlag('nicholas',CAMPAIGN_COLORS[1],office).replace('class="campaign-flag','class="campaign-seal campaign-flag');}
 function cityLight({x,y,w,h}){
@@ -149,9 +172,13 @@ function playMap(s,selected,zoom,busy,stagedDice,ui){
  </section>`;
 }
 
-function turnTitle(s,stagedDice){
- const actor=s.players[presentationPlayerId(s)],roll=currentRoll(s),dice=stagedDice||roll?.dice;
- const sum=dice?dice[0]+dice[1]:0,steps=stagedDice?sum:roll?.steps;
+function turnTitle(s,stagedDice,completed){
+ const actor=s.players[presentationPlayerId(s)],roll=currentRoll(s);
+ // Old saves only have the final sentence. Never replay a check on restore.
+ const face=completed&&(s.cardRoll?.value??Number(/^Выпало ([1-6])\./.exec(s.decision.text)?.[1]));
+ const checking=completed||isDieCard(s.decision?.card)||s.cardRoll;
+ const dice=stagedDice?.length===1?null:stagedDice||(face?[face]:checking?null:roll?.dice);
+ const sum=dice?.reduce((a,b)=>a+b,0)??0,steps=stagedDice||checking?sum:roll?.steps;
  const longer=!stagedDice&&steps>sum;
  const name=['catherine','nicholas'].includes(actor.persona)?PERSONAS[actor.persona].name:PERSONAS[actor.persona].short;
  return `<header class="turnhead" role="status">
@@ -166,20 +193,25 @@ function actionButton(label,action,disabled,secondary=false,extra=''){
  return `<button class="${secondary?'pass':'commit'}" data-action="${action}" ${disabled?'disabled':''} ${extra}>${symbol?icon(symbol):''}<span>${label}</span></button>`;
 }
 
-function standardBrief(s,busy,rolling,ui){
+function standardBrief(s,busy,rolling,ui,completed){
  const pos=s.players[s.current].position,c=CITY_BY_ID[pos],d=s.decision,kind=AIRPORTS.includes(pos)?'airport':TILE_BY_ID[pos]?.kind;
  const hasCard=['cardChoice','swan','travel'].includes(d?.kind),deck=hasCard&&(d.deck||d.kind);
- const title=hasCard?d.card.name:kind==='airport'?'Аэропорт':deckTileLabel(pos);
- const art=hasCard&&d.card.number?deckAsset(deck+'-'+String(d.card.number).padStart(2,'0')):
+ const card=completed||(hasCard?d.card:null);
+ const title=card?card.name:kind==='airport'?'Аэропорт':deckTileLabel(pos);
+ const art=card?.number?deckAsset((completed?'swan':deck)+'-'+String(card.number).padStart(2,'0')):
   pos===5?'./assets/reference-v30/yaroslavl-panorama.png':pos===1?'./assets/reference-v16/moscow-panorama.png':
   c?CITY_ICON_ASSETS[pos]:kind==='start'?'./assets/reference-v30/menu-panorama.png':DESIGN_ASSETS[kind]||DESIGN_ASSETS.president;
- const caption=hasCard?DECK_NAMES[deck]+' · № '+d.card.number:
+ const caption=card?DECK_NAMES[completed?'swan':deck]+' · № '+card.number:
   (c?c.district_on_board+' · ':'')+'Клетка '+String(pos).padStart(2,'0');
  const {actions,context}=command(s,busy,rolling);
+ const player=completed&&s.cardRoll?s.players[s.cardRoll.player]:null;
+ const cost=player?cardDieCost(player,completed):0;
+ const detail=completed?`data-action="reviewSwan" data-card="${completed.id}"`:hasCard?'data-action="eventCard"':'data-action="cityDetails" data-position="'+pos+'"';
+ const summary=completed?`${player&&player.id!==s.current?'<strong>'+esc(player.name)+'</strong>':''}<span>${esc(d.text)}</span>${cost?'<small>Расходы на карту · −'+money(cost)+'</small>':''}`:context;
  const extra=s.phase==='ready'&&!busy?actionButton(ui.forecast?'Скрыть маршруты':'Маршруты броска','forecast',false,true,`aria-pressed="${!!ui.forecast}"`):'';
- const intro=context||`<strong>${s.phase==='ready'?(busy?'Ход в процессе':'Бросок кубиков'):'Ваша кампания'}</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
+ const intro=summary||`<strong>${s.phase==='ready'?(busy?'Ход в процессе':'Бросок кубиков'):'Ваша кампания'}</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
  return `<div class="brief standard-brief">
-  <button class="picture" style="--art:url(${art})" ${hasCard?'data-action="eventCard"':'data-action="cityDetails" data-position="'+pos+'"'} aria-label="Подробнее — ${esc(title)}" ${busy?'disabled':''}>
+  <button class="picture" style="--art:url(${art})" ${detail} aria-label="Подробнее — ${esc(title)}" ${busy?'disabled':''}>
    ${turnTrim}<span class="credit">${esc(caption)}</span><span class="place-name">${esc(title)}</span>
   </button>
   <div class="turn-copy" aria-live="polite">${intro}</div>
@@ -188,13 +220,15 @@ function standardBrief(s,busy,rolling,ui){
 }
 
 function turnOrder(s,busy,stagedDice,ui){
+ const completed=s.phase==='decision'&&s.decision?.kind==='end'&&SWAN.find(c=>isDieCard(c)&&
+  (s.cardRoll?c.id===s.cardRoll.cardId:c.name===s.decision.title));
  const specialized=turnBrief(s,{busy,icon,choice:ui.choice??0});
  const kind=!specialized?'standard':s.decision.kind==='travel'?'journey':s.decision.kind==='cardChoice'?'exchange':'city';
  const key=arrivalIdentity(s);
  const arrival=key?`data-arrival-key="${key}" data-arrival-kind="${arrivalKind(s)}" data-arrival-position="${s.players[s.current].position}"`:'';
  return `<aside class="order ${kind}" ${arrival} aria-label="Панель хода" aria-busy="${busy}">
-  ${turnTitle(s,stagedDice)}
-  ${specialized||standardBrief(s,busy,!!stagedDice,ui)}
+  ${turnTitle(s,stagedDice,completed)}
+  ${specialized||standardBrief(s,busy,!!stagedDice,ui,completed)}
   <nav aria-label="Моя кампания">
    <button data-action="cards">${icon('cards')}Мои карты <b>${campaignCardCount(s.players[viewerId(s)])}</b></button><i></i>
    <button data-action="holdings">${icon('flag')}Мои регионы</button>
@@ -211,9 +245,10 @@ export function renderScreen(s,selected,zoom,busy,stagedDice,ui={}){
    ${s.network?'<div class="arrival-goal"></div>':''}
    <div class="playarea">
     ${turnRoster(s,{icon})}
-    ${playMap(s,selected,zoom,busy,stagedDice,ui)}
+    ${playMap(s,selected,zoom,busy,stagedDice?.length===2?stagedDice:null,ui)}
     ${turnOrder(s,busy,stagedDice,ui)}
    </div>
+   ${stagedDice?.length===1?cardToss(s,stagedDice[0]):''}
   </div>
  </main>`;
 }

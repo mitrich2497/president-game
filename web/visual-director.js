@@ -107,7 +107,8 @@ export function showResourceFeedback(before,after){
    playVisual(progress,[{width:from+'%'},{width:to+'%'}],{duration:850});
   }
  }
- if(!notice)return;
+ // The single-die recap already shows the cost and support. Keep the end button clear.
+ if(!notice||after.cardRoll)return;
  const flash=document.createElement('div');flash.className='resource-flash vfx-resource';flash.setAttribute('role','status');
  const label=document.createElement('small');label.textContent=notice.name;flash.append(label);
  for(const [delta,text] of [[notice.cash,money(Math.abs(notice.cash))],[notice.votes,Math.abs(notice.votes)+'% поддержки']]){

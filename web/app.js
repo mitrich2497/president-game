@@ -28,7 +28,7 @@ import {actionSoundCues} from './audio-events.js';
 import {animateJourney,celebrateArrival,settleAnimations} from './motion.js';
 import {menuContent,newCampaignContent,lawyerHandContent,chronicleContent,illustratedCollection} from './interface.js';
 import {parseCampaign,campaignForArchive,createCampaignStorage} from './storage.js';
-import {presentTurn} from './turn-flow.js';
+import {presentTurn,turnDice} from './turn-flow.js';
 import {DESIGN_ASSETS,DISTRICT_IDS,designImage,CITY_ICON_ASSETS} from './design-assets.js';
 import {newAtlasView,atlasCities,selectAtlasCity,stepAtlasDistrict,atlasNavigation,atlasCity,atlasContent} from './city-atlas.js';
 import {DISTRICT_STYLE,emblem} from './emblems.js';
@@ -128,7 +128,7 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
  if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();soundscape.play('campaign');showPendingEvent();return;}
  if(changed){
   if(dialog.open&&!wheelBusy&&dialog.querySelector('.hand-dialog,.deck-event-dialog,.court-offer-dialog,.infrastructure-dialog,.city-dialog'))dialog.close();
-  if(data.event&&data.event.previousRevision===state.network.revision&&screen==='game')await commit(data.event.action,{dice:!!data.event.action.dice,remote:data});
+  if(data.event&&data.event.previousRevision===state.network.revision&&screen==='game')await commit(data.event.action,{remote:data});
   else{state=next;selected=state.players[state.current].position;render();showPendingEvent();}
  }else{state.network={...next.network};const badge=document.querySelector('.room-game-badge');if(badge){const html=roomBadge(state);if(badge.outerHTML!==html)badge.outerHTML=html;}}
 }});
@@ -519,14 +519,23 @@ async function spin(){
  }
 }
 async function animateMove(transition){revealMovementPhase();await animateJourney(transition,{onStep:()=>soundscape.play('step')});}
-async function commit(action,{dice=false,remote=null}={}){
+async function commit(action,{remote=null}={}){
  if(busy)return false;
  if(state.network&&!remote)return network.play(action);
  const before=state,remoteEpoch=campaignEpoch;let next;try{next=remote?remote.game:withCampaignNews(before,reduce(state,action),action);}catch(e){toast(e.message);return false;}
+ const dice=turnDice(action,next);
  busy=true;forecast=false;clearMoments();if(dice)soundscape.play(document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches?'diceLand':'roll');
  await presentTurn(next,{
   save:persist,
-  animate:async()=>{if(dice){stagedDice=action.dice;stagedDicePurpose=action.type==='JAIL_TRY'?'jail':'move';}render();if(dice)await animateDice(action.dice,{play:cue=>soundscape.play(cue)});stagedDice=null;$('.dice-theatre')?.remove();document.querySelectorAll('.ivory-die.rolling').forEach(el=>el.classList.remove('rolling'));if(next.transition)await animateMove(next.transition);},
+  animate:async()=>{
+   stagedDice=dice;
+   stagedDicePurpose=dice?.length===1?'card':action.type==='JAIL_TRY'?'jail':'move';
+   render();
+   if(dice)await animateDice(dice,{play:cue=>soundscape.play(cue)});
+   stagedDice=null;
+   $('.dice-theatre')?.remove();
+   if(next.transition)await animateMove(next.transition);
+  },
   onError:error=>{console.warn('Turn animation failed; applying the saved result.',error);settleAnimations();},
   finish:value=>{if(remote&&remoteEpoch!==campaignEpoch)return;state=value;if(remote)state.network.connected=network.connected;busy=false;stagedDice=null;selected=state.players[state.current].position;render();}
  });
@@ -552,7 +561,7 @@ async function runBot(){
   const a=botTurnAction(state);if(!a)break;
   if(isolatedTest&&a.type==='JAIL_TRY')a.dice=rollDice();
   if(isolatedTest&&a.type==='ROLL'&&new URLSearchParams(location.search).get('jail')?.startsWith('bot-'))a.dice=[1,2];
-  if(!await commit(a,{dice:!!a.dice})){failed=true;break;}
+  if(!await commit(a)){failed=true;break;}
  }
  }finally{botRunning=false;}
  if(screen==='game'&&!campaignPaused&&!dialog.open&&!failed&&state.players[actionPlayerId(state)].bot&&state.phase!=='finished')setTimeout(runBot,400);
@@ -725,6 +734,11 @@ async function handleClick(event){
   if(a==='deckSearchOpen')dialog.querySelector('[data-deck-search]')?.focus();
   return;
  }
+ if(a==='reviewSwan'){
+  const selected=matchingDeckCards('swan','').find(item=>item.card.id===b.dataset.card);
+  if(selected){soundscape.play('cardFlip');openDecks({kind:'swan',filter:'',selected,side:'face'});}
+  return;
+ }
  if(a==='deckCard'){
   const selected=matchingDeckCards(deckView.kind,deckView.filter).find(item=>item.key===b.dataset.deck&&item.card.id===b.dataset.card);
   if(selected){soundscape.play('cardFlip');openDecks({selected,side:'face'});}
@@ -807,7 +821,7 @@ async function handleClick(event){
  if(a==='jailWait')action={type:'JAIL_WAIT'};
  if(!action)return;
  const cityCommand=b.dataset.cityCommand==='true',cityPosition=Number(b.dataset.position);
- if(dialog.open)dialog.close();const applied=await commit(action,{dice:!!action.dice});
+ if(dialog.open)dialog.close();const applied=await commit(action);
  if(cityCommand&&applied&&state.phase!=='finished'){selected=cityPosition;if(infrastructureTurn(state)&&state.decision.followup)openInfrastructure(state.decision.followup.mode);else openCity();}
  if(a==='swanSettle'&&applied&&state.phase!=='finished')openHand();
  runBot();
@@ -873,6 +887,12 @@ dialog.addEventListener('cancel',e=>{e.preventDefault();if(!wheelBusy)closePanel
 dialog.addEventListener('close',()=>{setTimeout(()=>{showPendingEvent();runBot();},200);});
 if(isolatedTest){
  const demo=new URLSearchParams(location.search).get('scene');
+ if(demo==='hotline'){
+  const start=newGame({players:['stolypin','nicholas','lenin','stalin'].map((persona,i)=>({persona,bot:i!==0}))});
+  start.players[0].position=35;
+  start.decks.swan=[...start.decks.swan.filter(id=>id!=='hotline'),'hotline'];
+  state=reduce(start,{type:'ROLL',dice:[4,1]});screen='game';selected=40;
+ }
  if(['court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','milyukov','kerensky','khrushchev','kolchak','airport','multiplayer','infrastructure'].includes(demo)){state=scenario(demo);screen='game';selected=state.players[0].position;}
 }
 if(isolatedTest){const wp=new URLSearchParams(location.search).get('world');if(wp==='prologue'){screen='prologue';worldOnboarding=true;worldView.origin='setup';}else if(wp&&PERSONAS[wp]){screen='world';Object.assign(worldView,worldChoice(null,wp),{tab:'dossiers'});}}
