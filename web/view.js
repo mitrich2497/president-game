@@ -1,3 +1,4 @@
+import {GATES,EXIT_GATES} from './airport-hub.js';
 import {canControl} from './engine.js';
 import {arrivalPanel} from './arrival-ui.js';
 import {regionMarkers,infrastructureSummary,campaignFlag,heroMonogram} from './infrastructure-ui.js';
@@ -18,6 +19,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const iconPaths={
  sound:'<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',
  muted:'<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m17 9 5 6m0-6-5 6"/>',
+ sliders:'<path d="M3 5h3m5 0h10M3 12h10m5 0h3M3 19h5m5 0h8"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="10.5" cy="19" r="2.5"/>',
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>',
  cards:'<path d="m3 5 12-2 3 17-12 2Z"/><path d="m8 2 13 4-5 16-4-1"/><path d="m8 9 3-2 3 3-2 4-3-1Z"/>',
@@ -45,8 +47,7 @@ export function portrait(persona){return `<span class="portrait"><img src="${POR
 export function primary(label,action,disabled=false,extra=''){return `<button class="primary gilded" data-action="${action}" ${disabled?'disabled':''} ${extra}>${frame()}<span class="button-content">${({roll:icon('dice'),startGame:icon('crown'),close:icon('compass'),buy:icon('coins'),buildHQ:icon('flag'),buildOffice:icon('flag')})[action]||''}${label}</span></button>`;}
 export function secondary(label,action,extra='',disabled=false){return `<button class="secondary" data-action="${action}" ${extra} ${disabled?'disabled':''}>${label}</button>`;}
 export function tileRect(t){const x=(t.quadrant.endsWith('R')?558:31)+t.col*124.3,y=(t.quadrant.startsWith('B')?[651,782,906,1030]:[123,249,375,498])[t.row];return {x,y,w:124,h:(t.quadrant.startsWith('B')?[128,121,121,128]:[124,124,120,124])[t.row]};}
-export const GATES={6:{x:465,y:558},42:{x:618,y:558},18:{x:465,y:724},30:{x:618,y:724}};
-export const EXIT_GATES={7:18,19:30,31:42,43:6};
+export {GATES,EXIT_GATES} from './airport-hub.js';
 export function point(pos,player=0){
  const offsets=[[47,49],[77,49],[107,49],[47,75],[77,75],[107,75]],at=offsets[player]||offsets[0];
  if(AIRPORTS.includes(pos))return {x:516+(player%3)*27,y:player<2?691:654+Math.floor((player-2)/3)*37};
@@ -58,10 +59,27 @@ export function die(value,rolling=false){
 }
 export function campaignSeal(office=false){return campaignFlag('nicholas',CAMPAIGN_COLORS[1],office).replace('class="campaign-flag','class="campaign-seal campaign-flag');}
 function turnSteps(s,busy,rolling=false){const step=rolling?0:s.phase==='finished'?3:busy||s.decision?.kind==='moveChoice'?1:s.phase==='ready'||s.phase==='airport'?0:s.decision?.kind==='end'?3:2;return `<div class="turn-steps" aria-label="Этап хода">${['Бросок','Маршрут','Решение','Итог'].map((label,i)=>`<span class="${i===step?'current':i<step?'done':''}" ${i===step?'aria-current="step"':''}><i>${i<step?'✓':i+1}</i>${label}</span>`).join('')}</div>`;}
+function cityLight({x,y,w,h}){
+ const topLeft='M6 36V13Q6 6 13 6H49';
+ const bottomRight=`M${w-6} ${h-36}V${h-13}Q${w-6} ${h-6} ${w-13} ${h-6}H${w-49}`;
+ return `<g class="city-light" fill="none" pointer-events="none" transform="translate(${x} ${y})" aria-hidden="true">
+  <rect class="city-aura" x="4" y="4" width="${w-8}" height="${h-8}" rx="8"/>
+  <rect class="city-light-edge" x="3" y="3" width="${w-6}" height="${h-6}" rx="7"/>
+  <path class="city-light-halo city-light-gold" d="${topLeft}"/>
+  <path class="city-light-halo city-light-teal" d="${bottomRight}"/>
+  <path class="city-light-glint city-light-gold" d="${topLeft}"/>
+  <path class="city-light-glint city-light-teal" d="${bottomRight}"/>
+  <use href="#hub-spark" transform="translate(24 4) scale(.53)"/>
+  <use href="#hub-spark" transform="translate(${w-24} ${h-4}) scale(.4)"/>
+ </g>`;
+}
 function boardHTML(s,selected,ui={}){
+ const activePosition=s.players[s.current].position;
  const tiles=TILES.map(t=>{
   const r=tileRect(t),owned=s.regions[t.n];
-  return `<g class="tile-hotspot ${selected===t.n?'selected':''}" data-tile="${t.n}" tabindex="0" role="button" aria-label="${esc(t.name)}${owned?', '+s.players[owned.owner].name:''}${owned&&infrastructureEntries(s,t.n).length?', инфраструктура: '+infrastructureEntries(s,t.n).map(x=>s.players[x.player].name+' '+x.count+'/'+infrastructureLimit(s,x.player)).join(', '):''}"><title>${esc(t.name)}${owned?' · '+s.players[owned.owner].name:''}</title><rect class="tile-hit" x="${r.x+3}" y="${r.y+3}" width="${r.w-6}" height="${r.h-6}" rx="7"/>${regionMarkers(s,t.n,r)}</g>`;
+  const isCity=t.kind==='city';
+  const cityState=isCity?` data-city-light="${t.n===activePosition?'current':''}"`:'';
+  return `<g class="tile-hotspot ${selected===t.n?'selected':''}" data-tile="${t.n}"${cityState} tabindex="0" role="button" aria-label="${esc(t.name)}${owned?', '+s.players[owned.owner].name:''}${owned&&infrastructureEntries(s,t.n).length?', инфраструктура: '+infrastructureEntries(s,t.n).map(x=>s.players[x.player].name+' '+x.count+'/'+infrastructureLimit(s,x.player)).join(', '):''}"><title>${esc(t.name)}${owned?' · '+s.players[owned.owner].name:''}</title><rect class="tile-hit" x="${r.x+3}" y="${r.y+3}" width="${r.w-6}" height="${r.h-6}" rx="7"/>${isCity?cityLight(r):''}${regionMarkers(s,t.n,r)}</g>`;
  }).join('');
  const pawns=s.players.map(p=>{const at=point(p.position,p.id),color=CAMPAIGN_COLORS[p.id],active=presentationPlayerId(s)===p.id;return `<g id="pawn-${p.id}" class="pawn ${active?'active':''}" data-action="candidate" data-player="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name)}: ${tileName(p.position)}${active?', '+(s.phase==='finished'?'победитель':actionPlayerId(s)!==s.current?'принимает решение':'сейчас ходит'):''}" style="transform:translate(${at.x}px,${at.y}px);--pawn-color:${color}"><g class="pawn-jewel" style="scale:${s.players.length>4?.7:.85}"><circle class="pawn-aura" r="28" fill="none" stroke="${color}" stroke-width="2"/><circle class="pawn-orbit" r="25" fill="none" stroke="#ffe7a4" stroke-width="1" stroke-dasharray="1 3"/><circle r="22" fill="#032c2d" stroke="#f2ce84" stroke-width="2"/><circle r="18.7" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="1.6"/><image class="pawn-portrait" href="${PORTRAIT_ASSETS[p.persona]}" x="-19" y="-21" width="38" height="44" preserveAspectRatio="xMidYMin slice" clip-path="url(#pawn-clip)"/><path d="M-21 8Q0 3 21 8v14q-21 10-42 0Z" fill="${color}" stroke="#e6c17a" stroke-width="1.3"/><text x="0" y="21" text-anchor="middle" fill="#fff1c9" font-family="Georgia,serif" font-size="13" font-weight="700">${heroMonogram(p.persona)}</text><circle cx="15" cy="15" r="9" fill="#082c30" stroke="${color}" stroke-width="1.7"/><text x="15" y="19" text-anchor="middle" fill="#ffecbf" font-family="Georgia" font-size="12" font-weight="700">${p.id+1}</text></g></g>`;}).join('');
  return `<svg class="board-svg" viewBox="25 117 1037 1047" role="group" aria-label="Игровое поле: 24 города и общий аэропорт"><defs><clipPath id="pawn-clip"><circle r="19"/></clipPath></defs>${premiumBoard(Object.fromEntries(TILES.map(t=>[t.n,tileRect(t)])),s.phase==='airport'?-1:s.players[s.current].position,s.regions)}${tiles}<g class="tile-hotspot" data-airport="true" tabindex="0" role="button" aria-label="Аэропорт — правила пересадки"><circle class="tile-hit" cx="541" cy="642" r="112"/></g>${ui.forecast?forecastBoard(s,ui.forecastSum):''}${pawns}</svg>`;

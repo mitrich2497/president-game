@@ -1,0 +1,207 @@
+/* One hide, lit at different angles on the table and on its inset panels. */
+:root {
+ --campaign-hide: url("./assets/board-tiles/emerald-hide.webp");
+ --hide-scale: clamp(334px,36vw,570px);
+ --desk-surface:
+  radial-gradient(ellipse at 29% 14%,#d1ae6424,transparent 58%),
+  radial-gradient(ellipse at 54% 37%,#001e2240 8%,#01191d94 73%,#020e11e0 115%),
+  #08261e var(--campaign-hide) center / var(--hide-scale) repeat;
+ --panel-surface:
+  radial-gradient(ellipse at 30% 0%,#1a58413d,transparent 62%),
+  linear-gradient(132deg,#03191776,#041e1a9c 52%,#031612c9),
+  #06261f var(--campaign-hide) 15% 50% / 386px repeat;
+}
+
+/* Leave the panorama visible at the edge of the curtain and on narrow screens. */
+.reference-menu .palace-menu-panel {
+ isolation:isolate;
+}
+.reference-menu .palace-menu-panel::before {
+ display:block;
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ background:radial-gradient(ellipse at 39% 7%,#c8973e21,transparent 40%),
+  var(--campaign-hide) left center / var(--hide-scale) repeat;
+ mask-image:linear-gradient(to right,#000 5%,#000 55%,transparent 99%);
+ opacity:.48;
+}
+.reference-menu .palace-brand-crest {
+ filter:drop-shadow(0 2px 2px #060e09) drop-shadow(0 0 14px #f4bc5d38);
+}
+.reference-menu .palace-brand h1 {
+ color:#ffebbe;
+ text-shadow:0 1px 0 #af743c,0 3px 4px #001914,0 0 14px #fac05c30;
+}
+.reference-menu .palace-brand p::before,
+.reference-menu .palace-brand p::after {
+ content:"";
+ display:inline-block;
+ width:9%;
+ height:2px;
+ margin-inline:3%;
+ vertical-align:middle;
+ background:linear-gradient(90deg, transparent,#ffdf94);
+}
+.reference-menu .palace-brand p::after {transform:scaleX(-1)}
+@media (max-width:780px) {
+ .reference-menu .palace-menu-panel::before {
+  mask-image:linear-gradient(to bottom,#000,transparent 58%,#000);
+  opacity:.33;
+ }
+ .reference-menu .palace-brand p::before,
+ .reference-menu .palace-brand p::after {width:5%}
+}
+
+body[data-screen=game], .concept-edition.game-stage,
+.atlas-screen, .character-selection.selection-reference, .edition-settings-shell {
+ background:var(--desk-surface);
+}
+.concept-edition .board-window {
+ background:
+  linear-gradient(125deg,#ae753a33 2%,transparent 20%,#14070144 45%,transparent 69%,#eac58b29 80%,transparent),
+  repeating-linear-gradient(3deg,#200d0a4d 0 1px,transparent 1px 5px),
+  var(--table-finish);
+ border-color:#be965f;
+ box-shadow:inset 0 0 0 1px #ffdf965e,inset 0 0 7px #0e0905c2,
+  0 0 0 2px #261c10,0 2px 0 2px #916532,0 6px 9px #010906b8,0 16px 34px #010d0bad;
+}
+.concept-edition .board-window .board-svg {
+ background:linear-gradient(#00191fb3,#02191769),#092822 var(--campaign-hide) center/55% repeat;
+}
+.arrival-edition .campaign-dock:not(.arrival-blizzard),
+.atlas-screen .atlas-sidebar,
+.atlas-screen .atlas-metrics, .palace-city-dialog .city-development {
+ background:var(--panel-surface);
+}
+.arrival-edition .arrival-dock:not(.arrival-blizzard) {
+ box-shadow:inset 0 0 0 3px #011b15,inset 0 0 0 4px #b69a5257,inset 0 0 20px #02130ebd,0 8px 25px #0006;
+}
+.arrival-edition .arrival-dock>.reference-texture {opacity:.055}
+.concept-edition .participant-card.current {
+ background:
+  radial-gradient(ellipse at 11% 22%,#38d7ac42,transparent 65%),
+  linear-gradient(110deg,#075043dd,#042822dd),
+  var(--campaign-hide) center/305px;
+}
+.concept-edition .participant-card.current .portrait {
+ box-shadow:0 0 0 1px #ffe4a8,0 0 5px #dbae5b85,0 0 15px #65ffcc77;
+}
+.atlas-screen .atlas-town[aria-pressed=true] {
+ border-color:#ffe69d;
+ box-shadow:0 0 0 1px #d59d56,0 0 7px #ffcd6873,0 0 16px #f5b85850;
+}
+.atlas-screen .atlas-town[aria-pressed=true]::before {
+ content:"";
+ pointer-events:none;
+ position:absolute;
+ inset:0;
+ border-radius:inherit;
+ background:
+  radial-gradient(ellipse 42% 3px at 30% 0,#fffce2 0%,#ffcb64a3 45%,transparent 100%),
+  radial-gradient(ellipse 27% 2px at 75% 100%,#ffefa8,transparent);
+ box-shadow:inset 0 0 0 1px #ffe998,inset 0 0 14px #ffd77359;
+}
+
+/* The chosen runway lights up once as the moving pawn crosses its gate. */
+.airport-hub .route-in {color:#ffd47c}
+.airport-hub .route-out {color:#58ffdb}
+.airport-hub [data-lit] {filter:drop-shadow(0 0 11px currentColor)}
+@keyframes runway-light {
+ 0%,100% {filter:brightness(1)}
+ 45% {filter:brightness(1.95)}
+}
+@media (prefers-reduced-motion:no-preference) {
+ body:not(.reduce-motion) .airport-hub [data-lit] .runway-first,
+ body:not(.reduce-motion) .airport-hub [data-lit] .runway-last {
+  animation:runway-light 100ms ease-out;
+ }
+ body:not(.reduce-motion) .airport-hub [data-lit] .runway-last {animation-delay:52ms}
+}
+.board-svg:has(.forecast-board) .airport-hub .hub-plaque {
+ opacity:0;
+}
+.arrival-city .arrival-price {white-space:nowrap}
+.arrival-city .arrival-price::before {content:"· "}
+.arrival-city .arrival-button strong {text-wrap:balance}
+@media (max-width:850px) and (orientation:portrait) {
+ .arrival-city .arrival-price {display:block}
+ .arrival-city .arrival-price::before {content:none}
+}
+
+/* Gold tooling on the spine fades where the leather meets the curtain. */
+.reference-menu .palace-menu-panel::after {
+ display:block;
+ content:"";
+ transform:none;
+ pointer-events:none;
+ position:absolute;
+ inset:10px auto 10px 8px;
+ width:min(30%,132px);
+ z-index:-1;
+ --gilt:linear-gradient(90deg, #91632c 0%, #ffdb84 32%, #a7773b 58%, transparent);
+ --thread:linear-gradient(0deg,#805d27,#ffdc988c 12%,#9f804536 36%,#9f804536 65%,#ffdc988c 87%,#805d27);
+ background:var(--gilt) 0 0/100% 1px,
+  var(--gilt) 4px 4px/64% 1px,
+  var(--gilt) 0 100%/100% 1px,
+  var(--gilt) 4px calc(100% - 4px)/64% 1px,
+  var(--thread) 0 0/1px 100%,
+  var(--thread) 4px 4px/1px calc(100% - 8px);
+ background-repeat:no-repeat;
+ opacity:.8;
+}
+.reference-menu .palace-navigation button .ui-icon {
+ filter:drop-shadow(0 1px 1px #000b) drop-shadow(0 0 5px #e4ad5236);
+}
+.reference-menu .palace-invitation>span {
+ font:500 clamp(9px,.8vw,12px)/1.25 var(--body);
+ letter-spacing:.16em;
+ text-shadow:0 2px 3px #010f0b;
+ color:#f1d397;
+}
+@media (max-width:780px),(max-height:620px) {
+ .reference-menu .palace-menu-panel::after {display:none}
+}
+
+/* A compact crest and evenly spaced action rows leave room for a saved game. */
+.reference-menu .palace-menu-panel {justify-content:safe center}
+@media (orientation:portrait) and (max-width:700px) and (max-height:820px),
+       (min-width:701px) and (min-height:601px) and (max-height:920px) {
+ .reference-menu .palace-menu-panel {
+  gap:clamp(4px,1dvh,8px);
+  padding-block:max(8px,1.8dvh) max(10px,env(safe-area-inset-bottom));
+ }
+ .reference-menu .palace-brand-crest {height:clamp(47px,9dvh,70px); margin-bottom:2px}
+ .reference-menu .palace-brand h1 {font-size:clamp(35px,min(12vw,6.6dvh),48px)}
+ .reference-menu .palace-brand p {font-size:clamp(18px,3.2dvh,24px);margin:3px 0}
+ .reference-menu .palace-invitation {padding:1dvh 0;margin:0}
+ .reference-menu .palace-invitation p {
+  margin:6px 0 12px;
+  font-size:clamp(21px,min(7.5vw,4dvh),30px);
+  line-height:1.08;
+ }
+ .reference-menu .palace-invitation .primary {min-height:clamp(44px,7.8dvh,60px);padding-block:5px;font-size:clamp(21px,4dvh,29px)}
+ .reference-menu .palace-navigation>button {
+  min-height:clamp(41px,7.05dvh,59px);
+  padding-block:4px;
+  font-size:clamp(21px,3.85dvh,29px);
+  line-height:1.1;
+  gap:12px;
+ }
+ .reference-menu .palace-save {min-height:0;gap:12px;padding:8px 10px;margin:2px 0;}
+ .reference-menu .palace-save>.portrait {width:23%;height:clamp(68px,13dvh,108px)}
+ .reference-menu .palace-save>span:last-child {gap:2px}
+ .reference-menu .palace-save small {font-size:clamp(17px,3.1dvh,22px);margin:0}
+ .reference-menu .palace-save strong {font-size:clamp(18px,3.5dvh,25px)}
+ .reference-menu .palace-save span span {font-size:clamp(12px,2.1dvh,15px)}
+ .reference-menu .reference-menu-tools {padding-top:4px}
+ .reference-menu .reference-menu-tools button {min-height:36px}
+}
+@media (min-width:1000px) and (min-height:790px) and (max-height:920px) {
+ .reference-menu .palace-brand-crest {height:10dvh}
+ .reference-menu .palace-brand h1 {font-size:clamp(44px,4.1vw,6.6dvh)}
+ .reference-menu .palace-invitation {padding:2dvh 0}
+ .reference-menu .palace-navigation>button {font-size:clamp(25px,2.25vw,33px);min-height:7.1dvh}
+}

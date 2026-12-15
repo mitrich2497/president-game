@@ -1,0 +1,132 @@
+/* A narrow brass reflection and a lower enamel glow. The approved button
+   surfaces, borders, hit areas and text retain their screen-specific styles. */
+:is(#app,#dialog) button[data-action]:is(
+ .primary, .palace-save, .room-primary, .arrival-button, .arrival-nav, .dock-side, .field-menu, .reference-pause,
+ .selection-players, .selection-meaning, .game-footer > button, .palace-navigation > button, .reference-menu-tools > button,
+ .selection-factions > button, .selection-thumbnails > button, .palace-development-track > button,
+ .atlas-levels > button, .edition-setting-button, .edition-switch, .edition-play,
+ .edition-settings-tabs > button, .edition-segments > button
+):not(:disabled,[aria-disabled="true"]) {
+ position:relative;
+ --button-light-opacity:0;
+ --button-light-offset:36%;
+ --button-light-enamel:#3ce9c265;
+ --button-light-pressed:transparent;
+}
+
+:is(#app,#dialog) button[data-action]:is(.primary,.palace-save,.room-primary,.arrival-button:not(.arrival-secondary),.edition-done):not(:disabled,[aria-disabled="true"]) {
+ --button-light-opacity:.88;
+ --button-light-enamel:#60ffd973;
+}
+
+:is(#app,#dialog) button[data-action]:is(
+ .primary, .palace-save, .room-primary, .arrival-button, .arrival-nav, .dock-side, .field-menu, .reference-pause,
+ .selection-players, .selection-meaning, .game-footer > button, .palace-navigation > button, .reference-menu-tools > button,
+ .selection-factions > button, .selection-thumbnails > button, .palace-development-track > button,
+ .atlas-levels > button, .edition-setting-button, .edition-switch, .edition-play,
+ .edition-settings-tabs > button, .edition-segments > button
+):not(:disabled,[aria-disabled="true"])::after {
+ content:"";
+ display:block;
+ position:absolute;
+ inset:1px;
+ z-index:1;
+ pointer-events:none;
+ border:0;
+ border-radius:inherit;
+ transform:none;
+ opacity:var(--button-light-opacity);
+ background:
+  radial-gradient(ellipse at center,#fff 0%,#ffeca9f5 24%,#ffca4f77 45%,transparent 71%) var(--button-light-offset) top / 62% 3px,
+  linear-gradient(90deg,transparent,#ffd28850 48%,transparent) center 3px / 89% 1px,
+  radial-gradient(ellipse at 50% 103%,var(--button-light-enamel),transparent 68%) center bottom / 108% 43%,
+  linear-gradient(180deg,var(--button-light-pressed),transparent 45%) center / 100% 100%;
+ background-repeat:no-repeat;
+ box-shadow:inset 0 -1px 5px #7affdc38;
+ transition:opacity .16s ease-out,background-position .30s cubic-bezier(.2,.62,.27,1);
+}
+
+:is(#app,#dialog) button[data-action]:is(
+ .selection-factions > button,.selection-thumbnails > button,.palace-development-track > button,
+ .atlas-levels > button,.edition-settings-tabs > button,.edition-segments > button,.edition-switch,.edition-play
+):is([aria-pressed="true"],[aria-selected="true"],[aria-checked="true"]):not(:disabled,[aria-disabled="true"]) {
+ --button-light-opacity:.75;
+ --button-light-offset:50%;
+ --button-light-enamel:#55edc575;
+}
+
+/* Art cards get a short, low edge highlight so faces and town titles stay clear. */
+:is(#app,#dialog) button[data-action]:is(.selection-thumbnails > button) {
+ --button-light-enamel:#55edc532;
+}
+:is(#app,#dialog) button[data-action]:is(.selection-thumbnails > button)::after {
+ background-size:62% 3px,89% 1px,108% 17%,100% 100%;
+}
+
+@media (hover:hover) and (pointer:fine) {
+ :is(#app,#dialog) button[data-action]:not(:disabled,[aria-disabled="true"]):hover {
+  --button-light-opacity:.94;
+  --button-light-offset:70%;
+ }
+}
+
+:is(#app,#dialog) button[data-action]:not(:disabled,[aria-disabled="true"]):focus-visible {
+ --button-light-opacity:1;
+ --button-light-offset:69%;
+}
+
+:is(#app,#dialog) button[data-action]:not(:disabled,[aria-disabled="true"]):active {
+ --button-light-opacity:1;
+ --button-light-offset:56%;
+ --button-light-enamel:#68ffdb80;
+ --button-light-pressed:#010d0a6b;
+}
+
+.reduce-motion :is(#app,#dialog) button[data-action]:not(:disabled,[aria-disabled="true"])::after {
+ transition:none;
+}
+
+@media (prefers-reduced-motion:reduce) {
+ :is(#app,#dialog) button[data-action]:not(:disabled,[aria-disabled="true"])::after { transition:none; }
+}
+
+/* A polished lip in three tones, with the brightest reflection above the type. */
+:is(#app,#dialog) button[data-action]:is(
+ .primary, .room-primary, .arrival-button:not(.arrival-secondary), .edition-done
+):not(:disabled,[aria-disabled=true]) {
+ --aura:#33ebaf5c;
+ --bloom:#15efab36;
+ border-color:#ffdb8d;
+ color:#fff0c1;
+ text-shadow:0 2px 2px #001c16,0 0 5px #002219;
+ background:
+  radial-gradient(ellipse 75% 55% at 45% 0%,#58ffe270,transparent 90%),
+  linear-gradient(175deg,#0d7659,#034833 54%,#033127 87%,#085345);
+ box-shadow:inset 0 0 0 2px #44300f,inset 0 0 0 3px #ffd383,
+  inset 0 0 0 4px #18624b,inset 0 5px 5px #9affce94,inset 0 -3px 4px #00e49470,
+  0 0 0 1px #78491a,0 0 7px var(--aura),0 0 18px var(--bloom),0 5px 10px #001a10a1;
+ transition:box-shadow .22s ease-out,filter .18s ease-out;
+}
+:is(#app,#dialog) button[data-action]:is(
+ .primary, .room-primary, .arrival-button:not(.arrival-secondary), .edition-done
+):not(:disabled,[aria-disabled=true])::after {
+ inset:1px 5px;
+ background:
+  radial-gradient(ellipse at center,#ffffef 5%,#fff5bcea 19%,#ffcb6852 56%,transparent 71%) var(--button-light-offset) top / 48% 3px,
+  radial-gradient(ellipse at center,#fff9cfeb,transparent 70%) var(--button-light-offset) -4px / 17% 12px,
+  radial-gradient(ellipse at 50% 104%,var(--button-light-enamel),transparent 66%) center bottom / 112% 41%,
+  linear-gradient(180deg,var(--button-light-pressed),transparent 45%) center / 100% 100%;
+ background-repeat:no-repeat;
+}
+:is(#app,#dialog) button[data-action]:is(.primary,.arrival-button,.palace-save,.room-primary,.edition-done):is(:focus-visible,:hover):not(:disabled,[aria-disabled=true]) {
+ --aura:#48ffd791;
+ --bloom:#3af3bc61;
+ --button-light-offset:88%;
+}
+:is(#app,#dialog) .palace-save:not(:disabled) {
+ box-shadow:inset 0 0 0 4px #072919,inset 0 0 0 5px #bc9a52,0 0 7px #f4cb8275,0 0 20px #20f4a836,0 5px 10px #00130de6;
+}
+@media (prefers-reduced-motion:reduce) {
+ :is(#app,#dialog) button[data-action] {transition:none!important}
+}
+body.reduce-motion :is(#app,#dialog) button[data-action] {transition:none!important}

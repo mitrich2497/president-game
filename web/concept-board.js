@@ -1,3 +1,4 @@
+import {airportHub} from './airport-hub.js';
 import {TILES} from './data.js';
 import {DISTRICT_PANELS} from './board-design.js';
 import {DISTRICT_STYLE} from './emblems.js';
@@ -20,9 +21,6 @@ const wrappedNames = {
  'НИЖНИЙ НОВГОРОД':['НИЖНИЙ','НОВГОРОД'],
  'САНКТ-ПЕТЕРБУРГ':['САНКТ-','ПЕТЕРБУРГ']
 };
-const airportLandscape = './assets/reference-v45/airport-terminal.jpg';
-const airportShape = 'M541 524 656 642 541 762 426 642Z';
-
 function boardPatina(){
  return `<defs>${routeDefs()}
  <linearGradient id="board-brass" x2=".95" y2="1"><stop stop-color="#f8de9d"/><stop offset=".35" stop-color="#96703f"/><stop offset=".61" stop-color="#dab877"/><stop offset="1" stop-color="#6f4a2d"/></linearGradient>
@@ -30,9 +28,7 @@ function boardPatina(){
  <radialGradient id="board-parchment" cx=".42" cy=".34" r=".73"><stop stop-color="#f1ddb1"/><stop offset=".56" stop-color="#d5bb86"/><stop offset="1" stop-color="#957443"/></radialGradient>
  <linearGradient id="board-caption" x2="0" y2="1"><stop stop-color="#264639"/><stop offset="1" stop-color="#071e1b"/></linearGradient>
  <linearGradient id="board-illustration-shade" x2="0" y2="1"><stop stop-color="#061714" stop-opacity=".08"/><stop offset=".62" stop-color="#061714" stop-opacity="0"/><stop offset="1" stop-color="#061714" stop-opacity=".62"/></linearGradient>
- <clipPath id="board-airport-clip"><path d="${airportShape}"/></clipPath>
- <marker id="board-route-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#ffe1a0" stroke="#8e6a32" stroke-width=".35"/></marker>
- <marker id="board-route-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M1 1 9 5 1 9Z" fill="#60efda" stroke="#007e76" stroke-width=".35"/></marker></defs>`;
+</defs>`;
 }
 
 function premiumDistricts(){
@@ -82,17 +78,9 @@ function premiumTile(tile, rect, office){
 }
 
 function premiumAirport(active){
- return `<g class="airport-art" pointer-events="none">
- <g clip-path="url(#board-airport-clip)">
-  <image href="${airportLandscape}" x="426" y="524" width="230" height="238" preserveAspectRatio="xMidYMid slice"/>
-  <rect x="426" y="524" width="230" height="238" fill="url(#board-illustration-shade)"/>
-  <rect x="453" y="683" width="176" height="28" fill="url(#board-caption)" stroke="url(#board-brass)" stroke-width="1.4"/>
-  <text x="541" y="702" text-anchor="middle" class="map-airport-name">АЭРОПОРТ</text>
- </g><path d="${airportShape}" fill="none" stroke="url(#board-brass)" stroke-width="5"/><path d="M541 533 647 642 541 753 435 642Z" fill="none" stroke="#ffe8b1" stroke-width="1.2" opacity=".77"/>
- <g fill="none" stroke-width="5"><path class="route-in" d="M465 502v36" stroke="#edc77e" marker-end="url(#board-route-in)"/><path class="route-out" d="M445 558h-32" stroke="#60efda" marker-end="url(#board-route-out)"/><path class="route-in" d="M680 558h-41" stroke="#edc77e" marker-end="url(#board-route-in)"/><path class="route-out" d="M618 537v-35" stroke="#60efda" marker-end="url(#board-route-out)"/><path class="route-in" d="M405 724h39" stroke="#edc77e" marker-end="url(#board-route-in)"/><path class="route-out" d="M465 745v33" stroke="#60efda" marker-end="url(#board-route-out)"/><path class="route-in" d="M618 778v-33" stroke="#edc77e" marker-end="url(#board-route-in)"/><path class="route-out" d="M639 724h40" stroke="#60efda" marker-end="url(#board-route-out)"/></g>
- ${[[465,558,6],[618,558,42],[465,724,18],[618,724,30]].map(([x,y,n])=>`<g transform="translate(${x} ${y})"><circle r="16" fill="#092721" stroke="#e8c073" stroke-width="1.8"/><text y="5" text-anchor="middle" class="map-cell-number">${n}</text></g>`).join('')}${airportTransits(active)}</g>`;
+ return `<g class="airport-art" pointer-events="none">${airportHub}${airportTransits(active)}</g>`;
 }
 
 export function premiumBoard(rects,active=-1,regions={}){
- return `${boardPatina()}<rect x="25" y="117" width="1037" height="1047" fill="url(#board-table)"/>${premiumDistricts()}<g class="painted-cells" aria-hidden="true" pointer-events="none">${TILES.map(tile=>premiumTile(tile,rects[tile.n],regions[tile.n]?.level==='regional_office')).join('')}</g>${premiumAirport(active)}${routeDirections(rects,active)}<rect x="27" y="119" width="1033" height="1043" rx="8" fill="none" stroke="url(#board-brass)" stroke-width="3" pointer-events="none"/>`;
+ return `${boardPatina()}<rect x="25" y="117" width="1037" height="1047" fill="url(#board-table)" fill-opacity=".34"/>${premiumDistricts()}<g class="painted-cells" aria-hidden="true" pointer-events="none">${TILES.map(tile=>premiumTile(tile,rects[tile.n],regions[tile.n]?.level==='regional_office')).join('')}</g>${premiumAirport(active)}${routeDirections(rects,active)}<rect x="27" y="119" width="1033" height="1043" rx="8" fill="none" stroke="url(#board-brass)" stroke-width="3" pointer-events="none"/>`;
 }

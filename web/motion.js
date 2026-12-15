@@ -7,8 +7,8 @@ export function journeyStops(transition){
  let previous=transition.from;
  const stops=[{...point(previous,transition.player),position:previous}];
  for(const position of transition.path){
-  if(AIRPORTS.includes(position))stops.push({...GATES[position],position:null});
-  else if(AIRPORTS.includes(previous)&&EXIT_GATES[position])stops.push({...GATES[EXIT_GATES[position]],position:null});
+  if(AIRPORTS.includes(position))stops.push({...GATES[position],position:null,gate:position,direction:'in'});
+  else if(AIRPORTS.includes(previous)&&EXIT_GATES[position])stops.push({...GATES[EXIT_GATES[position]],position:null,gate:EXIT_GATES[position],direction:'out'});
   stops.push({...point(position,transition.player),position});previous=position;
  }
  return stops;
@@ -28,10 +28,19 @@ export async function animateJourney(transition,{onStep=()=>{}}={}){
  const stops=journeyStops(transition),reduced=!visualMotionAllowed();
  const ribbon=journeyRibbon(token,stops);
  const status=document.querySelector('#movement-status');
+ let runway;
  token.classList.add('travelling');
  try{
   for(let i=1;i<stops.length;i++){
    const from=stops[i-1],to=stops[i],translate=p=>`translate(${p.x}px,${p.y}px)`;
+   if(from.gate || to.gate){
+    runway?.removeAttribute('data-lit');
+    runway=null;
+    if(to.gate && !reduced && !document.hidden){
+     runway=token.closest('.board-svg')?.querySelector(`[data-gate="${to.gate}"] .route-${to.direction}`);
+     runway?.setAttribute('data-lit','');
+    }
+   }
    if(!reduced&&!document.hidden&&typeof token.animate==='function'){
     const animation=token.animate([{transform:translate(from)},{transform:translate(to)}],{duration:Math.min(200,125+Math.hypot(to.x-from.x,to.y-from.y)*.2),easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'});
     journeyAnimations.add(animation);try{await animation.finished;}catch{}finally{token.style.transform=translate(to);journeyAnimations.delete(animation);animation.cancel();}
@@ -45,7 +54,7 @@ export async function animateJourney(transition,{onStep=()=>{}}={}){
     if(status)status.textContent=tileName(to.position)+' · '+String(to.position).padStart(2,'0');
    }
   }
- }finally{ribbon?.remove();token.classList.remove('travelling');document.querySelectorAll('.journey-step').forEach(el=>el.classList.remove('journey-step'));
+ }finally{runway?.removeAttribute('data-lit');ribbon?.remove();token.classList.remove('travelling');document.querySelectorAll('.journey-step').forEach(el=>el.classList.remove('journey-step'));
   const viewport=document.querySelector('.board-window.zoomed');if(viewport&&!document.hidden){const b=token.getBoundingClientRect(),v=viewport.getBoundingClientRect();if(b.left<v.left||b.right>v.right||b.top<v.top||b.bottom>v.bottom)viewport.scrollTo({left:viewport.scrollLeft+b.x+b.width/2-v.x-v.width/2,top:viewport.scrollTop+b.y+b.height/2-v.y-v.height/2,behavior:'instant'});}
  }
 }

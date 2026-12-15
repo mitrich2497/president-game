@@ -1,0 +1,36 @@
+/* Illuminate only the outline. The city, its flags and its pawns stay sharp. */
+.board-svg .city-light {
+ opacity:0;
+ stroke-linecap:round;
+}
+.city-aura {
+ stroke:#23ffcf;
+ stroke-width:11;
+ stroke-opacity:.82;
+ filter:blur(4px);
+}
+.city-light-edge {
+ stroke:#acffef;
+ stroke-width:3.2;
+}
+.city-light-gold {stroke:#ffe09f}
+.city-light-teal {stroke:#90ffe4}
+.city-light-halo {stroke-width:6;stroke-opacity:.42}
+.city-light-glint {stroke-width:2.1}
+[data-city-light="current"] .city-light-gold.city-light-glint {stroke:#fff5cb}
+.board-svg [data-city-light].selected .city-light,
+.board-svg [data-city-light="current"] .city-light,
+.board-svg [data-city-light]:focus-visible .city-light {opacity:1}
+[data-city-light]:not(.selected):not([data-city-light="current"]) .city-aura {stroke:#ffb24c}
+[data-city-light]:not(.selected):not([data-city-light="current"]) .city-light-edge {stroke:#ffe6a4}
+@media (hover:hover) {
+ .board-svg [data-city-light]:hover .city-light {opacity:1}
+}
+.concept-edition .board-svg [data-city-light]:is(.selected,:focus-visible):not(.journey-step,.city-arrived,.city-developed) .tile-hit {
+ fill:transparent;
+ stroke:transparent !important;
+ filter:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+ body:not(.reduce-motion) .board-svg .city-light {transition:opacity 140ms ease-out}
+}
