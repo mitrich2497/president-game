@@ -34,18 +34,18 @@ export function createVisualDirector(root){
   visualPrune();
   const value=selector=>root.querySelector(selector)?.textContent||'';
   const selection=root.querySelector('.character-selection');
-  const current={screen,hero:selection?.dataset.previewPersona||'',faction:selection?.dataset.faction||'',roster:value('.selection-players')+value('.selection-footer'),location:value('.location-title h2'),decision:value('.action-context'),forecast:!!root.querySelector('.tactical-panel')};
+  const current={screen,hero:selection?.dataset.previewPersona||'',faction:selection?.dataset.faction||'',roster:value('.selection-players')+value('.selection-footer'),location:value('.place-name,.picture h1,.swap-cover h1'),decision:value('.turn-copy'),forecast:!!root.querySelector('.tactical-panel')};
   const changes=presentationPlan(previous,current);previous=current;
   if(changes.includes('screen')){
    clearVisualEffects();
-   const selectors={menu:'.palace-brand,.palace-save,.palace-invitation,.palace-navigation,.palace-menu-footer',setup:'.selection-header,.selection-factions,.selection-character,.selection-dossier,.selection-footer',game:'.game-hud,.field-heading,.board-window,.campaign-dock,.campaign-report,.game-footer'};
+   const selectors={menu:'.palace-brand,.palace-save,.palace-invitation,.palace-navigation,.palace-menu-footer',setup:'.selection-header,.selection-factions,.selection-character,.selection-dossier,.selection-footer',game:'.mast,.score,.board-window,.order'};
    if(!skipEntrance)visualReveal(root,selectors[screen]);
   }else{
    if(changes.includes('hero'))visualReveal(root,'.selection-portrait,.selection-dossier',65);
    if(changes.includes('faction'))visualReveal(root,'.selection-thumbnails>button',60);
    if(changes.includes('roster'))visualReveal(root,'.selection-players,.selection-footer',0);
-   if(changes.includes('location'))visualReveal(root,'.dock-artwork,.location-title',30);
-   if(changes.includes('decision')&&!root.querySelector('.arrival-dock'))visualReveal(root,'.action-context,.main-command>button',45);
+   if(changes.includes('location'))visualReveal(root,'.standard .picture',30);
+   if(changes.includes('decision')&&!root.querySelector('.order[data-arrival-key]'))visualReveal(root,'.standard .turn-copy,.standard .turn-actions>button',45);
    if(changes.includes('forecast')&&current.forecast)visualReveal(root,'.tactical-panel',0);
   }
  }};
@@ -96,14 +96,14 @@ export function showResourceFeedback(before,after){
  const changes=resourceDeltas(before,after);if(!changes.length||document.hidden)return;
  const owner=viewerId(after),visible=changes.find(p=>p.id===owner),actor=changes.find(p=>p.id===before.current),notice=actor||visible;
  if(visible){
-  for(const [selector,delta] of [[`.participant-card[data-player="${owner}"] .participant-cash`,visible.cash],[`.participant-card[data-player="${owner}"] .participant-votes`,visible.votes]]){
-   const stat=document.querySelector(selector);if(!stat||!delta)continue;
+  for(const [selector,delta] of [[`.score .candidate[data-player="${owner}"] .seat-budget`,visible.cash],[`.score .candidate[data-player="${owner}"] .seat-votes`,visible.votes]]){
+   const stat=document.querySelector(selector);if(!stat||!stat.getClientRects().length||!delta)continue;
    playVisual(stat,[{boxShadow:'inset 0 0 0 1px '+(delta>0?'#b2dfb9':'#d8a18b')+',0 0 24px '+(delta>0?'#8bdab044':'#d8a18b33')},{boxShadow:getComputedStyle(stat).boxShadow}],{duration:1000});
-   playVisual(stat.querySelector('strong'),[{opacity:.45,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:550});
+   playVisual(stat,[{opacity:.45,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:550});
    if(delta>0)visualSparks(stat,7);
   }
   if(visible.votes){
-   const progress=document.querySelector(`.participant-card[data-player="${owner}"] .participant-progress>i`),target=voteTarget(after),from=Math.min(100,getVotes(before,owner)/target*100),to=Math.min(100,getVotes(after,owner)/target*100);
+   const progress=document.querySelector(`.score .candidate[data-player="${owner}"] .gauge>span`),target=voteTarget(after),from=Math.min(100,getVotes(before,owner)/target*100),to=Math.min(100,getVotes(after,owner)/target*100);
    playVisual(progress,[{width:from+'%'},{width:to+'%'}],{duration:850});
   }
  }

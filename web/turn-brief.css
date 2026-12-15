@@ -1,0 +1,519 @@
+.study .brief {
+ --u:min(1cqw,.52cqh,4.4px);
+ --brief-pad:calc(4.8 * var(--u));
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ align-items:stretch;
+ gap:max(7px,calc(2.2 * var(--u)));
+ min-width:0;
+ min-height:0;
+ padding:0 var(--brief-pad) calc(5.2 * var(--u));
+ background:var(--texture);
+ border-radius:14px 14px 6px 6px;
+ box-shadow:0 0 0 1px #ecc680,0 0 0 4px #33220b,0 0 0 5px #9f743f,0 12px 32px #0009,inset 0 0 35px #020d0d;
+ isolation:isolate;
+}
+.study .brief .picture,.study .brief .swap-cover {
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-end;
+ margin:0 calc(-1 * var(--brief-pad));
+ isolation:isolate;
+ background:linear-gradient(transparent 35%,#051811b0 68%,#051a17 100%),var(--art) center/cover;
+ border:0;
+ border-radius:14px 14px 0 0;
+}
+.study .brief .picture {
+ flex:1 1 calc(75 * var(--u));
+ min-height:32px;
+ max-height:calc(82 * var(--u));
+ width:auto;
+ overflow:hidden;
+ padding:3px 5% calc(2.8 * var(--u));
+}
+.study .brief .picture::before {
+ content:'';
+ position:absolute;
+ inset:-1px;
+ z-index:-1;
+ background:linear-gradient(180deg,transparent 58%,#041715);
+ mask-image:linear-gradient(to bottom,transparent 20%,black);
+}
+.study .brief .picture:focus-visible {
+ outline:2px solid var(--aqua);
+ outline-offset:-4px;
+}
+.study .brief .picture .arrival-light {inset:0}
+.study .brief .picture .credit,.study .brief .swap-cover .credit {
+ color:#f6d79d;
+ letter-spacing:.13em;
+ font-size:clamp(8px,calc(3.2 * var(--u)),14px);
+ padding:3px 0;
+}
+.study .brief .place-name {
+ margin:0;
+ color:var(--ivory);
+ font:700 clamp(20px,calc(11.15 * var(--u)),49px)/1.16 var(--font);
+ letter-spacing:-.02em;
+ text-shadow:0 3px 9px #0009;
+ text-wrap:balance;
+}
+.study .city .brief .place-name {font-size:clamp(22px,calc(12.7 * var(--u)),56px)}
+.study .brief .brief-info {
+ position:absolute;
+ right:calc(3 * var(--u));
+ bottom:calc(4 * var(--u));
+ display:grid;
+ place-items:center;
+ width:clamp(22px,calc(7 * var(--u)),32px);
+ aspect-ratio:1;
+ border:1px solid #d5ab675c;
+ border-radius:50%;
+ background:#051e19b8;
+}
+.study .brief .brief-info .ui-icon {width:70%;height:70%}
+.study .brief .picture:hover:not(:disabled) .brief-info {background:#0b664d;color:#fff4c4}
+.study .trim {
+ width:clamp(22px,calc(12.7 * var(--u, 3.8px)),56px);
+ position:absolute;
+ left:5px;
+ top:5px;
+ color:#efc97c;
+ filter:drop-shadow(0 1px 2px #231804);
+ pointer-events:none;
+}
+.study .trim.t1 {transform:scaleX(-1);left:auto;right:5px}
+.study .trim.t2 {transform:scaleY(-1);top:auto;bottom:5px}
+.study .trim.t3 {transform:scale(-1);top:auto;bottom:5px;left:auto;right:5px}
+.study .picture .t2,.study .picture .t3 {display:none}
+.study .brief .ticket {
+ flex:none;
+ position:relative;
+ background:linear-gradient(105deg,#d9bd88,#f5e1b4 44%,#e0c596);
+ color:#392514;
+ padding:calc(4.6 * var(--u)) calc(5.9 * var(--u)) calc(4.1 * var(--u));
+ border:1px solid #fecf81;
+ border-radius:5px;
+ box-shadow:inset 0 0 0 4px #53330a11,inset 0 0 0 5px #966733a6,inset 0 0 55px #90684444,0 7px 17px #0005;
+ text-shadow:none;
+ isolation:isolate;
+}
+.study .brief .ticket::before {
+ position:absolute;
+ inset:0;
+ content:'';
+ background:var(--grain) center/550px;
+ opacity:.28;
+ mix-blend-mode:overlay;
+ z-index:-1;
+}
+.study .brief .ticket .trim {color:#9e6d32;filter:none;width:calc(8.2 * var(--u));opacity:.85}
+.study .brief .ticket .cap {
+ justify-content:center;
+ color:#755225;
+ width:100%;
+ padding-bottom:calc(2.3 * var(--u));
+ font-size:clamp(8px,calc(3.2 * var(--u)),14px);
+ letter-spacing:.15em;
+}
+.study .brief .ticket .cap::before,.study .brief .ticket .cap::after {content:'';flex:auto;height:1px;background:#98743e80}
+.study .brief :is(.route,.route-mark,.payment,.prices>div:not(.cap)) {display:flex;align-items:center;justify-content:center}
+.study .brief .route {gap:4px;align-items:flex-start;margin:calc(1.1 * var(--u)) 0 calc(3 * var(--u))}
+.study .brief .route-mark {
+ flex:1;
+ min-width:0;
+ flex-direction:column;
+ gap:calc(1.15 * var(--u));
+ font:700 clamp(13px,calc(4.55 * var(--u)),20px)/1.08 var(--font);
+ text-align:center;
+ text-wrap:balance;
+}
+.study .brief .route-mark b {
+ flex:none;
+ display:grid;
+ place-items:center;
+ width:calc(8.9 * var(--u));
+ aspect-ratio:1;
+ border:2px solid #d4ae63;
+ border-radius:50%;
+ box-shadow:0 0 0 1px #634522,0 2px 4px #3a251959,inset 0 0 12px #020e0c;
+ background:#133930;
+ color:#ffdea3;
+ font:600 clamp(10px,calc(4.1 * var(--u)),18px)/1 var(--type);
+}
+.study .brief .route-compact {display:none}
+.study .brief .travel-path {width:14%;margin-top:calc(3 * var(--u));color:#96692c;flex-shrink:0}
+.study .brief .payment {
+ gap:calc(1.6 * var(--u));
+ padding-top:calc(2.7 * var(--u));
+ border-top:1px solid #99744170;
+ font:500 clamp(11px,calc(3.64 * var(--u)),16px)/1.25 var(--type);
+}
+.study .brief :is(.payment,.prices) .ui-icon {
+ color:#895c1f;
+ width:clamp(12px,calc(5 * var(--u)),22px);
+ height:clamp(12px,calc(5 * var(--u)),22px);
+}
+.study .brief .payment b {margin-left:auto;font-size:clamp(11px,calc(3.9 * var(--u)),17px);color:#09513d;white-space:nowrap}
+.study .brief p {
+ margin:0;
+ padding:0 2%;
+ color:#f4ebd4;
+ text-align:center;
+ text-wrap:pretty;
+ font:400 clamp(12px,calc(4.55 * var(--u)),20px)/1.4 var(--type);
+}
+.study .brief .details {flex:none}
+.study .brief .details .hr {width:82%;margin:0 auto calc(2.3 * var(--u))}
+.study .brief .details .hr svg {height:calc(3 * var(--u))}
+.study .brief .brief-actions {display:flex;flex-flow:column nowrap;justify-content:end;gap:calc(4 * var(--u));flex:none}
+.study .commit,.study .pass {
+ flex-shrink:0;
+ position:relative;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:calc(3.2 * var(--u,4px));
+ font:700 clamp(17px,calc(6.82 * var(--u,4px)),30px)/1.03 var(--font);
+ font-variant-numeric:lining-nums;
+ text-align:center;
+ text-wrap:balance;
+ text-shadow:0 2px 4px #001c11;
+ background:linear-gradient(177deg,#2c9870,#046248 32%,#024133 66%,#115e45);
+ border:0;
+ border-radius:11px 3px;
+ color:#ffefc1;
+ box-shadow:0 0 0 1px #ffdf97,0 0 0 3px #443319,0 0 0 4px #c89652,0 0 17px #18f5ac51,inset 0 0 0 2px #094435,inset 0 0 0 3px #f5d686ab,inset 0 0 19px #34ffb042;
+ min-height:clamp(33px,calc(15.7 * var(--u,4px)),69px);
+ padding:4px 8px;
+ margin:0 3px;
+}
+.study .commit::before,.study .commit::after {
+ content:'';
+ position:absolute;
+ top:-2px;
+ height:3px;
+ left:2%;
+ width:68%;
+ background:radial-gradient(ellipse,#ffffdc,#fdd989 38%,transparent 72%);
+ filter:drop-shadow(0 0 6px #ffb346);
+ pointer-events:none;
+}
+.study .commit::after {top:auto;bottom:-2px;left:58%;width:36%}
+.study .commit:disabled,.study .pass:disabled {filter:saturate(.38);opacity:.64}
+.study .commit:hover:not(:disabled),.study .pass:hover:not(:disabled) {filter:brightness(1.16)}
+.study .commit:focus-visible,.study .pass:focus-visible,.study .brief .hand-card:focus-visible {outline:2px solid #66ffe0;outline-offset:3px}
+.study :is(.commit,.pass) .ui-icon {width:1em;height:1em;color:#ffdf97;flex:none}
+.study .pass {
+ border:1px solid #c9a46988;
+ box-shadow:none;
+ background:#07171361;
+ color:#e3d8b8;
+ font-size:clamp(15px,calc(5.9 * var(--u,4px)),26px);
+ min-height:clamp(27px,calc(12.5 * var(--u,4px)),55px);
+}
+.study .brief-actions small {display:block;margin-top:3px;font:500 min(12px,3.8cqw)/1.1 var(--type)}
+.study .brief-multiple .brief-actions {gap:calc(2.9 * var(--u))}
+.study .brief .swap-cover {
+ flex:1 1 calc(34 * var(--u));
+ min-height:32px;
+ max-height:calc(40 * var(--u));
+ padding:0 3% calc(2.27 * var(--u));
+ background:linear-gradient(#0b17156b,#041514 96%),var(--art) center 48% /cover;
+}
+.study .brief .swap-cover .place-name {font-size:clamp(20px,calc(10 * var(--u)),44px)}
+.study .exchange .brief>p {font-size:clamp(11px,calc(4.33 * var(--u)),19px)}
+.study .exchange .brief-private {justify-content:start}
+.study .brief .hand {display:grid;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(4.1 * var(--u));flex:none}
+.study .brief .hand-card {
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ padding:calc(1.36 * var(--u)) calc(1.36 * var(--u)) calc(3.64 * var(--u));
+ border:1px solid #e2bd77;
+ border-radius:10px 2px;
+ box-shadow:inset 0 0 0 3px #f1d8a2,inset 0 0 0 4px #8f6c3e,0 5px 13px #0005;
+ background:linear-gradient(145deg,#f6e5c4,#dcbf86);
+ text-align:center;
+ color:#332510;
+ text-shadow:none;
+}
+.study .brief .hand-card.checked {box-shadow:0 0 0 2px #75ffda,0 0 23px #41ffad66,inset 0 0 0 3px #f1d8a2,inset 0 0 0 4px #8f6c3e}
+.study .brief .hand-card:hover:not(:disabled) {border-color:#64efce}
+.study .brief .hc-art {
+ display:block;
+ position:relative;
+ width:100%;
+ height:calc(30 * var(--u));
+ background-size:cover;
+ background-position:center;
+ border-radius:5px 0 0;
+}
+.study .brief .hc-art span {
+ position:absolute;
+ top:calc(1.1 * var(--u));
+ right:calc(1.1 * var(--u));
+ width:clamp(17px,calc(6.6 * var(--u)),29px);
+ aspect-ratio:1;
+ display:grid;
+ place-items:center;
+ border:1px solid #f8d990;
+ border-radius:50%;
+ background:#071813b9;
+ color:#fff4c4;
+ text-shadow:0 1px 2px #0006;
+ font:700 clamp(12px,calc(4.8 * var(--u)),21px)/1 var(--type);
+}
+.study .brief .checked .hc-art span {background:#07795b;box-shadow:0 0 10px #0ef69796}
+.study .brief .brief-card-name {
+ display:block;
+ margin:calc(3.18 * var(--u)) 0 calc(1.36 * var(--u));
+ text-wrap:balance;
+ font:700 clamp(13px,min(calc(5.7 * var(--u)),5.4cqw),25px)/1 var(--font);
+}
+.study .brief .hand-card .hr {width:86%;margin:0 auto;color:#826234}
+.study .brief .hand-card .hr svg {height:calc(2.5 * var(--u))}
+.study .brief .brief-card-description {
+ display:block;
+ color:#43331d;
+ font:400 clamp(11px,calc(3.64 * var(--u)),16px)/1.32 var(--type);
+ text-wrap:pretty;
+ margin:calc(1.82 * var(--u)) auto 0;
+}
+.study .brief .prices>div:not(.cap) {
+ justify-content:start;
+ gap:calc(2.1 * var(--u));
+ font:500 clamp(11px,calc(3.64 * var(--u)),16px)/1.4 var(--type);
+}
+.study .brief .prices>div:not(.cap) b {margin-left:auto;text-align:right}
+.study .brief .prices>div:not(.cap) b span {margin:0 2px;color:#80622c}
+.study .brief .prices>div:last-child {
+ border-top:1px solid #9668226e;
+ margin-top:calc(1.8 * var(--u));
+ padding-top:calc(1.6 * var(--u));
+}
+.study .brief .forecast-cash {
+ display:flex;
+ justify-content:center;
+ gap:calc(2.27 * var(--u));
+ align-items:center;
+ font:500 clamp(11px,calc(3.64 * var(--u)),16px)/1.12 var(--type);
+ color:#d8dcc7;
+}
+.study .brief .forecast-cash b {color:#f1d69c;white-space:nowrap}
+.study .brief .lozenge {width:5px;height:5px;transform:rotate(45deg);background:#a08352}
+.study .journey .brief .picture {
+ background-size:100% 100%,100% auto;
+ background-position:center,center 22%;
+ background-repeat:no-repeat;
+ background-image:linear-gradient(transparent 19%,#05181140 42%,#051a17 97%),var(--art);
+ background-color:#061915;
+}
+.study .exchange .brief-actions {gap:calc(3.5 * var(--u))}
+
+@container order (width < 270px) {
+ .study .brief .ticket .cap {
+  padding-bottom:4px;
+  letter-spacing:.09em;
+  text-align:center;
+  gap:4px;
+ }
+ .study .brief .prices>div:not(.cap) {gap:3px}
+ .study .brief .prices>div:not(.cap) b span {margin:0}
+ .study .brief .route-mark {font-size:clamp(10px,5.75cqw,12px)}
+ .study .brief .ticket .trim,.study .brief .hand-card .hr {display:none}
+ .study .brief .hand-card {padding-bottom:5px}
+ .study .brief .brief-card-description {font-size:10px;line-height:1.16}
+ .study .brief .brief-card-name {margin:4px 0 0;letter-spacing:-.02em}
+ .study .brief .swap-cover .credit {display:none}
+ .study .brief .commit,.study .brief .pass {padding-inline:3px}
+}
+
+@media (max-aspect-ratio:1/1) {
+ .study .brief {
+  --u:min(1cqw,1.02cqh,4px);
+  --brief-pad:calc(3 * var(--u));
+  gap:max(6px,calc(2.3 * var(--u)));
+  padding-bottom:calc(3.3 * var(--u));
+  border-radius:8px 8px 3px 3px;
+  box-shadow:0 0 0 1px #ecc680,0 0 0 3px #33220b,0 0 0 4px #9f743f,0 5px 13px #0007;
+ }
+ .study .brief .picture,.study .journey .brief .picture {
+  flex-basis:calc(24.5 * var(--u));
+  max-height:calc(29 * var(--u));
+  justify-content:center;
+  align-items:start;
+  padding:0 8% 0 4%;
+  background-image:linear-gradient(90deg,#061915 1%,#061915e3 25%,#0619156b 65%,transparent),var(--art);
+  background-size:cover,70% auto;
+  background-position:left center,right 35%;
+  background-repeat:no-repeat;
+  border-radius:8px 8px 0 0;
+ }
+ .study .brief .picture::before {display:none}
+ .study .brief .picture .credit {font-size:clamp(8px,calc(2.75 * var(--u)),11px);text-align:left}
+ .study .brief .picture .place-name {font-size:clamp(21px,calc(8.2 * var(--u)),33px);text-align:left}
+ .study .brief .brief-info {right:4%;bottom:calc(1.8 * var(--u));width:20px}
+ .study .brief .trim {top:3px;left:3px;width:22px}
+ .study .brief .trim.t1 {left:auto;right:3px}
+ .study .brief .ticket {
+  padding:calc(2.2 * var(--u)) calc(3 * var(--u)) calc(1.9 * var(--u));
+  box-shadow:inset 0 0 0 2px #53330a11,inset 0 0 0 3px #966733a6,inset 0 0 24px #90684444;
+ }
+ .study .brief .ticket .trim,.study .brief .ticket .cap,.study .brief .details .hr {display:none}
+ .study .brief .route {gap:4px;align-items:center;margin:0 0 calc(1.6 * var(--u))}
+ .study .brief .route:last-child {margin:0}
+ .study .brief .route-mark {flex:none;flex-direction:row;gap:4px;font-size:clamp(11px,calc(3.85 * var(--u)),15px)}
+ .study .brief .route-mark b {width:clamp(17px,calc(6.05 * var(--u)),24px);font-size:clamp(9px,calc(3 * var(--u)),12px);border-width:1px}
+ .study .brief .travel-path {margin:0;width:8%}
+ .study .brief .payment {font-size:clamp(10px,calc(3.57 * var(--u)),14px);gap:5px;padding-top:calc(1.38 * var(--u))}
+ .study .brief .payment b {font-size:clamp(11px,calc(3.85 * var(--u)),15px)}
+ .study .brief :is(.payment,.prices) .ui-icon {height:clamp(12px,calc(4.4 * var(--u)),18px);width:clamp(12px,calc(4.4 * var(--u)),18px)}
+ .study .brief p {font-size:clamp(11px,calc(3.85 * var(--u)),15px);line-height:1.26}
+ .study .brief .brief-actions {gap:calc(3 * var(--u))}
+ .study .commit,.study .pass {
+  border-radius:8px 3px;
+  gap:calc(2.2 * var(--u));
+  font-size:clamp(17px,calc(6 * var(--u)),24px);
+  min-height:clamp(32px,calc(12.4 * var(--u)),48px);
+  box-shadow:0 0 0 1px #ffdf97,0 0 0 2px #443319,0 0 0 3px #c89652,0 0 12px #18f5ac51,inset 0 0 0 2px #094435,inset 0 0 0 3px #f5d686ab;
+ }
+ .study .pass {min-height:clamp(27px,calc(9.9 * var(--u)),40px);font-size:clamp(15px,calc(5.22 * var(--u)),21px);box-shadow:none}
+ .study .brief .swap-cover {flex:1 1 0;min-height:25px;align-items:center;justify-content:center;background:transparent;padding:2px 0 0}
+ .study .brief .swap-cover .place-name {font-size:clamp(20px,calc(6.59 * var(--u)),26px)}
+ .study .brief .swap-cover .credit,.study .brief .hand-card .hr {display:none}
+ .study .exchange .brief {--brief-pad:calc(2.7 * var(--u));padding-bottom:calc(2 * var(--u))}
+ .study .exchange .brief>p {font-size:clamp(11px,calc(3.57 * var(--u)),14px)}
+ .study .brief .hand {gap:calc(2.75 * var(--u));margin-block:2px}
+ .study .brief .hand-card {padding:4px 4px calc(2.2 * var(--u));border-radius:8px 2px}
+ .study .brief .hc-art {height:min(14.8cqi,12cqh);background-position:center 32%}
+ .study .brief .hc-art span {font-size:14px;width:20px;top:2px;right:2px}
+ .study .brief .brief-card-name {font-size:clamp(13px,calc(4.4 * var(--u)),18px);line-height:1.03;margin:4px 0;letter-spacing:-.015em}
+ .study .brief .brief-card-description {font-size:clamp(11px,calc(3.3 * var(--u)),13px);line-height:1.17;margin:0}
+ .study .exchange .brief .commit {min-height:clamp(32px,calc(11 * var(--u)),44px)}
+ .study .brief .prices>div:not(.cap) {font-size:clamp(11px,calc(3.57 * var(--u)),14px);gap:6px}
+ .study .brief .prices>div:last-child {padding-top:2px;margin-top:2px}
+ .study .brief .forecast-cash {font-size:clamp(11px,calc(3.57 * var(--u)),14px);gap:6px}
+}
+
+@container order (width < 325px) and (height < 310px) {
+ .study .brief .route-mark:has(.route-compact)>span:not(.route-compact) {display:none}
+ .study .brief .route-compact {display:inline}
+ .study .brief .details .hr {display:none}
+ .study .brief .brief-card-description {line-height:1.14}
+}
+
+@media (max-aspect-ratio:1/1) {
+ @container order (height < 299px) {
+  .study .exchange .brief {gap:5px}
+  .study .exchange .brief .hc-art {height:clamp(22px,9.8cqh,32px)}
+  .study .exchange .brief .hand-card {padding-bottom:5px}
+  .study .exchange .brief .brief-actions {flex-direction:row;gap:7px}
+  .study .exchange .brief-actions :is(.commit,.pass) {flex:1;min-width:0;margin-inline:1px}
+  .study .exchange .brief-actions .ui-icon {width:15px;height:15px}
+ }
+}
+
+@media (min-aspect-ratio:1/1) {
+ @container order (height < 365px) {
+  .study .brief {gap:6px;padding-bottom:7px}
+  .study .brief .picture {padding:2px 6px;max-height:calc(65 * var(--u))}
+  .study .brief .place-name {font-size:clamp(17px,8cqw,29px)}
+  .study .brief .picture .credit {font-size:8px;line-height:1.04;padding:2px 0}
+  .study .brief .brief-info {right:3px;bottom:3px;width:17px}
+  .study .brief .ticket {padding:5px 7px}
+  .study .brief .ticket .cap {padding-bottom:4px;line-height:1}
+  .study .brief .ticket .trim {display:none}
+  .study .brief .route {margin-block:2px 4px;gap:3px}
+  .study .brief .route:last-child {margin:0}
+  .study .brief .route-mark {line-height:1.05}
+  .study .brief .route-mark b {border-width:1px}
+  .study .brief .payment {line-height:1.1;padding-top:4px}
+  .study .brief .details .hr {display:none}
+  .study .brief .details p,.study .brief .brief-outcome {font-size:11px;line-height:1.15}
+  .study .brief .forecast-cash {font-size:10px;gap:3px}
+  .study .brief-actions .commit,.study .brief-actions .pass {min-height:28px;line-height:1.04;padding:3px 4px}
+  .study .brief-actions .ui-icon {width:.9em;height:.9em}
+  .study .exchange .brief {gap:5px}
+  .study .exchange .brief .swap-cover {flex:1 0 26px;min-height:26px;max-height:48px;justify-content:center;padding:0}
+  .study .exchange .brief .swap-cover .credit {display:none}
+  .study .exchange .brief .swap-cover .place-name {font-size:clamp(17px,7.8cqw,24px)}
+  .study .exchange .brief .swap-note {font-size:10px;line-height:1.06}
+  .study .exchange .brief .hand {grid-template-columns:1fr;gap:5px}
+  .study .exchange .brief .hand-card {
+   display:grid;
+   grid-template: auto 1fr / clamp(42px,23cqw,70px) minmax(0,1fr);
+   align-items:start;
+   gap:2px 5px;
+   min-height:45px;
+   padding:3px;
+   text-align:left;
+  }
+  .study .exchange .brief .hc-art {grid-row:1/3;height:100%;min-height:40px}
+  .study .exchange .brief .hc-art span {width:15px;top:2px;right:2px}
+  .study .exchange .brief .brief-card-name {margin:2px 0 0;font-size:clamp(12px,5.7cqw,17px);text-wrap:wrap}
+  .study .exchange .brief .brief-card-description {margin:0 2px 2px 0;font-size:clamp(10px,4.35cqw,12px);line-height:1.14;text-wrap:wrap}
+  .study .exchange .brief .hand-card .hr {display:none}
+  .study .exchange .brief-actions {flex-direction:row;gap:6px}
+  .study .exchange .brief-actions :is(.commit,.pass) {flex:1;min-width:0;margin-inline:1px;font-size:clamp(13px,6.6cqw,18px)}
+ }
+ @container order (height < 280px) {
+  .study .brief {gap:5px}
+  .study .brief .picture {flex-basis:37px;min-height:24px;padding-right:17px}
+  .study .brief .picture .credit {display:none}
+  .study .brief .picture .trim {width:18px}
+  .study .brief .ticket .cap {font-size:8px}
+  .study .brief .prices>div:not(.cap) {font-size:10px;line-height:1.15}
+  .study .brief .prices>div:last-child {margin-top:3px;padding-top:3px}
+  .study .brief .route-mark b {width:16px}
+  .study .brief .route-mark {font-size:10px}
+  .study .brief .payment {font-size:10px}
+  .study .brief .payment b {font-size:10px}
+  .study .brief-actions .commit,.study .brief-actions .pass {min-height:24px;font-size:14px}
+  .study .exchange .brief .hand-card {grid-template-columns:37px minmax(0,1fr);gap:2px 4px}
+ }
+}
+
+/* Keep both choices and both explanations visible even on very short phones. */
+@media (max-aspect-ratio:1/1) {
+ .study .exchange .brief {gap:6px}
+ .study .exchange .brief .swap-cover {max-height:10cqh;min-height:24px;padding:0;justify-content:center}
+ .study .exchange .brief .brief-actions {gap:9px}
+ @container order (height < 465px) {
+  .study .exchange .brief .swap-note span {display:none}
+  .study .exchange .brief .swap-cover {max-height:30px}
+  .study .exchange .brief .swap-cover .place-name {font-size:clamp(19px,5.9cqi,23px);line-height:1}
+  .study .exchange .brief .hand {margin-block:0}
+ }
+ @container order (height < 320px) {
+  .study .exchange .brief {gap:4px}
+  .study .exchange .brief .brief-actions {flex-direction:row;gap:9px}
+  .study .exchange .brief-actions :is(.commit,.pass) {flex:1;min-width:0;margin-inline:1px;font-size:clamp(14px,4.95cqw,18px);min-height:32px;padding:3px}
+  .study .exchange .brief .brief-actions .ui-icon {display:none}
+  .study .exchange .brief .swap-cover {max-height:27px;min-height:25px}
+  .study .exchange .brief .swap-cover .place-name {font-size:19px;line-height:1.16}
+  .study .exchange .brief .hc-art {height:min(14cqi,10cqh)}
+  .study .exchange .brief .brief-card-name {margin:3px 0}
+  .study .exchange .brief .brief-card-description {line-height:1.1}
+ }
+}
+@media (orientation:landscape) {
+ @container order (height < 370px) {
+  .study .exchange .brief .swap-note span {display:none}
+  .study .exchange .brief .brief-actions .ui-icon {display:none}
+  .study .brief .route-mark {min-width:0;font-size:clamp(10px,4.85cqw,13px)}
+  .study .brief .ticket .route {gap:1px}
+  .study .brief .travel-path {width:8%}
+  .study .brief .ticket .cap {display:none}
+ }
+ @container order (height < 280px) {
+  .study .exchange .brief .brief-card-description {line-height:1.04}
+  .study .exchange .brief .swap-cover {min-height:21px;flex-basis:21px}
+  .study .exchange .brief .hand-card {padding:3px 2px}
+  .study .exchange .brief .brief-card-name {margin-top:1px;line-height:1}
+ }
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrivalPanel } from '../web/arrival-ui.js';
+import { renderScreen } from '../web/view.js';
 import { deckEventContent, lawyerSwapContent, lawyerSwapResultContent, receivedLawyerCard } from '../web/deck-ui.js';
 import { newGame, reduce } from '../web/engine.js';
 
@@ -17,11 +17,15 @@ function landOnTravel(){
  return reduce(start,{type:'ROLL',dice:[1,2]});
 }
 
-test('the travel dock opens the drawn card and movement is confirmed in its dialog',()=>{
+test('the drawn card, route and confirm button appear together, with full details still available',()=>{
  const arrival=landOnTravel();
- const dock=arrivalPanel(arrival);
- assert.match(dock,/data-action="eventCard"[^>]*><strong>Открыть карту/);
- assert.doesNotMatch(dock,/data-action="travel"/);
+ const snapshot=structuredClone(arrival);
+ const dock=renderScreen(arrival,22,1,false,null).split('<aside class="order journey"').at(-1);
+ assert.match(dock,/data-action="eventCard"/);
+ assert.match(dock,/Справедливость/);
+ assert.match(dock,/Маршрут 22 → 12/);
+ assert.match(dock,/data-action="travel"[^>]*>[\s\S]*Перейти на клетку 12/);
+ assert.deepEqual(arrival,snapshot);
  const card=deckEventContent(arrival);
  assert.match(card,/Справедливость/);
  assert.match(card,/20 \/ 20/);
@@ -70,4 +74,24 @@ test('the ordinary Lawyer menu uses the same face-up card selection and preserve
  const action={type:'LAW_SWAP',index:0},after=reduce(before,action);
  assert.equal(after.decision.kind,'reaction');
  assert.equal(receivedLawyerCard(before,after,action)?.id,'clean');
+});
+
+test('the player can preview each Lawyer card in the turn panel without spending it or leaking their hand',()=>{
+ const swap=reduce(landOnTravel(),travel);
+ const before=structuredClone(swap);
+ const panel=(game,index,busy=false)=>renderScreen(game,12,1,busy,null,{choice:index}).split('<aside class="order exchange"').at(-1);
+ for (const index of [0,1]){
+  const html=panel(swap,index);
+  assert.match(html,/Фальшивые голоса/);
+  assert.match(html,/Честная игра/);
+  assert.match(html,new RegExp('data-action="chooseLawyer" data-index="'+index+'" aria-pressed="true"'));
+  assert.match(html,new RegExp('data-action="cardChoice"\\s+data-value="'+index+'"'));
+  assert.match(html,/data-value="continue"/);
+ }
+ const pending=panel(swap,1,true);
+ assert.match(pending,/data-action="cardChoice"[^>]*disabled/);
+ assert.deepEqual(swap,before);
+ const hidden=panel({...swap,network:{viewer:1,connected:true}},0);
+ assert.doesNotMatch(hidden,/Фальшивые голоса|Честная игра|chooseLawyer|data-action="cardChoice"/);
+ assert.match(hidden,/решает/);
 });

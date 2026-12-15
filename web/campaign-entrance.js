@@ -58,8 +58,8 @@ function mountCampaignEntrance(root,{fresh=false,player='',round=1},skip){
    animate(layer.querySelector('.entrance-identity'),[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],{duration:300,delay:100});
    animate(skipButton,[{opacity:1},{opacity:0}],{duration:150,delay:770});
    animate(root.querySelector('.board-window'),[{opacity:.1,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:680,delay:200});
-   animate(root.querySelector('.campaign-dock'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:460,delay:330});
-   root.querySelectorAll('.participant-card').forEach((el,i)=>animate(el,[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,delay:230+i*45}));
+   animate(root.querySelector('.order'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:460,delay:330});
+   root.querySelectorAll('.score .candidate').forEach((el,i)=>animate(el,[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,delay:230+i*45}));
   },
   remove(){
    if(removed)return;removed=true;

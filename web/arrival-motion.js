@@ -7,12 +7,12 @@ export function createArrivalDirector(root,{play=playVisual,allowed=visualMotion
  return {rendered(screen,{busy=false}={}){
   if(screen!=='game'){previous=null;return;}
   if(busy)return;
-  const panel=root.querySelector('.arrival-dock');
+  const panel=root.querySelector('.order[data-arrival-key]');
   if(!panel){previous=null;return;}
   const key=panel.dataset.arrivalKey,changed=key!==previous;previous=key;
   if(!changed||!allowed())return;
-  const card=panel.querySelector('.arrival-card'),deck=panel.dataset.arrivalKind!=='city';
-  const mobile=globalThis.matchMedia?.('(max-width: 850px) and (orientation: portrait)').matches;
+  const card=panel.querySelector('.brief'),deck=panel.dataset.arrivalKind!=='city';
+  const mobile=globalThis.matchMedia?.('(max-aspect-ratio:1/1)').matches;
   play(card,deck?[{opacity:0,transform:'perspective(1100px) rotateY(-16deg) translateY(14px)',filter:'brightness(.65)'},{opacity:1,transform:'perspective(1100px) rotateY(0deg) translateY(0)',filter:'brightness(1)'}]:[{opacity:0,transform:`translate(${mobile?'0, 18px':'18px, 0'}) scale(.975)`},{opacity:1,transform:'translate(0, 0) scale(1)'}],{duration:deck?720:780});
   play(panel.querySelector('.arrival-light'),[{opacity:0,transform:'translateX(-110%)'},{opacity:.55,offset:.35},{opacity:0,transform:'translateX(110%)'}],{duration:780,delay:90});
   const tile=root.querySelector(`[data-tile="${panel.dataset.arrivalPosition}"] .tile-hit`);
