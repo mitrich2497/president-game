@@ -1,0 +1,104 @@
+/* One card, three cities. The landscape shares the frame with the controls. */
+#dialog:has(.guide-dialog){
+ width:min(610px,calc(100vw - 18px));max-width:none;height:fit-content;min-height:0;
+ max-height:calc(100dvh - 16px);padding:0;margin:auto;overflow:auto;scrollbar-width:thin;
+ border:1px solid #e8bb6a;border-radius:20px;outline:1px solid #513518;
+ background:#03251e;color:#ffe8b1;
+ box-shadow:0 18px 90px #000b,0 0 0 3px #312313,0 0 0 4px #af8643
+}
+#dialog:has(.guide-dialog)::backdrop{background:#010a09a8;backdrop-filter:blur(5px)}
+#dialog:has(.guide-dialog)>.metal-frame{display:none}
+#dialog .guide-dialog{
+ position:relative;isolation:isolate;padding:0;max-height:none;min-height:0;height:auto;
+ overflow:visible;container-type:inline-size;
+ --ivory:#fff1ce;--line:linear-gradient(90deg,transparent,#bf8740 28%,#ffe8a8 50%,#bf8740 72%,transparent);
+ background:linear-gradient(123deg,#082d26b8,#001311bd),url(./assets/board-tiles/emerald-hide.webp) center/510px;
+}
+#dialog .guide-dialog::after{content:'';position:absolute;inset:5px;border:1px solid #e7bd72aa;border-radius:15px;pointer-events:none;z-index:3}
+#dialog .guide-dialog .reference-corners{inset:3px;z-index:4}
+#dialog .guide-dialog .ref-corner{width:min(9cqi,45px);height:min(9cqi,45px);color:#eabe71}
+#dialog .guide-dialog>.modal-top{
+ position:absolute;display:flex;inset:clamp(14px,4cqi,23px) clamp(14px,4cqi,23px) auto;z-index:5;
+ gap:8px;align-items:start;border:none;margin:0;padding:0;background:none;min-height:0
+}
+#dialog .guide-dialog .modal-top::after,#dialog .guide-dialog .modal-top .eyebrow{display:none}
+#dialog .guide-dialog .modal-top:has(>.dialog-fullscreen) h2,#dialog .guide-dialog .modal-top h2{
+ font:700 clamp(17px,5cqi,25px)/1.1 var(--display);width:max-content;margin:0;padding:6px 15px 5px;
+ letter-spacing:.04em;border:1px solid #dfb670;border-radius:5px 12px;color:var(--ivory);
+ background:#051e1bf2;box-shadow:inset 0 0 0 2px #09241b,inset 0 0 0 3px #ca9b4d7d,0 2px 6px #0006
+}
+#dialog .guide-dialog .modal-top button{
+ width:clamp(35px,8cqi,44px);height:clamp(35px,8cqi,44px);display:grid;place-items:center;
+ color:#f8daa1;border-radius:50%;background:#031d19ed;border:1px solid #e2b974;box-shadow:0 2px 6px #0009,inset 0 0 0 2px #87663352;
+ font:500 24px/1 var(--body);padding:0;margin:0;align-self:start
+}
+.guide-art{
+ height:clamp(173px,min(64cqi,36dvh),330px);display:flex;align-items:end;justify-content:center;
+ background-size:cover;background-position:center 44%;position:relative;isolation:isolate
+}
+.guide-art::after{
+ position:absolute;content:'';inset:0;z-index:-1;
+ background:linear-gradient(#000c10a6,transparent 33%,transparent 47%,#021813ba 77%,#03231e 100%),linear-gradient(90deg,#03160d33,transparent 30%,transparent 70%,#03160d33)
+}
+.guide-heading{display:flex;align-items:center;justify-content:center;gap:2.5cqi;width:100%;padding:0 2cqi;text-align:left;filter:drop-shadow(0 3px 4px #0009)}
+#dialog .guide-heading .district-emblem{display:block;width:min(17cqi,92px);height:auto;flex:none;margin:0}
+#dialog .guide-heading h3{font:700 min(8.15cqi,49px)/1 var(--display);margin:0;color:var(--ivory);text-shadow:0 2px 0 #774926,0 2px 12px #000;white-space:nowrap}
+.guide-heading span{display:block;color:#ffdd9b;letter-spacing:.16em;font:600 clamp(11px,3cqi,15px)/1.4 var(--body);text-transform:uppercase;margin-top:1cqi}
+.guide-copy{text-align:center;padding:clamp(8px,1.7dvh,17px) 5cqi clamp(19px,3.8dvh,34px);background:linear-gradient(#03231e,transparent 19%)}
+#dialog .guide-copy>p{font:500 clamp(15px,4.2cqi,21px)/1.36 var(--display);color:#ffefcf;max-width:48ch;text-wrap:balance;margin:0 auto}
+#dialog .guide-copy h4{display:flex;align-items:center;gap:3cqi;margin:clamp(10px,2.1dvh,21px) 0;color:#ebc37d;
+ font:600 clamp(11px,3.2cqi,14px)/1.1 var(--body);letter-spacing:.18em;text-transform:uppercase}
+.guide-copy h4::before,.guide-copy h4::after{content:'';height:1px;background:var(--line);flex:1}
+.guide-list{display:grid;gap:clamp(5px,1dvh,10px)}
+#dialog .guide-place{
+ display:grid;grid-template-columns:21% minmax(0,1fr) auto;gap:2.5cqi;align-items:center;width:100%;text-align:left;
+ border:1px solid #947446b3;box-shadow:0 3px 10px #0004,inset 0 1px #fff2,inset 0 0 18px #0113;
+ background:linear-gradient(107deg,#9a633c31,#06302ac7 47%,#031713c9);
+ padding:5px 2.4cqi 5px 1.3cqi;min-height:clamp(60px,10dvh,102px);border-radius:11px 4px;line-height:1.15;
+ color:var(--ivory);text-shadow:0 1px 3px #000
+}
+#dialog .guide-place:is(:focus-visible,:hover){border-color:#f4d396;background:linear-gradient(108deg,#ceb1713b,#086451ab 67%,#092720);outline-color:#ffedab}
+.guide-place img{width:100%;height:min(14cqi,9dvh);object-fit:cover;border:1px solid #d5ae6a99;border-radius:8px 2px;box-shadow:0 3px 4px #0008}
+.guide-price{text-align:right;max-width:26cqi}
+.guide-place b,.guide-place span>span{display:block}
+.guide-name b{font:700 min(5.15cqi,27px)/1.07 var(--display)}
+.guide-price b{font:600 min(3.82cqi,20px)/1.1 var(--body);color:#ffdc91;white-space:nowrap}
+.guide-place span>span{font:400 clamp(11px,3cqi,15px)/1.18 var(--body);margin-top:4px;color:#c3d6c6}
+.guide-place span>.has-owner{color:#90e6c6}
+@media (max-height:700px){
+ .guide-art{height:31dvh}
+ .guide-copy{padding-block:7px 18px}
+ #dialog .guide-copy h4{margin:10px 0}
+ #dialog .guide-place{padding-block:4px;min-height:54px}
+ .guide-place img{max-height:8.6dvh}
+}
+@media (min-width:560px) and (max-height:640px), (min-width:1000px) and (min-aspect-ratio: 3/2){
+ #dialog:has(.guide-dialog){width:min(1030px,calc(100vw - 20px))}
+ #dialog .guide-view{display:grid;grid-template-columns:43% 57%;min-height:min(480px,91dvh)}
+ .guide-art{height:100%;min-height:0;background-position:50% center}
+ .guide-art::after{background:linear-gradient(0deg,#021713fd,#02181692 25%,transparent 56%),linear-gradient(90deg,transparent 80%,#04211a)}
+ .guide-heading{position:relative;flex-direction:column;text-align:center;padding:2cqi 0 4cqi;gap:1cqi}
+ #dialog .guide-heading .district-emblem{width:min(11cqi,14dvh)}
+ #dialog .guide-heading h3{font-size:4.15cqi}
+ .guide-heading span{font-size:clamp(10px,1.65cqi,15px)}
+ .guide-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(60px,8cqi,83px) 3cqi 3cqi 1.5cqi;background:none}
+ #dialog .guide-copy>p{font:600 clamp(15px,2.12cqi,22px)/1.22 var(--display)}
+ #dialog .guide-copy h4{margin:clamp(8px,1.9dvh,21px) 0;font-size:clamp(10px,1.55cqi,14px)}
+ .guide-list{gap:min(1.3dvh,10px)}
+ #dialog .guide-place{gap:1cqi;min-height:min(12dvh,93px);padding:min(.9dvh,10px) 1.45cqi min(.9dvh,10px) .6cqi}
+ .guide-place img{max-height:10dvh}
+ .guide-name b{font-size:min(3cqi,25px)}
+ .guide-price{max-width:14cqi}
+ .guide-price b{font-size:min(2.07cqi,19px)}
+ .guide-place span>span{font-size:clamp(10px,1.65cqi,15px);margin-top:3px}
+ #dialog .guide-dialog>.modal-top{inset:clamp(12px,2.6cqi,22px) 2.8cqi auto}
+ #dialog .guide-dialog .ref-corner{width:4cqi;height:4cqi}
+}
+@media(min-width:560px) and (max-height:360px){
+ .guide-copy{padding-block:52px 13px}
+ #dialog .guide-copy h4{margin:6px 0}
+ #dialog .guide-dialog .modal-top button{width:33px;height:33px}
+ #dialog .guide-dialog .modal-top h2{font-size:19px}
+ #dialog .guide-place{padding-block:2px}
+ .guide-price{max-width:16cqi}
+}

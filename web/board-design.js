@@ -2,11 +2,12 @@ import {routeDefs,routeFoundation,routeDirections,airportTransits} from './board
 import {DESIGN_ASSETS,DISTRICT_COLORS,CITY_ICON_ASSETS} from './design-assets.js';
 import {CITIES,TILES} from './data.js';
 
+// Stop at the outer edge of the adjacent second tile, before its gutter.
 export const DISTRICT_PANELS=[
- {x:155.3,y:249,w:248.6,h:249,diagonal:'down',a:'cfo',b:'pfo'},
- {x:682.3,y:249,w:248.6,h:249,diagonal:'up',a:'skfo',b:'yufo'},
- {x:155.3,y:782,w:248.6,h:248,diagonal:'up',a:'szfo',b:'ufo'},
- {x:682.3,y:782,w:248.6,h:248,diagonal:'down',a:'sfo',b:'dfo'}
+ {x:155.3,y:249,w:248.3,h:246,diagonal:'down',a:'cfo',b:'pfo'},
+ {x:682.3,y:249,w:248.3,h:246,diagonal:'up',a:'skfo',b:'yufo'},
+ {x:155.3,y:782,w:248.3,h:245,diagonal:'up',a:'szfo',b:'ufo'},
+ {x:682.3,y:782,w:248.3,h:245,diagonal:'down',a:'sfo',b:'dfo'}
 ];
 const ornament=(x,y,w,h)=>`<path d="M${x+8} ${y+18}v-10h10M${x+w-18} ${y+8}h10v10M${x+8} ${y+h-18}v10h10M${x+w-18} ${y+h-8}h10v-10" fill="none" stroke="#c8ad74" stroke-width=".65" opacity=".8"/>`;
 export function boardDesignDefs(){return `<defs>${routeDefs()}

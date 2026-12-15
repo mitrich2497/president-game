@@ -1,0 +1,40 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CITIES,TILES} from '../web/data.js';
+import {money,scenario} from '../web/engine.js';
+import {districtGuide} from '../web/district-guide.js';
+import {cityDetails} from '../web/view.js';
+import {RULE_CHAPTERS} from '../web/rulebook.js';
+
+test('each district lists its three real cities, prices and current campaign owners',()=>{
+ const state=scenario('multiplayer'),original=structuredClone(state);
+ const districts=new Set(CITIES.map(c=>c.district_on_board));
+ assert.equal(districts.size,8);
+ for(const id of districts){
+  const html=districtGuide(id,state);
+  assert.doesNotMatch(html,/undefined|NaN/);
+  const rows=html.match(/<button[^>]*data-position=.*?<\/button>/gs);
+  assert.equal(rows.length,3);
+  CITIES.filter(c=>c.district_on_board===id).forEach((c,i)=>{
+   const owner=state.players[state.regions[c.position]?.owner];
+   for(const expected of ['data-position="'+c.position+'"',c.city,money(c.acquisition_cost_million_rub),owner?.name||'Свободен']){
+    assert.ok(rows[i].includes(expected),expected);
+   }
+  });
+ }
+ assert.deepEqual(state,original);
+ assert.equal(districtGuide('constructor',state),'');
+ state.players[0].name='<img src=x>';
+ state.regions[1]={owner:0,level:'base'};
+ assert.ok(districtGuide('ЦФО',state).includes('&lt;img src=x&gt;'));
+});
+test('special tiles deep-link to their own rules, not the last chapter viewed',()=>{
+ const state=scenario('multiplayer');
+ for(const tile of TILES.filter(t=>t.kind!=='city')){
+  const html=cityDetails(state,tile.n);
+  const [,chapter,page]=html.match(/data-action="ruleChapter" data-chapter="(\w+)" data-rule-page="(\d+)"/);
+  const title=RULE_CHAPTERS.find(c=>c.id===chapter).pages[page];
+  if(['lawyer','swan','travel'].includes(tile.kind))assert.equal(title.toUpperCase(),tile.name);
+  else assert.ok(title);
+ }
+});

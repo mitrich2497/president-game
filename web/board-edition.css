@@ -88,6 +88,18 @@
  letter-spacing: .85px;
 }
 
+/* The divider stays fixed when moving between the two painted halves. */
+.painted-districts .district-hit:is(:hover, :focus) {
+ fill: #ffeda81f;
+ stroke: none;
+}
+
+.painted-districts .district-hit:focus-visible {
+ fill: #ffe19330;
+ stroke: #ffe6a6;
+ stroke-width: 9;
+}
+
 .concept-edition .tile-hotspot.selected .tile-hit {
  fill: #76eed811;
  stroke: #a1ffeb;

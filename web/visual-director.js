@@ -151,6 +151,9 @@ export function installVisualInteractions(root){
   const button=event.target.closest('button');if(!button||button.disabled||button.getAttribute('aria-disabled')==='true')return;
   const box=button.getBoundingClientRect();if(!box.width||!box.height)return;
   const ripple=document.createElement('span');ripple.className='vfx-press';ripple.setAttribute('aria-hidden','true');
+  // Button captions use relative positioning. The ripple must never join
+  // their flex layout or it briefly expands the button and shifts the dial.
+  ripple.style.position='absolute';
   ripple.style.left=(event.type==='click'?box.width/2:event.clientX-box.left)+'px';ripple.style.top=(event.type==='click'?box.height/2:event.clientY-box.top)+'px';
   button.append(ripple);
   visualTransient(ripple,[{opacity:.65,transform:'translate(-50%,-50%) scale(.15)'},{opacity:0,transform:'translate(-50%,-50%) scale(1)'}],{duration:480});

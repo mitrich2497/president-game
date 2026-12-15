@@ -1,9 +1,13 @@
 /* A single check is separate from movement and uses the whole viewport. */
+/* Keep the underlying SVG laid out but skip repainting its filters during
+   the full-screen card check, particularly in mobile WebKit. */
+.study:has(>.card-toss)>.playarea {visibility:hidden}
 .study .card-toss {
  --edge:clamp(58px,min(22vw,14dvh),108px);
  --half:calc(var(--edge)/2);
  position:fixed;inset:0;z-index:90;pointer-events:auto;
- background:radial-gradient(ellipse at center,#061e1ad4,#010c0de0);
+ background:radial-gradient(ellipse at center,#05362985,#010c0de8);backdrop-filter:none;
+ will-change:transform;
  overflow:hidden;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
@@ -43,7 +47,9 @@
  border:1px solid #e8ba6e9c;box-shadow:0 0 25px #49e8ae20,inset 0 0 22px #efc6822b;
 }
 .card-toss .dice-stage:after {
- width:calc(var(--edge)*1.71);height:calc(var(--edge)*1.71);border:1px dashed #e6bb714f;
+ width:calc(var(--edge)*1.71);height:calc(var(--edge)*1.71);
+ background:repeating-conic-gradient(#f7c877b3 0deg 1deg,transparent 1deg 6deg);
+ mask:radial-gradient(closest-side,transparent 94%,black 95%,black 99%,transparent);
 }
 .card-toss .card-cube {
  width:var(--edge);height:var(--edge);transform-style:preserve-3d;position:relative;
@@ -73,6 +79,15 @@
  border-radius:50%;background:radial-gradient(circle at 54% 76%,#385344,#071d19 80%);
  box-shadow:inset 0 2px 3px #000a,0 1px 1px #fff9ca;
 }
+/* The canvas sits above the accessible result; a CSS solid remains available
+   on WebViews without support for Canvas 2D rounded rectangles. */
+.card-toss .card-cube.polished {transform:none;transform-style:flat;z-index:1}
+.card-toss .card-cube.polished .die-side {display:none}
+.card-toss .card-cube.polished .ivory-die {opacity:0;transform:none}
+.card-toss .die-ivory-model {
+ position:absolute;pointer-events:none;left:50%;top:50%;
+ transform:translate3d(-50%,-50%,0);width:360%;height:290%;max-width:none;
+}
 .card-toss .toss-rule {
  color:var(--gold);font:500 clamp(14px,2dvh,17px)/1.24 var(--type);letter-spacing:.02em;
 }
@@ -90,10 +105,15 @@
 }
 .study .card-toss.settled .dice-skip{background:linear-gradient(#12634e,#064133);border-color:#e6c286;color:#ffefc5}
 @media (prefers-reduced-motion:no-preference) {
- body:not(.reduce-motion) .card-toss.throwing:not(.settled) .card-cube {animation:card-tumble .86s both}
+ body:not(.reduce-motion) .card-toss.throwing:not(.settled) .card-cube {animation:card-fallback 1.14s both}
+ body:not(.reduce-motion) .card-toss.throwing:not(.settled) .card-cube.polished {animation:card-tumble 1.14s linear both}
  body:not(.reduce-motion) .card-toss.settled .dice-stage:before {animation:card-glint .7s ease-out}
 }
 @keyframes card-tumble {
+ 0% {opacity:.05}
+ 8%,100% {opacity:1}
+}
+@keyframes card-fallback {
  0% {transform:translate3d(-95%,-47%,-90px) rotateX(585deg) rotateY(-377deg) rotateZ(-170deg);opacity:0}
  15% {opacity:1}
  44% {transform:translate3d(22%,14%,-36px) rotateX(177deg) rotateY(-78deg) rotateZ(-38deg)}

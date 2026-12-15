@@ -40,10 +40,35 @@ export function airportInstrument(exits) {
   </svg>
   ${exits.map((exit, i)=>`<span class="wheel-label" aria-hidden="true" title="${exit.name}" style="left:${labelCenters[i][0]/6.4}%;top:${labelCenters[i][1]/6.4}%">${labels[i]}</span>`).join('')}
   <span class="wheel-hub" aria-hidden="true"></span>
-  <svg class="wheel-needle" viewBox="0 0 ${DIAL_SIZE} ${DIAL_SIZE}" aria-hidden="true"><defs>
+  <span class="wheel-needle" aria-hidden="true"><svg viewBox="260 130 120 240"><defs>
    <linearGradient id="airport-needle-metal"><stop stop-color="#9e5e24"/><stop offset=".15" stop-color="#edb959"/><stop offset=".495" stop-color="#ffefbd"/><stop offset=".505" stop-color="#de9a48"/><stop offset=".88" stop-color="#a96927"/><stop offset="1" stop-color="#f9d587"/></linearGradient>
-  </defs><path d="${planeSilhouette}" fill="url(#airport-needle-metal)" stroke="#ffe6a5" stroke-width="1.25" stroke-linejoin="round"/><path d="M320 148v199m-39-10 34-18m10 0 34 18" fill="none" stroke="#ffe9ad" stroke-opacity=".6" stroke-width="1.1"/></svg>
+  </defs><path d="${planeSilhouette}" fill="#180d03" stroke="#180d03" stroke-width="3" opacity=".74" transform="translate(0 3)"/><path d="${planeSilhouette}" fill="url(#airport-needle-metal)" stroke="#ffe6a5" stroke-width="1.25" stroke-linejoin="round"/><path d="M320 148v199m-39-10 34-18m10 0 34 18" fill="none" stroke="#ffe9ad" stroke-opacity=".6" stroke-width="1.1"/></svg></span>
  </div>`;
+}
+
+// Two complete rotations at a readable speed. The inline angle is always the
+// resolved route, including if playback is interrupted by the host WebView.
+export async function spinAirportNeedle(needle,value,reduced=false){
+ const degrees=(value-1)*60;
+ needle.style.transform='rotate('+degrees+'deg)';
+ if(reduced||document.hidden||!needle.animate)return;
+ let motion,timeout;
+ const stop=()=>motion?.cancel();
+ try {
+  motion=needle.animate([
+   {transform:'rotate(0deg)'},
+   {transform:'rotate('+(720+degrees)+'deg)'}
+  ],{duration:2450,easing:'cubic-bezier(.16,.18,.28,1)'});
+  document.addEventListener('visibilitychange',stop,{once:true});
+  // An embedded browser may suspend the animation timeline without firing finish.
+  await Promise.race([motion.finished,new Promise(done=>{timeout=setTimeout(done,2800);})]);
+ } catch {
+  // Cancellation or unavailable Web Animations support leaves the final angle.
+ } finally {
+  clearTimeout(timeout);
+  document.removeEventListener('visibilitychange',stop);
+  stop();
+ }
 }
 
 export function airportDirection(exits, primary) {

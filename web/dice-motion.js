@@ -1,6 +1,8 @@
 // Decorative frames never determine the result: the reducer has already saved it.
-let finishCurrentDice=null;
+import {paintCardCube} from './card-cube.js';
+let finishCurrentDice=null,showCardResult=null;
 export function settleDice(){finishCurrentDice?.();}
+export function skipDice(){(showCardResult??finishCurrentDice)?.();}
 export function animateDice(values,{play=()=>{},reduced=globalThis.document?.body?.classList.contains('reduce-motion')||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches}={}){
  const stage=document.querySelector('.dice-theatre');if(!stage)return Promise.resolve();
  settleDice();
@@ -10,10 +12,13 @@ export function animateDice(values,{play=()=>{},reduced=globalThis.document?.bod
  return new Promise(resolve=>{
   let interval,timer,landing,closed=false,shown=false;
   const cube=single&&stage.querySelector('.card-cube');
+  const model=cube?paintCardCube(cube):null;
   const reveal=()=>{
    if(shown)return;
    shown=true;
+   showCardResult=null;
    if(cube)cube.removeEventListener('animationend',land);
+   model?.settle();
    clearInterval(interval);
    dice.forEach((el,i)=>paint(el,values[i]));
    stage.classList.add('settled');
@@ -30,13 +35,15 @@ export function animateDice(values,{play=()=>{},reduced=globalThis.document?.bod
   };
   const finish=()=>{if(closed)return;closed=true;reveal();clearTimeout(timer);clearTimeout(landing);document.removeEventListener('visibilitychange',onHidden);finishCurrentDice=null;resolve();};
   const onHidden=()=>{if(document.hidden)finish();};finishCurrentDice=finish;
+  if(single)showCardResult=land;
   document.addEventListener('visibilitychange',onHidden);
   if(reduced||document.hidden){reveal();timer=setTimeout(finish,single&&!document.hidden?1000:120);return;}
   stage.classList.add('throwing');let frame=0;
   // The card die rotates as a solid with six fixed faces.
   if(!single)interval=setInterval(()=>{dice.forEach((el,i)=>paint(el,(frame+i*3)%6+1));frame++;},65);
   if(cube)cube.addEventListener('animationend',land);
+  model?.start();
   // When animation is disabled or interrupted, the result must still be shown.
-  landing=setTimeout(land,cube?1400:860);
+  landing=setTimeout(land,cube?1600:860);
  });
 }

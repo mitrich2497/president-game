@@ -7,13 +7,15 @@ import {routeDefs, routeDirections, airportTransits} from './board-route.js';
 const districts = {
  cfo:'ЦФО', pfo:'ПФО', skfo:'СКФО', yufo:'ЮФО', szfo:'СЗФО', ufo:'УФО', sfo:'СФО', dfo:'ДФО'
 };
-// Each pair uses a small crop of the approved regional painting. The live
-// labels sit inside the painted plaques, with district hit areas above them.
+// Each painting includes a hand-painted border and divider. Crop the two
+// halves independently inside those lines, then use a shared brass inlay
+// for the visible seam and the boundary of both interactive triangles.
+// Crops and plaques use source-image units, before scaling to board size.
 const regionalPaintings = [
- {quadrant:'tl',width:264,height:277,plaques:[[145,100,88,27,'#35170f'],[72,221,94,30,'#21152f']]},
- {quadrant:'tr',width:265,height:277,plaques:[[28,97,96,26,'#21172e'],[100,222,102,28,'#102b18']]},
- {quadrant:'bl',width:264,height:276,plaques:[[50,93,95,28,'#092635'],[117,228,90,28,'#2d1c0d']]},
- {quadrant:'br',width:273,height:276,plaques:[[138,93,100,28,'#0e2039'],[64,228,100,29,'#142d18']]}
+ {quadrant:'tl',width:264,height:277,crops:[[7,4,251,265],[4,8,245,262]],plaques:[[145,100,88,28,'#35170f'],[74,221,94,30,'#21152f']]},
+ {quadrant:'tr',width:265,height:277,crops:[[1,4,253,263],[10,10,247,258]],plaques:[[28,97,96,29,'#21172e'],[94,222,102,28,'#102b18']]},
+ {quadrant:'bl',width:264,height:276,crops:[[4,2,251,270],[15,10,244,262]],plaques:[[44,93,90,28,'#092635'],[117,228,90,28,'#2d1c0d']]},
+ {quadrant:'br',width:273,height:276,crops:[[8,0,247,271],[10,11,239,261]],plaques:[[138,93,100,28,'#0e2039'],[60,228,100,30,'#142d18']]}
 ];
 const wrappedNames = {
  'ЧЁРНЫЙ ЛЕБЕДЬ':['ЧЁРНЫЙ','ЛЕБЕДЬ'],
@@ -23,6 +25,7 @@ const wrappedNames = {
 function boardPatina(){
  return `<defs>${routeDefs()}
  <linearGradient id="board-brass" x2=".95" y2="1"><stop stop-color="#f8de9d"/><stop offset=".35" stop-color="#96703f"/><stop offset=".61" stop-color="#dab877"/><stop offset="1" stop-color="#6f4a2d"/></linearGradient>
+ <linearGradient id="district-gold" x2="0" y2="1"><stop stop-color="#f8de9d"/><stop offset=".25" stop-color="#b07f45"/><stop offset=".55" stop-color="#ffeba8"/><stop offset=".86" stop-color="#a67132"/><stop offset="1" stop-color="#e1bf76"/></linearGradient>
  <radialGradient id="board-table" cx=".49" cy=".45" r=".75"><stop stop-color="#153830"/><stop offset="1" stop-color="#081c19"/></radialGradient>
  <radialGradient id="board-parchment" cx=".42" cy=".34" r=".73"><stop stop-color="#f1ddb1"/><stop offset=".56" stop-color="#d5bb86"/><stop offset="1" stop-color="#957443"/></radialGradient>
  <linearGradient id="board-caption" x2="0" y2="1"><stop stop-color="#264639"/><stop offset="1" stop-color="#071e1b"/></linearGradient>
@@ -30,20 +33,52 @@ function boardPatina(){
 </defs>`;
 }
 
+// In the original painting the right end of the anchor plaque merged with
+// the diagonal. Refinish that tip in the same source coordinates as the art.
+const anchorTip=`<defs>
+ <linearGradient id="anchor-shadow" x2="0" y2="1">
+  <stop stop-color="#061b2b" stop-opacity="0"/><stop offset=".09" stop-color="#061b2b"/>
+  <stop offset=".91" stop-color="#092b46"/><stop offset="1" stop-color="#092b46" stop-opacity="0"/>
+ </linearGradient>
+</defs>
+<path d="M118 84H153L163 97V134H118Z" fill="url(#anchor-shadow)"/>
+<path d="M115 90H124Q138 90 138 104V112Q138 126 124 126H115" fill="#092635" stroke="url(#district-gold)" stroke-width="2.1"/>`;
+
 function premiumDistricts(){
  return DISTRICT_PANELS.map(({x,y,w,h,diagonal,a,b},index)=>{
-  const {quadrant,width,height,plaques} = regionalPaintings[index];
-  const ids = [districts[a],districts[b]];
-  const points = diagonal === 'down'
-   ? [`0,0 ${w},0 ${w},${h}`,`0,0 0,${h} ${w},${h}`]
-   : [`0,0 ${w},0 0,${h}`,`${w},0 ${w},${h} 0,${h}`];
-  return `<g class="painted-districts" transform="translate(${x} ${y})">
-    <svg width="${w}" height="${h}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" pointer-events="none" aria-hidden="true">
+  const {quadrant,width,height,crops,plaques}=regionalPaintings[index];
+  const ids=[districts[a],districts[b]];
+  const down=diagonal==='down';
+  const start=`${down?0:w},0`, end=`${down?w:0},${h}`;
+  const points=[`${start} ${down?w:0},0 ${end}`,`${start} ${down?0:w},${h} ${end}`];
+  const rim=`x="1.8" y="1.8" width="${w-3.6}" height="${h-3.6}" rx="7"`;
+  const frame='district-'+quadrant;
+  const art=ids.map((label,i)=>{
+   const [left,top,pw,ph,color]=plaques[i];
+   return `<g clip-path="url(#${frame}-${i})">
+    <svg width="${w}" height="${h}" viewBox="${crops[i].join(' ')}" preserveAspectRatio="none">
      <image href="./assets/board-tiles/districts-${quadrant}.webp" width="${width}" height="${height}"/>
-     ${plaques.map(([left,top,plateWidth,plateHeight,color],i)=>`<rect x="${left}" y="${top}" width="${plateWidth}" height="${plateHeight}" rx="5" fill="${color}" stroke="#e1bf6d33" stroke-width=".6"/><text class="map-district-name" x="${left+plateWidth/2}" y="${top+plateHeight-6}" text-anchor="middle">${ids[i]}</text>`).join('')}
+     ${label==='СЗФО'?anchorTip:''}
+     <rect x="${left}" y="${top}" width="${pw}" height="${ph}" rx="5" fill="${color}"/>
+     <text class="map-district-name" x="${left+pw/2}" y="${top+ph/2+7}" text-anchor="middle">${label}</text>
     </svg>
-    ${ids.map((district,i)=>`<polygon class="district-hit" data-district="${district}" points="${points[i]}" fill="transparent" role="button" tabindex="0" aria-label="${DISTRICT_STYLE[district].name}: города округа"><title>${DISTRICT_STYLE[district].name}</title></polygon>`).join('')}
    </g>`;
+  }).join('');
+  return `<g class="painted-districts" transform="translate(${x} ${y})">
+   <defs>
+    <clipPath id="${frame}"><rect ${rim}/></clipPath>
+    ${points.map((p,i)=>`<clipPath id="${frame}-${i}"><polygon points="${p}"/></clipPath>`).join('')}
+   </defs>
+   <g clip-path="url(#${frame})">
+    <g pointer-events="none" aria-hidden="true">${art}</g>
+    ${ids.map((district,i)=>`<polygon class="district-hit" data-district="${district}" points="${points[i]}" fill="transparent" pointer-events="fill" role="button" tabindex="0" aria-label="${DISTRICT_STYLE[district].name}: города округа"><title>${DISTRICT_STYLE[district].name}</title></polygon>`).join('')}
+    <g pointer-events="none" aria-hidden="true">
+     <path d="M${start} L${end}" stroke="#2a170b" stroke-opacity=".85" stroke-width="6"/>
+     <path d="M${start} L${end}" stroke="url(#district-gold)" stroke-width="3.3"/>
+    </g>
+   </g>
+   <rect ${rim} stroke="url(#board-brass)" stroke-width="2.8" fill="none" pointer-events="none"/>
+  </g>`;
  }).join('');
 }
 

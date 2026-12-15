@@ -53,7 +53,7 @@
 .study .score .candidate {
  --seat-height:max(28px,min(11.35dvh,calc((var(--roster-room) - (var(--seat-count) - 1) * var(--roster-gap)) / var(--seat-count))));
  position:relative;display:flex;align-items:center;gap:clamp(5px,.87vw,17px);width:100%;
- height:var(--seat-height);
+ height:var(--seat-height);container:seat / size;
  min-height:28px;min-width:0;flex:0 1 auto;padding:0 clamp(5px,.81vw,16px) 0 clamp(5px,.7vw,15px);
  color:#fcefd0;text-align:left;background:linear-gradient(105deg,#06110f55,#040c0cc2);
  border:1px solid #b9935a63;border-radius:12px 3px;box-shadow:inset 0 0 0 3px #120e091c,0 6px 12px #0003;
@@ -67,7 +67,8 @@
  background:radial-gradient(ellipse,#fffce6,#91ffec 35%,transparent 71%);filter:drop-shadow(0 0 4px #6affc9);
 }
 .study .score .face {
- position:relative;flex:none;display:block;width:min(28%,8dvh,calc(var(--seat-height) * .75),84px);height:auto;max-height:76%;
+ --avatar-size:min(28cqw,8dvh,76cqh,84px);
+ position:relative;flex:none;display:block;width:var(--avatar-size);height:var(--avatar-size);
  aspect-ratio:1;border-radius:50%;background:var(--grad);padding:2px;box-shadow:0 1px 7px #000b;
 }
 .study .score .face img {
@@ -148,7 +149,7 @@
  .study .mast .goal{display:none}
  .study .mast .wordmark{font-size:18px}
  .study .score .stats .seat-budget{display:none}
- .study .score .face{width:clamp(17px,5.5dvh,22px)}
+ .study .score .face{--avatar-size:min(85cqh,clamp(17px,5.5dvh,22px))}
  .study .score .candidate-data{display:flex;align-items:center;gap:4px}
  .study .score .seat-name{font-size:clamp(11px,2.1vw,13px)}
  .study .score .seat-full,.study .score .seat-short{display:none}
@@ -188,7 +189,7 @@
  .study .mast .wordmark img{width:clamp(34px,11.53vw,65px);height:clamp(28px,4dvh,46px)}
  .study .mast .round{padding-left:clamp(6px,3vw,12px);font:500 clamp(12px,3.34vw,17px)/1 var(--type);gap:.32em}
  .study .mast .round b{font-weight:600}
- .study .mast .goal,.study .mast .mast-rules,.study .mast .mast-sound,.study .mast .mast-toggleFull,.study .mast-menu span{display:none}
+ .study .mast .goal,.study .mast .mast-rules,.study .mast .mast-sound,.study .mast-menu span{display:none}
  .study .mast .mast-cards{display:flex}
  .study .mast .tools{gap:5px}
  .study .mast .mast-menu{padding-left:9px}
@@ -197,14 +198,18 @@
  .study .score .cap,.study .score .report,.study .score .seat-number,.study .score .gauge,.study .score .stats .seat-budget,.study .score .stats .ui-icon{display:none}
  .study .score .roster{display:grid;grid-template-columns:repeat(var(--seat-count),minmax(0,1fr));gap:clamp(3px,1.28vw,8px);height:100%}
  .study .score .candidate{gap:clamp(3px,1vw,8px);height:100%;min-height:0;padding:2px clamp(2px,1.24vw,10px);border-radius:6px 2px}
- .study .score .face{width:clamp(18px,34%,29px);max-height:92%;padding:1px}
+ .study .score .face{--avatar-size:min(100cqh,34cqw,38px);padding:1px}
  .study .score .face img{border-width:1px}
- .study .score .seat-name{font:600 clamp(10px,min(2.8vw,17.5cqi),16px)/1.12 var(--type);letter-spacing:-.02em}
+ .study .score .seat-name{font:600 clamp(10px,min(3vw,17.5cqi,43cqh),16px)/1.04 var(--type);letter-spacing:-.02em}
  .study .score .seat-full,.study .score .seat-mark{display:none}
  .study .score .seat-short{display:inline}
- .study .score .stats{margin-top:2px;gap:0;color:var(--accent);font-size:clamp(10px,2.8vw,16px)}
+ .study .score .stats{margin-top:1px;gap:0;color:var(--accent);font-size:clamp(10px,min(3vw,43cqh),16px);line-height:1.04}
 }
 @media (max-width:850px) and (orientation:portrait),(max-aspect-ratio:1/1) {
+ @container seat (width >= 148px) {
+  .study .score .candidate-data{display:flex;justify-content:space-between;align-items:center;gap:4px}
+  .study .score .seat-name,.study .score .stats{font-size:clamp(13px,min(11.25cqi,58cqh),17px);margin-top:0}
+ }
  @container seat-data (width < 43px) {
   .study .score .seat-short{display:none}
   .study .score .seat-mark{display:inline}
@@ -216,13 +221,23 @@
 }
 @media (max-width:420px) and (orientation:portrait) {
  .study .score:is([data-seats="5"],[data-seats="6"]) .candidate{gap:2px;padding:2px}
- .study .score:is([data-seats="5"],[data-seats="6"]) .face{width:clamp(15px,35%,22px)}
+ .study .score:is([data-seats="5"],[data-seats="6"]) .face{--avatar-size:clamp(15px,35cqw,22px)}
 }
 @media (max-width:360px) and (orientation:portrait) {
  .study .mast{padding-inline:5px 7px;gap:7px}
- .study .mast .mast-menu{padding-left:6px}
+ .study .mast .mast-menu{padding-left:4px}
+ .study .mast .tools{gap:2px}
+ .study .mast .wordmark{font-size:4.22vw;letter-spacing:.03em}
+ .study .mast .wordmark img{width:31px}
  .study .score:is([data-seats="5"],[data-seats="6"]) .candidate{justify-content:center}
  .study .score:is([data-seats="5"],[data-seats="6"]) .candidate-data{flex:none;container:none}
  .study .score:is([data-seats="5"],[data-seats="6"]) .seat-short{display:none}
  .study .score:is([data-seats="5"],[data-seats="6"]) .seat-mark{display:inline}
+}
+
+@media (max-width:350px) {
+ .study .mast .wordmark img{display:none}
+}
+@media (min-aspect-ratio:1/1) and (max-width:830px){
+ .study .mast .goal{display:none}
 }
