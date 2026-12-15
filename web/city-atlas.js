@@ -46,11 +46,18 @@ export function atlasLevel(position,requested){
 function arrow(direction,action,label){
  return `<button type="button" data-action="${action}" data-direction="${direction}" aria-label="${label}"><span aria-hidden="true">${direction<0?'‹':'›'}</span></button>`;
 }
+function townButton(city,selected){
+ const badge=Object.hasOwn(city.levels,'regional_office')
+  ?`<span class="atlas-center" role="img" aria-label="Центр округа" title="Центр округа">${icon('crown')}</span>`:'';
+ return `<button type="button" class="atlas-town${city.city.length>13?' long-title':''}" data-action="atlasCity" data-position="${city.position}" aria-pressed="${city.position===selected}">
+   <img src="${thumb(city.position)}" alt="" draggable="false">${badge}<strong>${city.city}</strong>
+  </button>`;
+}
 export function atlasNavigation(view){
  const results=atlasCities(view),searching=!!normalize(view.query),pageCount=Math.max(1,Math.ceil(results.length/SEARCH_SIZE)),page=Math.min(view.page,pageCount-1);
  const options=results.slice(page*SEARCH_SIZE,(page+1)*SEARCH_SIZE);
  return `<div class="atlas-district" role="group" aria-label="${searching?'Страницы поиска':'Выбор округа'}">${searching&&pageCount<2?'':arrow(-1,searching?'atlasPage':'atlasDistrict',searching?'Предыдущая страница':'Предыдущий округ')}<strong title="${DISTRICT_STYLE[view.district].name}">${searching?(pageCount>1?'Найдено: '+results.length+' · '+(page+1)+'/'+pageCount:'Найдено городов: '+results.length):'<span class="atlas-district-full">'+shortDistrict(view.district)+'</span><span class="atlas-district-short">'+view.district+'</span>'}</strong>${searching&&pageCount<2?'':arrow(1,searching?'atlasPage':'atlasDistrict',searching?'Следующая страница':'Следующий округ')}</div>
- <div class="atlas-thumbnails" role="group" aria-label="${searching?'Результаты поиска':'Города округа'}">${options.map(city=>`<button type="button" class="atlas-town" data-action="atlasCity" data-position="${city.position}" aria-pressed="${city.position===view.position}"><img src="${thumb(city.position)}" alt="" draggable="false"><strong>${city.city}</strong></button>`).join('')||'<p class="atlas-no-results">Город не найден. Попробуйте другое название.</p>'}</div>`;
+ <div class="atlas-thumbnails" role="group" aria-label="${searching?'Результаты поиска':'Города округа'}">${options.map(city=>townButton(city,view.position)).join('')||'<p class="atlas-no-results">Город не найден. Попробуйте другое название.</p>'}</div>`;
 }
 function cityHistory(city){
  const details=CITY_ART[city.position];
@@ -62,10 +69,10 @@ export function atlasCity(view){
  const hint=preview.level==='regional_office'
   ?'<span>Нужны штабы во всех городах округа.</span><small>Николай II может открыть отделение раньше за ту же цену.</small>'
   :CAPITAL_NOTES[preview.level];
- const header=`<header class="atlas-city-name">${c.position===1?'<img class="atlas-moscow-shield" src="'+ASSETS+'moscow-shield.jpg" alt="">':emblem(c.district_on_board)}<div><h3>${c.city}</h3><p>${ok?'Столица округа':shortDistrict(c.district_on_board)}</p></div></header>`;
+ const header=`<header class="atlas-city-name">${c.position===1?'<img class="atlas-moscow-shield" src="'+ASSETS+'moscow-shield.jpg" alt="">':emblem(c.district_on_board)}<div><h3>${c.city}</h3><p>${ok?'Центр округа':shortDistrict(c.district_on_board)}</p></div></header>`;
  const tabs=[['base','Влияние','crown'],['headquarters','Штаб','hq'],['regional_office','Отделение','flag']].map(([id,name,mark])=>{
   const enabled=Object.hasOwn(c.levels,id);
-  return `<button type="button" role="tab" data-action="atlasLevel" data-level="${id}" data-position="${c.position}" aria-controls="atlas-city-economy" aria-selected="${preview.level===id}" ${enabled?'':'disabled title="Региональное отделение доступно в столице округа"'}>${icon(mark)}<span>${name}</span></button>`;
+  return `<button type="button" role="tab" data-action="atlasLevel" data-level="${id}" data-position="${c.position}" aria-controls="atlas-city-economy" aria-selected="${preview.level===id}" ${enabled?'':'disabled title="Региональное отделение доступно в центре округа"'}>${icon(mark)}<span>${name}</span></button>`;
  }).join('');
  const stat=(art,label,value)=>`<div><img src="${ASSETS}${art}.jpg" alt="" draggable="false"><dt>${label}</dt><dd>${value}</dd></div>`;
  return `<section class="atlas-city-frame" data-atlas-selected="${c.position}">${referenceCorners()}

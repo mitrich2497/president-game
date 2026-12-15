@@ -57,6 +57,16 @@
  padding:5px 2.4cqi 5px 1.3cqi;min-height:clamp(60px,10dvh,102px);border-radius:11px 4px;line-height:1.15;
  color:var(--ivory);text-shadow:0 1px 3px #000
 }
+#dialog .guide-place.is-capital{
+ padding-block:clamp(6px,.85dvh,9px);
+ border-color:#ecc078;background:linear-gradient(107deg,#9d651b6e,#4b4420a3 49%,#11291eee);
+ box-shadow:inset 0 0 0 2px #30220d, inset 0 0 0 3px #ffd78b54,0 2px 12px #130b00aa
+}
+.guide-center{
+ display:flex;align-items:center;gap:.45em;margin-bottom:2px;white-space:nowrap;
+ color:#ffda8e;font:700 clamp(10px,min(2.85cqi,1.8dvh),13px)/1.1 var(--body);letter-spacing:.065em;text-transform:uppercase
+}
+.guide-center .ui-icon{width:1.26em;height:1.2em;flex:none;fill:#d59f495e}
 #dialog .guide-place:is(:focus-visible,:hover){border-color:#f4d396;background:linear-gradient(108deg,#ceb1713b,#086451ab 67%,#092720);outline-color:#ffedab}
 .guide-place img{width:100%;height:min(14cqi,9dvh);object-fit:cover;border:1px solid #d5ae6a99;border-radius:8px 2px;box-shadow:0 3px 4px #0008}
 .guide-price{text-align:right;max-width:26cqi}
@@ -65,6 +75,7 @@
 .guide-price b{font:600 min(3.82cqi,20px)/1.1 var(--body);color:#ffdc91;white-space:nowrap}
 .guide-place span>span{font:400 clamp(11px,3cqi,15px)/1.18 var(--body);margin-top:4px;color:#c3d6c6}
 .guide-place span>.has-owner{color:#90e6c6}
+.guide-name>span{text-wrap:balance}
 @media (max-height:700px){
  .guide-art{height:31dvh}
  .guide-copy{padding-block:7px 18px}
@@ -87,7 +98,7 @@
  .guide-list{gap:min(1.3dvh,10px)}
  #dialog .guide-place{gap:1cqi;min-height:min(12dvh,93px);padding:min(.9dvh,10px) 1.45cqi min(.9dvh,10px) .6cqi}
  .guide-place img{max-height:10dvh}
- .guide-name b{font-size:min(3cqi,25px)}
+ .guide-name b{font-size:min(2.92cqi,25px)}
  .guide-price{max-width:14cqi}
  .guide-price b{font-size:min(2.07cqi,19px)}
  .guide-place span>span{font-size:clamp(10px,1.65cqi,15px);margin-top:3px}
@@ -101,4 +112,7 @@
  #dialog .guide-dialog .modal-top h2{font-size:19px}
  #dialog .guide-place{padding-block:2px}
  .guide-price{max-width:16cqi}
+ #dialog .guide-place.is-capital{padding-block:5px}
+ .is-capital .guide-name>span{margin-top:1px}
+ .guide-center{margin-bottom:1px}
 }

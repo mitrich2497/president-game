@@ -61,12 +61,17 @@ dialog .collection-atlas-dialog.modal-body {
 .atlas-district button:hover {background:#efc78124}
 .atlas-thumbnails {min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.25vh,14px)}
 .atlas-town {
- position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;padding:0;
+ position:relative;isolation:isolate;container-type:inline-size;min-width:0;min-height:0;overflow:hidden;padding:0;
  border:3px double #d5ab65;border-radius:clamp(5px,1vw,16px);background:#122f26;
  box-shadow:inset 0 0 0 1px #af763133,0 4px 11px #0008;color:#ffe6a9;
 }
 .atlas-town img,.atlas-landscape>img {width:100%;height:100%;object-fit:cover;display:block;user-select:none}
 .atlas-town img {position:absolute;inset:0;z-index:-2;object-position:center 51%;transition:filter .15s ease}
+.atlas-center{
+ display:grid;place-items:center;position:absolute;top:3%;left:3%;height:min(39%,34px);aspect-ratio:1;
+ color:#ffdc8a;border:1px solid #ffdc8a;border-radius:50%;background:#10241bf5;box-shadow:0 2px 6px #000b
+}
+.atlas-center .ui-icon{width:69%;height:69%;fill:#e2af4c66}
 .atlas-town::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 58%,#090c04b7)}
 .atlas-town strong {
  position:absolute;bottom:7%;left:50%;transform:translateX(-50%);max-width:96%;min-width:47%;padding:.13em .73em;
@@ -182,11 +187,16 @@ dialog .collection-atlas-dialog.modal-body {
 @media(max-height:460px) and (orientation:landscape) {
  .atlas-screen {gap:4px;padding:4px}
  .atlas-heading {height:39px}
+ .atlas-heading .atlas-secondary {min-height:34px;padding:3px 8px;white-space:nowrap;justify-content:center}
+ .atlas-heading .atlas-subtitle {display:none}
  .atlas-heading h2 {font-size:clamp(22px,5.1vw,39px)}
  .atlas-compass {width:34px}
  .atlas-layout {grid-template-columns:minmax(123px,27.5%) minmax(0,1fr)}
  .atlas-sidebar,.atlas-navigation {gap:5px}
  .atlas-search,.atlas-district {height:31px;min-height:0}
+ .atlas-search {gap:5px;padding-inline:4px}
+ .atlas-search input[type=search] {appearance:none;-webkit-appearance:none}
+ .atlas-search input:placeholder-shown::-webkit-search-cancel-button {display:none}
  .atlas-district strong,.atlas-search input {font-size:16px}
  .atlas-district button {min-height:26px}
  .atlas-town strong {font-size:17px}
@@ -202,6 +212,10 @@ dialog .collection-atlas-dialog.modal-body {
  .atlas-economy dd {font-size:clamp(16px,3.15vw,23px)}
  .atlas-level-hint {font-size:14px;padding:4px 0 0}
  .atlas-level-hint small {margin:.15em 0 0}
+}
+@container (max-width: 230px) {
+ .atlas-town strong {max-width:98%;font-size:min(13.5cqi,21px);padding-inline:.17em}
+ .atlas-town.long-title strong {font-size:min(11.9cqi,21px);letter-spacing:-.02em}
 }
 @media(prefers-reduced-motion:reduce) {.atlas-town img {transition:none}}
 
