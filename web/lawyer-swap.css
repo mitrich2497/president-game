@@ -1,0 +1,68 @@
+#dialog:has(.lawyer-swap-panel){
+ width:min(760px,calc(100vw - 14px));max-height:calc(100dvh - 14px);overflow:auto;
+}
+#dialog:has(.lawyer-swap-result){width:min(460px,calc(100vw - 14px))}
+.lawyer-swap-panel{
+ position:relative;isolation:isolate;display:grid;gap:clamp(7px,1.8dvh,15px);
+ padding:clamp(10px,2.5vw,23px);
+ color:#fff0c7;background:#071f18 url('./assets/collection-airport/panel-leather.webp') repeat;
+}
+.lawyer-swap-panel>.reference-corners{pointer-events:none}
+.lawyer-swap-header{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+ padding:0 4px 7px;border-bottom:1px solid #af804b;
+}
+#dialog .lawyer-swap-header h2{
+ font:600 clamp(24px,5.7vw,42px)/.97 'Cormorant',Georgia,serif;color:#fff0c7;
+ margin:3px 0 0;text-wrap:balance;
+}
+.lawyer-swap-header .deck-eyebrow{font-size:clamp(8px,1.9vw,11px);letter-spacing:.08em;text-wrap:balance}
+.lawyer-swap-header .folio-x{flex:none}
+#dialog .lawyer-swap-description{
+ margin:0 4px;color:#f6e7c4;font:500 clamp(14px,3.8vw,19px)/1.13 'Cormorant',Georgia,serif;
+}
+.lawyer-swap-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.8vw,17px)}
+.lawyer-swap-card{
+ display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;min-width:0;container-type:inline-size;
+ padding:clamp(4px,1vw,9px);text-align:center;border:1px solid #dfbd83;border-radius:11px;background:#0c2b21;
+ box-shadow:inset 0 0 0 2px #654c31,0 5px 12px #0007;
+}
+.lawyer-swap-art{
+ overflow:hidden;position:relative;isolation:isolate;height:clamp(72px,17dvh,178px);
+ border-radius:6px;border:1px solid #a88958;
+}
+.lawyer-swap-art img,.lawyer-swap-art picture{display:block;width:100%;height:100%;object-fit:cover}
+.lawyer-swap-art span{
+ position:absolute;bottom:3px;left:50%;transform:translateX(-50%);padding:3px 7px;
+ background:#09251bea;border-radius:5px;border:1px solid #af8750;white-space:nowrap;
+ font:500 clamp(9px,2.4vw,13px)/1 'Golos',system-ui,sans-serif;color:#fff1c8;
+}
+#dialog .lawyer-swap-card h3{
+ font:600 clamp(19px,5.1vw,32px)/.95 'Cormorant',Georgia,serif;min-width:0;
+ color:#fff0c5;margin:0;overflow-wrap:normal;text-wrap:balance;
+}
+#dialog .lawyer-swap-card p{
+ color:#f1e7cb;font:400 clamp(12px,3.35vw,15px)/1.25 'Golos',system-ui,sans-serif;
+ margin:0 1px 2px;
+}
+.lawyer-swap-panel .deck-button{padding:6px;min-height:44px;font:600 clamp(19px,4.8vw,28px)/1 'Cormorant',Georgia,serif}
+.lawyer-swap-footer{display:flex;justify-content:center}
+.lawyer-swap-footer .deck-button{width:min(100%,280px)}
+.lawyer-swap-result .lawyer-swap-cards{grid-template-columns:1fr}
+.lawyer-swap-result .lawyer-swap-art{height:clamp(85px,31dvh,240px)}
+@media(max-height:480px) and (orientation:landscape){
+ .lawyer-swap-panel{padding:6px 10px;gap:5px}
+ .lawyer-swap-art{height:clamp(46px,15dvh,90px)}
+ .lawyer-swap-card{gap:3px;padding:4px}
+ #dialog .lawyer-swap-card h3{font-size:21px}
+ #dialog .lawyer-swap-card p{font-size:13px}
+ #dialog .lawyer-swap-description{font-size:16px}
+ #dialog .lawyer-swap-header h2{font-size:26px}
+ .lawyer-swap-panel .deck-button,.lawyer-swap-header .folio-x{min-height:36px;height:auto;font-size:21px;padding-block:4px}
+}
+#dialog .lawyer-swap-card h3.long-title{font-size:clamp(14px,11.4cqi,26px)}
+@media (orientation:landscape) and (max-height:360px) {
+ .lawyer-swap-header{padding-bottom:3px}
+ .lawyer-swap-panel{gap:3px}
+ .lawyer-swap-result .lawyer-swap-art{height:24dvh}
+}

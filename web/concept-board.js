@@ -18,8 +18,7 @@ const regionalPaintings = [
 const wrappedNames = {
  'ЧЁРНЫЙ ЛЕБЕДЬ':['ЧЁРНЫЙ','ЛЕБЕДЬ'],
  'СУДЕБНОЕ СЛЕДСТВИЕ':['СУДЕБНОЕ','СЛЕДСТВИЕ'],
- 'НИЖНИЙ НОВГОРОД':['НИЖНИЙ','НОВГОРОД'],
- 'САНКТ-ПЕТЕРБУРГ':['САНКТ-','ПЕТЕРБУРГ']
+ 'НИЖНИЙ НОВГОРОД':['НИЖНИЙ','НОВГОРОД']
 };
 function boardPatina(){
  return `<defs>${routeDefs()}
@@ -52,13 +51,16 @@ function premiumTile(tile, rect, office){
  const {n,name,kind} = tile;
  const {w,h} = rect;
  const lines = wrappedNames[name] || [name];
- const captionSize = Math.min(16,(office ? 125 : 186)/Math.max(...lines.map(line=>line.length)));
+ // Keep complete words inside the brass lip. A raised flag uses the first 30 units.
+ const longLabel = lines.length === 1 && name.length >= (office ? 8 : 10);
+ const captionSize = lines.length === 2 ? 13.5 : longLabel ? (office ? 13 : 14.5) : 16;
+ const fit = longLabel ? ` textLength="${w-(office ? 40 : 12)}" lengthAdjust="spacingAndGlyphs"` : '';
  const city = kind === 'city';
  const art = city ? `city-${n}` : `tile-${kind}`;
  const artTop = city ? 3 : 28;
  const align = city ? 'xMidYMid' : 'xMidYMin';
- const labelX = office ? 74 : w/2;
- const captionY = lines.length===2 ? 12 : 20;
+ const labelX = office ? 75 : w/2;
+ const labelText = lines.length===1 ? name : lines.map((line,i)=>`<tspan x="${labelX}" y="${13.25+i*12}">${line}</tspan>`).join('');
  const illustration = kind === 'start'
   ? `<path d="M20 60h48V47l35 25-35 25V84H20Z" fill="url(#board-brass)" stroke="#ffedba" stroke-width="1.8" filter="drop-shadow(0 3px 3px #201611aa)"/>`
   : `<image href="./assets/board-tiles/${art}.webp" x="2" y="${artTop}" width="${w-4}" height="${h-artTop-2}" preserveAspectRatio="${align} slice"/>`;
@@ -69,7 +71,7 @@ function premiumTile(tile, rect, office){
    ${illustration}<rect width="${w}" height="${h}" fill="url(#board-illustration-shade)" opacity="${kind==='start' ? .3 : .8}"/>
    <rect x="2" y="2" width="${w-4}" height="26" fill="url(#board-caption)"/>
    <path d="M4 28h${w-8}" stroke="url(#board-brass)" stroke-width="1"/>
-   <text class="map-cell-name" text-anchor="middle" font-size="${captionSize}">${lines.map((line,i)=>`<tspan x="${labelX}" y="${captionY+i*13}">${line}</tspan>`).join('')}</text>
+   <text class="map-cell-name" text-anchor="middle" x="${labelX}" y="20" font-size="${captionSize}"${fit}>${labelText}</text>
   </g>
   <rect x="1.8" y="1.8" width="${w-3.6}" height="${h-3.6}" rx="7" stroke="url(#board-brass)" stroke-width="2.8" fill="none"/>
   <rect x="${w-32}" y="${h-24}" width="26" height="18" rx="8" fill="#0b211a" stroke="#d4ae6a" stroke-width="1.15"/>

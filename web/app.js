@@ -13,7 +13,7 @@ import {CAMPAIGN_PLAYLIST} from './ambient-music.js';
 import {settingsContent,settingsEffect,animateMotionPreview,SETTINGS_TABS} from './settings-edition.js';
 import {presentationPlayerId} from './campaign-ui.js';
 import {createCampaignEntrance} from './campaign-entrance.js';
-import {DECK_NAMES,deckEventContent,swanDebtContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,retainedCampaignCards} from './deck-ui.js';
+import {DECK_NAMES,deckEventContent,swanDebtContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,retainedCampaignCards,lawyerSwapContent,receivedLawyerCard,lawyerSwapResultContent} from './deck-ui.js';
 import {botTurnAction} from './ability-actions.js';
 import {rulesContent,ruleLocation,ruleStep,ruleSearchMarkup} from './rulebook.js';
 import {adaptRuleLayout,ruleReadingLayout} from './rulebook-layout.js';
@@ -312,7 +312,8 @@ function openEvent(announce=true){
  const d=state.decision;
  if(screen!=='game'||busy||!['swan','travel','cardChoice'].includes(d?.kind))return;
  if(announce)soundscape.play('cardFlip');
- modal(DECK_NAMES[d.deck||d.kind],deckEventContent(state),'','deck-dialog deck-event-dialog folio-event-dialog');
+ const swapping=d.kind==='cardChoice'&&d.deck==='travel'&&d.purpose==='swap';
+ modal(swapping?'Замена карты «Юрист»':DECK_NAMES[d.deck||d.kind],deckEventContent(state),'','deck-dialog deck-event-dialog folio-event-dialog');
 }
 let lastCourtOffer=null;
 let lastAirportPrompt=null;
@@ -390,6 +391,7 @@ function openHeroes(){modal('Личности кампании',heroesContent(),
 function openDemo(){modal('Проверить механику',(isolatedTest?'<div class="demo-list">'+['court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','kolchak','milyukov','khrushchev','kerensky'].map(id=>'<button class="demo-button" data-action="scenario" data-scenario="'+id+'">'+(PERSONAS[id]?'Способность: '+PERSONAS[id].name:({'court-visit':'Судебная клетка: предложение обвинить','lawyer-deck':'Карты: Юрист','swan-deck':'Карты: Чёрный лебедь','swan-blizzard':'Карты: Метель','travel-deck':'Карты: Командировка'})[id])+'</button>').join('')+'</div>':'')+'<p>Эти короткие сценарии помогут проверить правила. Текущая партия сохранится, к ней можно будет вернуться.</p><div class="demo-list"><button class="demo-button" data-action="scenario" data-scenario="infrastructure"><strong>Инфраструктура и перехват</strong><p>Шесть кандидатов, флаги штабов и отделения. Завершите кампанию в Ярославле третьим объектом или защитите свой город.</p></button><button class="demo-button" data-action="scenario" data-scenario="multiplayer"><strong>Партия на четверых</strong><p>Четыре кандидата на поле. Постройте штаб в Ярославле и передайте ход следующему игроку.</p></button><button class="demo-button" data-action="scenario" data-scenario="airport"><strong>Пересадка в аэропорту</strong><p>Фишка уже в аэропорту. Определите направление и сделайте следующий бросок.</p></button><button class="demo-button" data-action="scenario" data-scenario="yaroslavl"><strong>Штаб в Ярославле</strong><p>Город ваш. Проверьте, как 250 млн ₽ превращают 1% поддержки в 2% всего.</p></button><button class="demo-button" data-action="scenario" data-scenario="rent"><strong>Платёж сопернику</strong><p>Вы остановились в Ярославле со штабом другого кандидата: 500 млн ₽ переводятся напрямую.</p></button></div>','Сценарии');}
 function openHand(kind='view',target=null){
  soundscape.play('card');
+ if(kind==='swap'){modal('Замена карты «Юрист»',lawyerSwapContent(state),'','deck-dialog hand-dialog folio-event-dialog');return;}
  if(kind==='sue'&&target===null){const rivals=lawsuitTargets(state);if(rivals.length===1)return openHand('sue',rivals[0].id);modal('Выберите ответчика','<p class="dialog-lead">Выберите кандидата, затем одну из его закрытых карт.</p><div class="law-target-list">'+rivals.map(p=>'<button data-action="sueTarget" data-target="'+p.id+'">'+portrait(p.persona)+'<strong>'+p.name+'</strong><small>'+getVotes(state,p.id)+'% поддержки</small></button>').join('')+'</div>','Судебная практика');return;}
  const id=kind==='sue'?target:viewerId(state);
  modal(kind==='sue'?'Предъявить иск':kind==='swap'?'Заменить карту':'Карты кампании',lawyerHandContent(state.players[id],kind)+(kind==='view'?swanDebtContent(state,id)+retainedCampaignCards(state.players[id]):''),'Юрист · судебная практика','hand-dialog deck-dialog');
@@ -499,7 +501,9 @@ async function commit(action,{dice=false,remote=null}={}){
  if(remote&&remoteEpoch!==campaignEpoch)return false;
  try{visualFeedback(before,state,action);if(next.transition)celebrateArrival(next.transition.to,point(next.transition.to,next.transition.player));}catch(error){console.warn('Feedback effect unavailable.',error);}
  const court=state.phase!=='finished'?(remote?remote.event?.court:courtResult(before,state,action)):null;
+ const newLawyer=state.phase==='finished'?null:receivedLawyerCard(before,state,action);
  if(court&&(state.network?[court.plaintiff.id,court.defendant.id].includes(viewerId(state)):(!court.plaintiff.bot||!court.defendant.bot)))modal('Решение суда',deckVerdictContent(state,court),'','deck-dialog deck-event-dialog folio-event-dialog');
+ else if(newLawyer&&!dialog.open)modal('Новая карта «Юрист»',lawyerSwapResultContent(newLawyer),'','deck-dialog deck-event-dialog folio-event-dialog');
  else if(!dialog.open)showPendingEvent();
  const moment=momentFor(before,state,action);if(moment&&!(moment.kind==='development'&&actionPlayerId(before)!==viewerId(before)))showMoment(moment);
  for(const {name,delay,gain} of actionSoundCues(before,state,action,{court,moment}))soundscape.play(name,{delay,gain});

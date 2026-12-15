@@ -52,3 +52,21 @@ test('expanded board keeps the same city controls and makes room for map zoom', 
  assert.match(screen, /data-action="zoomReset" aria-label="Поле целиком"/);
  assert.match(screen, /aria-label="ЯРОСЛАВЛЬ, Екатерина II"/);
 });
+
+test('tile captions keep whole words and leave space for the raised office flag', () => {
+ const state = scenario('multiplayer');
+ for(const office of [false,true]){
+  state.regions[15].level = office ? 'regional_office' : 'headquarters';
+  const markup = renderScreen(state,5,1,false,null);
+  const captions = [...markup.matchAll(/<text class="map-cell-name" ([^>]+)>(.*?)<\/text>/gs)];
+  assert.equal(captions.length,TILES.length);
+  for(const [index,[,attrs,content]] of captions.entries()){
+   const words = [...content.matchAll(/<tspan [^>]+>(.*?)<\/tspan>/g)].map(([,word])=>word);
+   assert.equal(words.length ? words.join(' ') : content,TILES[index].name);
+   if (TILES[index].name==='КОМАНДИРОВКА' || TILES[index].name==='ИНФРАСТРУКТУРА'){
+    assert.match(attrs,/textLength="112" lengthAdjust="spacingAndGlyphs"/);
+   }
+   if (TILES[index].n===15) assert.ok(attrs.includes('textLength="'+(office?84:112)+'"'));
+  }
+ }
+});

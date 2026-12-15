@@ -196,3 +196,27 @@ body.reduce-motion .arrival-button{transition:none}
  .arrival-edition .arrival-city .arrival-button{min-height:42px;padding:4px 5px}
  .arrival-city .arrival-button>strong{font-size:18px}
 }
+
+/* The board rail can be much narrower than the viewport, especially in landscape. */
+.arrival-travel .arrival-card{container-type:inline-size}
+.arrival-edition .arrival-travel .arrival-event-actions{
+ display:flex;flex-direction:column;align-items:stretch;min-width:0;
+}
+.arrival-travel .arrival-event-actions>*{min-width:0;flex:none}
+.arrival-travel .arrival-route{
+ gap:clamp(4px,2cqi,12px);padding:3px 0;
+ font-size:clamp(14px,5.75cqi,23px);line-height:1.04;
+}
+.arrival-travel .arrival-route span{flex:1;align-items:center;text-wrap:balance;gap:3px}
+.arrival-travel .arrival-route i{flex:none}
+.arrival-travel .arrival-event-art>h2{
+ left:4%;right:4%;font-size:clamp(15px,6.45cqi,40px);padding-inline:3px;
+}
+@media (orientation:landscape) and (max-height:600px){
+ .arrival-travel .arrival-event-art{min-height:38px}
+ .arrival-travel .arrival-route{padding:0}
+ .arrival-travel .arrival-route small{font-size:10px;line-height:1}
+ .arrival-travel .arrival-note{font-size:11px;line-height:1.15}
+ .arrival-travel .arrival-next{display:none}
+ .arrival-travel .arrival-card{gap:3px}
+}

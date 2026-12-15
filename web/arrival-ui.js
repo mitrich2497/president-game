@@ -1,8 +1,8 @@
 import {canControl} from './engine.js';
-import {CITY_BY_ID,PERSONAS,reduce,cityVotes,getVotes,money,actionPlayerId,canHQ,canOffice,tileName} from './engine.js';
+import {CITY_BY_ID,PERSONAS,reduce,cityVotes,getVotes,money,actionPlayerId,canHQ,canOffice} from './engine.js';
 import {CITY_ICON_ASSETS} from './design-assets.js';
 import {CAMPAIGN_COLORS,actorHeading,currentRoll,nextTurnPreview} from './campaign-ui.js';
-import {deckPainting,DECK_NAMES,swanDecisionOptions,travelPreview,travelDecisionLabel} from './deck-ui.js';
+import {deckPainting,DECK_NAMES,swanDecisionOptions,travelPreview,deckTileLabel} from './deck-ui.js';
 import {referenceCorners,referenceTexture} from './reference-art.js';
 
 const arrivalEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,7 +80,8 @@ export function arrivalPanel(s,{busy=false,die=()=>''}={}){
    note=c.penalty&&!reverse?`Поздняя оплата: <strong>${money(c.penalty.cash*2)}</strong> · через «Карты»`:reverse?'Екатерина I: штраф заменён бонусом. Долга нет.':actor.persona==='catherine'?'Екатерина II: эффект и стоимость удвоены.':'';
   }else{
    const route=travelPreview(s);
-   actions=route?`<div class="arrival-route"><span>${arrivalEscape(tileName(route.from))}<small>${String(route.from).padStart(2,'0')}</small></span><i>→</i><span>${arrivalEscape(tileName(route.to))}<small>${String(route.to).padStart(2,'0')}</small></span></div>${arrivalButton(travelDecisionLabel(route),'travel',{disabled})}`:arrivalButton('Открыть карту','eventCard',{disabled});
+   const routeMarkup=route?`<div class="arrival-route"><span>${arrivalEscape(deckTileLabel(route.from))}<small>${String(route.from).padStart(2,'0')}</small></span><i>→</i><span>${arrivalEscape(deckTileLabel(route.to))}<small>${String(route.to).padStart(2,'0')}</small></span></div>`:'';
+   actions=routeMarkup+arrivalButton('Открыть карту','eventCard',{disabled});
    note=route?(route.income?'За проход «Старта» · +'+money(route.income)+'. ':'')+route.note:'';
   }
   content=`<header class="arrival-heading arrival-event-heading"><span class="arrival-deck-label">${DECK_NAMES[kind]}</span><button class="arrival-detail" data-action="eventCard" aria-label="Подробнее о карте ${arrivalEscape(c.name)}" ${busy?'disabled':''}>i</button></header><div class="arrival-art arrival-event-art">${art}<span class="arrival-light" aria-hidden="true"></span><h2>${arrivalEscape(c.name)}</h2></div><p class="arrival-event-description">${arrivalEscape(description)}</p><div class="arrival-actions main-command arrival-event-actions">${actions}</div>${note?`<p class="arrival-note">${note}</p>`:''}${d.recipient!==undefined?`<p class="arrival-note arrival-recipient">Решает ${arrivalEscape(actor.name)}. Ход: ${arrivalEscape(p.name)}.</p>`:''}`;

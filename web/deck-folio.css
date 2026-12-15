@@ -426,8 +426,6 @@
  #dialog .folio-verdict .folio-legal-notes{font-size:10px;}
  .folio-travel .folio-route strong{font-size:clamp(13px,4.4vw,22px)}
 }
-.folio-infra-short{display:none}
-@media(max-width:350px){.folio-infra-long{display:none}.folio-infra-short{display:inline}}
 
 /* Keep the catalogue's search action in the mobile header's own layout. */
 @media (max-width:700px) and (orientation:portrait){
@@ -467,6 +465,33 @@
 @media (max-width:720px) and (orientation:landscape){
  .folio-route-tile{width:100%}
  .folio-route-tile>strong{max-width:100%;font-size:16px;overflow-wrap:anywhere;text-align:center}
- .folio-route-tile .folio-infra-long{display:none}
- .folio-route-tile .folio-infra-short{display:inline}
+}
+
+/* The card can occupy a whole phone or one column on a wide screen.
+   Fit complete station names and the title to the actual column width. */
+#dialog .folio-travel{--folio-serif:var(--display)}
+#dialog .folio-travel .folio-game-detail{min-width:0;container-type:inline-size}
+#dialog .folio-travel .folio-game-detail h3{font-size:clamp(23px,10.6cqi,53px);line-height:1.04}
+#dialog .folio-travel .folio-route{align-items:start;gap:4px}
+#dialog .folio-travel .folio-arrow{align-self:center;font-size:clamp(20px,8cqi,47px)}
+#dialog .folio-travel .folio-route-tile{
+ width:100%;grid-template-columns:minmax(0,1fr);container-type:inline-size;gap:6px
+}
+#dialog .folio-travel .folio-route-tile>strong{
+ max-width:100%;font-size:clamp(13px,11.6cqi,25px);text-align:center;line-height:1.05;overflow-wrap:normal
+}
+#dialog .folio-travel .folio-play-description{font-size:clamp(17px,5.9cqi,28px);line-height:1.13}
+#dialog .folio-travel .folio-route-art{width:min(90%,19dvh)}
+#dialog .folio-travel .folio-note{margin:4px 0 8px}
+@media (max-width:700px) and (orientation:portrait){
+ #dialog .folio-travel .folio-game-art{height:clamp(92px,27dvh,310px)}
+ #dialog .folio-travel .folio-route-art{width:min(74%,11dvh)}
+ #dialog .folio-travel .folio-play-description{font-size:clamp(16px,5.8cqi,26px)}
+}
+@media (orientation:landscape) and (max-height:600px){
+ #dialog .folio-travel .folio-game-detail h3{font-size:clamp(20px,min(10.3cqi,7.8dvh),38px);margin:2px auto}
+ #dialog .folio-travel .folio-play-description{font-size:clamp(15px,4.35dvh,22px);margin:4px auto;line-height:1.06}
+ #dialog .folio-travel .folio-route-art{width:min(70%,15dvh)}
+ #dialog .folio-travel .folio-route-tile>strong{font-size:clamp(12px,11.4cqi,19px)}
+ #dialog .folio-travel .folio-note{margin:3px auto;font-size:12px}
 }

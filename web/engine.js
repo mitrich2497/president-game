@@ -311,7 +311,13 @@ function cardChoiceOptions(s,d){
   add(n+':forward',tileName(n)+' · вперёд',String(n).padStart(2,'0'));
   add(n+':backward',tileName(n)+' · назад',String(n).padStart(2,'0'));
  }break;
- case 'swap':add('0','Заменить карту 1');add('1','Заменить карту 2');add('continue','Оставить карты');break;
+ case 'swap':
+  if(d.actor===s.current&&TILE_BY_ID[p.position]?.kind==='court'&&!p.jail){
+   add('0','Заменить первую карту «Юрист»');
+   add('1','Заменить вторую карту «Юрист»');
+   add('continue','Сохранить обе карты «Юрист»');
+  }
+  break;
  case 'vote-die':
   add('roll',c.cost?'Заплатить '+money(c.cost*f)+' и бросить кубик':'Бросить кубик',c.threshold+'–6 на кубике · +'+(c.votes*f)+'% поддержки',!!c.cost&&p.cash<c.cost*f);
   if(c.cost)add('continue','Отказаться от вложения');
@@ -458,7 +464,11 @@ function resolveTravel(s,d){
   s.extraRoll=false;
   finishCard(s,c.name,p.persona==='lenin'?'Способность Ленина сохраняет следующий ход.':'Вы пропустите следующий ход.');
   return;
- case 'court-swap':makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:'Можете заменить одну карту «Юрист».'});return;
+ case 'court-swap':{
+  const prompt='Вы прибыли на судебную клетку. Можете заменить одну из двух своих карт «Юрист» или сохранить обе.';
+  if(!makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt}))finishCard(s,c.name,'Обе карты «Юрист» остаются у вас.');
+  return;
+ }
  case 'swan-double':queueCards(s,'swan',actor,1);break;
  }
  arrive(s);
@@ -504,7 +514,7 @@ function resolveCardChoice(s,a){
   arrive(s);return;
  }
  case 'swap':{
-  if(a.value==='continue'){message='Карты остаются у вас.';break;}
+  if(a.value==='continue'){message='Обе карты «Юрист» остаются у вас.';break;}
   const card=replaceLawyer(s,p,position);
   log(s,p.name+' заменяет карту «Юрист».');
   message=card?'Карта заменена.':'Нет свободных карт для замены.';break;

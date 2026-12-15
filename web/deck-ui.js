@@ -1,4 +1,4 @@
-import {SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl} from './engine.js';
+import {SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
 import {PORTRAIT_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 import {DECK_NAMES,deckAsset,deckEscape,deckFolio,deckBack,cardArt,chapterDivider,collectionLobby,catalogueContent,catalogueResults,catalogueSearch} from './deck-folio.js';
@@ -15,7 +15,7 @@ export function deckPainting(kind,part='scene',card=null){
 function deckButton(label,action,{secondary=false,disabled=false,attrs=''}={}){
  return `<button class="deck-button ${secondary?'deck-button-secondary':''}" data-action="${action}" ${disabled?'disabled':''} ${attrs}>${label}</button>`;
 }
-function deckTileLabel(n){
+export function deckTileLabel(n){
  return CITY_BY_ID[n]?.city||({infra:'Инфраструктура',swan:'Чёрный лебедь',travel:'Командировка',lawyer:'Юрист',court:'Судебное следствие',president:'Президент',start:'Старт'})[TILE_BY_ID[n]?.kind]||tileName(n);
 }
 function deckPortrait(player){
@@ -30,6 +30,64 @@ function closeButton(){
 }
 function deckFace(kind,card){
  return `<div class="deck-face deck-face-compact deck-${kind}">${referenceCorners()}<div class="deck-scene">${cardArt(kind,card)}</div><div class="deck-face-title"><strong>${deckEscape(card.name)}</strong></div><div class="deck-paper"><p>${deckEscape(card.text)}</p></div></div>`;
+}
+function lawyerSwapPanel({heading,description,cards,footer,source='Юрист',result=false}){
+ return `<article class="lawyer-swap-panel${result?' lawyer-swap-result':''}">${referenceCorners()}
+  <header class="lawyer-swap-header"><div><span class="deck-eyebrow">${deckEscape(source)}</span><h2>${heading}</h2></div>${closeButton()}</header>
+  <p class="lawyer-swap-description">${description}</p>
+  <div class="lawyer-swap-cards" aria-label="${result?'Полученная карта':'Ваши карты «Юрист»'}">${cards}</div>
+  <footer class="lawyer-swap-footer">${footer}</footer>
+ </article>`;
+}
+function lawyerSwapFace(card,button=''){
+ return `<article class="lawyer-swap-card">
+  <div class="lawyer-swap-art">${cardArt('lawyer',card,{scene:true})}<span>${deckFolio('lawyer',card)}</span></div>
+  <h3${card.name.split(" ").some(word=>word.length>13)?' class="long-title"':''}>${deckEscape(card.name)}</h3><p>${deckEscape(card.text)}</p>${button}
+ </article>`;
+}
+export function lawyerSwapContent(s){
+ const decision=s.decision;
+ const travel=decision?.kind==='cardChoice'&&decision.deck==='travel'&&decision.purpose==='swap';
+ const player=s.players[actionPlayerId(s)];
+ const own=!player.bot&&viewerId(s)===player.id;
+ const choices=travel?cardChoice(s):[];
+ const cards=own?player.hand.map((id,index)=>{
+  const card=LAWYERS.find(entry=>entry.id===id);
+  if(!card)return '';
+  const option=choices.find(entry=>entry.value===String(index));
+  const disabled=!canControl(s)||(travel&&(!option||option.disabled));
+  const attrs=(travel?'data-value':'data-index')+'="'+index+'" aria-label="Заменить карту «'+deckEscape(card.name)+'»"';
+  return lawyerSwapFace(card,deckButton('Заменить',travel?'cardChoice':'swapCard',{disabled,attrs}));
+ }).join(''):'';
+ const stay=travel?deckButton('Оставить обе карты','cardChoice',{secondary:true,disabled:!canControl(s),attrs:'data-value="continue"'}):deckButton('Отмена','close',{secondary:true});
+ return lawyerSwapPanel({
+  heading:'Замена карты «Юрист»',
+  source:travel?'Командировка «Справедливость» · Клетка 12':'Судебная практика',
+  description:!cards?'Карты видит только их владелец.':travel
+   ?'Вы не задержаны. Можно обменять одну карту «Юрист» на случайную.'
+   :'Выберите карту для обмена на случайную из колоды «Юрист».',
+  cards,footer:own?stay:''
+ });
+}
+export function receivedLawyerCard(before,after,action){
+ const travel=action.type==='CARD_CHOICE'&&before.decision?.kind==='cardChoice'
+  &&before.decision.deck==='travel'&&before.decision.purpose==='swap';
+ if(!travel&&action.type!=='LAW_SWAP')return null;
+ const index=travel?action.value==='0'?0:action.value==='1'?1:-1:action.index;
+ if(index!==0&&index!==1)return null;
+ const actor=actionPlayerId(before),player=before.players[actor];
+ if(player.bot||(before.network&&before.network.viewer!==actor)||(after.network&&after.network.viewer!==actor))return null;
+ const old=player.hand[index],received=after.players[actor]?.hand[index];
+ return received&&received!==old?LAWYERS.find(card=>card.id===received)||null:null;
+}
+export function lawyerSwapResultContent(card){
+ return lawyerSwapPanel({
+  heading:'Новая карта «Юрист»',
+  description:'Эта карта теперь у вас на руке.',
+  cards:lawyerSwapFace(card),
+  footer:deckButton('Продолжить','close'),
+  result:true
+ });
 }
 export function lawyerCards(player,kind='view'){
  const closed=kind==='sue',lead=closed?'Выберите одну из двух закрытых карт. Решение суда откроется после выбора.':kind==='swap'?'Выберите, какую карту заменить. Новую карту увидите только вы.':'Эти карты определяют исход судебных дел против вашей кампании.';
@@ -47,7 +105,7 @@ function travelTile(n){
  const kind=AIRPORTS.includes(n)?'airport':TILE_BY_ID[n]?.kind;
  const src=CITY_BY_ID[n]?`./assets/board-tiles/city-${n}.webp`:
    ['infra','swan','travel','lawyer','court','president'].includes(kind)?'./assets/board-tiles/tile-'+kind+'.webp':DESIGN_ASSETS[kind];
- return `<span class="folio-route-tile"><span class="folio-route-art">${src?`<img src="${src}" alt="" draggable="false">`:''}<b>${String(n).padStart(2,'0')}</b></span><strong>${kind==='infra'?'<span class="folio-infra-long">Инфраструктура</span><span class="folio-infra-short" aria-hidden="true">Инфрастр.</span>':deckTileLabel(n)}</strong></span>`;
+ return `<span class="folio-route-tile"><span class="folio-route-art">${src?`<img src="${src}" alt="" draggable="false">`:''}<b>${String(n).padStart(2,'0')}</b></span><strong>${deckTileLabel(n)}</strong></span>`;
 }
 export function travelDecisionLabel(route){
  return route?`Перейти на клетку ${String(route.to).padStart(2,'0')}`:'Выбрать маршрут';
@@ -89,6 +147,7 @@ function swanContent(s){
 }
 function cardChoiceContent(s){
  const d=s.decision,c=d.card,options=cardChoice(s);
+ if(d.deck==='travel'&&d.purpose==='swap')return lawyerSwapContent(s);
  return `<article class="folio-game folio-followup">${referenceCorners()}<header class="folio-game-head"><div class="folio-event-player">${deckPortrait(s.players[d.actor])}<strong>${deckEscape(s.players[d.actor].name)}</strong></div><h2>${deckTitle(d.deck,c)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt(d.deck,c,{scene:true})}</div><section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(d.prompt||c.text)}</p><div class="folio-choice-list" aria-label="Варианты решения">${options.map(o=>deckButton(`<span><strong>${deckEscape(o.label)}</strong>${o.details?`<small>${deckEscape(o.details)}</small>`:''}</span>`,'cardChoice',{disabled:o.disabled||!canControl(s),attrs:'data-value="'+deckEscape(o.value)+'"'})).join('')}</div></section></div></article>`;
 }
 export function deckEventContent(s){
