@@ -44,6 +44,25 @@ const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floo
 export function money(n){return Math.abs(n)>=1000?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n/1000)+' млрд ₽':new Intl.NumberFormat('ru-RU').format(n)+' млн ₽';}
 export function tileName(n){return AIRPORTS.includes(n)?'Аэропорт':TILE_BY_ID[n]?.name||'Старт';}
 export function getVotes(s,id){return Math.max(0,s.players[id].bonusVotes-(s.players[id].swanDebts||[]).reduce((sum,key)=>sum+(SWAN.find(c=>c.id===key)?.penalty?.votes||0),0)+Object.entries(s.regions).reduce((sum,[pos,r])=>sum+(r.owner===id?cityVotes(s,+pos,id,r.level):0),0));}
+
+// Persist only completed rounds, in seat order: [round, ...votes, ...cash].
+// The current (possibly winning) round always comes from the live public totals.
+export const HISTORY_LIMIT=512;
+function historyRow(s,round){
+ return [round,...s.players.map(p=>getVotes(s,p.id)),...s.players.map(p=>p.cash)];
+}
+function recordRound(s){
+ s.history??=[]; // Rooms started before statistics were introduced.
+ // Bound save and network size. Keep real round numbers when thinning long games.
+ if(s.history.length>=HISTORY_LIMIT)s.history=s.history.filter((_,i)=>i%2===0);
+ s.history.push(historyRow(s,s.round));
+}
+export function campaignHistory(s){
+ const split=1+s.players.length;
+ return [...(s.history||[]),historyRow(s,s.round)].map(row=>({
+  round:row[0],votes:row.slice(1,split),cash:row.slice(split)
+ }));
+}
 export function canSettleSwan(s,index){const p=s.players[s.current],c=SWAN.find(c=>c.id===p.swanDebts?.[index]);return (s.phase==='ready'||s.phase==='decision'&&s.decision?.kind==='end')&&Number.isInteger(index)&&!!c?.penalty&&p.cash>=c.penalty.cash*2;}
 const LEGACY_CARDS={
  swan:['treasury','recognition','growth','debates','work','meeting','celebration','success','blizzard','leak'],
@@ -62,6 +81,7 @@ export function newGame({human='catherine',mode='bot',players:roster}={}){
  const s={version:1,current:0,round:1,phase:'ready',decision:null,lastDice:[1,1],lastRoll:null,extraRoll:false,regions:{},log:[],serial:0,winner:null,mode,scenario:null,
  players:seats.map(({persona,bot},i)=>({id:i,persona,name:PERSONAS[persona].name,cash:2000,bonusVotes:0,position:0,airportPending:false,jail:0,skip:0,hand:lawyer.splice(-2),bot})),
  decks:{edition:2,lawyer,swan:shuffle(SWAN.map(x=>x.id)),travel:shuffle(TRAVEL.map(x=>x.id))}};
+ s.history=[historyRow(s,0)];
  log(s,'Начало кампании. У каждого кандидата — 2 млрд ₽.');return s;
 }
 export function adoptFullDecks(s){
@@ -225,7 +245,9 @@ function advanceTurn(s){
  const p=current(s);
  if(s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip){s.extraRoll=false;s.phase='ready';s.decision=null;log(s,p.name+': дубль даёт дополнительный бросок.');return;}
  s.extraRoll=false;
- for(let i=0;i<s.players.length*2+1;i++){s.current=(s.current+1)%s.players.length;if(s.current===0)s.round++;const n=current(s);
+ for(let i=0;i<s.players.length*2+1;i++){s.current=(s.current+1)%s.players.length;
+  if(s.current===0){recordRound(s);s.round++;}
+  const n=current(s);
   if(n.skip){n.skip--;log(s,n.name+' пропускает ход.');continue;}
   s.decision=null;s.phase=n.jail?'jailed':n.airportPending?'airport':'ready';return;
  }

@@ -1,0 +1,114 @@
+/* Results use independent artwork, live portraits and editable captions. */
+#dialog:has(.election-dialog){
+ width:min(135dvh,100vw,1580px);height:min(100dvh,1180px);margin:auto;
+ padding:0;max-height:none;max-width:none;min-height:0;border:none;overflow:hidden;
+ box-shadow:0 10px 48px #000b;border-radius:4px;background:#041a12;color:#fff0be
+}
+#dialog:has(.election-stats){width:100vw;height:100dvh;border-radius:0}
+#dialog:has(.election-dialog)::backdrop{background:#010a09de;backdrop-filter:blur(6px)}
+#dialog:has(.election-dialog)>.metal-frame,
+#dialog .election-dialog>.modal-top>div,#dialog .election-dialog>.modal-top::after{display:none}
+#dialog .election-dialog{
+ display:block;position:relative;container:election / size;isolation:isolate;
+ width:100%;height:100%;margin:0;padding:0;max-height:none;overflow:hidden;
+ font:700 18px/1.05 Cormorant,Georgia,serif;text-align:center;color:#ffedc5;
+ word-break:normal;overflow-wrap:normal;hyphens:none;text-shadow:0 2px 3px #000,0 1px 5px #160e04
+}
+#dialog .election-dialog>.modal-top{
+ position:absolute;display:flex;align-items:center;justify-content:flex-end;z-index:5;pointer-events:none;
+ inset:max(13px,env(safe-area-inset-top),2.6cqh) max(13px,2.2cqw,env(safe-area-inset-right)) auto;
+ border:0;gap:6px;margin:0;padding:0;background:none;min-height:0;height:auto
+}
+#dialog .election-dialog>.modal-top button,#dialog .election-back{
+ pointer-events:auto;width:clamp(34px,4.4cqmin,54px);height:clamp(34px,4.4cqmin,54px);
+ display:grid;place-items:center;flex:none;position:static;padding:0;margin:0;
+ color:#fbe2a5;background:linear-gradient(145deg,#113d32eb,#021810);border-radius:50%;
+ border:1px solid #dea95d;box-shadow:0 1px 6px #000b,inset 0 0 0 2px #011307;
+ font:500 clamp(20px,3cqmin,32px)/1 Golos,Arial,sans-serif
+}
+#dialog .election-dialog .dialog-fullscreen svg{width:53%;height:53%}
+#dialog .election-back{position:absolute;top:max(13px,env(safe-area-inset-top),2.6cqh);left:max(13px,2.2cqw,env(safe-area-inset-left));z-index:6;padding-bottom:.12em;font-size:clamp(30px,4cqmin,42px)}
+#dialog .election-dialog .reference-corners{inset:.95cqmin;z-index:3;pointer-events:none}
+#dialog .election-dialog .ref-corner{width:10cqmin;height:10cqmin;color:#ffc775;filter:drop-shadow(0 1px 1px #261202)}
+.election-scene{
+ display:grid;grid-template-rows:14% 43% 22% 21%;position:relative;box-sizing:border-box;
+ width:100%;height:100%;padding:max(1.7cqh,env(safe-area-inset-top)) 2.5cqw max(2cqh,env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,#01091891,transparent 23% 60%,#00100822),var(--scene) center/100% 100% no-repeat
+}
+.election-scene:after{
+ content:'';position:absolute;inset:.8cqmin;z-index:2;pointer-events:none;border:1px solid #e9b868;
+ box-shadow:0 0 0 1px #644211,0 0 0 2px #daa852,inset 0 0 0 2px #412108,inset 0 0 0 3px #ffdf8866,inset 0 0 2.5cqmin #190d04
+}
+.election-win{--scene:url(./assets/finale/win.webp)}
+.election-loss{--scene:url(./assets/finale/loss.webp)}
+#dialog .election-scene h1,#dialog .election-scene h2{
+ grid-column:1;align-self:center;justify-self:center;position:relative;z-index:1;
+ padding:.07em .14em .14em;margin:0;letter-spacing:-.02em;line-height:1;
+ font-family:Cormorant,Georgia,serif;font-weight:700;font-size:min(7.85cqw,10cqh);
+ background:linear-gradient(#ffdf80 6%,#fff5ce 29%,#ffda79 55%,#d18a32 77%,#ffebaf 90%);
+ background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none;
+ filter:drop-shadow(0 .022em 0 #703705) drop-shadow(0 .05em .033em #180900) drop-shadow(0 0 .11em #000)
+}
+#dialog .election-loss h1{font-size:min(7cqw,9.5cqh)}
+.election-portrait{position:relative;display:grid;place-items:center;height:100%;min-height:0}
+.election-portrait img{position:absolute;display:block;max-width:100%;object-fit:contain}
+.election-face{height:99%;aspect-ratio:1;border-radius:50%;object-fit:cover!important;box-shadow:0 0 0 1px #d5ab69,0 0 3cqh #090807b8}
+.election-award{height:111%;top:1%;filter:drop-shadow(0 .45cqh .32cqh #160b01)}
+.election-loss .election-face{height:117%;border:0;top:-7%;border-radius:0;box-shadow:none;mask-image:radial-gradient(ellipse 52% 53% at center,#000 52%,transparent 99%)}
+.election-summary{align-self:stretch;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.55cqh;position:relative}
+#dialog .election-summary h2{font-size:min(6.7cqw,8.85cqh);line-height:1;padding-bottom:.16em;background-image:linear-gradient(#fffae0 24%,#ffdb8d 64%,#eac280 88%)}
+.election-summary h2:after{content:'';position:absolute;inset:auto -12% 0;height:1px;background:linear-gradient(90deg,transparent,#ba914f 30%,#ffefb0,#ba914f 70%,transparent)}
+.election-summary h2:before{content:'';position:absolute;bottom:0;left:50%;width:.078em;height:.078em;transform:translate(-50%,50%) rotate(45deg);background:#ffdf8d;box-shadow:0 0 5px #a3652d}
+.election-scores{display:flex;justify-content:center;align-items:center;white-space:nowrap;font-size:min(2.85cqw,3.8cqh);font-variant-numeric:lining-nums}
+.election-scores span{display:flex;align-items:center;gap:.45em;padding-inline:2.5cqw}
+.election-scores span+span{border-left:1px solid #cca257}
+.election-scores svg,.election-chart svg{width:1.3em;height:1.3em;color:#ffcf6a;filter:drop-shadow(0 1px 0 #73431b) drop-shadow(0 1px 2px #000)}
+.election-loss .election-summary{gap:.9cqh}
+#dialog .election-loss h2{font-size:min(6.5cqw,7.8cqh)}
+.election-summary p{margin:0;color:#ffe4a8;font:italic 600 min(2.7cqw,3.5cqh)/1.07 Cormorant,Georgia,serif;text-wrap:balance}
+.election-links{display:grid;justify-items:center;align-content:center;gap:1.15cqh}
+#dialog .election-chart,#dialog .election-new{font-family:inherit;font-weight:700;line-height:1;text-shadow:0 .06em .06em #001a10,0 0 .18em #000;display:flex;align-items:center;justify-content:center;gap:.7em}
+#dialog .election-chart{
+ min-width:60cqw;min-height:10.4cqh;padding:.1em 4cqw;color:#fff1be;font-size:min(4.6cqw,6cqh);
+ border:2px solid #ffe595;border-radius:2.6cqh;
+ background:radial-gradient(ellipse at 30% 0,#62e4a879,transparent 52%),linear-gradient(178deg,#128156,#025537 23%,#002719 74%,#075738);
+ box-shadow:0 0 0 2px #714009,0 0 0 3px #ebb457,inset 0 0 0 2px #0008,inset 0 0 0 3px #edc67488,0 .4cqh 1.8cqh #000,0 0 3cqh #f7af3b55
+}
+#dialog .election-new{border:none;background:none;box-shadow:none;min-height:5.7cqh;padding:.08em 1em;color:#fce5b5;font-size:min(3cqw,3.85cqh)}
+.election-new:before,.election-new:after{content:'';width:10cqw;height:1px;background:linear-gradient(90deg,transparent,#dbad5f)}
+.election-new:after{transform:scaleX(-1)}
+#dialog .election-dialog button:hover{filter:brightness(1.24)}
+#dialog .election-dialog button:focus-visible{outline:2px solid #fff9ce;outline-offset:4px}
+#dialog .election-dialog button:active{filter:brightness(.92)}
+#dialog .history-mount{display:block;width:100%;height:100%}
+@container election (max-aspect-ratio: 1/1){
+ .election-scene{grid-template-rows:17% 36% 25% 22%;background-size:cover,auto 100%;padding-top:max(48px,env(safe-area-inset-top) + 35px);background-position:50% center}
+ .election-portrait img{max-width:79cqw}
+ #dialog .election-scene h1,#dialog .election-loss h1{font-size:min(11.9cqw,7.5cqh);line-height:.87;max-width:88cqw;text-wrap:balance}
+ #dialog .election-scene h2,#dialog .election-loss h2{font-size:min(9.2cqw,6.7cqh);line-height:.92;text-wrap:balance}
+ .election-scores{font-size:min(4.2cqw,3.2cqh);width:100%;justify-content:center}
+ .election-scores span{flex-direction:column;gap:.3em;padding:0 2.8cqw}
+ .election-summary p{font-size:min(4.65cqw,3.1cqh);max-width:86cqw}
+ #dialog .election-chart{width:87cqw;font-size:min(6.95cqw,4.85cqh);min-height:8.4cqh}
+ #dialog .election-new{min-height:44px;font-size:min(5.4cqw,3.55cqh)}
+}
+@container election (min-aspect-ratio:1/1) and (max-height:620px){
+ #dialog .election-scene h1{font-size:min(6.2cqw,8.5cqh)}
+ #dialog .election-chart{min-width:65cqw;min-height:10cqh}
+ #dialog .election-new{min-height:7cqh;font-size:4.4cqh}
+ #dialog .election-loss h2{font-size:7.3cqh}
+ #dialog .election-dialog .modal-top{gap:4px}
+}
+.election-summary h2:after{inset-inline:0}
+.election-win .election-face{mask-image:radial-gradient(closest-side,#000 86%,transparent 100%);box-shadow:none;border-radius:0}
+@container election (max-aspect-ratio:1/1) and (max-height:620px){
+ .election-scene.election-loss{grid-template-rows:17% 32% 29% 22%}
+ #dialog .election-scene h2{font-size:min(8.15cqw,5.7cqh)}
+ .election-loss .election-face{height:115%;top:-2%}
+ .election-summary p{font-size:min(4.5cqw,3cqh);line-height:1.04}
+ .election-loss .election-summary{gap:.65cqh}
+ .election-scores span{gap:.14em;padding:0 2cqw}
+}
+@container election (max-aspect-ratio:1/1) {
+ .election-scores{font-size:min(4.1cqw,3.1cqh)}
+}

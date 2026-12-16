@@ -27,11 +27,13 @@ const crown=`<svg class="guide-crown" aria-hidden="true" viewBox="0 0 48 32" fil
 
 function cityRow(city,state,note){
  const center=Object.hasOwn(city.levels,'regional_office');
- const owner=state?.players[state.regions[city.position]?.owner];
+ const region=state?.regions[city.position],owner=state?.players[region?.owner];
+ const development=region?.level==='regional_office'?'Региональное отделение':region?.level==='headquarters'?'Штаб':'';
  const status=state?`<span${owner?' class="has-owner"':''}>${owner?escapeText(owner.name):districtLabels.free}</span>`:'';
  const label=center?`<small class="guide-center">${crown}${districtLabels.center}</small>`:'';
  return `<button type="button" class="guide-place${center?' is-capital':''}" data-action="cityDetails" data-position="${city.position}">
    <img alt="" src="./assets/board-tiles/city-${city.position}.webp" draggable="false">
+   ${development?`<small class="guide-development ${region.level}">${development}</small>`:''}
    <span class="guide-name">${label}<b>${city.city}</b><span>${escapeText(note)}</span></span>
    <span class="guide-price"><b>${money(city.acquisition_cost_million_rub)}</b>${status}</span>
   </button>`;

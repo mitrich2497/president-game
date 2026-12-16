@@ -1,3 +1,4 @@
+import {lawyerBadge} from './campaign-hand.js';
 import {actionPlayerId,canControl,cardChoice,CITY_BY_ID,cityVotes,LAWYERS,money,PERSONAS,viewerId} from './engine.js';
 import {arrivalCityOptions,arrivalKind} from './arrival-ui.js';
 import {deckTileLabel,travelDecisionLabel,travelPreview} from './deck-ui.js';
@@ -95,7 +96,7 @@ function exchangeBrief(s,icon,choice,disabled){
   if(!held)return '';
   const checked=selected?.i===i;
   return `<button type="button" class="hand-card${checked?' checked':''}" data-action="chooseLawyer" data-index="${i}" aria-pressed="${checked}" aria-label="Выбрать карту «${esc(held.name)}»" aria-describedby="brief-lawyer-${i}" ${disabled||!option||option.disabled?'disabled':''}>
-   <span class="hc-art" style="background-image:url(${art('lawyer',held)})"><span aria-hidden="true">${checked?'✓':''}</span></span>
+   <span class="hc-art" style="background-image:url(${art('lawyer',held)})">${lawyerBadge(held)}<span aria-hidden="true">${checked?'✓':''}</span></span>
    <span class="brief-card-name">${esc(held.name)}</span>${divider}
    <span class="brief-card-description" id="brief-lawyer-${i}">${esc(held.text)}</span>
   </button>`;

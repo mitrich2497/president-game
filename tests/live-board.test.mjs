@@ -5,6 +5,8 @@ import {TILES} from '../web/data.js';
 import {scenario, reduce} from '../web/engine.js';
 import {arrivalCityOptions} from '../web/arrival-ui.js';
 import {renderScreen} from '../web/view.js';
+import {districtGuide} from '../web/district-guide.js';
+import {regionMarkers} from '../web/infrastructure-ui.js';
 
 test('board places the independent artwork behind the live numbered spaces and airport markers', async () => {
  const game = scenario('multiplayer');
@@ -69,4 +71,48 @@ test('tile captions keep whole words and leave space for the raised office flag'
    if (TILES[index].n===15) assert.ok(attrs.includes('textLength="'+(office?84:112)+'"'));
   }
  }
+});
+
+test('upgrading a city changes its pennant, accessible name and district entry',()=>{
+ let s=scenario('multiplayer');
+ s.current=1;
+ s.players[1].position=15;
+ s.regions[15].level='base';
+ s.decision={kind:'owncity',position:15};
+ const markers=()=>regionMarkers(s,15,{x:0,y:0,w:124,h:124});
+ assert.doesNotMatch(markers(),/map-campaign-flag/);
+ for(const [type,level,description,label] of [
+  ['HQ','headquarters','Предвыборный штаб','Штаб'],
+  ['OFFICE','regional_office','Региональное отделение','Региональное отделение']
+ ]){
+  s.decision={kind:'owncity',position:15};
+  s=reduce(s,{type,position:15});
+  assert.equal(s.regions[15].level,level);
+  const flag=markers();
+  assert.ok(flag.includes(type==='HQ'?'hq-flag':'raised office-flag'));
+  assert.equal(flag.includes('flag-crown'),type==='OFFICE');
+  assert.match(flag,/class="flag-initials"[^>]+>НII<\/text>/);
+  assert.doesNotMatch(flag,/infrastructure-pavilion|<image/);
+  const screen=renderScreen(s,15,1,false,null);
+  assert.ok(screen.includes('aria-label="САНКТ-ПЕТЕРБУРГ, Николай II · '+description+'"'));
+  assert.ok(screen.includes('<title>САНКТ-ПЕТЕРБУРГ · Николай II · '+description+'</title>'));
+  const guide=districtGuide('СЗФО',s);
+  assert.ok(guide.includes('guide-development '+level+'">'+label+'</small>'));
+ }
+});
+
+test('a rival takeover keeps the building and replaces its owner monogram even on a crowded tile',()=>{
+ const s=scenario('infrastructure');
+ const rect={x:0,y:0,w:124,h:124};
+ const before=regionMarkers(s,5,rect);
+ assert.match(before,/class="flag-initials"[^>]+>НII<\/text>/);
+ const after=reduce(s,{type:'INFRA_PLACE',position:5});
+ after.players[3].position=5;
+ const flag=regionMarkers(after,5,rect);
+ assert.match(flag,/hq-flag/);
+ assert.match(flag,/class="flag-initials"[^>]+>ЕII<\/text>/);
+ assert.match(flag,/data-builder="2"/);
+ assert.doesNotMatch(flag,/data-builder="0"/);
+ const width=html=>Number(html.match(/<svg width="(\d+)"/)[1]);
+ assert.ok(width(flag)<width(before));
 });

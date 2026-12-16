@@ -1,3 +1,5 @@
+import {lawyerBadge} from './campaign-hand.js';
+import {freedomContent} from './freedom.js';
 import {SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
 import {PORTRAIT_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
@@ -41,7 +43,7 @@ function lawyerSwapPanel({heading,description,cards,footer,source='Юрист',r
 }
 function lawyerSwapFace(card,button=''){
  return `<article class="lawyer-swap-card">
-  <div class="lawyer-swap-art">${cardArt('lawyer',card,{scene:true})}<span>${deckFolio('lawyer',card)}</span></div>
+  <div class="lawyer-swap-art">${lawyerBadge(card)}${cardArt('lawyer',card,{scene:true})}<span>${deckFolio('lawyer',card)}</span></div>
   <h3${card.name.split(" ").some(word=>word.length>13)?' class="long-title"':''}>${deckEscape(card.name)}</h3><p>${deckEscape(card.text)}</p>${button}
  </article>`;
 }
@@ -151,6 +153,7 @@ function cardChoiceContent(s){
  return `<article class="folio-game folio-followup">${referenceCorners()}<header class="folio-game-head"><div class="folio-event-player">${deckPortrait(s.players[d.actor])}<strong>${deckEscape(s.players[d.actor].name)}</strong></div><h2>${deckTitle(d.deck,c)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt(d.deck,c,{scene:true})}</div><section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(d.prompt||c.text)}</p><div class="folio-choice-list" aria-label="Варианты решения">${options.map(o=>deckButton(`<span><strong>${deckEscape(o.label)}</strong>${o.details?`<small>${deckEscape(o.details)}</small>`:''}</span>`,'cardChoice',{disabled:o.disabled||!canControl(s),attrs:'data-value="'+deckEscape(o.value)+'"'})).join('')}</div></section></div></article>`;
 }
 export function deckEventContent(s){
+ if(s.decision?.kind==='cardChoice'&&s.decision.purpose==='freedom')return freedomContent(s);
  if(s.decision?.kind==='travel')return travelContent(s);
  if(s.decision?.kind==='swan')return swanContent(s);
  if(s.decision?.kind==='cardChoice')return cardChoiceContent(s);

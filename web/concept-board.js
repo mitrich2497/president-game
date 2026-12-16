@@ -29,6 +29,11 @@ function boardPatina(){
  <radialGradient id="board-table" cx=".49" cy=".45" r=".75"><stop stop-color="#153830"/><stop offset="1" stop-color="#081c19"/></radialGradient>
  <radialGradient id="board-parchment" cx=".42" cy=".34" r=".73"><stop stop-color="#f1ddb1"/><stop offset=".56" stop-color="#d5bb86"/><stop offset="1" stop-color="#957443"/></radialGradient>
  <linearGradient id="board-caption" x2="0" y2="1"><stop stop-color="#264639"/><stop offset="1" stop-color="#071e1b"/></linearGradient>
+ <linearGradient id="standard-silk" x2="1" y2=".05">
+  <stop stop-color="#020e17" stop-opacity=".45"/><stop offset=".18" stop-color="#fffadf" stop-opacity=".16"/>
+  <stop offset=".48" stop-color="#fff" stop-opacity=".32"/><stop offset=".8" stop-color="#fffadf" stop-opacity=".05"/>
+  <stop offset="1" stop-color="#120c17" stop-opacity=".37"/>
+ </linearGradient>
  <linearGradient id="board-illustration-shade" x2="0" y2="1"><stop stop-color="#061714" stop-opacity=".08"/><stop offset=".62" stop-color="#061714" stop-opacity="0"/><stop offset="1" stop-color="#061714" stop-opacity=".62"/></linearGradient>
 </defs>`;
 }
@@ -94,8 +99,8 @@ function premiumTile(tile, rect, office){
  const art = city ? `city-${n}` : `tile-${kind}`;
  const artTop = city ? 3 : 28;
  const align = city ? 'xMidYMid' : 'xMidYMin';
- const labelX = office ? 75 : w/2;
- const labelText = lines.length===1 ? name : lines.map((line,i)=>`<tspan x="${labelX}" y="${13.25+i*12}">${line}</tspan>`).join('');
+ const labelX = office ? 76 : w/2;
+ const labelText = lines.length===1 ? name : lines.map((line,i)=>`<tspan x="${labelX}" y="${13.25+i*12}"${office&&line.length>=8?' textLength="84" lengthAdjust="spacingAndGlyphs"':''}>${line}</tspan>`).join('');
  const illustration = kind === 'start'
   ? `<path d="M20 60h48V47l35 25-35 25V84H20Z" fill="url(#board-brass)" stroke="#ffedba" stroke-width="1.8" filter="drop-shadow(0 3px 3px #201611aa)"/>`
   : `<image href="./assets/board-tiles/${art}.webp" x="2" y="${artTop}" width="${w-4}" height="${h-artTop-2}" preserveAspectRatio="${align} slice"/>`;

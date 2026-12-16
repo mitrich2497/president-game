@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard} from './engine.js';
+import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -179,6 +179,14 @@ export function parseCampaign(raw){
   if(s.lastExit){const exit=EXITS.find(x=>x.value===s.lastExit.value);if(exit)result.lastExit={...exit};}
   if(result.phase==='ready'&&result.notice&&result.lastExit?.district&&p.position===result.lastExit.position)result.notice='Идите через '+result.lastExit.name+'. Бросьте кубики.';
   result.news=validCampaignNews(s.news,result);
+  // Missing or damaged optional statistics must not invalidate a playable save.
+  const count=result.players.length;
+  result.history=Array.isArray(s.history)&&s.history.length<=HISTORY_LIMIT&&s.history.every((row,i)=>
+   Array.isArray(row)&&row.length===1+count*2&&
+   integer(row[0],i?s.history[i-1][0]+1:0,s.round-1)&&
+   row.slice(1,1+count).every(n=>integer(n,0,2e6))&&
+   row.slice(1+count).every(n=>integer(n,-1e12,1e12))
+  )?s.history:[];
   return result;
  }catch{return null;}
 }

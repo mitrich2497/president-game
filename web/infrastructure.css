@@ -1,9 +1,10 @@
 /* Development belongs to the city's flag. Only rival infrastructure uses buildings. */
 .palace-brand-crest{mask-image:none;-webkit-mask-image:none;overflow:visible;background:none}
 .palace-brand-crest .palace-crest-image,.campaign-entrance .palace-crest-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center;mask-image:none;-webkit-mask-image:none;opacity:1;filter:drop-shadow(0 3px 3px #0005)}
-.region-markers{font-family:'Golos',sans-serif;filter:drop-shadow(0 1px 1px #0007)}
-.map-campaign-flag{filter:drop-shadow(1px 2px 1px #001c1bad)}
-.map-campaign-flag .flag-cloth{transform-origin:6px 12px;animation:campaign-flag-breathe 5s ease-in-out infinite alternate}
+.region-markers{font-family:'Golos',sans-serif}
+.map-campaign-flag{filter:drop-shadow(1px 2px 1.4px #0b1307eb)}
+.map-campaign-flag .flag-initials{font-family:Georgia,serif;font-weight:700;fill:#091c1c;stroke:#fff1b7;stroke-width:.7;paint-order:stroke}
+.map-campaign-flag .flag-cloth{transform-origin:50% 50%;animation:campaign-flag-breathe 5s ease-in-out infinite alternate}
 @keyframes campaign-flag-breathe{from{transform:skewY(-1deg)}to{transform:skewY(2deg)}}
 .campaign-flag{overflow:visible}
 .infrastructure-pavilion{display:block;flex-shrink:0}

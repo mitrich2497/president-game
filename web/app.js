@@ -1,3 +1,6 @@
+import {showResults,electionResult} from './finale.js';
+import {openCampaignHand} from './campaign-hand.js';
+import {installFreedom} from './freedom.js';
 import {createRoomClient,createRoomStorage} from './multiplayer-client.js';
 import {createVkPlatform,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
 import {roomScreen,roomBadge,ROOM_ACTIONS} from './multiplayer-ui.js';
@@ -14,7 +17,7 @@ import {settingsContent,settingsEffect,animateMotionPreview,SETTINGS_TABS} from 
 import {pauseGuide} from './pause-guide.js';
 import {presentationPlayerId} from './campaign-ui.js';
 import {createCampaignEntrance} from './campaign-entrance.js';
-import {DECK_NAMES,deckEventContent,swanDebtContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,retainedCampaignCards,lawyerSwapContent,receivedLawyerCard,lawyerSwapResultContent} from './deck-ui.js';
+import {DECK_NAMES,deckEventContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,lawyerSwapContent,receivedLawyerCard,lawyerSwapResultContent} from './deck-ui.js';
 import {botTurnAction} from './ability-actions.js';
 import {rulesContent,ruleLocation,ruleStep,ruleSearchMarkup} from './rulebook.js';
 import {adaptRuleLayout,ruleReadingLayout} from './rulebook-layout.js';
@@ -57,6 +60,7 @@ const isolatedTest=new URLSearchParams(location.search).get('test')==='1',testRe
 const testStorage={getItem:key=>testRecords.get(key)??null,setItem:(key,value)=>testRecords.set(key,value),removeItem:key=>testRecords.delete(key)};
 const storage=createCampaignStorage(()=>isolatedTest?testStorage:window.localStorage,()=>{storageAvailable=false;queueMicrotask(()=>toast('Сохранение в браузере недоступно. Партия работает до закрытия вкладки.'));});
 const stored=storage.read(KEY);let state=parseCampaign(stored);
+installFreedom(dialog,()=>state);
 if(!state){
  if(stored){storage.write(KEY+'.damaged',stored);state=parseCampaign(storage.read(KEY+'.previous'));const message=state?'Восстановлена предыдущая сохранённая позиция.':'Сохранение повреждено. Открыта новая кампания; исходная запись сохранена отдельно.';queueMicrotask(()=>toast(message));}
  state??=newGame();
@@ -334,8 +338,13 @@ function openEvent(announce=true){
 }
 let lastCourtOffer=null;
 let lastAirportPrompt=null;
+let shownResult=null;
 function showPendingEvent(){
  if(screen!=='game'||busy||campaignPaused||campaignEntrance.active||dialog.open)return;
+ if(state.phase==='finished'){
+  if(shownResult!==state){shownResult=state;showResults(state,dialog,modal);}
+  return;
+ }
  if(showPendingAirport())return;
  if(state.decision?.kind==='courtAccusation'&&canControl(state)){
   const key=[state.round,state.current,state.serial,state.decision.actor].join(':');
@@ -393,6 +402,7 @@ function beginFromWorld(persona=null){
 }
 function openMenu(){worldOnboarding=false;campaignPaused=false;if(busy){toast('Бросок завершается. После него можно открыть меню.');return;}campaignEpoch++;if(dialog.open)dialog.close();screen='menu';clearMoments();render();window.scrollTo(0,0);}
 async function enterCampaign(fresh=false){
+ shownResult=null;
  if(campaignEntrance.active||busy)return;
  fullscreen.enterForGame();
  lastCourtOffer=null;
@@ -414,10 +424,10 @@ function openHeroes(){modal('Личности кампании',heroesContent(),
 function openDemo(){modal('Проверить механику',(isolatedTest?'<div class="demo-list">'+['court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','kolchak','milyukov','khrushchev','kerensky'].map(id=>'<button class="demo-button" data-action="scenario" data-scenario="'+id+'">'+(PERSONAS[id]?'Способность: '+PERSONAS[id].name:({'court-visit':'Судебная клетка: предложение обвинить','lawyer-deck':'Карты: Юрист','swan-deck':'Карты: Чёрный лебедь','swan-blizzard':'Карты: Метель','travel-deck':'Карты: Командировка'})[id])+'</button>').join('')+'</div>':'')+'<p>Эти короткие сценарии помогут проверить правила. Текущая партия сохранится, к ней можно будет вернуться.</p><div class="demo-list"><button class="demo-button" data-action="scenario" data-scenario="infrastructure"><strong>Инфраструктура и перехват</strong><p>Шесть кандидатов, флаги штабов и отделения. Завершите кампанию в Ярославле третьим объектом или защитите свой город.</p></button><button class="demo-button" data-action="scenario" data-scenario="multiplayer"><strong>Партия на четверых</strong><p>Четыре кандидата на поле. Постройте штаб в Ярославле и передайте ход следующему игроку.</p></button><button class="demo-button" data-action="scenario" data-scenario="airport"><strong>Пересадка в аэропорту</strong><p>Фишка уже в аэропорту. Определите направление и сделайте следующий бросок.</p></button><button class="demo-button" data-action="scenario" data-scenario="yaroslavl"><strong>Штаб в Ярославле</strong><p>Город ваш. Проверьте, как 250 млн ₽ превращают 1% поддержки в 2% всего.</p></button><button class="demo-button" data-action="scenario" data-scenario="rent"><strong>Платёж сопернику</strong><p>Вы остановились в Ярославле со штабом другого кандидата: 500 млн ₽ переводятся напрямую.</p></button></div>','Сценарии');}
 function openHand(kind='view',target=null){
  soundscape.play('card');
+ if(kind==='view')return openCampaignHand(state,dialog,modal,()=>soundscape.play('card'));
  if(kind==='swap'){modal('Замена карты «Юрист»',lawyerSwapContent(state),'','deck-dialog hand-dialog folio-event-dialog');return;}
  if(kind==='sue'&&target===null){const rivals=lawsuitTargets(state);if(rivals.length===1)return openHand('sue',rivals[0].id);modal('Выберите ответчика','<p class="dialog-lead">Выберите кандидата, затем одну из его закрытых карт.</p><div class="law-target-list">'+rivals.map(p=>'<button data-action="sueTarget" data-target="'+p.id+'">'+portrait(p.persona)+'<strong>'+p.name+'</strong><small>'+getVotes(state,p.id)+'% поддержки</small></button>').join('')+'</div>','Судебная практика');return;}
- const id=kind==='sue'?target:viewerId(state);
- modal(kind==='sue'?'Предъявить иск':kind==='swap'?'Заменить карту':'Карты кампании',lawyerHandContent(state.players[id],kind)+(kind==='view'?swanDebtContent(state,id)+retainedCampaignCards(state.players[id]):''),'Юрист · судебная практика','hand-dialog deck-dialog');
+ modal('Предъявить иск',lawyerHandContent(state.players[target],kind),'Юрист · судебная практика','hand-dialog deck-dialog');
 }
 function openInfrastructure(mode='place',position=null,target=null){
  if(screen!=='game'||busy||!infrastructureTurn(state)||state.players[state.current].bot)return;
@@ -537,7 +547,7 @@ async function commit(action,{remote=null}={}){
  const moment=momentFor(before,state,action);if(moment&&!(moment.kind==='development'&&actionPlayerId(before)!==viewerId(before)))showMoment(moment);
  for(const {name,delay,gain} of actionSoundCues(before,state,action,{court,moment}))soundscape.play(name,{delay,gain});
  if(['BUY','HQ','OFFICE'].includes(action.type)){const pos=action.position??state.players[before.current].position;floatIncome(point(pos,before.current),pos,cityVotes(state,pos)+'% поддержки');}
- if(state.phase==='finished'){soundscape.play('victory');const p=state.players[state.winner];modal('Победа на выборах','<div class="victory-portrait">'+portrait(p.persona)+'</div><div class="victory">'+icon('crown')+'</div><h2 class="victory-name">'+p.name+'</h2><p class="victory-result">'+getVotes(state,p.id)+'% поддержки · '+money(p.cash)+'</p>'+primary('Новая кампания','new'),'История вашей кампании','victory-dialog');}
+ if(state.phase==='finished'&&electionResult(state).won)soundscape.play('victory');
  return true;
 }
 async function runBot(){
@@ -600,6 +610,10 @@ async function handleClick(event){
  if(state.network&&ROOM_ACTIONS.has(a)&&(!canControl(state)||network.pending)){toast(!network.connected?'Восстанавливаем подключение…':'Дождитесь своего решения.');return;}
  if(['faction','previewHero','chooseHero','playerCount','selectSeat','seatRole','new','resume','close','settings'].includes(a))soundscape.play('click');
  if(a==='close'){if(!wheelBusy)closePanel();return;}
+ if(a==='results'||a==='roundChart'){
+  if(!busy&&screen==='game'&&state.phase==='finished'){shownResult=state;showResults(state,dialog,modal,a==='roundChart');}
+  return;
+ }
  if(a==='skipDice'){skipDice();return;}
  if(a==='resume'){await enterCampaign();return;}
  if(a==='previousCampaign'){const old=parseCampaign(storage.read(PREVIOUS));if(old)modal('Предыдущая кампания',candidateContent(old,old.current)+primary('Восстановить эту партию','restorePrevious'),'Резервная копия');return;}

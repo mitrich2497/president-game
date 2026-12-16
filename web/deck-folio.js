@@ -3,7 +3,7 @@ export const DECK_NAMES={lawyer:'Юрист',swan:'Чёрный лебедь',tr
 const deckDefinitions=Object.entries(DECK_NAMES);
 const sizes={lawyer:30,swan:30,travel:20};
 const path='./assets/collection-decks/';
-export const deckAsset=name=>path+name+'.webp';
+export const deckAsset=name=>name==='travel-14'?'./assets/finale/freedom.webp':path+name+'.webp';
 export const deckEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function deckFolio(kind,card){
  return card?.number?String(card.number).padStart(2,'0')+' / '+sizes[kind]:'';
