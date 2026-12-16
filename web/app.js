@@ -204,9 +204,9 @@ function setBoardExpanded(expanded){
  app.querySelector('[data-action="expandBoard"]')?.focus({preventScroll:true});
 }
 function openMiniatures(){modal('Символы кампании',illustratedCollection(),'Иллюстрированная коллекция','collection-dialog');}
-function openDistrict(id){
- const body=districtGuide(id,state);
- if(body)modal(id,body,'','guide-dialog');
+function openDistrict(id,fromAtlas=false){
+ const body=districtGuide(id,screen==='game'?state:null);
+ if(body)modal(id,body,'',fromAtlas?'guide-dialog atlas-guide':'guide-dialog');
 }
 function visualFeedback(before,after,action){
  const person=before.current,pos=action.position??after.players[person].position;
@@ -215,7 +215,16 @@ function visualFeedback(before,after,action){
  if(before.current!==after.current) $('.score .candidate.current')?.classList.add('new-turn');
 }
 function openCity(){if(screen!=='game'&&CITY_BY_ID[selected]){openCities(selected);return;}soundscape.play('page');modal(CITY_BY_ID[selected]?.city||tileName(selected),cityDetails(state,selected,{interactive:screen==='game'&&!busy&&!botRunning&&canControl(state),atlas:screen!=='game'}),'Регионы кампании',CITY_BY_ID[selected]?'city-dialog palace-city-dialog':'special-city-dialog');}
-function closePanel(){if(dialog.querySelector('.settings-example')){openNewsSettings();return;}dismissVisualDialog(dialog);if(campaignPaused){campaignPaused=false;setTimeout(runBot,350);}}
+function closePanel(){
+ if(dialog.querySelector('.atlas-guide')){
+  openCities();
+  dialog.querySelector('[data-action="atlasGuide"]')?.focus({preventScroll:true});
+  return;
+ }
+ if(dialog.querySelector('.settings-example')){openNewsSettings();return;}
+ dismissVisualDialog(dialog);
+ if(campaignPaused){campaignPaused=false;setTimeout(runBot,350);}
+}
 function openPause(){
  if(busy){toast('Дождитесь завершения броска.');return;}
  if(!state.network){campaignPaused=true;campaignEpoch++;}
@@ -668,6 +677,9 @@ async function handleClick(event){
  if(!['roll','jailTry','spin'].includes(a))soundscape.play('click');
  if(a==='menu'){openPause();return;}
  if(a==='cities'){openCities();return;}
+ if(a==='atlasGuide'&&dialog.querySelector('.collection-atlas-dialog')){
+  openDistrict(atlasView.district,true);return;
+ }
  if(a==='atlasDistrict'&&dialog.querySelector('.collection-atlas-dialog')){
   const direction=Number(b.dataset.direction);
   if(direction!==1&&direction!==-1)return;
@@ -735,7 +747,14 @@ async function handleClick(event){
  if(a==='overview'){openOverview();return;}
  if(a==='holdings'){openCandidate(viewerId(state));return;}
  if(a==='details'){openCity();return;}
- if(a==='cityDetails'){selected=Number(b.dataset.position);render();openCity();return;}
+ if(a==='cityDetails'){
+  if(b.closest('.atlas-guide')){
+   openCities(Number(b.dataset.position));
+   dialog.querySelector('.atlas-town[aria-pressed="true"]')?.focus({preventScroll:true});
+   return;
+  }
+  selected=Number(b.dataset.position);render();openCity();return;
+ }
  if(a==='cityLevel'){
   const position=Number(b.dataset.position),level=b.dataset.level,c=CITY_BY_ID[position],panel=dialog.querySelector('.city-development');
   if(position!==selected||!c||!Object.hasOwn(c.levels,level)||!panel)return;

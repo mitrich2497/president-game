@@ -56,7 +56,12 @@ function townButton(city,selected){
 export function atlasNavigation(view){
  const results=atlasCities(view),searching=!!normalize(view.query),pageCount=Math.max(1,Math.ceil(results.length/SEARCH_SIZE)),page=Math.min(view.page,pageCount-1);
  const options=results.slice(page*SEARCH_SIZE,(page+1)*SEARCH_SIZE);
- return `<div class="atlas-district" role="group" aria-label="${searching?'Страницы поиска':'Выбор округа'}">${searching&&pageCount<2?'':arrow(-1,searching?'atlasPage':'atlasDistrict',searching?'Предыдущая страница':'Предыдущий округ')}<strong title="${DISTRICT_STYLE[view.district].name}">${searching?(pageCount>1?'Найдено: '+results.length+' · '+(page+1)+'/'+pageCount:'Найдено городов: '+results.length):'<span class="atlas-district-full">'+shortDistrict(view.district)+'</span><span class="atlas-district-short">'+view.district+'</span>'}</strong>${searching&&pageCount<2?'':arrow(1,searching?'atlasPage':'atlasDistrict',searching?'Следующая страница':'Следующий округ')}</div>
+ const heading=searching
+  ? `<strong>${pageCount>1?'Найдено: '+results.length+' · '+(page+1)+'/'+pageCount:'Найдено городов: '+results.length}</strong>`
+  : `<button class="atlas-guide-link" type="button" data-action="atlasGuide" aria-label="История округа. ${DISTRICT_STYLE[view.district].name}" title="Открыть справку об округе">
+    ${icon('book')}<strong><span class="atlas-district-full">${shortDistrict(view.district)}</span><span class="atlas-district-short">${view.district}</span></strong>
+   </button>`;
+ return `<div class="atlas-district" role="group" aria-label="${searching?'Страницы поиска':'Выбор округа'}">${searching&&pageCount<2?'':arrow(-1,searching?'atlasPage':'atlasDistrict',searching?'Предыдущая страница':'Предыдущий округ')}${heading}${searching&&pageCount<2?'':arrow(1,searching?'atlasPage':'atlasDistrict',searching?'Следующая страница':'Следующий округ')}</div>
  <div class="atlas-thumbnails" role="group" aria-label="${searching?'Результаты поиска':'Города округа'}">${options.map(city=>townButton(city,view.position)).join('')||'<p class="atlas-no-results">Город не найден. Попробуйте другое название.</p>'}</div>`;
 }
 function cityHistory(city){

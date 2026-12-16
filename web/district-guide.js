@@ -1,44 +1,60 @@
 import {CITIES} from './data.js';
-import {DISTRICT_STYLE,emblem} from './emblems.js';
-import {DESIGN_ASSETS,DISTRICT_IDS} from './design-assets.js';
+import {DISTRICT_STYLE} from './emblems.js';
+import {DISTRICT_IDS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
-import {icon} from './view.js';
 import {money} from './engine.js';
+import {districts,districtLabels} from './district-text.js';
 
-// Geography is editorial. The cities on each board segment, their prices,
-// ownership and capital status always come from the campaign.
-const districts={
- 'ЦФО':{story:'В 1612 году ополчение вышло из Ярославля освобождать Москву. Позднее в Воронеже строили флот Петра I.',cities:{'Москва':'Железные дороги', 'Воронеж':'Авиастроение', 'Ярославль':'Моторостроение'}},
- 'СЗФО':{story:'При Петре I главным портом России для торговли с Европой вместо Архангельска стал Петербург.',cities:{'Архангельск':'Порт на Белом море', 'Санкт-Петербург':'Судостроение', 'Калининград':'Балтийский порт'}},
- 'ПФО':{story:'В 1820 году на ярмарку в Нижнем Новгороде везли товары из Казани, Москвы, Астрахани и Бухары.',cities:{'Самара':'Космическая техника', 'Казань':'Авиастроение', 'Нижний Новгород':'Автопром'}},
- 'ЮФО':{story:'В 1952 году Волго-Донской канал открыл речной путь от нынешнего Волгограда до Ростова-на-Дону.',cities:{'Севастополь':'Морская гавань', 'Ростов-на-Дону':'Порт на Дону', 'Волгоград':'Волго-Донской канал'}},
- 'СКФО':{story:'В XIX веке в Пятигорск ехали на воды, а на берегу Каспия открылся порт нынешней Махачкалы.',cities:{'Махачкала':'Каспийский порт', 'Грозный':'Крепость Грозная · 1818', 'Пятигорск':'Минеральные воды'}},
- 'УФО':{story:'В 1885 году железная дорога из Екатеринбурга в Тюмень связала Урал с Западной Сибирью.',cities:{'Тюмень':'Нефтегазовый сервис', 'Челябинск':'Металлургия', 'Екатеринбург':'Машиностроение'}},
- 'СФО':{story:'Мосты через Обь у Новосибирска и Енисей у Красноярска связали города Сибири Транссибом.',cities:{'Омск':'Нефтепереработка', 'Новосибирск':'Академгородок', 'Красноярск':'Гидроэнергетика'}},
- 'ДФО':{story:'Владивосток и Хабаровск выросли из военных постов России на Тихом океане и Амуре.',cities:{'Улан-Удэ':'Авиастроение', 'Хабаровск':'Переправа через Амур', 'Владивосток':'Тихоокеанский порт'}}
-};
-const escapeName = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
+// Only the reliefs are in the sprite. Titles, campaign state and dates are live text.
+const crests=['cfo','szfo','pfo','yufo','skfo','ufo','sfo','dfo'];
+function crest(key){
+ const n=crests.indexOf(key);
+ return `<i class="guide-crest" aria-hidden="true" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100}%"></i>`;
+}
+
+const flourish=`<svg class="guide-leaf" aria-hidden="true" viewBox="0 0 94 32" fill="url(#guide-gold)">
+ <path d="M92 18Q82 22 70 13C59 5 54 3 49 10C46 16 53 18 55 15C50 16 51 9 57 11C66 14 69 29 92 18M47 13C31 0 13 3 4 22Q18 7 28 16C34 20 30 26 25 21C24 29 40 27 37 17Q35 11 26 11Q46 13 58 26C65 32 75 29 77 25Q66 29 55 18L47 13M76 13Q75 5 63 1Q68 11 76 13M45 18Q35 23 43 30Q44 26 53 24Z"/>
+</svg>`;
+const crown=`<svg class="guide-crown" aria-hidden="true" viewBox="0 0 48 32" fill="url(#guide-gold)">
+ <defs><linearGradient id="guide-gold" x2="0" y2="1">
+ <stop stop-color="#fff5be"/><stop offset=".33" stop-color="#ffce6d"/><stop offset=".63" stop-color="#b2671a"/><stop offset=".83" stop-color="#ffdb7c"/><stop offset="1" stop-color="#9d510e"/>
+ </linearGradient></defs>
+ <path d="M3 9Q13 23 12 6Q22 26 24 2Q26 26 36 6Q35 23 45 9L40 25Q24 20 8 25ZM8 27Q24 22 40 27V31Q24 26 8 31Z"/>
+ <circle cx="3" cy="8" r="2.6"/><circle cx="12" cy="6" r="2.5"/><circle cx="24" cy="3" r="3"/><circle cx="36" cy="6" r="2.5"/><circle cx="45" cy="8" r="2.6"/>
+</svg>`;
+
+function cityRow(city,state,note){
+ const center=Object.hasOwn(city.levels,'regional_office');
+ const owner=state?.players[state.regions[city.position]?.owner];
+ const status=state?`<span${owner?' class="has-owner"':''}>${owner?escapeText(owner.name):districtLabels.free}</span>`:'';
+ const label=center?`<small class="guide-center">${crown}${districtLabels.center}</small>`:'';
+ return `<button type="button" class="guide-place${center?' is-capital':''}" data-action="cityDetails" data-position="${city.position}">
+   <img alt="" src="./assets/board-tiles/city-${city.position}.webp" draggable="false">
+   <span class="guide-name">${label}<b>${city.city}</b><span>${escapeText(note)}</span></span>
+   <span class="guide-price"><b>${money(city.acquisition_cost_million_rub)}</b>${status}</span>
+  </button>`;
+}
 
 export function districtGuide(id,state){
  if(!Object.hasOwn(districts,id))return '';
- const d=DISTRICT_STYLE[id],fact=districts[id];
- const places=CITIES.filter(c=>c.district_on_board===id).map(c=>{
-  const center=Object.hasOwn(c.levels,'regional_office');
-  const owner=state.players[state.regions[c.position]?.owner];
-  const status=owner?escapeName(owner.name):'Свободен';
-  return `<button class="guide-place${center?' is-capital':''}" data-action="cityDetails" data-position="${c.position}">
-   <img alt="" src="./assets/board-tiles/city-${c.position}.webp" draggable="false">
-   <span class="guide-name">${center?`<small class="guide-center">${icon('crown')} Центр округа</small>`:''}<b>${c.city}</b><span>${fact.cities[c.city]}</span></span>
-   <span class="guide-price"><b>${money(c.acquisition_cost_million_rub)}</b><span${owner?' class="has-owner"':''}>${status}</span></span>
-  </button>`;
- }).join('');
- const title=d.name.replace(' федеральный округ','');
+ const key=DISTRICT_IDS[id],fact=districts[id];
+ const title=DISTRICT_STYLE[id].name.replace(' федеральный округ','');
+ const places=CITIES.filter(c=>c.district_on_board===id).map(c=>cityRow(c,state,fact.cities[c.city])).join('');
  return `${referenceCorners()}<section class="guide-view">
-   <div class="guide-art" style="background-image:url('${DESIGN_ASSETS[DISTRICT_IDS[id]]}')">
-     <div class="guide-heading">${emblem(id)}<div><h3>${title}</h3><span>Федеральный округ</span></div></div>
+  <div class="guide-art">
+   <img class="guide-panorama" alt="" src="./assets/federal/${key}.webp" draggable="false">
+   <div class="guide-heading">
+    ${crest(key)}
+    <h3>${title} <span>${districtLabels.suffix}</span></h3>
+    <div class="guide-ornament" aria-hidden="true">${flourish}${flourish}</div>
    </div>
-   <div class="guide-copy"><p>${fact.story}</p>
-   <h4>Города на поле</h4>
-   <div class="guide-list">${places}</div></div>
-  </section>`;
+  </div>
+  <div class="guide-copy">
+   <p>${escapeText(fact.story)}</p>
+   <h4>${flourish}<span>${districtLabels.list}</span>${flourish}</h4>
+   <div class="guide-list">${places}</div>
+  </div>
+ </section>`;
 }

@@ -258,3 +258,19 @@ dialog .collection-atlas-dialog.modal-body {
  .atlas-economy dt {font-size:clamp(12px,2.1vw,17px)}
  .atlas-economy dl>div {grid-template-rows:minmax(18px,1.62em) auto}
 }
+
+/* The central atlas button opens the same illustrated spread as the board. */
+.atlas-district .atlas-guide-link {
+ display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;width:100%;
+ padding:0 2px;color:#ffedc5;line-height:1;
+ container-type:inline-size;
+}
+.atlas-guide-link .ui-icon {flex:none;width:.65em;height:.65em;color:#eabc75}
+.atlas-guide-link strong {font-size:clamp(16px,8cqi,31px)}
+@container(max-width:221px) {
+ .atlas-guide-link .atlas-district-full {display:none}
+ .atlas-guide-link .atlas-district-short {display:inline}
+}
+@container(max-width:89px) {
+ .atlas-guide-link .ui-icon {display:none}
+}
