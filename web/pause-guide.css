@@ -1,0 +1,194 @@
+/* The panorama and the 5 × 2 icon sheet contain no lettering. */
+#dialog:has(.table-menu-dialog) {
+ width:min(660px,calc(100vw - 20px),73dvh);
+ height:min(884px,calc(100dvh - 18px),max(506px,calc(133.33vw - 26px)));
+ max-width:none;max-height:none;min-height:0;margin:auto;padding:0;
+ border:1px solid #e8bb64;border-radius:4px;
+ box-shadow:0 0 0 2px #1c1205,0 0 0 3px #a57937,0 18px 70px #000b;
+ background:#032016;color:#ffe4a8;overflow:hidden
+}
+#dialog:has(.table-menu-dialog)::backdrop {background:#020c09ad;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#dialog:has(.table-menu-dialog)>.metal-frame {display:none}
+#dialog .table-menu-dialog {
+ --pause-leather:url(./assets/board-tiles/emerald-hide.webp);
+ --pause-gilt:linear-gradient(115deg,#ab6519,#fff6b8 7%,#c18a32 14%,#7d460c 20%,#e0ad4a 42%,#fff5b7 51%,#bf8631 67%,#fddd91 79%,#97621a 95%);
+ --pause-leaf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 46'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop stop-color='%23fff8c6'/%3E%3Cstop offset='.38' stop-color='%23e3ad52'/%3E%3Cstop offset='.7' stop-color='%23945916'/%3E%3Cstop offset='1' stop-color='%23ffdc78'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)' stroke='%23ffde99' stroke-width='1'%3E%3Cpath d='M1 23Q29 15 39 22Q29 31 1 23M21 13C40 10 43 23 58 22C43 23 36 15 21 13M44 21C40 9 31 10 25 6C38 5 44 12 44 21M53 3C70 3 65 21 85 22C67 22 67 11 53 3M43 5C59 6 55 18 67 22C50 19 56 10 43 5M35 21Q84 22 104 22L104 24Q84 23 35 25M93 14L105 23L93 32L99 23Z'/%3E%3Cpath d='M26 34C41 28 39 24 61 24C45 23 44 36 26 34M44 40C51 32 52 24 74 24C54 24 60 41 44 40M63 40C67 35 66 25 86 24C75 30 74 43 63 40Z'/%3E%3C/g%3E%3C/svg%3E");
+ position:relative;isolation:isolate;container-type:size;width:100%;height:100%;max-height:none;
+ padding:0;margin:0;overflow:hidden;
+ background:linear-gradient(135deg,#02120852,#00110691),var(--pause-leather) center/510px
+}
+#dialog .table-menu-dialog::before {
+ content:"";position:absolute;inset:0 0 auto;height:34%;z-index:-1;
+ background:radial-gradient(ellipse 52% 43% at 50% 0%,#001f14f7 0%,#002015e6 34%,transparent),
+  linear-gradient(180deg,#00150765,transparent 55%,#14050019),
+  url(./assets/edition/pause.webp) center/cover no-repeat;
+ mask-image:linear-gradient(180deg,#000 76%,transparent 100%)
+}
+#dialog .table-menu-dialog::after {
+ content:"";position:absolute;inset:4px;pointer-events:none;z-index:3;
+ border:1px solid #f4cf83;border-radius:min(4cqi,25px);
+ box-shadow:inset 0 0 0 1px #54310a,inset 0 0 12px #100900cc,0 0 0 1px #754a105c
+}
+#dialog .table-menu-dialog .reference-corners {inset:3px;z-index:4}
+#dialog .table-menu-dialog .ref-corner {width:min(7cqi,44px);height:auto;color:#f4c975}
+#dialog .table-menu-dialog>.modal-top {
+ position:absolute;display:flex;justify-content:center;align-items:center;inset:2% 0 auto;
+ margin:0;padding:0;min-height:0;z-index:3;gap:0;border:0;background:none
+}
+#dialog .table-menu-dialog .modal-top>div {width:max-content;flex:0 0 auto}
+#dialog .table-menu-dialog .modal-top::after,
+#dialog .table-menu-dialog .eyebrow {display:none}
+#dialog .table-menu-dialog .modal-top h2 {
+ display:flex;align-items:center;gap:1.75cqi;
+ color:#f9dd99;letter-spacing:.01em;margin:0;padding:0;
+ font:700 11.6cqi/1.26 var(--display);white-space:nowrap;
+ background:linear-gradient(#fff5c8 19%,#e2ab62 63%,#ffeaaf 80%);background-clip:text;
+ -webkit-text-fill-color:transparent;-webkit-text-stroke:.35px #ffecab;
+ filter:drop-shadow(0 1px #713808) drop-shadow(0 2px 3px #000)
+}
+#dialog .table-menu-dialog:has(.is-online) .modal-top h2 {font-size:6.7cqi}
+#dialog .table-menu-dialog .modal-top h2::before,
+#dialog .table-menu-dialog .modal-top h2::after,
+#dialog .menu-owner::before,#dialog .menu-owner::after {
+ content:"";width:9.5cqi;height:5cqi;background:var(--pause-leaf) center/contain no-repeat
+}
+#dialog .table-menu-dialog .modal-top h2::after,#dialog .menu-owner::after {transform:scaleX(-1)}
+#dialog .table-menu-dialog .modal-top .icon-button {
+ position:absolute;inset:1cqh 4cqi auto auto;display:grid;place-items:center;
+ width:clamp(34px,6.6cqi,44px);height:clamp(34px,6.6cqi,44px);
+ min-height:0;min-width:0;margin:0;padding:0;border-radius:50%;
+ border:1px solid #ffdc8c;box-shadow:inset 0 0 0 2px #6d481b,0 3px 8px #000;
+ color:#ffe8b1;background:radial-gradient(#073427,#001009);font:500 clamp(20px,4.6cqi,31px)/1 var(--body)
+}
+#dialog .table-menu-dialog .turn-menu {
+ display:grid;position:absolute;inset:26.8% 4.2% 1.7%;
+ grid-template-columns:minmax(0,1fr);grid-template-rows:16% 1fr 2.8% 12.7% max(14px,3.8%);
+ gap:0;align-items:stretch;color:#ffefbd;text-shadow:0 2px 3px #0009
+}
+#dialog .table-menu-dialog .menu-owner {
+ position:relative;display:grid;grid-template-columns:20% minmax(0,1fr) 28%;gap:0;
+ align-self:center;justify-self:center;align-items:center;text-align:center;
+ width:87%;height:52%;border:1px solid #f6cc73;border-radius:99px;
+ background:linear-gradient(90deg,#00150885,#00240c7d,#00160ce3),var(--pause-leather) center/360px;
+ box-shadow:inset 0 0 0 2px #15200e,inset 0 0 0 3px #be842d9c,0 2px 7px #000a
+}
+#dialog .table-menu-dialog .menu-owner::before,
+#dialog .table-menu-dialog .menu-owner::after {
+ position:absolute;top:50%;width:7.7cqi;height:4.7cqi;margin-top:-2.35cqi
+}
+#dialog .table-menu-dialog .menu-owner::before {left:-7.1cqi}
+#dialog .table-menu-dialog .menu-owner::after {right:-7.1cqi}
+#dialog .table-menu-dialog .menu-owner .portrait {
+ position:absolute;left:1%;width:18%;height:auto;min-width:0;aspect-ratio:1;border:2px solid #ffe192;
+ border-radius:50%;outline:1px solid #674313;box-shadow:0 0 0 3px #382006,0 0 0 4px #d9a74f,0 4px 12px #000;
+ background:#291909
+}
+#dialog .table-menu-dialog .portrait img {transform:none;object-position:50% 16%}
+#dialog .table-menu-dialog .pause-wreath {
+ position:absolute;left:-.7%;width:21.4%;height:auto;pointer-events:none;filter:drop-shadow(0 1px 1px #000)
+}
+#dialog .table-menu-dialog .menu-owner strong {
+ grid-column:2;font:700 4.76cqi/1.18 var(--display);text-wrap:balance;overflow-wrap:normal;word-break:normal
+}
+#dialog .table-menu-dialog .menu-owner .long-name {font-size:4cqi}
+#dialog .table-menu-dialog .menu-owner>span:last-child {
+ grid-column:3;color:#ffe5a0;font:700 4.3cqi/1.06 var(--display);margin:0;border-left:1px solid #dcb464;padding:.13em 0;white-space:nowrap
+}
+#dialog .table-menu-dialog .table-links {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));
+ gap:1.05cqh 1.9cqi;min-height:0;padding:.6cqh 0 0;filter:drop-shadow(0 3px 2px #000b)
+}
+#dialog .table-menu-dialog .pause-key {
+ --cut:clamp(6px,1.9cqi,13px);
+ --shape:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+ position:relative;isolation:isolate;display:grid;grid-template-columns:32.5% minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;
+ align-items:center;min-height:0;min-width:0;width:100%;height:100%;
+ padding:0;background:var(--pause-gilt);border:0;border-radius:0;clip-path:var(--shape);
+ color:#fff1c8;font:700 4.15cqi/1.05 var(--display);text-shadow:0 2px 2px #000;
+ text-align:left;text-wrap:balance;word-break:normal;overflow-wrap:normal;hyphens:none;
+ transition:filter .14s,transform .12s
+}
+#dialog .table-menu-dialog .pause-key::before,
+#dialog .table-menu-dialog .pause-key::after {
+ content:"";position:absolute;inset:1px;z-index:-2;clip-path:var(--shape);
+ background:linear-gradient(170deg,#ffdf94,#342509 18%,#ab7930 24%,#684118 78%,#e9b65b 96%,#3e2204)
+}
+#dialog .table-menu-dialog .pause-key::after {
+ z-index:-1;inset:clamp(2px,.58cqi,4px);
+ background:linear-gradient(145deg,#244029a6,#0132134f 52%,#00120ca6),var(--pause-leather) center/370px;
+ box-shadow:inset 0 0 0 1px #c8994f,inset 0 0 12px #000c
+}
+#dialog .table-menu-dialog .pause-key>span {
+ padding:0 .25em 0 .35em;display:flex;align-items:center;height:64%;
+ border-left:1px solid #dfb55d;box-shadow:inset 1px 0 #0009
+}
+#dialog .table-menu-dialog .pause-art {
+ display:block;position:relative;justify-self:center;width:90%;height:94%;min-height:0;transform:translateX(4%);
+ background-image:url(./assets/edition/pause-icons.webp);background-repeat:no-repeat;
+ background-size:calc(198300% / var(--sprite-w)) 200%;
+ background-position:calc(100% * var(--sprite-x) / (1983 - var(--sprite-w))) calc(var(--row) * 100%);
+ filter:drop-shadow(0 2px 2px #000b)
+}
+#dialog .table-menu-dialog .pause-resume {
+ grid-row:4;width:77%;justify-self:center;grid-template-columns:1fr;text-align:center;
+ font:700 6.7cqi/1 var(--display);--cut:3.1cqi
+}
+#dialog .table-menu-dialog .pause-resume>span {
+ display:block;height:auto;line-height:1.26;padding:0;border:0;box-shadow:none
+}
+#dialog .table-menu-dialog .pause-resume::after {
+ inset:clamp(3px,.75cqi,5px);background:
+ radial-gradient(ellipse at 50% 0,#e6ffba7d,transparent 58%),
+ linear-gradient(100deg,#43de590d,#00472850),
+ url(./assets/rulebook-v35/malachite.png) 50% 45%/cover;
+ box-shadow:inset 0 0 0 1px #ffec8c,inset 0 0 10px #72ff79
+}
+#dialog .table-menu-dialog .pause-key:is(:hover,:focus-visible) {filter:brightness(1.23)}
+#dialog .table-menu-dialog .pause-key:focus-visible {outline:none;background:#fff2ad}
+#dialog .table-menu-dialog .pause-key:active {transform:translateY(1px);filter:brightness(.92)}
+#dialog .table-menu-dialog .turn-menu>small {
+ grid-row:5;align-self:center;text-align:center;color:#e8d8ae;font:400 clamp(10px,2.4cqi,13px)/1.1 var(--body)
+}
+#dialog .table-menu-dialog .pause-key[data-fullscreen=true] .pause-art {display:none}
+#dialog .table-menu-dialog .pause-key[data-fullscreen=true]>span {
+ grid-column:1/-1;justify-content:center;text-align:center;padding:0 .9em;height:auto;border:0;box-shadow:none
+}
+#dialog .table-menu-dialog .turn-menu::before,
+#dialog .table-menu-dialog .turn-menu::after {
+ content:"";grid-row:4;grid-column:1;align-self:center;justify-self:start;
+ width:10cqi;height:7cqi;background:var(--pause-leaf) center/100% 100% no-repeat;
+ filter:drop-shadow(0 1px 2px #000)
+}
+#dialog .table-menu-dialog .turn-menu::after {justify-self:end;transform:scaleX(-1)}
+#dialog .table-menu-dialog .pause-resume {grid-column:1}
+/* A short landscape viewport keeps every shortcut accessible beside the river. */
+@media(min-width:470px) and (max-height:529px){
+ #dialog:has(.table-menu-dialog) {width:min(calc(100vw - 18px),182dvh,920px);height:min(calc(100dvh - 16px),59vw)}
+ #dialog .table-menu-dialog::before {
+  width:47%;height:64%;background-position:27% 50%;
+  mask-image:linear-gradient(180deg,#000 67%,transparent 100%),linear-gradient(90deg,#000 55%,transparent 97%);mask-composite:intersect
+ }
+ #dialog .table-menu-dialog>.modal-top {inset:4% 64% auto 1.3%;justify-content:start;padding-left:2.6cqi}
+ #dialog .table-menu-dialog .modal-top h2 {font-size:5cqi;gap:.45cqi}
+ #dialog .table-menu-dialog .modal-top h2::before,
+ #dialog .table-menu-dialog .modal-top h2::after {width:5.2cqi}
+ #dialog .table-menu-dialog:has(.is-online) .modal-top h2 {font-size:3.58cqi}
+ #dialog .table-menu-dialog:has(.is-online) .modal-top h2::before,
+ #dialog .table-menu-dialog:has(.is-online) .modal-top h2::after {display:none}
+ #dialog .table-menu-dialog .modal-top .icon-button {inset:auto 0 auto auto;width:clamp(32px,5.5cqi,43px);height:clamp(32px,5.5cqi,43px);font-size:min(3.9cqi,30px)}
+ #dialog .table-menu-dialog .turn-menu {
+  inset:5.5% 3.2%;grid-template-columns:35% minmax(0,1fr);grid-template-rows:49% 24% 3% 15% 9%;column-gap:2cqi
+ }
+ #dialog .table-menu-dialog .table-links {grid-row:1/-1;grid-column:2;gap:2cqh 1.15cqi;padding:0}
+ #dialog .table-menu-dialog .table-links .pause-key {font-size:2.66cqi;--cut:1.18cqi}
+ #dialog .table-menu-dialog .menu-owner {grid-row:2;grid-column:1;grid-template-columns:30% 1fr;width:100%;height:92%;padding:0 6% 0 0;border-radius:20cqh 3cqh 3cqh 20cqh}
+ #dialog .table-menu-dialog .menu-owner::before,#dialog .table-menu-dialog .menu-owner::after,
+ #dialog .table-menu-dialog .turn-menu::before,#dialog .table-menu-dialog .turn-menu::after {display:none}
+ #dialog .table-menu-dialog .menu-owner .portrait {width:25%;left:3%}
+ #dialog .table-menu-dialog .pause-wreath {width:30%;left:.5%}
+ #dialog .table-menu-dialog .menu-owner strong {align-self:end;font-size:2.68cqi;line-height:1.12}
+ #dialog .table-menu-dialog .menu-owner .long-name {font-size:2.48cqi}
+ #dialog .table-menu-dialog .menu-owner>span:last-child {grid-column:2;align-self:start;font-size:2.48cqi;padding-top:1cqh;border:0}
+ #dialog .table-menu-dialog .pause-resume {font-size:3.5cqi;width:100%;--cut:1.5cqi}
+ #dialog .table-menu-dialog .turn-menu>small {font-size:clamp(10px,1.52cqi,13px);line-height:1.05;text-wrap:balance}
+}

@@ -11,6 +11,7 @@ import {infrastructurePanel} from './infrastructure-ui.js';
 import {installFullscreen,addDialogFullscreen} from './fullscreen.js';
 import {CAMPAIGN_PLAYLIST} from './ambient-music.js';
 import {settingsContent,settingsEffect,animateMotionPreview,SETTINGS_TABS} from './settings-edition.js';
+import {pauseGuide} from './pause-guide.js';
 import {presentationPlayerId} from './campaign-ui.js';
 import {createCampaignEntrance} from './campaign-entrance.js';
 import {DECK_NAMES,deckEventContent,swanDebtContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,retainedCampaignCards,lawyerSwapContent,receivedLawyerCard,lawyerSwapResultContent} from './deck-ui.js';
@@ -219,21 +220,8 @@ function openPause(){
  if(busy){toast('Дождитесь завершения броска.');return;}
  if(!state.network){campaignPaused=true;campaignEpoch++;}
  const p=state.players[presentationPlayerId(state)];
- const link=(id,image,label)=>`<button data-action="${id}">${icon(image)}<span>${label}</span></button>`;
- const controls=[
-  link('holdings','flag','Мои регионы'),link('log','list','Журнал'),
-  link('cards','cards','Мои карты'),link('expandBoard','mapOpen','Всё поле'),
-  link('decks','book','Колоды'),link('world','crown','Мир кампании'),
-  link('rules','book','Правила'),link('settings','sliders','Настройки'),
-  link('toggleFull','fit','На весь экран'),link(state.network?'roomInfo':'launch','menu',state.network?'Комната':'Главное меню')
- ].join('');
- const note=state.network?'Игра в комнате продолжается.':isolatedTest?'Тестовая партия':storageAvailable?'Партия сохранена на этом устройстве.':'Партия хранится до закрытия вкладки.';
- modal(state.network?'Меню партии':'Пауза',`<div class="turn-menu">
-  <div class="menu-owner">${portrait(p.persona)}<strong>${escape(p.name)}</strong><span>Раунд ${state.round}</span></div>
-  <div class="table-links">${controls}</div>
-  ${primary('Вернуться к игре','close')}<small>${note}</small>
- </div>`,'Предвыборная гонка','table-menu-dialog');
- syncFullscreenControls();
+ const pause=pauseGuide({name:p.name,persona:p.persona,round:state.round,network:!!state.network,isolatedTest,storageAvailable});
+ modal(pause.title,pause.body,'','table-menu-dialog');
 }
 function musicStatusText(){
  if(!soundscape.enabled)return 'Звуки игры выключены';

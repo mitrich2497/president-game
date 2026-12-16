@@ -1,3 +1,4 @@
+import {specialGuide} from './special-guide.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
 import {canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
@@ -257,17 +258,13 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  const c=CITY_BY_ID[position];
  if(!c){
   const kind=AIRPORTS.includes(position)?'airport':TILE_BY_ID[position]?.kind;
+  const guide=specialGuide(kind,s.players[viewerId(s)]?.persona,s.players.length);
+  if(guide)return guide;
   const [chapter,page,text]={
-   swan:['cards',1,'Откройте карту. Если она предлагает выбор, сравните расходы и изменение поддержки. «Чёрным лебедем» Нассим Талеб называет неожиданное событие с большими последствиями, которое кажется объяснимым задним числом.'],
-   lawyer:['cards',0,'Предъявите иск или замените одну свою карту «Юрист». При иске выберите закрытую карту соперника. Она определит исход дела.'],
-   travel:['cards',2,'Откройте карту и следуйте её указаниям. Например, «Трудолюбие» ведёт вперёд до ближайшей клетки «Инфраструктура».'],
-   infra:['infrastructure',0,'Бесплатно поставьте один объект в городе соперника или уберите один чужой из своего. Ещё вариант — купите штаб в своём городе без чужих объектов. Три ваших объекта дают контроль над городом. Троцкому хватает двух.'],
-   court:['turn',1,'При обычной остановке соперники по очереди могут выбрать вашу закрытую карту «Юрист» или отказаться от иска. Если вы под следствием, заплатите 250 млн ₽, выбросьте дубль или пропустите три хода. Ленин выходит бесплатно.'],
-   president:['turn',1,'После встречи с президентом вы пропускаете следующий ход. Способность Ленина позволяет ему ходить без пропуска.'],
    start:['turn',0,'За проход этой клетки кампания получает из казны 1 млрд ₽.'],
    airport:['airport',0,'При точной остановке ход завершается. В начале следующего хода стрелка определит маршрут. Если выпадет округ, бросьте кубики.']
   }[kind]||['turn',0,''];
-  return `<div class="special-detail ${kind}">${kind!=='start'?designImage(kind,'',tileName(position)):icon('crown')}<span>${kind==='swan'?'НЕПРЕДСКАЗУЕМОСТЬ КАМПАНИИ':'ОСОБАЯ КЛЕТКА'}</span></div><p>${text}</p>${secondary('Открыть правила','ruleChapter',`data-chapter="${chapter}" data-rule-page="${page}"`)}`;
+  return `<div class="special-detail ${kind}">${kind!=='start'?designImage(kind,'',tileName(position)):icon('crown')}<span>ОСОБАЯ КЛЕТКА</span></div><p>${text}</p>${secondary('Открыть правила','ruleChapter',`data-chapter="${chapter}" data-rule-page="${page}"`)}`;
  }
  const r=s.regions[position],p=s.players[s.current],own=r?.owner===p.id;
  const plan=cityActionPlan(s,position,interactive);

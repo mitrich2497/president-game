@@ -1,3 +1,5 @@
+import {PAUSE_TEXT} from './edition-text.js';
+
 // The document stays mounted across screen changes. Native fullscreen must
 // begin synchronously in the gesture, before a transition or network request.
 export function installFullscreen(doc,{notify=()=>{}}={}){
@@ -19,7 +21,7 @@ export function installFullscreen(doc,{notify=()=>{}}={}){
   dialog.scrollTop=top;
  }
  function sync(){
-  const full=active(),label=full?'Выйти из полного экрана':'На весь экран';
+  const full=active(),label=full?PAUSE_TEXT.exitFull:PAUSE_TEXT.toggleFull;
   if(full&&!wasFull){
    const dialog=doc.querySelector('dialog[open]');
    if(dialog)doc.defaultView.requestAnimationFrame(()=>restoreDialog(dialog));
@@ -29,7 +31,7 @@ export function installFullscreen(doc,{notify=()=>{}}={}){
   for(const control of doc.querySelectorAll('#fullscreen-toggle,[data-action="toggleFull"]')){
    control.setAttribute('aria-pressed',String(full));
    control.setAttribute('aria-label',label);
-   control.title=full?'Выйти из полного экрана · Esc':label;
+   control.title=full?label+' · Esc':label;
    control.dataset.fullscreen=String(full);
    if(control===button)continue;
    const text=control.querySelector('span');
