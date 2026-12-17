@@ -5,7 +5,7 @@ import {freedomContent} from './freedom.js';
 import {canSwapAfterCourt,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
 import {AVATAR_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
-import {DECK_NAMES,deckAsset,deckEscape,deckFolio,deckBack,cardArt,chapterDivider,collectionLobby,catalogueContent,catalogueResults,catalogueSearch} from './deck-folio.js';
+import {DECK_NAMES,deckAsset,deckEscape,deckFolio,deckMark,deckBack,cardArt,chapterDivider,collectionLobby,catalogueContent,catalogueResults,catalogueSearch} from './deck-folio.js';
 
 export {DECK_NAMES};
 const catalogues={lawyer:LAWYERS,swan:SWAN,travel:TRAVEL};
@@ -27,7 +27,7 @@ function deckPortrait(player){
 }
 function deckTitle(kind,card){
  const f=deckFolio(kind,card);
- return `${DECK_NAMES[kind]}${f?' <span aria-hidden="true">·</span> '+f:''}`;
+ return `${deckMark(kind)}${DECK_NAMES[kind]}${f?' <span aria-hidden="true">·</span> '+f:''}`;
 }
 function closeButton(){
  return '<button class="folio-utility folio-x" data-action="close" aria-label="Закрыть">×</button>';
@@ -115,10 +115,15 @@ function travelTile(n){
 export function travelDecisionLabel(route){
  return route?`Перейти на клетку ${String(route.to).padStart(2,'0')}`:'Выбрать маршрут';
 }
+function transferArrow(reverse=false){
+ return `<svg class="folio-arrow ${reverse?'folio-arrow-reverse':''}" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M4 12h46m-9-8c4 4 7 6 12 8-5 2-8 4-12 8"/><path d="m3 12 5-4 5 4-5 4Z" fill="currentColor"/>
+ </svg>`;
+}
 function travelContent(s){
  const c=s.decision.card,route=travelRoute(s);
- const detail=route?`<div class="folio-route" aria-label="Маршрут ${route.from} → ${route.to}">${travelTile(route.from)}<b class="folio-arrow">➜</b>${travelTile(route.to)}</div>${route.income?`<p class="folio-note">За проход «Старта» · +${money(route.income)}</p>`:''}`:'';
- return `<article class="folio-game folio-travel">${referenceCorners()}<header class="folio-game-head"><span></span><h2>${deckTitle('travel',c)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('travel',c,{scene:true})}${referenceCorners()}</div><section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(c.text)}</p>${detail}${deckButton(travelDecisionLabel(route),'travel',{disabled:!canControl(s)})}</section></div></article>`;
+ const detail=route?`<div class="folio-route" aria-label="Маршрут ${route.from} → ${route.to}">${travelTile(route.from)}${transferArrow()}${travelTile(route.to)}</div>${route.income?`<p class="folio-note">За проход «Старта» · +${money(route.income)}</p>`:''}`:'';
+ return `<article class="folio-game folio-travel" data-art="${c.id}">${referenceCorners()}<header class="folio-game-head"><span></span><h2>${deckTitle('travel',c)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('travel',c,{scene:true})}${referenceCorners()}</div><section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(c.text)}</p>${detail}${deckButton(travelDecisionLabel(route),'travel',{disabled:!canControl(s)})}</section></div></article>`;
 }
 
 // The displayed forecast uses the same transition as the live action.
@@ -139,7 +144,7 @@ function swanContent(s){
  for(const [i,o] of choices.entries()){
   const action=o.accept?'swanYes':'swanNo';
   const major=reverse?o.accept?'+'+money(c.penalty.cash):'+'+c.penalty.votes+'% голосов':o.label;
-  const minor=reverse?(o.accept?'В бюджет':'В поддержку'):o.followup?'':o.allowed?money(o.cash)+' · '+o.votes+'% поддержки':'Недостаточно средств';
+  const minor=reverse?(o.accept?'В бюджет':'В поддержку'):o.followup?'':o.allowed?'Итог · '+money(o.cash)+' · '+o.votes+'% поддержки':'Недостаточно средств';
   const icon=reverse?`<span class="folio-bonus-icon"><img src="${deckAsset(o.accept?'coin':'people')}" alt=""></span>`:'';
   if(i&&reverse)choiceList.push('<span class="folio-or">или</span>');
   const forecast=o.allowed&&!o.followup?'После решения бюджет '+money(o.cash)+' и '+o.votes+'% поддержки.':'';
@@ -148,7 +153,7 @@ function swanContent(s){
  const note=c.penalty&&!reverse?'Поздняя оплата · '+money(c.penalty.cash*2):p.persona==='catherine'&&!c.penalty?'Екатерина II удваивает положительные эффекты и затраты.':'';
  const description=reverse?'Вместо штрафа выберите один бонус':c.penalty?`Заплатите ${money(c.penalty.cash)} или потеряйте ${c.penalty.votes}% голосов до уплаты.`:c.text;
  const pass=p.persona==='milyukov'&&d.recipient===undefined?deckButton('Передать событие','swanPass',{secondary:true,disabled:!canControl(s)}):'';
- return `<article class="folio-game folio-swan ${reverse?'folio-reversal':''}" data-card="${c.id}">${referenceCorners()}<header class="folio-game-head"><div class="folio-event-player">${deckPortrait(p)}<strong>${deckEscape(p.name)}</strong></div><h2>${deckTitle('swan',c)}</h2>${closeButton()}</header><div class="folio-swan-illustration">${cardArt('swan',c,{scene:true})}</div><h3 class="folio-plaque">${deckEscape(c.name)}</h3><section class="folio-swan-details">${reverse?'<div class="folio-ability"><span aria-hidden="true">❧</span> Поворот судьбы</div>':''}<p class="folio-play-description">${deckEscape(description)}</p><div class="folio-swan-options">${choiceList.join('')}</div>${note?`<p class="folio-note">${note}</p>`:''}${pass}</section></article>`;
+ return `<article class="folio-game folio-swan ${reverse?'folio-reversal':''}" data-card="${c.id}">${referenceCorners()}<header class="folio-game-head"><div class="folio-event-player">${deckPortrait(p)}<strong>${deckEscape(p.name)}</strong></div><h2>${deckTitle('swan',c)}</h2>${closeButton()}</header><div class="folio-swan-illustration">${cardArt('swan',c,{scene:true})}${referenceCorners()}</div><h3 class="folio-plaque">${deckEscape(c.name)}</h3><section class="folio-swan-details">${reverse?'<div class="folio-ability"><span aria-hidden="true">❧</span> Поворот судьбы</div>':''}<p class="folio-play-description">${deckEscape(description)}</p><div class="folio-swan-options">${choiceList.join('')}</div>${note?`<p class="folio-note">${note}</p>`:''}${pass}</section></article>`;
 }
 function choiceButton(s,o){
  const purpose=s.decision.purpose;
@@ -166,7 +171,7 @@ function cardChoiceContent(s){
  if(d.deck==='travel'&&d.purpose==='swap')return lawyerSwapContent(s);
  const options=cardChoice(s).map(o=>choiceButton(s,o)).join('');
  const pages=folioPages(`<div class="folio-choice-list" aria-label="Варианты решения">${options}</div>`,'Страницы вариантов');
- return `<article class="folio-game folio-followup">${referenceCorners()}
+ return `<article class="folio-game folio-followup" data-deck="${d.deck}">${referenceCorners()}
   <header class="folio-game-head"><div class="folio-event-player">${deckPortrait(s.players[d.actor])}<strong>${deckEscape(s.players[d.actor].name)}</strong></div><h2>${deckTitle(d.deck,c)}</h2>${closeButton()}</header>
   <div class="folio-game-body"><div class="folio-game-art">${cardArt(d.deck,c,{scene:true})}</div>
    <section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}
@@ -233,7 +238,7 @@ export function deckVerdictContent(s,result){
  const investigation=jailed.length?'Под следствие: '+jailed.map(p=>deckEscape(s.players[p.id].name)).join(', '):'✓ Без следствия';
  const reward=canSwapAfterCourt(s)&&canControl(s)&&viewerId(s)===s.current;
  const label=reward?'Выбрать карту для обмена':s.decision?.kind==='courtAccusation'?'Следующий участник':s.decision?.kind==='lawyerSecond'?'Продолжить · доступен второй иск':'Продолжить';
- return `<article class="folio-game folio-verdict">${referenceCorners()}<header class="folio-game-head"><h2><span aria-hidden="true">⚖</span> Юрист</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('lawyer',card,{scene:true})}${referenceCorners()}<small class="folio-plaque">${deckFolio('lawyer',card)}</small></div><section class="folio-game-detail"><h3>${deckEscape(card.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(payment)}</p><div class="folio-parties">${trialParticipant(plaintiff,'Истец',changes.find(p=>p.id===plaintiff.id),!exchange)}<div class="folio-verdict-payment">${exchange?`<strong>${money(payee.cash)}</strong><b class="folio-arrow ${towardDefendant?'':'folio-arrow-reverse'}">➜</b>`:'<span aria-hidden="true">◆</span>'}</div>${trialParticipant(defendant,'Ответчик',changes.find(p=>p.id===defendant.id),!exchange)}</div><p class="folio-investigation ${jailed.length?'has-investigation':''}">${investigation}</p>${note?`<p class="folio-legal-notes">${deckEscape(note)}</p>`:''}${deckButton(label,reward?'swap':'close')}</section></div></article>`;
+ return `<article class="folio-game folio-verdict">${referenceCorners()}<header class="folio-game-head"><h2>${deckTitle('lawyer',card)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('lawyer',card,{scene:true})}${referenceCorners()}</div><section class="folio-game-detail"><h3>${deckEscape(card.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(payment)}</p><div class="folio-parties">${trialParticipant(plaintiff,'Истец',changes.find(p=>p.id===plaintiff.id),!exchange)}<div class="folio-verdict-payment">${exchange?`<strong>${money(payee.cash)}</strong>${transferArrow(!towardDefendant)}`:'<span aria-hidden="true">◆</span>'}</div>${trialParticipant(defendant,'Ответчик',changes.find(p=>p.id===defendant.id),!exchange)}</div><p class="folio-investigation ${jailed.length?'has-investigation':''}">${investigation}</p>${note?`<p class="folio-legal-notes">${deckEscape(note)}</p>`:''}${deckButton(label,reward?'swap':'close')}</section></div></article>`;
 }
 export function deckDock(kind){return `<button class="deck-dock-preview" data-action="eventCard" aria-label="Открыть карту «${DECK_NAMES[kind]}»"><span>${deckBack(kind)}</span><div><strong>${DECK_NAMES[kind]}</strong><em>Открыть карту ↗</em></div></button>`;}
 export function courtOfferContent(s){

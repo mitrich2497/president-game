@@ -58,7 +58,8 @@ export function fitTablePanel(dialog){
   if(!dialog.open||!panel.isConnected)return;
   rows.forEach(el=>{el.hidden=false});
   nav.hidden=true;
-  if(!matchMedia(compact).matches||!tray.clientHeight)return;
+  // A desktop tray participates in pagination only when its CSS assigns a real box.
+  if(!tray.clientHeight||(!matchMedia(compact).matches&&!panel.matches('.overview-dialog,.candidate-dialog,.chronicle-dialog,.news-journal-dialog,.infrastructure-dialog')))return;
   const gap=parseFloat(getComputedStyle(list).rowGap)||0;
   const total=list.getBoundingClientRect().height;
   if(total<=tray.clientHeight+1)return;

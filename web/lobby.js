@@ -1,12 +1,11 @@
 import {menuImage,narrowMenu,compactArt} from './asset-variants.js';
 import {characterSelectionScreen} from './character-selection.js';
 import {presentationPlayerId} from './campaign-ui.js';
-import {palacePainting,palaceFlourish,palaceCorners} from './palace-art.js';
-import {FACTIONS,factionOf,factionEmblem} from './factions.js';
-import {PERSONAS,PLAYER_COLORS,voteTarget,getVotes,money} from './engine.js';
-import {DESIGN_ASSETS,CITY_ICON_ASSETS,PORTRAIT_ASSETS} from './design-assets.js';
-import {portrait,primary,secondary,icon} from './view.js';
-import {emblem} from './emblems.js';
+import {palacePainting} from './palace-art.js';
+import {FACTIONS,factionEmblem} from './factions.js';
+import {PERSONAS,getVotes,money} from './engine.js';
+import {PORTRAIT_ASSETS} from './design-assets.js';
+import {portrait,icon} from './view.js';
 
 export function defaultRoster(){return [{persona:'catherine',bot:false},{persona:'nicholas',bot:true}];}
 export function resizeRoster(roster,count){
@@ -20,12 +19,64 @@ export function chooseHero(roster,seat,persona){
  const other=roster.findIndex(p=>p.persona===persona),old=roster[seat].persona;
  return roster.map((p,i)=>i===seat?{...p,persona}:i===other?{...p,persona:old}:p);
 }
-const lobbyMark=()=>`<span class="lobby-wordmark">${icon('crown')} ПРЕЗИДЕНТ <small>ПРЕДВЫБОРНАЯ ГОНКА</small></span>`;
-const stars=()=>'<div class="lobby-dust" aria-hidden="true">'+Array.from({length:14},(_,i)=>`<i style="--x:${(i*37+11)%97}%;--y:${(i*19+7)%90}%;--delay:${-i*1.7}s"></i>`).join('')+'</div>';
+// Line engravings on the menu match the city, compass and folio on the table.
+const engravings={
+ cities:'<path d="M3 32h34M5 29h30M7 29V17h26v12M4 17h32l-5-4H9ZM10 13V9m20 4V9M20 2v3c-2 2-6 3-5 8h10c1-5-3-6-5-8ZM18 29v-7q2-4 4 0v7M11 21v5m4-5v5m10-5v5m4-5v5M14 35h12"/><path d="M7 17h26v2H7ZM3 32h34v1H3Z" fill="currentColor" stroke="none"/>',
+ world:'<circle cx="20" cy="20" r="13.8"/><circle cx="20" cy="20" r="16" stroke-opacity=".48"/><path d="m20 1 3 16 16 3-16 3-3 16-3-16-16-3 16-3ZM9 9l8 5m6 12 8 5M9 31l5-8m12-6 5-8"/><path d="M20 2v18l3-3ZM20 38V20l-3 3ZM2 20h18l-3-3Zm36 0H20l3 3Z" fill="currentColor"/>',
+ rules:'<path d="M20 12C16 9 10 8 5 9v20c6-1 12 0 15 3 3-3 9-4 15-3V9c-5-1-11 0-15 3Zm0 0v20M5 12H2v20c6-1 12 0 18 2 6-2 12-3 18-2V12h-3M9 14q4 0 7 1.4M9 18q4 0 7 1.4M9 22q4 0 7 1.4M24 24q3-1 7-1"/><path d="M26 10v9l2-2 2 1v-8Z" fill="currentColor" fill-opacity=".4"/>',
+ multiplayer:'<circle cx="20" cy="11" r="5"/><path d="M19 19h2c5 0 9 5 9 11v2H10v-2c0-6 4-11 9-11ZM7 28H2v-2q0-9 10-9m16 0q10 0 10 9v2h-5M12 14a4 4 0 1 1 0-7m16 7a4 4 0 1 0 0-7M15 35h10"/>'
+};
+function menuIcon(name){
+ return engravings[name]?`<svg class="ui-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${engravings[name]}</svg>`:icon(name);
+}
+function morningLight(){
+ const dust=Array.from({length:16},(_,i)=>`<i style="--x:${(i*37+11)%97}%;--y:${(i*19+7)%90}%;--delay:${-i*1.7}s"></i>`).join('');
+ return `<div class="palace-menu-scene" aria-hidden="true">
+   <picture class="panorama-source">
+    <source media="${narrowMenu}" srcset="${compactArt(menuImage)}">
+    <img class="reference-menu-panorama" src="${menuImage}" alt="" fetchpriority="high" draggable="false">
+   </picture>
+   <div class="lobby-dust">${dust}</div>
+  </div>`;
+}
+function currentCampaign(s,p){
+ return `<button class="palace-save" data-action="resume">${portrait(p.persona)}
+  <span><small>${s.phase==='finished'?'Итоги кампании':'Продолжить кампанию'}</small>
+   <strong>${p.name}</strong>
+   <span>Раунд ${s.round} · ${s.players.length} ${s.players.length>4?'участников':'участника'}</span>
+   <span>${money(p.cash)} · Поддержка ${getVotes(s,p.id)}%</span>
+  </span>
+ </button>`;
+}
 export function launchScreen(s,{saved=false,sound=false,online=false,previous=false}={}){
- const p=s.players[presentationPlayerId(s)];
- const entries=[['multiplayer',online?'Вернуться в комнату':'Играть с друзьями','people'],...(saved?[['new','Новая кампания','flag']]:[]),['cities','Атлас городов','hq'],['world','Мир кампании','compass'],['rules','Правила','book']];
- return `<main class="palace-menu reference-menu"><div class="palace-menu-scene" aria-hidden="true"><picture class="panorama-source"><source media="${narrowMenu}" srcset="${compactArt(menuImage)}"><img class="reference-menu-panorama" src="${menuImage}" alt="" fetchpriority="high"></picture>${stars()}</div><section class="palace-menu-panel"><header class="palace-brand"><div class="palace-brand-crest">${palacePainting('crest')}</div><h1>ПРЕЗИДЕНТ</h1><p>Предвыборная гонка</p></header>${saved?`<button class="palace-save" data-action="resume">${portrait(p.persona)}<span><small>${s.phase==='finished'?'ИТОГИ КАМПАНИИ':'ПРОДОЛЖИТЬ КАМПАНИЮ'}</small><strong>${p.name}</strong><span>Раунд ${s.round} · ${s.players.length} ${s.players.length>4?'участников':'участника'}</span><span>${money(p.cash)} · Поддержка ${getVotes(s,p.id)}%</span></span></button>`:`<div class="palace-invitation"><span>16 ЛИЧНОСТЕЙ · 8 ОКРУГОВ · 2–6 ИГРОКОВ</span><p>Возглавьте кампанию.<br>Завоюйте доверие страны.</p>${primary('Начать кампанию','new')}</div>`}<nav class="palace-navigation" aria-label="Главное меню">${entries.map(([action,label,symbol])=>`<button data-action="${action}">${icon(symbol)}<span>${label}</span></button>`).join('')}</nav><div class="reference-menu-tools"><button data-action="settings">${icon('sliders')} Настройки</button><button data-action="sound" aria-label="${sound?'Выключить':'Включить'} звуки" aria-pressed="${sound}">${icon(sound?'sound':'muted')} Звук</button><button data-action="decks" title="Колоды кампании">${icon('cards')} Колоды</button></div>${previous?'<button class="palace-previous" data-action="previousCampaign">Предыдущая кампания ↗</button>':''}</section><footer class="palace-menu-footer"><span>${saved?'✓ Партия сохраняется автоматически':'2–6 участников · За одним столом или по сети'}</span></footer></main>`;
+ const entries=[
+  ['multiplayer',online?'Вернуться в комнату':'Играть с друзьями'],
+  ...(saved?[['new','Новая кампания']]:[]),
+  ['cities','Атлас городов'],['world','Мир кампании'],['rules','Правила']
+ ];
+ return `<main class="palace-menu reference-menu salon">
+  ${morningLight()}
+  <section class="palace-menu-panel">
+   <header class="palace-brand">
+    <div class="palace-brand-crest">${palacePainting('crest')}</div>
+    <h1>ПРЕЗИДЕНТ</h1><p>Предвыборная гонка</p>
+   </header>
+   ${saved?currentCampaign(s,s.players[presentationPlayerId(s)]):`<div class="palace-invitation">
+    <span>16 личностей <i></i> 8 округов <i></i> 2–6 игроков</span>
+    <button class="primary" data-action="new">Начать кампанию</button>
+   </div>`}
+   <nav class="palace-navigation" aria-label="Главное меню">
+    ${entries.map(([action,label])=>`<button data-action="${action}">${menuIcon(action==='new'?'flag':action)}<span>${label}</span></button>`).join('')}
+   </nav>
+   <div class="reference-menu-tools">
+    <button data-action="settings">${icon('sliders')} Настройки</button>
+    <button data-action="sound" aria-label="${sound?'Выключить':'Включить'} звуки" aria-pressed="${sound}">${icon(sound?'sound':'muted')} Звук</button>
+    <button data-action="decks" title="Колоды кампании">${icon('cards')} Колоды</button>
+   </div>
+   ${previous?'<button class="palace-previous" data-action="previousCampaign">Предыдущая кампания ↗</button>':''}
+  </section>
+  <footer class="palace-menu-footer"><span>${saved?'Партия сохраняется автоматически':'За одним столом или по сети'}</span></footer>
+ </main>`;
 }
 export function setupScreen(roster,seat,options={}){return characterSelectionScreen(roster,seat,options);}
 export function heroesContent(){return `<p class="dialog-lead">Фракции из авторской колоды «Личности». Выберите героя и изучите его игровую способность.</p><div class="archive-filter" role="group" aria-label="Фракции">${Object.entries(FACTIONS).map(([id,f],i)=>`<label><input type="radio" name="archive-faction" value="${id}" ${i===0?'checked':''}><span>${f.name}</span></label>`).join('')}</div><div class="faction-library">${Object.entries(FACTIONS).map(([id,f])=>`<section data-faction="${id}"><header style="--faction-color:${f.color}">${factionEmblem(id)}<div><small>ИСТОРИЧЕСКАЯ ФРАКЦИЯ</small><h3>${f.name}</h3><p>${f.motto}</p></div></header><div class="hero-library">${Object.entries(PERSONAS).filter(([,p])=>p.era===f.name).map(([id,p])=>`<article><img src="${PORTRAIT_ASSETS[id]}" alt="${p.name}" loading="lazy"><div><h3>${p.name}</h3><b>${p.style}</b><button class="hero-archive-link" data-action="world" data-persona="${id}" aria-label="Досье · ${p.name}">Досье ↗</button><p>${p.ability}</p></div></article>`).join('')}</div></section>`).join('')}</div>`;}

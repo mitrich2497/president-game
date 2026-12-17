@@ -18,9 +18,11 @@ function journeyRibbon(token,stops){
  if(!visualMotionAllowed())return null;
  const board=token.closest('.board-svg');if(!board)return null;
  const ribbon=document.createElementNS('http://www.w3.org/2000/svg','g');ribbon.setAttribute('class','journey-ribbon');ribbon.setAttribute('aria-hidden','true');ribbon.setAttribute('pointer-events','none');
- ribbon.innerHTML='<path class="route-haze"/><path class="route-thread"/><path class="route-light"/><circle class="route-origin" cx="'+stops[0].x+'" cy="'+stops[0].y+'" r="3"/>';
+ ribbon.innerHTML='<path class="route-haze"/><path class="route-thread"/><path class="route-light"/><g class="route-waypoints"/><circle class="route-origin" cx="'+stops[0].x+'" cy="'+stops[0].y+'" r="3"/>';
  board.insertBefore(ribbon,board.querySelector('.pawn'));
- return {step(index){const d=stops.slice(Math.max(0,index-7),index+1).map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');ribbon.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));},remove(){ribbon.remove();}};
+ return {step(index){const d=stops.slice(Math.max(0,index-7),index+1).map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');ribbon.querySelectorAll('path').forEach(p=>p.setAttribute('d',d));
+  const recent=stops.slice(Math.max(1,index-6),index);
+  ribbon.querySelector('.route-waypoints').innerHTML=recent.map((p,i)=>p.gate||AIRPORTS.includes(p.position)?'':'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(4-(recent.length-i)*.32)+'" fill="#fff1ba" stroke="#926527" stroke-width="1"/>').join('');},remove(){ribbon.remove();}};
 }
 export function settleAnimations(){for(const animation of journeyAnimations){try{animation.finish();}catch{animation.cancel();}}}
 export async function animateJourney(transition,{onStep=()=>{}}={}){

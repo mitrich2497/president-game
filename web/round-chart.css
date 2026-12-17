@@ -239,3 +239,8 @@ figure:after,aside:after{content:'';position:absolute;top:-.37vh;left:50%;width:
 :host{text-shadow:none;font-weight:500;line-height:normal}
 h1{text-shadow:none}
 .modes:before{left:0;width:100%}
+
+#lines > g {transition:opacity .17s ease-out}
+.candidate[aria-pressed=true] .person strong{color:var(--color)}
+.candidate[aria-pressed=true]{box-shadow:inset 4px 0 var(--color),inset 0 0 18px #ffdf8515}
+@media(prefers-reduced-motion:reduce){#lines > g{transition:none}}

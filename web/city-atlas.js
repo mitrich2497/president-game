@@ -1,3 +1,4 @@
+import {civicMark} from './engraving.js';
 import { CITIES } from './data.js';
 import { CITY_BY_ID, money } from './engine.js';
 import { CITY_ART } from './city-catalog.js';
@@ -75,9 +76,9 @@ export function atlasCity(view){
   ?'<span>Нужны штабы во всех городах округа.</span><small>Николай II может открыть отделение раньше за ту же цену.</small>'
   :CAPITAL_NOTES[preview.level];
  const header=`<header class="atlas-city-name">${c.position===1?'<img class="atlas-moscow-shield" src="'+ASSETS+'moscow-shield.jpg" alt="">':emblem(c.district_on_board)}<div><h3>${c.city}</h3><p>${ok?'Центр округа':shortDistrict(c.district_on_board)}</p></div></header>`;
- const tabs=[['base','Влияние','crown'],['headquarters','Штаб','hq'],['regional_office','Отделение','flag']].map(([id,name,mark])=>{
+ const tabs=[['base','Влияние'],['headquarters','Штаб'],['regional_office','Отделение']].map(([id,name])=>{
   const enabled=Object.hasOwn(c.levels,id);
-  return `<button type="button" role="tab" data-action="atlasLevel" data-level="${id}" data-position="${c.position}" aria-controls="atlas-city-economy" aria-selected="${preview.level===id}" ${enabled?'':'disabled title="Региональное отделение доступно в центре округа"'}>${icon(mark)}<span>${name}</span></button>`;
+  return `<button type="button" role="tab" data-action="atlasLevel" data-level="${id}" data-position="${c.position}" aria-controls="atlas-city-economy" aria-selected="${preview.level===id}" ${enabled?'':'disabled title="Региональное отделение доступно в центре округа"'}>${civicMark(id,"atlas")}<span>${name}</span></button>`;
  }).join('');
  const stat=(art,label,value)=>`<div><img src="${ASSETS}${art}.jpg" alt="" draggable="false"><dt>${label}</dt><dd>${value}</dd></div>`;
  return `<section class="atlas-city-frame" data-atlas-selected="${c.position}">${referenceCorners()}

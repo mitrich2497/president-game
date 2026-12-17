@@ -2,16 +2,16 @@
 // Angles and heights are cosmetic only. At rest +Z is the saved face.
 const rad=Math.PI/180;
 const arc=t=>4*t*(1-t);
-export function cardDiePose(t){
+export function cardDiePose(t,side=-1){
  const height=t<.39 ? .52*(1-t/.39)+.22*arc(t/.39)
   :t<.70 ? .29*arc((t-.39)/.31)
   :t<.87 ? .087*arc((t-.70)/.17) : 0;
  const spin=Math.pow(Math.max(0,1-t/.96),1.85);
  const rock=t>.87?Math.sin((t-.87)/.13*Math.PI)*-5:0;
- const a=(15+484*spin+rock)*rad,b=(-13-334*spin)*rad,c=(-9+125*spin)*rad;
+ const a=(15+484*spin+rock)*rad,b=side*(13+334*spin)*rad,c=side*(9-125*spin)*rad;
  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
  const x=[cc*cb,sc*cb,-sb],y=[cc*sb*sa-sc*ca,sc*sb*sa+cc*ca,cb*sa],z=[cc*sb*ca+sc*sa,sc*sb*ca-cc*sa,cb*ca];
- return {x,y,z,height,travel:-.89*spin};
+ return {x,y,z,height,travel:side*.89*spin};
 }
 
 function gradient(ctx,x,y,u,v,stops){
@@ -55,8 +55,8 @@ function face(ctx,[u,v,n],pips){
  ctx.restore();
 }
 
-function draw(ctx,marks,t){
- const {x,y,z,height,travel}=cardDiePose(t);
+function draw(ctx,marks,t,side=-1){
+ const {x,y,z,height,travel}=cardDiePose(t,side);
  const neg=a=>a.map(v=>-v);
  const faces=[[x,y,z],[neg(z),y,x],[z,y,neg(x)],[x,z,neg(y)],[x,neg(z),y],[neg(x),y,neg(z)]];
  const {width:w,height:h}=ctx.canvas;
@@ -99,4 +99,46 @@ export function paintCardCube(cube){
   tick();
  };
  return {start,settle};
+}
+
+// Same ivory and enamel as the card die. The two casts are offset in time,
+// roll inwards and have distinct angular velocities but fixed opposite faces.
+export function movementFaces(front){
+ const [right,top]=[null,[2,3],[3,1],[1,2],[2,1],[1,3],[3,2]][front];
+ return [front,right,7-right,top,7-top,7-front];
+}
+export function paintMovementPair(stage,dice,values){
+ if(!stage||dice.length!==2||!stage.offsetWidth)return null;
+ const inks=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+ const pips=inks.map(side=>side.map(n=>[((n-1)%3-1)*.255,(Math.floor((n-1)/3)-1)*.255]));
+ const casts=dice.map((die,i)=>{
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx?.roundRect||!die.offsetWidth)return null;
+  const edge=Math.min(210,Math.round(die.offsetWidth*Math.max(1.5,devicePixelRatio)));
+  canvas.width=Math.round(edge*3.6);canvas.height=Math.round(edge*2.9);
+  canvas.className='movement-model';canvas.setAttribute('aria-hidden','true');
+  const marks=movementFaces(values[i]).map(n=>pips[n]);
+  return {canvas,paint:t=>draw(ctx,marks,t,i?1:-1)};
+ });
+ if(casts.some(cast=>!cast))return null;
+ stage.classList.add('sculpted');
+ for(const cast of casts)stage.append(cast.canvas);
+ let frame;
+ function paint(elapsed){
+  casts[0].paint(Math.min(1,elapsed/790));
+  casts[1].paint(Math.min(1,Math.max(0,(elapsed-38)/815)));
+ }
+ return {
+  start(){
+   const start=performance.now();
+   function step(now){
+    if(!stage.isConnected)return;
+    const delta=Math.max(0,now-start);
+    paint(delta);
+    if(delta<853)frame=requestAnimationFrame(step);
+   }
+   step(start);
+  },
+  settle(){cancelAnimationFrame(frame);paint(860);}
+ };
 }

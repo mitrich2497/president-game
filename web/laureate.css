@@ -1,0 +1,365 @@
+/* Сукно и чеканка. The board remains in place under the dice. */
+.dice-theatre:not(.card-toss){
+ --die-edge:clamp(46px,min(18vw,12dvh),100px);
+ --tray:calc(1.63 * var(--die-edge));
+ background:radial-gradient(ellipse at 50% 49%,#205442e6,#051c1bf5 48%,#010b10ed 100%);
+ color:#ffedc5;overflow:hidden;
+}
+.dice-theatre:not(.card-toss) .dice-kicker{
+ font:700 clamp(10px,1.3dvh,15px)/1.25 var(--body);letter-spacing:.2em;color:#e3c28b;
+ margin:0 10px clamp(2px,2dvh,18px);text-shadow:0 1px 5px #000;
+}
+.dice-theatre:not(.card-toss) .dice-kicker b{font:650 clamp(20px,4.7dvh,44px)/1 var(--display);color:#fff1cf}
+.dice-theatre:not(.card-toss) .dice-stage{
+ width:min(94vw,calc(var(--tray)*3.1));height:calc(var(--die-edge)*2.65);
+ gap:calc(var(--tray) - var(--die-edge));isolation:isolate;
+}
+.dice-theatre:not(.card-toss) .dice-stage:before{
+ width:98%;height:86%;bottom:3%;z-index:-1;
+ background:radial-gradient(ellipse,#163b2b18 40%,#04181199 89%);
+ border:1px solid #d6ae6e8a;outline:1px solid #d6ae6e46;outline-offset:5px;
+ box-shadow:inset 0 0 32px #0009,0 8px 13px #0004,0 0 58px #3ec19236;
+}
+.dice-theatre:not(.card-toss) .dice-stage:after{
+ content:"";position:absolute;bottom:2.5%;width:6px;aspect-ratio:1;transform:rotate(45deg);
+ background:#ffe298;box-shadow:0 0 0 2px #12281b,0 0 0 3px #ab8f56,0 0 14px #ffcd73;
+}
+.dice-theatre .dice-stage.sculpted .ivory-die{
+ width:var(--die-edge);height:var(--die-edge);visibility:hidden;animation:none!important;
+}
+.dice-stage.sculpted .movement-model{pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%);width:calc(var(--die-edge)*3.6);height:calc(var(--die-edge)*2.9);max-width:none;left:calc(50% - var(--tray)/2)}
+.dice-stage.sculpted .movement-model:last-child{left:calc(50% + var(--tray)/2)}
+.dice-theatre:not(.card-toss) .dice-outcome{padding:0 10px;min-height:0;margin:1.6dvh auto;color:#ffdd91}
+.dice-theatre:not(.card-toss) .dice-outcome strong{font:700 clamp(30px,7dvh,68px)/1 var(--display);color:#ffdc91;text-shadow:0 2px 6px #000}
+.dice-theatre:not(.card-toss) .dice-outcome small{font:600 clamp(17px,3.8dvh,32px)/1 var(--display);color:#fff0cd}
+.dice-theatre:not(.card-toss) .dice-outcome span{font:600 clamp(10px,1.5dvh,15px)/1.4 var(--body);letter-spacing:.09em;color:#b1ebd4;margin-top:1.55dvh}
+.dice-theatre:not(.card-toss) .dice-skip{border:1px solid #d1b4799e;border-radius:24px;padding:8px 18px;font:550 14px/1.2 var(--body);background:#031c1ae6;color:#ffebbe;pointer-events:auto}
+
+/* Сводка и досье. Identical anchored pagination on a monitor and a phone. */
+#dialog:has(.ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog)){
+ --ink:#061b1d;--champagne:#ffdf9a;--hairline:1px solid #dcb87562;
+ --plate:linear-gradient(112deg,#183d32ee,#082723ee 62%,#091e20);
+ border:1px solid #c8a265;box-shadow:0 12px 68px #000b;border-radius:20px 6px;
+}
+#dialog .ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog){
+ color:#ffedc9;--gold-leaf:#eec583;
+ background:linear-gradient(150deg,#1d453839,transparent 58%),linear-gradient(180deg,#071d1bd1,#051c1bf5 52%,#041617fa),url("./assets/edition/pause.webp") center top/100% auto no-repeat,#061b1d;
+ outline:1px solid #a1734699;outline-offset:-5px;
+}
+#dialog .ledger :is(.standing,.city-choice,.log-item,.news-record){background:var(--plate);border:var(--hairline);box-shadow:inset 0 1px #fff1,0 3px 4px #0003;border-radius:4px 11px}
+#dialog .ledger :is(.standing,.city-choice,.news-record,.log-item):hover{border-color:#e6c277}
+#dialog .ledger .standing{border-left:3px solid var(--seat)}
+#dialog .ledger .standing.current{background:linear-gradient(105deg,#175b46,#0b372e 70%,#072c28);border-color:#87ddbc;border-left-color:var(--seat);box-shadow:inset 0 0 18px #65ffcc14,0 0 9px #65ffcc0e}
+#dialog .ledger .race-meter{display:grid;grid-template-columns:100%;margin-top:5px;gap:2px;height:7px;background:linear-gradient(#0006 0 36%,transparent 36% 64%,#0006 64%);border-radius:1px}
+#dialog .ledger .race-meter i{display:block;background:linear-gradient(90deg,#2c9279,#a1ffe0);box-shadow:0 0 5px #61fcd633;border-radius:1px}
+#dialog .ledger .race-meter i+i{background:linear-gradient(90deg,#ba762d,#ffe097)}
+#dialog .ledger .overview-intro em{font-style:normal;color:#9df4d7}
+#dialog .ledger .overview-intro em+em{color:#ffdb91;white-space:nowrap}
+#dialog .ledger .standing-stat strong{color:#a7f2d6}
+#dialog .ledger .standing-stat small{color:#f5d490}
+#dialog .ledger .candidate-bio{border-left:3px solid var(--seat);background:var(--plate)}
+#dialog .ledger .city-choice-art{border-radius:6px}
+#dialog .ledger .log-item small{color:#ddbc7b}
+#dialog .ledger .log-item .log-pin{display:none}
+#dialog .ledger .chronicle-banner,#dialog .ledger .overview-intro{background:linear-gradient(105deg,#604925aa,#0b2b26c9 59%,#062224dd);border:var(--hairline);border-radius:10px 3px}
+#dialog .ledger :is(.overview-actions button,.news-journal-tools button){background:linear-gradient(#20453d,#0c2926);border:var(--hairline);color:#ffeac4;box-shadow:inset 0 1px #fff2}
+#dialog .ledger :is(.news-full-log,[data-action=world]){background:linear-gradient(#1b795d,#095044 40%,#073829);box-shadow:inset 0 1px #fff3,inset 0 -3px 8px #0005,0 3px 7px #0005;border:1px solid #dcb873;outline:1px solid #cca3566e;outline-offset:-4px}
+@media(min-width:761px) and (min-height:561px),(min-width:1101px){
+ #dialog[open]:has(.ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog)){
+  width:min(94vw,1060px);max-width:none;height:min(94dvh,834px);max-height:none;overflow:hidden;padding:0;
+ }
+ #dialog .ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog){
+  --g:clamp(10px,1.9dvh,18px);
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  padding:clamp(16px,3.2dvh,35px);gap:var(--g) calc(var(--g)*1.5);
+  width:100%;max-width:none;height:100%;max-height:none;box-sizing:border-box;
+ }
+ #dialog .ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog)>.modal-top{
+  position:relative;grid-column:1/-1;display:flex;align-items:center;margin:0;padding:0 0 var(--g);
+  gap:10px;border-bottom:var(--hairline);background:transparent;
+ }
+ #dialog .ledger>.modal-top>div{flex:1}
+ #dialog .ledger>.modal-top h2{font:650 clamp(30px,5dvh,48px)/1 var(--display);color:#ffe7b6;margin:0}
+ #dialog .ledger>.modal-top .eyebrow{font:650 11px/1.5 var(--body);letter-spacing:.16em;margin:0 0 3px;color:#dab873}
+ #dialog .ledger>.modal-top :is(.dialog-fullscreen,.icon-button){width:44px;height:44px;position:relative;inset:auto;transform:none;margin:0}
+ #dialog .ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog)>.ledger-tray{
+  display:flex;flex-direction:column;grid-column:2;grid-row:2/-1;gap:6px;min-height:0;min-width:0;
+ }
+ #dialog .ledger .ledger-tray>:is(.holdings,.standings,.news-journal-records,.chronicle-list){
+  display:grid;grid-template-columns:100%;align-items:start;gap:clamp(5px,1dvh,10px);flex:none;
+  min-height:0;height:auto;max-height:none;overflow:visible;margin:0;padding:0
+ }
+ #dialog .ledger :is(.holdings,.standings,.news-journal-records,.chronicle-list)>*{margin:0;box-sizing:border-box}
+ #dialog .ledger .ledger-nav{display:grid;align-items:center;grid-template-columns:1fr minmax(74px,auto) 1fr;gap:9px;margin-top:auto;flex:none}
+ #dialog .ledger .ledger-nav output{text-align:center;font:550 15px/1 var(--body);color:#edd89c;font-variant-numeric:tabular-nums}
+ #dialog .ledger .ledger-nav button,#dialog .ledger .news-full-log,#dialog .ledger>[data-action=world]{
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:44px;padding:8px;
+  border:1px solid #d9b469aa;border-radius:9px 3px;background:linear-gradient(#164c40,#052921);color:#ffe7ab;font:600 19px/1.1 var(--display)
+ }
+ #dialog .ledger .ledger-nav button:disabled{opacity:.42}
+ #dialog .ledger .overview-actions{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ #dialog .ledger .overview-actions button{margin:0;width:100%;padding:5px;min-height:clamp(37px,5.5dvh,56px);font:500 clamp(13px,1.1vw,16px)/1.12 var(--body)}
+ #dialog .ledger .overview-actions button:last-child{grid-column:1/-1}
+ #dialog .ledger .save-note{margin:0;text-align:center;font-size:12px}
+ #dialog .ledger :is(.overview-intro,.chronicle-banner,.news-journal-tools){
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--g);
+  min-height:0;margin:0;padding:14px;border:var(--hairline);border-radius:11px 3px;
+  background:linear-gradient(175deg,#14453133,#061e1ad4 50%,#061a17f7),url("./assets/edition/pause.webp") center 35%/cover
+ }
+ #dialog .ledger .overview-intro svg{width:clamp(36px,8dvh,88px);height:auto;color:#ffe4a3;filter:drop-shadow(0 3px 4px #000)}
+ #dialog .ledger :is(.overview-intro,.chronicle-banner) strong{font:600 clamp(24px,3.7dvh,36px)/1.06 var(--display);color:#ffedbd;text-shadow:0 3px 6px #000}
+ #dialog .ledger .overview-intro p,#dialog .ledger .news-journal-tools p{font:500 clamp(14px,1.9dvh,17px)/1.35 var(--body);text-wrap:balance;margin:8px 0 0}
+ #dialog .ledger .overview-round{display:flex;align-items:center;gap:10px;color:#ffdc91;letter-spacing:.13em}
+ #dialog .ledger :is(.standing,.city-choice){min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;padding:clamp(7px,1.5dvh,15px)}
+ #dialog .ledger :is(.city-choice-art,.standing .portrait){width:clamp(42px,7.2dvh,66px)!important;height:clamp(42px,7.2dvh,66px)!important;margin:0;object-fit:contain}
+ #dialog .ledger :is(.standing,.city-choice) strong{font:650 clamp(19px,2.65dvh,26px)/1.05 var(--display)}
+ #dialog .ledger :is(.standing,.city-choice) small{display:block;font:500 13px/1.2 var(--body);margin-top:4px}
+ #dialog .ledger .standing-stat{text-align:right}
+ #dialog .ledger .candidate-bio{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:0;margin:0;padding:13px;border-radius:6px 15px}
+ #dialog .ledger .candidate-bio .portrait{width:clamp(64px,18dvh,164px)!important;height:auto!important;aspect-ratio:1;min-height:0;flex-shrink:1;border:2px solid #d6b57a;box-shadow:0 5px 16px #0007;border-radius:50%}
+ #dialog .ledger .candidate-bio h3{display:none}
+ #dialog .ledger .candidate-bio p{margin:8px 0 0;padding:0;color:#ffebca;font:500 clamp(14px,1.98dvh,18px)/1.34 var(--body);text-wrap:pretty}
+ #dialog .ledger.candidate-dialog{grid-template-rows:auto auto 1fr auto auto}
+ #dialog .ledger.candidate-dialog>.ledger-tray{grid-row:3/-1}
+ #dialog .ledger .section-caption{grid-column:2;grid-row:2;font:600 24px/1.1 var(--display);display:flex;justify-content:space-between;margin:0}
+ #dialog .ledger .candidate-bio{grid-column:1;grid-row:2/4}
+ #dialog .ledger .cost-strip{margin:0;display:flex;justify-content:space-between;align-items:center;padding:9px;border-block:var(--hairline);gap:8px}
+ #dialog .ledger .cost-strip span{display:grid;gap:5px;font:500 13px/1 var(--body)}
+ #dialog .ledger .cost-strip b{font:600 22px/1 var(--display);color:#ffdc96}
+ #dialog .ledger .log-item{padding:10px 14px}
+ #dialog .ledger .log-item p{font:500 15px/1.33 var(--body);margin:3px 0;color:#f5ead3}
+ #dialog .ledger .news-record{position:relative;inset:auto;min-width:0;width:auto;padding:16px;box-shadow:inset 0 1px #fff1;display:flex;align-items:center;gap:16px;text-align:left}
+ #dialog .ledger .news-portrait{width:58px;height:74px;min-width:58px}
+ #dialog .ledger .news-record h3{font:650 clamp(19px,2.3vw,26px)/1.05 var(--display);margin:4px 0}
+ #dialog .ledger .news-record p{margin:5px 0;font:500 14px/1.33 var(--body)}
+ #dialog .ledger .chronicle-banner img{width:min(90%,235px);height:34%;object-fit:contain}
+ #dialog .ledger .chronicle-banner small{display:block;margin:10px auto;font:500 15px/1.32 var(--body)}
+}
+#dialog .ledger .race-meter i{transform-origin:0 50%}
+#dialog .ledger .overview-round{margin:0;align-self:center;text-align:center}
+@media(min-width:761px) and (min-height:561px),(min-width:1101px){
+ #dialog .ledger .news-journal-tools{
+  justify-content:flex-end;
+  background:linear-gradient(180deg,transparent 23%,#061d1980 44%,#041917fc 71%),url("./assets/collection-settings/press.webp") top center/cover
+ }
+ #dialog .ledger .news-journal-tools button{border:var(--hairline);border-radius:8px 3px;padding:12px 17px;color:#ffe4ab;font:600 16px/1.1 var(--body)}
+ #dialog .ledger .candidate-bio{background:radial-gradient(ellipse at 50% 27%,#fff5b220,#04181985 50%),linear-gradient(#04181991,#041916e8 65%),url("./assets/edition/pause.webp") center/cover}
+ #dialog .ledger .candidate-bio .portrait{flex:none}
+ #dialog .ledger .candidate-bio .eyebrow{color:var(--seat);font:600 11px/1.2 var(--body);letter-spacing:.13em}
+}
+#dialog .election-scene .sky-light{width:100%;height:50%;position:absolute;inset:0 auto auto 0;pointer-events:none}
+#dialog .election-portrait{isolation:isolate}
+#dialog .election-win .election-portrait:before{
+ content:"";position:absolute;height:135%;aspect-ratio:1;border-radius:50%;
+ background:repeating-conic-gradient(from 6deg,#fff3b635 0deg,transparent 3.5deg 8deg,#fec8602e 9deg,transparent 13deg 18deg);
+ mask:radial-gradient(closest-side,transparent 56%,#000 73%,transparent 100%);pointer-events:none
+}
+#dialog .election-scene .election-scores{font-variant-numeric:lining-nums tabular-nums}
+#dialog .election-loss .election-summary p{text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .election-win .election-portrait:before{animation:corona-arrival 3.3s ease-out both}
+ body:not(.reduce-motion) .election-scene .election-links{animation:gilt-appear .49s .17s ease-out both}
+ body:not(.reduce-motion) .dice-theatre.settled:not(.card-toss) .dice-stage:after{animation:die-seal .65s ease-out}
+}
+@keyframes corona-arrival{from{opacity:0;rotate:-20deg}25%{opacity:1}to{opacity:.56;rotate:7deg}}
+@keyframes gilt-appear{from{opacity:.34;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes die-seal{0%,100%{scale:1}40%{scale:1.55;box-shadow:0 0 0 2px #12281b,0 0 0 3px #ab8f56,0 0 13px 3px #ffcd73}}
+
+/* The same metalwork appears in the visitor's guide and live development.
+   The mobile painting stays on one unfiltered layer for embedded WebViews. */
+#dialog :is(.palace-city-dialog,.collection-atlas-dialog,.guide-dialog,.table-menu-dialog,.special-city-dialog,.edition-settings-dialog,.election-dialog){
+ --desk-night:linear-gradient(115deg,#113831ed,#061b24f7 77%),url("./assets/board-tiles/emerald-hide.webp") center/510px;
+ --desk-key:linear-gradient(108deg,#122f30,#071e23 85%);
+ --desk-brass:linear-gradient(115deg,#bd9157,#f8dea0 27%,#fff0c1 50%,#efce90 76%,#c79453);
+ --desk-seat:linear-gradient(128deg,#24745e,#0c493e 45%,#052d29);
+ --desk-fine:1px solid #e6bf786e;
+ --desk-shadow:inset 0 1px #ffefce22,inset 0 -2px #00131677,0 3px 8px #0004;
+}
+#dialog .city-reference-shell .reference-header,#dialog .city-reference-shell .city-campaign-bar,
+#dialog .atlas-screen .atlas-heading{background:linear-gradient(116deg,#113831,#0a2427 45%,#061724);border-bottom:var(--desk-fine)}
+#dialog .city-reference-shell .city-campaign-bar{background:linear-gradient(108deg,#08282a,#06171c)}
+#dialog .city-reference-shell .city-scene{background:radial-gradient(ellipse at 42% 60%,#6f6242,#14352d 54%,#061920)}
+#dialog .city-reference-shell .city-scene .city-ownership{
+ background:linear-gradient(114deg,#103733f2,#031b21ef);color:#fff1cd;border:1px solid #efcc89ab;box-shadow:0 2px 6px #0006;
+ font-family:var(--body);font-weight:550;letter-spacing:.015em
+}
+#dialog .city-reference-shell .city-scene-title h2{color:#fff0c6;text-shadow:0 2px 3px #0008,0 4px 14px #0008}
+#dialog .city-reference-shell .city-development{background:var(--desk-night);border-top:1px solid #ebc0789c}
+#dialog .city-development .palace-development-track>button,
+#dialog .atlas-levels button{
+ color:#fae8c1;background:var(--desk-key);border:1px solid #c8a26570;box-shadow:var(--desk-shadow);
+ position:relative;border-radius:9px 3px;
+}
+#dialog .city-development .palace-development-track .civic-mark{height:clamp(24px,6.6dvh,72px);width:auto;flex:none}
+#dialog .atlas-levels button .civic-mark{flex:none;width:1.04em;height:.91em}
+#dialog .city-development .palace-development-track>button:disabled{background:#0b2225;color:#a8b8b0;border-color:#789f8255}
+#dialog :is(.palace-development-track,.atlas-levels) button:disabled .civic-mark{opacity:.42}
+#dialog .city-development .palace-development-track>button.selected,
+#dialog .atlas-levels button[aria-selected=true]{
+ background:radial-gradient(ellipse at 50% 0%,#fff1c328,transparent 71%),var(--desk-seat);
+ color:#fff6d8;border-color:#f5dc9c;box-shadow:inset 0 0 0 2px #0e3c36,inset 0 0 0 3px #dec07a82,0 0 13px #66d8ac2e
+}
+#dialog .city-development .palace-development-track button.selected:after,
+#dialog .atlas-levels button[aria-selected=true]:after{
+ content:"";pointer-events:none;position:absolute;inset:auto 15% 0;height:2px;
+ background:linear-gradient(90deg,transparent,#fff8c4,transparent)
+}
+#dialog .city-development .city-tier-summary{background:linear-gradient(125deg,#0d322e,#061c22);border:var(--desk-fine);box-shadow:inset 0 1px #fff1;border-radius:11px 5px}
+#dialog .city-development .city-price strong,#dialog .city-development .city-tier-stats dd{color:#ffdc94;font-variant-numeric:lining-nums tabular-nums}
+#dialog .city-development .city-tier-stats .city-stat-before{color:#aecac0}
+#dialog .city-development .city-after strong{color:#9df2d4}
+#dialog .city-development .city-price{background:linear-gradient(103deg,#966c3430,#54371e0a 85%)}
+#dialog .atlas-screen{background:var(--desk-night)}
+#dialog .atlas-screen .atlas-city-frame,#dialog .atlas-screen .atlas-economy{background:linear-gradient(113deg,#0f322c8f,#031724e8)}
+#dialog .atlas-screen .atlas-landscape{border-color:#d6af6a91}
+#dialog .atlas-screen .atlas-town[aria-pressed=true]{border-color:#ffe8a6;box-shadow:0 0 12px #e6ae544d,inset 0 0 0 2px #ffebaf}
+#dialog .atlas-screen :is(.atlas-district,.atlas-search,.atlas-secondary){background:var(--desk-key);border:var(--desk-fine);box-shadow:var(--desk-shadow)}
+#dialog .atlas-screen .atlas-town:not([aria-pressed=true]) img{opacity:.85}
+#dialog .atlas-screen .atlas-economy dd{font-variant-numeric:lining-nums tabular-nums}
+#dialog .atlas-screen .atlas-history{box-shadow:0 10px 24px #0008}
+@media(min-width:1025px) and (min-height:821px){
+ #dialog .city-reference-shell .city-scene-title{background:linear-gradient(180deg,#06151baf,transparent)}
+ #dialog .city-reference-shell .palace-development-track>button{padding:9px 3px;justify-content:center;gap:4px}
+ #dialog .city-reference-shell .palace-development-track>button i{display:none}
+ #dialog .city-reference-shell .palace-development-track:before{display:none}
+ #dialog .city-reference-shell .palace-development-track>button strong{font:650 clamp(20px,1.9vw,31px)/1 var(--display)}
+ #dialog .city-reference-shell .palace-development-track>button small{font:500 clamp(12px,.95vw,16px)/1.15 var(--body)}
+}
+@media(max-width:1024px),(max-height:820px){
+ #dialog .city-reference-shell .city-scene:after{
+  background:linear-gradient(0deg,#03191b 0%,#041b20d4 16%,#06151715 54%,#160b0208),linear-gradient(30deg,#011618c9,transparent 54%)
+ }
+ #dialog .city-reference-shell .city-scene:before{
+  content:"№ " attr(data-cell);position:absolute;z-index:2;right:var(--city-pad);top:clamp(8px,2dvh,19px);
+  color:#ffe8bc;background:#071e23eb;padding:5px 9px;border-radius:4px 9px;border:var(--desk-fine);
+  font:650 12px/1.1 var(--body);letter-spacing:.09em;font-variant-numeric:tabular-nums;pointer-events:none
+ }
+ #dialog .city-development .palace-development-track .civic-mark{height:clamp(17px,3.55dvh,34px);max-height:38%;width:auto}
+ #dialog .city-development .palace-development-track>button small{font-variant-numeric:lining-nums}
+ #dialog .city-development .city-tier-stats dd{font-family:var(--body);font-size:clamp(16px,4.35vw,22px);font-weight:600}
+ #dialog .city-development .city-price strong{font-family:var(--body);font-size:clamp(16px,4.6vw,23px)}
+}
+@media(max-width:360px),(max-height:520px){
+ #dialog .atlas-levels button .civic-mark{display:none}
+ #dialog .city-development .palace-development-track .civic-mark{height:16px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #dialog .city-reference-shell .city-scene:before{display:none}
+}
+/* Travelling light catches the edge of a selected stop. */
+.board-svg .city-needle{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .board-svg .tile-hotspot:is(.selected,.city-developed,.city-arrived,:focus-visible) .city-needle{
+  animation:trace-city 1.65s cubic-bezier(.27,.42,.49,.95) 1
+ }
+ body:not(.reduce-motion) #dialog :is(.city-tier-stats dd,.city-price strong,.atlas-economy dd){animation:gilt-appear .28s ease-out}
+ body:not(.reduce-motion) #dialog :is(.guide-crest,.city-development button.selected .civic-mark,.atlas-levels button[aria-selected=true] .civic-mark){animation:stamp-mark .4s ease-out}
+}
+@keyframes trace-city{from{stroke-dashoffset:7;opacity:0}15%,72%{opacity:1}to{stroke-dashoffset:-93;opacity:0}}
+@keyframes stamp-mark{0%{scale:.82;opacity:.5}59%{scale:1.05;opacity:1}100%{scale:1}}
+
+/* Gold for the main action. Enamel and a hairline for alternate routes. */
+#dialog .city-reference-shell .city-development>button[data-city-command]:enabled,
+#dialog .edition-settings-shell button.edition-setting-button.edition-done[data-action]:enabled,
+#dialog .election-scene .election-chart,
+#dialog .tile-guide button.sg-rules,
+#dialog .turn-menu button.pause-resume{
+ color:#0a2528;text-shadow:0 1px #fff3d4a3;
+ border-color:#ffe8b1;background:linear-gradient(180deg,transparent 58%,#994f131b),var(--desk-brass);
+ box-shadow:inset 0 0 0 1px #664622,inset 0 0 0 3px #fff0c575,inset 0 -3px 4px #a7612e88,0 3px 10px #0006,0 0 18px #f4cd7717;
+ font-weight:700
+}
+#dialog .city-reference-shell .city-development>button[data-city-command]:enabled .button-content,
+#dialog .city-reference-shell .city-development>button[data-city-command]:enabled .button-content svg,
+#dialog .election-scene .election-chart svg,
+#dialog .turn-menu button.pause-resume span:not(.vfx-press){
+ color:#102724;text-shadow:0 1px #ffefce85;filter:none
+}
+#dialog .table-menu-dialog .pause-key:not(.pause-resume):after{
+ background:linear-gradient(125deg,#174037b5,#061b24e8 91%),var(--pause-leather) center/405px;
+ box-shadow:inset 0 1px #f4d3924d,inset 0 0 6px #000a
+}
+#dialog .table-menu-dialog .pause-key:not(.pause-resume) .pause-rim{background:linear-gradient(125deg,#edcf91,#856335 51%,#bf9357)}
+#dialog .table-menu-dialog .turn-menu .pause-resume:after{
+ background:var(--desk-brass);box-shadow:inset 0 0 0 1px #75502a,inset 0 0 0 2px #fff1ba,inset 0 -4px 7px #c2864455
+}
+#dialog .table-menu-dialog .turn-menu .pause-resume{background:none;box-shadow:none}
+#dialog .table-menu-dialog .menu-owner{background:linear-gradient(105deg,#114637fa,#061d22f7);border-color:#e4c384}
+#dialog .table-menu-dialog .turn-menu .menu-owner strong{color:#fff3d7}
+#dialog .table-menu-dialog .pause-key .pause-art{filter:drop-shadow(0 1px 3px #0009)}
+#dialog .table-menu-dialog .pause-key:not(.pause-resume):hover:after{
+ background:linear-gradient(128deg,#287057d1,#06212aef),var(--pause-leather) center/400px
+}
+#dialog .edition-settings-shell{background:radial-gradient(ellipse at 10% 12%,#227c643d,transparent 53%),var(--desk-night)}
+#dialog .edition-settings-head h2{color:#ffebbe;letter-spacing:.015em;font-weight:650}
+#dialog .edition-settings-tabs>button,#dialog .edition-effect-buttons button,#dialog .edition-segments button{
+ background:var(--desk-key);border-color:#c3a46782;border-width:1px;color:#ffedc5;box-shadow:var(--desk-shadow);text-shadow:0 1px 3px #0006
+}
+#dialog :is(.edition-settings-tabs,.edition-segments) button[aria-pressed=true]{
+ background:var(--desk-seat);border-color:#f0d093;color:#fff4d6;box-shadow:inset 0 0 0 2px #061d1f,inset 0 0 0 3px #dab06c7a,0 2px 6px #0006
+}
+#dialog .edition-settings-shell .edition-settings-art{background-color:#041e22;border-color:#deb576ae}
+#dialog .edition-settings-shell .edition-record-controls{background:linear-gradient(115deg,#113e38,#051920 93%)}
+#dialog .edition-settings-shell .edition-slider label output{color:#f4d493;font-variant-numeric:lining-nums tabular-nums}
+#dialog .edition-record-player:has(.edition-play[aria-pressed=true]) .edition-play{background:var(--desk-brass);color:#082024;text-shadow:none}
+#dialog .edition-record-player .edition-playback{position:relative}
+#dialog .edition-record-player .edition-playback:has(.edition-play[aria-pressed=true]):before,
+#dialog .edition-record-player .edition-playback:has(.edition-play[aria-pressed=true]):after{
+ content:"";pointer-events:none;position:absolute;top:50%;height:50%;width:clamp(22px,6.7vw,46px);
+ background:linear-gradient(#ffebae,#d19e50);clip-path:polygon(0 42%,9% 42%,9% 58%,0 58%,0 42%,18% 42%,18% 20%,27% 20%,27% 80%,18% 80%,18% 42%,36% 42%,36% 32%,45% 32%,45% 68%,36% 68%,36% 42%,54% 42%,54% 5%,63% 5%,63% 95%,54% 95%,54% 42%,72% 42%,72% 26%,81% 26%,81% 74%,72% 74%,72% 42%,90% 42%,90% 35%,100% 35%,100% 65%,90% 65%,90% 42%);
+ translate:0 -50%
+}
+#dialog .edition-record-player .edition-playback:before{right:calc(100% + 15px)}
+#dialog .edition-record-player .edition-playback:after{left:calc(100% + 15px);transform:scaleX(-1)}
+#dialog .edition-settings-shell .edition-news-row{border-color:#d6b77c40}
+#dialog .edition-settings-shell .edition-effect-buttons button:active{background:var(--desk-seat)}
+#dialog .guide-view .guide-place{
+ background:linear-gradient(102deg,#164237,#082526 55%,#051b20);
+ border-color:#dcbc797a;box-shadow:inset 0 1px #fff1,0 4px 7px #0004
+}
+#dialog .guide-view .guide-place.is-capital{
+ background:radial-gradient(ellipse at 35% 0%,#bd8b4138,transparent 91%),linear-gradient(110deg,#3b3826,#16372c 72%,#0a2424);
+ border-color:#ffe09f;box-shadow:inset 0 0 0 1px #ead08844,0 0 12px #f6bc5215
+}
+#dialog .guide-place .guide-price b{font-variant-numeric:lining-nums;color:#ffdc95}
+#dialog .guide-view .guide-place .guide-center{color:#ffdb91;letter-spacing:.025em}
+#dialog .guide-view .guide-price>span.has-owner{color:#b4edda}
+#dialog .guide-dialog,#dialog .special-city-dialog:has(.tile-guide){background:var(--desk-night)}
+#dialog .tile-guide .sg-step h3{color:#ffe09e;text-shadow:0 2px 5px #0007}
+#dialog .tile-guide .sg-note{background:var(--desk-key);border-color:#c3a46782;box-shadow:var(--desk-shadow)}
+#dialog .tile-guide .sg-subtitle{color:#f1ddba}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .edition-record-player .edition-playback:has(.edition-play[aria-pressed=true]):before,body:not(.reduce-motion) #dialog .edition-record-player .edition-playback:has(.edition-play[aria-pressed=true]):after{animation:level-beat .58s ease-in-out 8 alternate}
+ body:not(.reduce-motion) #dialog :is(.table-menu-dialog .pause-art,.edition-effect-buttons img,.guide-place,.atlas-town,.atlas-levels button,.palace-development-track button,.sg-rules,.ledger-nav button,.ledger .standing,.ledger .city-choice,.edition-settings-tabs button,.edition-done,.election-chart){transition:border-color .16s,box-shadow .16s,translate .16s,scale .19s}
+ body:not(.reduce-motion) #dialog .edition-settings-page .edition-settings-controls{animation:gilt-appear .3s ease-out}
+}
+@keyframes level-beat{from{scale:1 .59}to{scale:1 1.16}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog :is(.pause-key,.edition-effect-buttons button):hover :is(.pause-art,img){scale:1.08;translate:0 -1px}
+ body:not(.reduce-motion) #dialog :is(.guide-place,.atlas-town,.atlas-levels button,.palace-development-track button,.sg-rules,.ledger-nav button,.ledger .standing,.ledger .city-choice,.edition-settings-tabs button,.edition-done,.election-chart):enabled:hover{border-color:#ffdfa0;box-shadow:inset 0 0 7px #ffedc237,0 3px 14px #0009,0 0 10px #ffbd5b29;translate:0 -1px}
+}
+
+#dialog :is(.edition-settings-shell,.city-reference-shell) button:is(.edition-done,[data-city-command])[data-action]:enabled{
+ --button-light-enamel:#ffffce45;--button-light-opacity:.6;
+}
+@media(max-height:545px){
+ #dialog .city-development .palace-development-track button .civic-mark{display:none}
+ #dialog .city-development .city-tier-stats dd,#dialog .city-development .city-price strong{font-size:clamp(14px,4.25dvh,18px)}
+ #dialog .city-development .palace-development-track button small{font-size:11px;line-height:1.04}
+ #dialog .city-development .palace-development-track button strong{font-size:clamp(14px,4dvh,18px)}
+ .dice-theatre:not(.card-toss) .dice-kicker{margin:0 10px 3px}
+ .dice-theatre:not(.card-toss) .dice-kicker b{margin-top:5px}
+ .dice-theatre:not(.card-toss) .dice-skip{margin-top:5px}
+}
+@media(max-height:430px){
+ .dice-theatre:not(.card-toss) .dice-stage{height:106px}
+ .dice-theatre:not(.card-toss) .dice-outcome span{margin-top:2px}
+ .dice-theatre:not(.card-toss) .dice-outcome{margin:7px auto}
+}
+@media(max-height:480px) and (min-width:1101px){
+ #dialog .ledger .candidate-bio .portrait,#dialog .ledger .overview-intro svg{display:none}
+ #dialog .ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog){--g:6px;padding:12px}
+ #dialog .ledger .overview-actions{grid-template-columns:repeat(3,1fr)}
+ #dialog .ledger .overview-actions button:last-child{grid-column:span 2}
+}

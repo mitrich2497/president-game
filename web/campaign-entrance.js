@@ -35,7 +35,7 @@ function mountCampaignEntrance(root,{fresh=false,player='',round=1},skip){
  const doc=root.ownerDocument,layer=doc.createElement('section'),animations=[];
  const previousInert=root.inert;
  layer.className='campaign-entrance';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-labelledby','campaign-entrance-title');
- layer.innerHTML=`<div class="entrance-veil" aria-hidden="true"></div><div class="entrance-wing entrance-wing-left" aria-hidden="true"><i></i></div><div class="entrance-wing entrance-wing-right" aria-hidden="true"><i></i></div><div class="entrance-light" aria-hidden="true"></div><div class="entrance-identity"><div class="entrance-seal" aria-hidden="true"><span></span>${palacePainting('crest')}</div><small>ПРЕЗИДЕНТ · ПРЕДВЫБОРНАЯ ГОНКА</small><h2 id="campaign-entrance-title"></h2>${palaceFlourish()}<p></p></div><button type="button" class="entrance-skip">Пропустить <span aria-hidden="true">→</span></button>`;
+ layer.innerHTML=`<div class="entrance-veil" aria-hidden="true"></div><div class="entrance-wing entrance-wing-left" aria-hidden="true"><i></i></div><div class="entrance-wing entrance-wing-right" aria-hidden="true"><i></i></div><div class="entrance-light" aria-hidden="true"></div><div class="entrance-identity"><div class="entrance-seal" aria-hidden="true"><i class="entrance-dial"></i><span></span>${palacePainting('crest')}</div><small>ПРЕЗИДЕНТ · ПРЕДВЫБОРНАЯ ГОНКА</small><h2 id="campaign-entrance-title"></h2>${palaceFlourish()}<p></p></div><button type="button" class="entrance-skip">Пропустить <span aria-hidden="true">→</span></button>`;
  layer.querySelector('h2').textContent=fresh?'Новая кампания':'Кампания продолжается';
  layer.querySelector('.entrance-identity p').textContent=`Раунд ${round} · ${player}`;
  const animate=(el,frames,options)=>{
@@ -46,20 +46,21 @@ function mountCampaignEntrance(root,{fresh=false,player='',round=1},skip){
  const skipButton=layer.querySelector('button');skipButton.addEventListener('click',skip);layer.addEventListener('keydown',keydown);
  root.inert=true;doc.body.classList.add('campaign-entering');doc.body.append(layer);skipButton.focus({preventScroll:true});
  animate(layer,[{opacity:0},{opacity:1}],{duration:180});
- animate(layer.querySelector('.entrance-identity'),[{opacity:0,transform:'translateY(8px) scale(.98)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:320});
+ animate(layer.querySelector('.entrance-identity'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:180});
+ animate(layer.querySelector('.entrance-dial'),[{transform:'rotate(-24deg)'},{transform:'rotate(6deg)'}],{duration:720});
+ animate(layer.querySelector('.palace-flourish'),[{transform:'scaleX(.25)'},{transform:'scaleX(1)'}],{duration:410});
  let removed=false;
  return {
   reveal(){
    const left=layer.querySelector('.entrance-wing-left'),right=layer.querySelector('.entrance-wing-right');
-   animate(left,[{transform:'translateX(0)'},{transform:'translateX(-102%)'}],{duration:830,delay:100});
-   animate(right,[{transform:'translateX(0)'},{transform:'translateX(102%)'}],{duration:830,delay:100});
-   animate(layer.querySelector('.entrance-veil'),[{opacity:1},{opacity:0}],{duration:660,delay:200});
-   animate(layer.querySelector('.entrance-light'),[{opacity:0,transform:'scaleX(.15)'},{opacity:.8,offset:.25},{opacity:0,transform:'scaleX(1.6)'}],{duration:750,delay:80});
-   animate(layer.querySelector('.entrance-identity'),[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],{duration:300,delay:100});
+   animate(left,[{transform:'translateX(0)'},{transform:'translateX(-102%)'}],{duration:723,delay:198,easing:'cubic-bezier(.58,.04,.22,1)'});
+   animate(right,[{transform:'translateX(0)'},{transform:'translateX(102%)'}],{duration:723,delay:198,easing:'cubic-bezier(.58,.04,.22,1)'});
+   animate(layer.querySelector('.entrance-veil'),[{opacity:1},{opacity:0}],{duration:470,delay:325});
+   animate(layer.querySelector('.entrance-light'),[{opacity:0,transform:'scaleX(.15)'},{opacity:.8,offset:.25},{opacity:0,transform:'scaleX(1.6)'}],{duration:635,delay:205});
+   animate(layer.querySelector('.entrance-identity'),[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],{duration:250,delay:211});
    animate(skipButton,[{opacity:1},{opacity:0}],{duration:150,delay:770});
    animate(root.querySelector('.board-window'),[{opacity:.1,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:680,delay:200});
    animate(root.querySelector('.order'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:460,delay:330});
-   root.querySelectorAll('.score .candidate').forEach((el,i)=>animate(el,[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,delay:230+i*45}));
   },
   remove(){
    if(removed)return;removed=true;

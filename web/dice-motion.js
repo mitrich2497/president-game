@@ -1,5 +1,5 @@
 // Decorative frames never determine the result: the reducer has already saved it.
-import {paintCardCube} from './card-cube.js';
+import {paintCardCube,paintMovementPair} from './card-cube.js';
 let finishCurrentDice=null,showCardResult=null;
 export function settleDice(){finishCurrentDice?.();}
 export function skipDice(){(showCardResult??finishCurrentDice)?.();}
@@ -12,7 +12,7 @@ export function animateDice(values,{play=()=>{},reduced=globalThis.document?.bod
  return new Promise(resolve=>{
   let interval,timer,landing,closed=false,shown=false;
   const cube=single&&stage.querySelector('.card-cube');
-  const model=cube?paintCardCube(cube):null;
+  const model=cube?paintCardCube(cube):!single&&!reduced&&!document.hidden?paintMovementPair(stage.querySelector('.dice-stage'),dice,values):null;
   const reveal=()=>{
    if(shown)return;
    shown=true;
@@ -24,7 +24,7 @@ export function animateDice(values,{play=()=>{},reduced=globalThis.document?.bod
    stage.classList.add('settled');
    stage.querySelector?.('.dice-outcome')?.setAttribute('aria-hidden','false');
    const skip=stage.querySelector?.('.dice-skip');
-   if(single&&skip)skip.textContent='Продолжить';
+   if(skip)skip.textContent='Продолжить';
   };
   const land=()=>{
    if(shown)return;
@@ -35,12 +35,12 @@ export function animateDice(values,{play=()=>{},reduced=globalThis.document?.bod
   };
   const finish=()=>{if(closed)return;closed=true;reveal();clearTimeout(timer);clearTimeout(landing);document.removeEventListener('visibilitychange',onHidden);finishCurrentDice=null;resolve();};
   const onHidden=()=>{if(document.hidden)finish();};finishCurrentDice=finish;
-  if(single)showCardResult=land;
+  showCardResult=land;
   document.addEventListener('visibilitychange',onHidden);
   if(reduced||document.hidden){reveal();timer=setTimeout(finish,single&&!document.hidden?1000:120);return;}
   stage.classList.add('throwing');let frame=0;
   // The card die rotates as a solid with six fixed faces.
-  if(!single)interval=setInterval(()=>{dice.forEach((el,i)=>paint(el,(frame+i*3)%6+1));frame++;},65);
+  if(!single&&!model)interval=setInterval(()=>{dice.forEach((el,i)=>paint(el,(frame+i*3)%6+1));frame++;},65);
   if(cube)cube.addEventListener('animationend',land);
   model?.start();
   // When animation is disabled or interrupted, the result must still be shown.

@@ -1,0 +1,936 @@
+/* Opening act. Keep these materials local to the lobby and its dialogs. */
+:is(#app .salon,#app .world-shell,#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])),#dialog:has(.setup-roster-dialog,.hero-history-dialog,.hero-meaning-dialog),.campaign-entrance){
+ --ivory:#fff3d8; --brass:#e8c78c; --hairline:#dcbe8654; --steel:#bcced0;
+ --velvet:radial-gradient(ellipse at 30% 0%,#23635836,transparent 58%),linear-gradient(137deg,#051d23bf,#041416e0),var(--scene-grain);
+ --gilt:linear-gradient(106deg,#bd9458 0%,#ebca8b 15%,#f8e6b7 40%,#efd39b 62%,#d1a96a 88%,#ebca8e);
+ --inlay:linear-gradient(155deg,#22474088,#0c2123a8 80%);
+ --s-ease:cubic-bezier(.2,.72,.24,1);
+}
+body:is([data-screen=menu],[data-screen=setup],[data-screen=room],[data-screen=world],[data-screen=prologue]) #fullscreen-toggle {
+ border:1px solid #e8cd9670; border-radius:4px;
+ background:#081a1de6; color:#f6d79e; box-shadow:inset 0 0 0 3px #8ad2ad09,0 4px 13px #06101145;
+}
+#app .salon button[data-action]{position:relative;transition:background-color .24s,color .24s,border-color .24s,box-shadow .3s,filter .23s}
+#app main.salon button[data-action]:not(:disabled,[aria-disabled=true])::after{content:none}
+#app .salon button[data-action]:is(.primary,.room-primary):not(:disabled,[aria-disabled=true]){
+ border:1px solid #f6dfac; border-radius:4px; background:var(--gilt);
+ color:#102829; text-shadow:0 1px 0 #fff8; letter-spacing:0;
+ box-shadow:inset 0 0 0 3px #ffda7c35,inset 0 0 0 4px #64411b8f,inset 0 -3px 4px #77480040,0 1px 0 1px #754d22,0 6px 21px #01070966;
+ overflow:hidden;
+}
+#app .salon button[data-action]:is(.primary,.room-primary):not(:disabled,[aria-disabled=true])::after{
+ content:""; inset:0; opacity:1; transform:translateX(-118%); box-shadow:none;
+ background:linear-gradient(103deg,transparent 32%,#fff5 49%,#fff1 53%,transparent 62%);
+}
+@media (hover:hover) {
+ #app .salon button[data-action]:is(.primary,.room-primary):not(:disabled,[aria-disabled=true]):hover::after{transform:translateX(118%);transition:transform 1s var(--s-ease)}
+ #app .salon button[data-action]:not(:disabled):hover{filter:brightness(1.09)}
+}
+#app .salon button[data-action]:active:not(:disabled){filter:brightness(.91)}
+#app .salon :is(input,button[data-action]):focus-visible{outline:2px solid #a2f5e1;outline-offset:2px}
+
+/* The light is placed on the painting, so the wick and sun stay aligned as
+   the window changes shape. Only the small overlays change opacity. */
+#app .reference-menu.salon{
+ --pan-w:max(100vw,177.684dvh); --pan-h:max(56.28vw,100dvh);
+ --pan-x:calc((100vw - var(--pan-w)) * .24);
+ --menu-w:clamp(380px,33vw,680px);
+ max-width:none; min-height:0; height:100dvh; background:#051617;
+}
+#app .salon .panorama-source{
+ position:absolute;display:block;width:var(--pan-w);height:var(--pan-h);
+ top:calc((100% - var(--pan-h)) * .5);left:var(--pan-x);
+}
+#app .salon .panorama-source .reference-menu-panorama{display:block;width:100%;height:100%;object-position:center}
+#app .salon .panorama-source::before,#app .salon .panorama-source::after{
+ content:"";position:absolute;z-index:1;aspect-ratio:1;border-radius:50%;
+ top:50.5%;left:90.2%;width:13%;transform:translate(-50%,-50%);pointer-events:none;
+ background:radial-gradient(circle,#fffbd4d9,#ffb04669 12%,#f78a250f 47%,transparent 71%);
+ animation:salon-wick 2.85s ease-in-out infinite;
+}
+#app .salon .panorama-source::before{
+ top:14.2%;left:96.7%;width:41%;
+ background:radial-gradient(circle,#fffed2 1%,#ffd9806b 8%,#ffd69026 42%,transparent 72%);
+ animation:salon-dawn 9s ease-in-out infinite alternate;
+}
+@keyframes salon-wick{0%,100%{opacity:.52}23%{opacity:.9}32%{opacity:.61}37%{opacity:.78}47%{opacity:.43}67%{opacity:.84}75%{opacity:.7}}
+@keyframes salon-dawn{0%{opacity:.32}100%{opacity:.87}}
+#app .salon .lobby-dust{z-index:1;inset:0 2% 12% 27%;overflow:hidden}
+#app .salon .lobby-dust i{width:2px;height:2px;box-shadow:0 0 3px 1px #ffdd8977,0 0 10px 1px #ffda84a3;animation:salon-dust 12s var(--delay) ease-in-out infinite}
+#app .salon .lobby-dust i:nth-child(3n){animation-duration:18s;background:#fff9dd;width:3px;height:3px}
+@keyframes salon-dust{0%{transform:translate(-10px,34px);opacity:0}34%{opacity:.82}70%{opacity:.26}100%{opacity:0;transform:translate(24px,-37px)}}
+#app .salon .palace-menu-scene::after{
+ display:block;content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,#021417e0,#03191ad9 calc(var(--menu-w) * .78),transparent calc(var(--menu-w) * 1.15)),
+ linear-gradient(0deg,#020e11e6,transparent 18%,transparent 89%,#1014171f)
+}
+#app .salon .palace-menu-panel{
+ max-width:none;min-width:0;width:var(--menu-w);gap:clamp(9px,1.55dvh,22px);margin:0;
+ padding:max(2.4dvh,env(safe-area-inset-top)) calc(var(--menu-w) * .09) max(2.4dvh,env(safe-area-inset-bottom)) calc(var(--menu-w) * .1);
+ justify-content:center;background:none;overflow:visible
+}
+#app .salon .palace-menu-panel::before{opacity:.34}
+#app .salon .palace-menu-panel::after{opacity:.55}
+#app .salon .palace-brand{position:relative;margin:0 0 clamp(12px,3.8dvh,58px);padding:0}
+#app .salon .palace-brand-crest{
+ position:relative;height:min(12.8dvh,calc(var(--menu-w) * .31));max-height:none;max-width:none;width:100%;margin:0 0 .4dvh;
+ filter:drop-shadow(0 3px 2px #030e0ea8) drop-shadow(0 0 19px #e6b5712b)
+}
+#app .salon .palace-brand-crest::before{
+ content:"";position:absolute;z-index:-1;inset:-38% 0 -20%;
+ background:repeating-conic-gradient(from 6deg,#ffc8775c 0deg .45deg,transparent .6deg 6deg);
+ mask:radial-gradient(ellipse at center,#0006 13%,transparent 67%)
+}
+#app .salon .palace-brand h1{
+ margin:0;padding:0 0 .075em;letter-spacing:.035em;text-align:center;
+ font:600 calc(var(--menu-w) * .123)/1.07 var(--display);
+ color:var(--ivory);text-shadow:0 2px 3px #010c0c,0 0 13px #cdac6d26;
+}
+@supports (background-clip:text) {
+ #app .salon .palace-brand h1{background:linear-gradient(180deg,#c19a5c 8%,#fff2c9 33%,#ffedbc 59%,#c39652 89%);background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 2px #03100e)}
+}
+#app .salon .palace-brand p{
+ display:flex;align-items:center;justify-content:center;gap:4%;margin:0;text-transform:uppercase;
+ color:#f3d9a8;font:500 calc(var(--menu-w) * .025)/1.3 var(--body);letter-spacing:.245em
+}
+#app .salon .palace-brand p::before,#app .salon .palace-brand p::after{margin:0;height:1px;width:13%;background:linear-gradient(90deg,transparent,#d8b27b)}
+#app .salon .palace-invitation{display:grid;gap:clamp(8px,2.1dvh,27px);padding:0;margin:0}
+#app .salon .palace-invitation>span{
+ display:flex;align-items:center;justify-content:center;gap:.93em;letter-spacing:.045em;
+ font:450 calc(var(--menu-w) * .03)/1.2 var(--body);color:#e1e6d9;
+}
+#app .salon .palace-invitation i{width:4px;height:4px;background:var(--brass);transform:rotate(45deg)}
+#app .salon .palace-invitation .primary{
+ font:700 min(4.3dvh,calc(var(--menu-w) * .065))/1.12 var(--display);
+ min-height:clamp(51px,8.35dvh,94px);padding:5px;width:100%;margin:0
+}
+#app .salon .palace-navigation{display:grid;grid-template-columns:minmax(0,1fr);flex:none;margin:0;gap:0}
+#app .salon .palace-navigation>button{
+ position:relative;min-height:clamp(44px,7.3dvh,84px);padding:0 5%;gap:5%;border:none;
+ color:var(--ivory);background:transparent;
+ font:600 calc(var(--menu-w) * .054)/1.08 var(--display)
+}
+#app .salon .palace-navigation>button>.ui-icon{color:var(--brass);width:1.26em;height:1.26em;flex:none;filter:drop-shadow(0 1px 1px #021315)}
+#app .salon .palace-navigation>button:is([data-action=new],[data-action=multiplayer]),#app .salon .palace-save{
+ justify-content:center;margin:0 0 1dvh;border:1px solid #dbc39199;border-radius:4px;
+ background:linear-gradient(110deg,#133a39da,#103032d6,#112727da);box-shadow:inset 0 0 0 3px #edd1960d,0 3px 9px #0003
+}
+#app .salon .palace-navigation>button:is([data-action=new],[data-action=multiplayer])>.ui-icon{width:1.1em;height:1.1em}
+#app .salon .palace-navigation>button:is(:hover,:focus-visible),#app .salon .palace-save:is(:hover,:focus-visible){
+ color:#ffe3a9;background-color:#27524b99;border-color:#f6d9a4
+}
+#app .salon .reference-menu-tools{padding-top:1.45dvh;gap:0;justify-content:space-between;border-color:var(--hairline)}
+#app .salon .reference-menu-tools button{font:450 calc(var(--menu-w) * .03)/1.2 var(--body);color:#d4dfd8;gap:.5em;min-height:42px}
+#app .salon .reference-menu-tools .ui-icon{width:1.32em;height:1.32em;color:var(--brass)}
+#app .salon .reference-menu-tools button:is(:hover,:focus-visible){color:#ffe0a4}
+#app .salon .palace-menu-footer{bottom:3.25dvh;right:3.5vw}
+#app .salon .palace-menu-footer span{font:500 clamp(11px,.96vw,16px)/1.2 var(--body);letter-spacing:.065em;color:#e3ddc9}
+#app .salon .palace-save{margin:0;gap:5%;padding:clamp(7px,1.4dvh,18px);justify-content:flex-start;background:linear-gradient(129deg,#275651e3,#0d2627ed);border-color:#f2d89e}
+#app .salon .palace-save>.portrait{width:auto;height:clamp(66px,12dvh,146px);aspect-ratio:4/5;border-radius:50%;border:1px solid var(--brass);outline:1px solid #d6b1705c;outline-offset:3px}
+#app .salon .palace-save small{color:#f9d79c;letter-spacing:.105em;text-transform:uppercase;margin:0;font:600 calc(var(--menu-w) * .023)/1.16 var(--body)}
+#app .salon .palace-save strong{font:650 calc(var(--menu-w) * .051)/1.1 var(--display);color:var(--ivory)}
+#app .salon .palace-save span span{font:400 calc(var(--menu-w) * .027)/1.2 var(--body);color:#d2dfd9}
+#app .salon .palace-previous{color:var(--brass);font:450 13px var(--body);min-height:32px}
+#app .salon .palace-menu-panel:has(.palace-save) .palace-brand{margin-bottom:1.6dvh}
+@media (min-height:601px) and (min-width:851px), (min-height:601px) and (orientation:landscape) {
+ #app .salon .palace-navigation>button:nth-last-child(-n+3)::before{
+  content:"";display:block;position:absolute;left:auto;font-size:inherit;top:calc(50% - .15em);right:6%;width:.3em;height:.3em;
+  background:none;border:solid var(--brass);border-width:1px 1px 0 0;opacity:.57;transform:rotate(45deg);transition:translate .24s var(--s-ease)
+ }
+ #app .salon .palace-navigation>button:nth-last-child(-n+3):is(:hover,:focus-visible)::before{translate:5px 0;opacity:1}
+ #app .salon .palace-navigation>button:nth-last-child(-n+3)+button{border-top:1px solid #e6bb792e}
+ #app .salon .palace-menu-panel:has(.palace-save){gap:1dvh}
+}
+@media (min-height:601px) and (max-height:740px) {
+ #app .salon .palace-menu-panel:has(.palace-save) .palace-brand-crest{height:8dvh}
+ #app .salon .palace-menu-panel:has(.palace-save) .palace-brand{margin:0}
+ #app .salon .palace-save>.portrait{height:10dvh}
+ #app .salon .palace-menu-panel:has(.palace-save) .palace-navigation>button{min-height:6.7dvh}
+}
+@media (max-width:850px) and (orientation:portrait),(orientation:landscape) and (max-height:600px){
+ #app .reference-menu.salon{--menu-w:min(100vw,574px)}
+ #app .salon .palace-menu-panel{gap:clamp(7px,1.35dvh,13px);padding:max(env(safe-area-inset-top),1.5dvh) 5vw max(env(safe-area-inset-bottom),1.4dvh);margin:auto}
+ #app .salon .palace-menu-scene{background:var(--velvet)}
+ #app .salon .palace-brand-crest{height:clamp(43px,9dvh,118px)}
+ #app .salon .palace-brand{margin:0;flex:1}
+ #app .salon .palace-brand p{font-size:calc(var(--menu-w) * .028);text-shadow:0 2px 6px #000}
+ #app .salon .palace-invitation{gap:1.55dvh}
+ #app .salon .palace-invitation>span{font-size:clamp(11px,3.35vw,16px);text-shadow:0 1px 5px #031210}
+ #app .salon .palace-navigation{gap:1.1dvh;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app .salon .palace-navigation>button{padding:3px 4%;font-size:calc(var(--menu-w) * .047);gap:6px;min-height:clamp(75px,11.8dvh,128px);border-radius:0}
+ #app .salon .palace-navigation>button>.ui-icon{width:1.68em;height:1.68em}
+ #app .salon .palace-navigation>button:nth-last-child(-n+2){border-left:1px solid var(--hairline)}
+ #app .salon .palace-navigation>button:is([data-action=new],[data-action=multiplayer]){min-height:clamp(42px,6.6dvh,66px);margin:0 0 .45dvh;gap:.45em}
+ #app .salon .reference-menu-tools{padding-top:.55dvh}
+ #app .salon .reference-menu-tools button{padding:0;font-size:clamp(11.5px,3.35vw,16px)}
+ #app .salon .palace-save>.portrait{height:clamp(56px,10dvh,90px)}
+ #app .salon .palace-save small{font-size:clamp(9px,2.7vw,12px)}
+ #app .salon .palace-save span span{font-size:clamp(10px,2.94vw,14px)}
+ #app .salon .palace-previous{margin:-.85dvh 0 0;font-size:12px}
+}
+@media (max-width:850px) and (orientation:portrait){
+ #app .reference-menu.salon{--pan-h:67dvh;--pan-w:calc(var(--pan-h) * 1.777);--pan-x:calc((100vw - var(--pan-w)) * .852)}
+ #app .reference-menu.salon:has(.palace-save){--pan-h:58dvh}
+ #app .salon .panorama-source{top:0;mask-image:linear-gradient(180deg,black 68%,transparent)}
+ #app .salon .palace-menu-scene::after{background:linear-gradient(180deg,#071419e3,#081b209c 14%,transparent 26%,transparent 42%,#04151866 58%,#041518dd 80%)}
+ #app .salon .palace-menu-panel{padding-inline:calc(var(--menu-w) * .055)}
+ #app .salon .palace-navigation>button{justify-content:flex-start;padding-top:1.25dvh;text-wrap:balance}
+ #app .salon .palace-navigation>button:is([data-action=new],[data-action=multiplayer]){padding-top:3px}
+ #app .salon .palace-brand h1{font-size:calc(var(--menu-w) * .132)}
+ #app .salon .palace-brand-crest{margin-top:1dvh}
+ #app .salon .palace-menu-panel:has(.palace-save) .palace-brand{margin:0}
+ #app .salon .lobby-dust{inset:23% 4% 42%}
+}
+@media (orientation:landscape) and (max-height:600px){
+ #app .reference-menu.salon{--menu-w:clamp(288px,50vw,480px)}
+ #app .salon .palace-menu-panel{padding-inline:4vw;margin:0;gap:1.34dvh}
+ #app .salon .palace-brand{flex:none;margin:0;height:12dvh}
+ #app .salon .palace-brand h1{font-size:min(4.5vw,9dvh)}
+ #app .salon .palace-brand-crest{height:100%;margin:0;width:20%}
+ #app .salon .palace-invitation>span,#app .salon .palace-brand p{display:none}
+ #app .salon .palace-invitation .primary{min-height:clamp(36px,12.5dvh,60px);font-size:min(3.9vw,6.5dvh)}
+ #app .salon .palace-navigation>button{min-height:16dvh;font-size:min(2.6vw,4dvh);gap:3px;padding:2px}
+ #app .salon .palace-navigation>button>.ui-icon{width:1.23em;height:1.23em}
+ #app .salon .palace-navigation>button:is([data-action=new],[data-action=multiplayer]){min-height:11dvh;font-size:min(3.1vw,5dvh);margin:0}
+ #app .salon .reference-menu-tools button{font-size:clamp(10px,1.8vw,14px);min-height:9dvh}
+ #app .salon .palace-save{padding:4px 7px}
+ #app .salon .palace-save>.portrait{height:14dvh}
+ #app .salon .palace-save small,#app .salon .palace-save span span{font-size:10px}
+ #app .salon .palace-save strong{font-size:15px}
+ #app .salon .palace-menu-panel:has(.palace-save) .palace-brand{margin:0}
+ #app .salon .palace-previous{min-height:7dvh;font-size:11px}
+ #app .salon .palace-menu-panel :is(.palace-previous,.reference-menu-tools):last-child{margin-bottom:0}
+}
+
+/* The gallery. The frame, captions and faction tabs respond to selection.
+   Portraits always remain still, including during a screen reveal. */
+#app .salon.selection-reference{background:var(--velvet);color:var(--ivory)}
+#app .salon :is(.selection-character,.selection-portrait,.selection-thumbnails>button){
+ opacity:1!important; translate:none!important;
+}
+#app .salon .selection-portrait img{animation:none}
+#app .salon :is(.selection-back,.selection-players,.room-heading>button,.room-invite button,.room-launch button,.room-entry button){
+ background:var(--inlay);border-radius:4px;box-shadow:none;border:1px solid var(--hairline);color:var(--ivory)
+}
+#app .salon :is(.selection-back,.selection-players,.room-heading>button,.room-invite button,.room-launch button,.room-entry button):hover:not(:disabled){background-color:#2863578c;border-color:var(--brass)}
+#app .salon :is(.selection-factions,.room-factions){
+ border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);gap:0
+}
+#app .salon :is(.selection-factions,.room-factions)>button{
+ background:none;color:#c5d3cf;border:none;border-radius:0;box-shadow:none;position:relative
+}
+#app .salon :is(.selection-factions,.room-factions)>button:hover{color:var(--ivory);background-color:#52868726}
+#app .salon :is(.selection-factions,.room-factions)>button[aria-pressed=true]{
+ background:linear-gradient(transparent,#efd1951b)!important;color:#ffdd9b;
+ box-shadow:inset 0 -2px var(--brass)
+}
+#app .salon :is(.selection-factions,.room-factions)>button[aria-pressed=true]::before{
+ content:"";position:absolute;left:8%;right:8%;bottom:-1px;height:2px;
+ background:linear-gradient(90deg,transparent,#fff0cf,transparent);animation:salon-rule .5s var(--s-ease)
+}
+@keyframes salon-rule{from{transform:scaleX(0)}}
+#app .salon .selection-portrait{isolation:isolate;border-radius:4px;border:1px solid var(--hairline);background:#08191a}
+#app .salon .selection-portrait::after{
+ background:linear-gradient(to top,#041517 0%,#041517a6 18%,transparent 42%),linear-gradient(90deg,#05121366,transparent 11% 89%,#05121366)
+}
+#app .salon .selection-portrait-caption{text-shadow:0 2px 6px #031213}
+#app .salon .selection-portrait-caption h2{color:var(--ivory);line-height:1.04}
+#app .salon .selection-portrait-caption p{font:450 clamp(12px,1.84dvh,18px)/1.24 var(--body);color:#e5d6b8}
+#app .salon .selection-thumbnails>button{border:1px solid #dfbe855c;box-shadow:none;background:#071e21;}
+#app .salon .selection-thumbnails>button[aria-pressed=true]{border-color:#fff1cc;outline:1px solid #eac57b;outline-offset:2px;box-shadow:0 0 16px #f4cb7740}
+#app .salon .selection-thumbnails>button:not([aria-pressed=true]) img{opacity:.82}
+#app .salon .selection-dossier :is(.selection-history,.selection-meaning){
+ color:#ecd6ac;background:var(--inlay);border:1px solid var(--hairline);border-radius:4px;box-shadow:none
+}
+#app .salon .selection-block-heading :is(.ui-icon,span){color:var(--brass)}
+#app .salon .selection-dossier :is(.selection-history,.selection-meaning):hover{background-color:#246053aa;border-color:var(--brass)}
+#app .salon .selection-dossier .selection-ability{
+ background:linear-gradient(116deg,#43676326 0%,#16303445 66%,transparent);border:0;border-left:1px solid #ecd2a970;border-radius:0;box-shadow:none
+}
+#app .salon .selection-ability>p{color:#f2f1e7}
+#app .salon .selection-ability .selection-example>p{color:#cfdddd}
+#app .salon .selection-example{border-color:var(--hairline)}
+#app .salon .selection-example>span{color:var(--brass)}
+#app .salon .selection-example dl{border:0;border-radius:0;background:#051a1c88}
+#app .salon .selection-example dl>div+div{border-left:1px solid var(--hairline);background:#426c6326;color:#ffdf9a}
+#app .salon .selection-example dt{background:none;border:none;color:#dae4de}
+#app .salon .selection-footer small{color:#c4cfcc}
+#app .salon .selection-footer .primary::before{display:none}
+@media(min-height:601px) and (min-width:851px), (min-height:601px) and (orientation:landscape) {
+ #app .salon.selection-reference{
+  grid-template-rows:auto clamp(42px,8.35dvh,90px) minmax(0,1fr);
+  gap:clamp(7px,2.1dvh,24px);padding:2.55dvh 3.25vw 3.25dvh;max-width:none
+ }
+ #app .salon .selection-header{grid-template-columns:1fr 2.2fr 1fr;padding:0 3vw;gap:0}
+ #app .salon .selection-header h1{font:600 clamp(28px,min(3.9vw,5.6dvh),68px)/1.04 var(--display);text-transform:none;letter-spacing:.015em}
+ #app .salon .selection-header p{margin:5px 0 0;font:400 clamp(12px,min(1.34vw,1.78dvh),19px)/1.22 var(--body);color:var(--steel)}
+ #app .salon .selection-header .selection-back{margin-left:-3vw;padding:10px 20px;font:500 clamp(13px,1vw,18px) var(--body)}
+ #app .salon .selection-header .selection-players{align-items:flex-start;gap:3px;padding:8px 18px;font:500 clamp(13px,1vw,18px) var(--body)}
+ #app .salon .selection-players span{font-size:.87em;color:var(--steel)}
+ #app .salon .selection-players b{font:500 1em var(--body)}
+ #app .salon .selection-players b span{font-size:1em;color:var(--ivory)}
+ #app .salon .selection-factions>button{font-size:clamp(17px,1.88vw,32px);line-height:1;gap:.45em;padding:3px}
+ #app .salon .selection-factions .faction-emblem{width:1.38em;height:1.55em}
+ #app .salon .selection-content{
+  grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  gap:3vw;padding:0;overflow:visible
+ }
+ #app .salon .selection-character{
+  grid-template-columns:minmax(0,.46fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  gap:1.4vw;display:grid
+ }
+ #app .salon .selection-thumbnails{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(0,1fr));
+  padding:4px;gap:1.75dvh
+ }
+ #app .salon .selection-thumbnails>button{
+  display:grid;place-items:center;align-content:center;
+  grid-template-columns:clamp(42px,min(6.25vw,11dvh),128px) minmax(0,1fr);grid-template-rows:auto auto;
+  border:none;border-radius:0;gap:0 .7vw;justify-content:start;padding:0 .3vw;background:none
+ }
+ #app .salon .selection-thumbnails>button[aria-pressed=true]{outline:0;background:linear-gradient(90deg,transparent,#e6ce9221);box-shadow:inset -2px 0 0 var(--brass)}
+ #app .salon .selection-thumbnails>button:hover{background-color:#bbf6ef12}
+ #app .salon .selection-thumbnails>button img{
+  position:static;aspect-ratio:4/5;width:100%;height:auto;max-height:14dvh;grid-row:1/3;
+  object-position:center 21%;border-radius:50%;border:1px solid var(--hairline)
+ }
+ #app .salon .selection-thumbnails>button[aria-pressed=true] img{outline:1px solid var(--brass);outline-offset:3px}
+ #app .salon .selection-thumbnails>button>span{
+  display:block;position:static;align-self:end;width:auto;min-height:0;
+  padding:0;background:none;box-shadow:none;color:#d3deda;text-align:left;justify-self:start;
+  font:600 clamp(13px,1.48vw,25px)/1.1 var(--display)
+ }
+ #app .salon .selection-thumbnails>button>span:last-child{grid-row:1/3;align-self:center}
+ #app .salon .selection-thumbnails>button[aria-pressed=true]>span{color:#ffe0a2}
+ #app .salon .selection-thumbnails>button>i{position:static;align-self:start;justify-self:start;margin-top:8px;background:none;border:none;padding:0;color:var(--steel);font:500 clamp(10px,.8vw,15px)/1.1 var(--body)}
+ #app .salon .selection-thumbnails>button>i span{display:inline;padding:0;background:none;text-transform:none;font:inherit}
+ #app .salon .selection-portrait-caption{bottom:4.65dvh;text-align:center}
+ #app .salon .selection-portrait-caption>span{font:500 clamp(10px,.82vw,15px) var(--body);letter-spacing:.19em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:12px}
+ #app .salon .selection-portrait-caption>span::before,#app .salon .selection-portrait-caption>span::after{content:"";height:1px;width:10%;background:var(--hairline)}
+ #app .salon .selection-portrait-caption h2{font-size:clamp(27px,min(3.83vw,7.8dvh),74px);margin:7px 0 10px;text-wrap:balance}
+ #app .salon .selection-dossier{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;
+  grid-template-areas:"ability" "history" "meaning" "cta";gap:1.2dvh;padding:0
+ }
+ #app .salon .selection-dossier .selection-ability{grid-area:ability;padding:1.2dvh 1.65vw}
+ #app .salon .selection-eyebrow{font:500 clamp(10px,min(1.15vw,1.55dvh),16px)/1.2 var(--body);letter-spacing:.14em}
+ #app .salon .selection-ability h3{margin:1dvh 0 1.45dvh;font-size:clamp(23px,min(2.85vw,4.4dvh),56px);line-height:1.03}
+ #app .salon .selection-ability :is(p,.selection-example>p){
+  font:400 clamp(13px,min(1.24vw,2.18dvh),23px)/1.39 var(--body)
+ }
+ #app .salon .selection-ability .selection-example{padding-top:1.5dvh;margin-top:2.35dvh}
+ #app .salon .selection-ability .selection-example>span{font:500 clamp(12px,min(1.12vw,1.8dvh),19px)/1.22 var(--body)}
+ #app .salon .selection-example>p{margin-top:5px}
+ #app .salon .selection-example dl{margin-top:1.3dvh}
+ #app .salon .selection-example dt{font:400 clamp(11px,min(1vw,1.82dvh),17px)/1.2 var(--body);padding:1.4dvh 0 0}
+ #app .salon .selection-example dd{font:600 clamp(15px,min(1.71vw,2.95dvh),34px)/1.15 var(--display);padding:.6dvh 0 1.4dvh}
+ #app .salon .selection-ability .fortune-rewards img{height:6dvh}
+ #app .salon .fortune-rewards strong{font-size:min(2vw,3.55dvh)}
+ #app .salon .selection-ability .fortune-note{font-size:clamp(12px,min(1.1vw,1.73dvh),18px);margin-top:0}
+ #app .salon .selection-history{grid-area:history;min-height:0;padding:1.45dvh 1.3vw}
+ #app .salon .selection-block-heading>strong{font:550 clamp(13px,min(1.19vw,2.1dvh),20px) var(--body);text-transform:none;letter-spacing:0}
+ #app .salon .selection-block-heading .ui-icon{width:1.25em;height:1.25em}
+ #app .salon .selection-history-summary{margin:5px 0 0;padding:0;border:none;font:400 clamp(12px,min(1.05vw,1.78dvh),17px)/1.35 var(--body);color:#ced9d4}
+ #app .salon .selection-dossier .selection-meaning{grid-area:meaning;min-height:clamp(36px,6.1dvh,72px);font:500 clamp(13px,min(1.19vw,2.1dvh),20px)/1.2 var(--body);padding-inline:1.3vw}
+ #app .salon .selection-footer{grid-area:cta;gap:1dvh;margin-top:1.1dvh}
+ #app .salon .selection-footer .primary{font:700 clamp(20px,min(2.35vw,3.85dvh),42px)/1.14 var(--display);min-height:7.8dvh}
+ #app .salon .selection-footer small{font:450 clamp(10px,min(1vw,1.63dvh),16px)/1.18 var(--body)}
+}
+@media(min-height:601px) and (max-height:765px) and (orientation:landscape){
+ #app .salon.selection-reference{gap:1.55dvh;padding-block:2.1dvh}
+ #app .salon .selection-ability .selection-example{margin-top:1.3dvh;padding-top:1dvh}
+ #app .salon .selection-ability :is(p,.selection-example>p){line-height:1.3}
+ #app .salon .selection-history{padding-block:1.1dvh}
+}
+@media(min-height:601px) and (max-width:885px) and (orientation:landscape){
+ #app .salon .selection-content{grid-template-columns:1.1fr 1fr}
+ #app .salon .selection-character{grid-template-columns:17% minmax(0,1fr)}
+ #app .salon .selection-thumbnails>button{display:flex;padding:5px}
+ #app .salon .selection-thumbnails>button>span{display:none}
+ #app .salon .selection-players b span{display:none}
+}
+@media(max-width:850px) and (orientation:portrait){
+ #app .salon.selection-reference{padding:max(6px,env(safe-area-inset-top)) 3.5vw max(11px,env(safe-area-inset-bottom))}
+ #app .salon .selection-header{grid-template-columns:36px minmax(0,1fr) 40px;gap:3px;padding:0 36px 0 0;min-height:44px;border:0}
+ #app .salon .selection-header :is(.selection-back,.selection-players){width:36px;min-width:36px;min-height:36px;padding:2px;align-items:center}
+ #app .salon .selection-back{font-size:0}
+ #app .salon .selection-back::first-letter{font-size:20px}
+ #app .salon .selection-header .selection-players b{display:flex;justify-content:center}
+ #app .salon .selection-header .selection-players b .ui-icon{display:block;width:17px;height:17px}
+ #app .salon .selection-players span,#app .salon :is(.selection-factions,.selection-heading-text){display:none}
+ #app .salon .selection-mobile-factions{
+  display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:0;align-items:center;min-height:42px
+ }
+ #app .salon .selection-mobile-factions>span{display:grid;justify-items:center;gap:6px;min-width:0;font:650 clamp(16px,5.6vw,27px)/1 var(--display);color:var(--ivory)}
+ #app .salon .selection-mobile-factions>button{display:grid;place-items:center;align-self:stretch;border:0;padding:0;background:none;color:var(--brass)}
+ #app .salon .selection-mobile-factions svg{width:11px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+ #app .salon .faction-position{display:flex;gap:8px;align-items:center}
+ #app .salon .faction-position i{height:5px;width:5px;transform:rotate(45deg);background:#d4be9047}
+ #app .salon .faction-position i.current{background:#ffdf9a;box-shadow:0 0 8px #f4cf77a1}
+ #app .salon .selection-content{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  overflow:visible;gap:clamp(6px,1.5dvh,15px)
+ }
+ #app .salon .selection-character{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  grid-template-areas:"portrait" "thumbs";gap:0
+ }
+ #app .salon .selection-portrait{grid-area:portrait;border:0;border-radius:0;margin-inline:-3.5vw;box-shadow:none}
+ #app .salon .selection-portrait::after{background:linear-gradient(to top,#041517 0%,#0415178c 19%,transparent 42%),linear-gradient(180deg,#07161761,transparent 11%)}
+ #app .salon .selection-portrait-caption{inset:auto 0 4.65dvh}
+ #app .salon .selection-portrait-caption>span{display:none}
+ #app .salon .selection-portrait-caption h2{margin:0 0 4px;font-size:clamp(24px,8.5vw,46px)}
+ #app .salon .selection-portrait-caption p{font-size:clamp(12px,3.35vw,16px)}
+ #app .salon .selection-thumbnails{
+  display:flex;align-items:center;justify-content:center;grid-area:thumbs;
+  gap:4.7vw;padding:0;margin-top:-3dvh;z-index:2;position:relative
+ }
+ #app .salon .selection-thumbnails>button{width:min(17vw,8.2dvh,94px);height:auto;aspect-ratio:1;border-radius:50%;padding:0;flex:none}
+ #app .salon .selection-thumbnails>button img{position:absolute;inset:0;height:100%;width:100%;object-position:center 20%;border-radius:50%}
+ #app .salon .selection-thumbnails>button>span{display:none}
+ #app .salon .selection-thumbnails>button>i{top:auto;bottom:1px}
+ #app .salon .selection-ability .selection-example dt{padding:5px 0 1px;color:#c5d5cf;font:450 clamp(10px,2.9vw,14px)/1.2 var(--body)}
+ #app .salon .selection-ability .selection-example dd{padding-bottom:5px;font:650 clamp(14px,4.55vw,24px)/1.12 var(--display)}
+ #app .salon .selection-dossier .selection-footer{margin-top:.4dvh;gap:.92dvh}
+ #app .salon .selection-footer small{font-weight:400}
+}
+@media(max-width:850px) and (orientation:portrait) and (max-height:695px){
+ #app .salon .selection-portrait-caption{bottom:4.75dvh}
+ #app .salon .selection-portrait-caption h2{font-size:clamp(23px,7vw,34px)}
+ #app .salon .selection-ability>p,#app .salon .selection-ability .selection-example>p{font-size:clamp(12px,3.55vw,14px);line-height:1.2}
+ #app .salon .selection-mobile-factions strong{font-size:clamp(15px,5.3vw,19px)}
+ #app .salon .selection-ability .selection-example dd{padding-block:1px}
+ #app .salon .selection-ability .selection-example dt{padding-top:2px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #app .salon .selection-portrait-caption p{font-size:11px}
+ #app .salon .selection-portrait-caption>span{display:none}
+ #app .salon .selection-thumbnails>button>i{top:auto;right:2px;bottom:1px}
+ #app .salon .selection-portrait-caption h2{font-size:clamp(18px,3.44vw,32px)}
+ #app .salon .selection-ability .selection-example>p,#app .salon .selection-ability>p{font-size:clamp(11px,3.26dvh,16px)}
+}
+
+/* Seat editor and the two candidate dossiers. */
+#dialog:has(.setup-roster-dialog,.hero-history-dialog,.hero-meaning-dialog){
+ border-radius:5px;border:1px solid var(--hairline);background:var(--velvet);
+ outline:0;box-shadow:0 12px 64px #01090bbd,inset 0 0 0 4px #071719,inset 0 0 0 5px #cca26540
+}
+#dialog :is(.setup-roster-dialog,.hero-history-dialog) .modal-top{border-color:var(--hairline)}
+#dialog :is(.setup-roster-dialog,.hero-history-dialog) .icon-button{display:grid;place-items:center;padding:0}
+#dialog :is(.setup-roster-dialog,.hero-history-dialog) .modal-top h2{color:var(--ivory)}
+#dialog .setup-roster-dialog .selection-player-count button{
+ border:1px solid var(--hairline);border-radius:3px;background:var(--inlay);font-family:var(--body);font-weight:500
+}
+#dialog .setup-roster-dialog .selection-player-count button[aria-pressed=true]{background:var(--gilt);color:#082122}
+#dialog .setup-roster-dialog .selection-roster-list article{
+ border:1px solid #ba9d7145;border-left:3px solid var(--seat-color);background:#03171999;border-radius:4px;box-shadow:none
+}
+#dialog .setup-roster-dialog .selection-roster-list article.selected{background:#436e6640;border-color:var(--seat-color)}
+#dialog .setup-roster-dialog .selection-roster-list article>div button{border:1px solid #899a8d44;border-radius:3px;background:none;color:#bfcdca}
+#dialog .setup-roster-dialog .selection-roster-list button[aria-pressed=true]{
+ background:linear-gradient(146deg,#c59d5620,#dcab622b)!important;border-color:#deb57477;color:#faddaa!important
+}
+#dialog .setup-roster-dialog .selection-roster-list article>button{color:var(--ivory)}
+#dialog .setup-roster-dialog .selection-roster-list .portrait{clip-path:none;outline:0;border-radius:50%;border:1px solid var(--hairline);box-shadow:none}
+#dialog .setup-roster-dialog :is(p,small){color:#c9d7d2}
+#dialog .setup-roster-dialog button:focus-visible{outline-offset:-2px}
+#dialog .hero-meaning-dialog .explanation-confirm.primary{background:var(--gilt);color:#112928;text-shadow:none;border-radius:4px;border:1px solid #ebc786;box-shadow:inset 0 0 0 3px #ffd77d3b,inset 0 0 0 4px #70431a94}
+#dialog .hero-meaning-dialog .explanation-confirm.primary::after{display:none}
+@media(min-height:601px) and (min-width:851px), (min-height:601px) and (orientation:landscape) {
+ #dialog:has(.setup-roster-dialog){width:min(740px,94vw);max-height:calc(100dvh - 18px);max-width:none}
+ #dialog .setup-roster-dialog{padding:clamp(16px,3.8dvh,38px)}
+ #dialog .setup-roster-dialog .modal-top{min-height:0;padding:0 0 1.65dvh;margin:0 0 1.65dvh}
+ #dialog .setup-roster-dialog .eyebrow{display:none}
+ #dialog .setup-roster-dialog .selection-player-count{margin:1.55dvh 0 2.1dvh}
+ #dialog .setup-roster-dialog .selection-player-count button{font-size:clamp(17px,2.4dvh,24px)}
+ #dialog .setup-roster-dialog .selection-roster-list{grid-template-columns:1fr;gap:.72dvh}
+ #dialog .setup-roster-dialog .selection-roster-list article{display:grid;grid-template-columns:minmax(0,1fr) 40%;align-items:center}
+ #dialog .setup-roster-dialog .selection-roster-list article>button{font-size:clamp(17px,2.66dvh,24px);gap:16px;padding:.66dvh 1vw}
+ #dialog .setup-roster-dialog .selection-roster-list article>button>b{font:500 14px var(--body);color:var(--seat-color)}
+ #dialog .setup-roster-dialog .selection-roster-list article>button small{display:none}
+ #dialog .setup-roster-dialog .selection-roster-list .portrait{width:clamp(32px,5.25dvh,54px);height:auto;aspect-ratio:4/5}
+ #dialog .setup-roster-dialog .selection-roster-list article>div{padding:3px 12px 3px 0;gap:6px}
+ #dialog .setup-roster-dialog .selection-roster-list article>div button{font-size:clamp(11px,1.52dvh,14px)}
+ #dialog .setup-roster-dialog :is(p,small){margin:0;font:400 clamp(12px,1.7dvh,15px)/1.35 var(--body)}
+ #dialog .setup-roster-dialog .selection-roster-editor>small{margin-top:1.8dvh}
+}
+@media(orientation:portrait) and (max-height:660px){
+ #dialog .setup-roster-dialog .selection-player-count{margin-block:5px}
+ #dialog .setup-roster-dialog .selection-roster-editor>small{font-size:10px}
+}
+
+/* Invitation. The form sits in the shade of the curtain and keeps the
+   painted skyline clear; the instructions sit on the foreground desk. */
+#app .salon.room-screen{font-family:var(--body);color:var(--ivory)}
+#app .salon .room-heading{border-color:var(--hairline)}
+#app .salon.room-screen :is(h1,h2,.room-heroes strong){font-family:var(--display)}
+#app .salon .room-heading>div>span{color:var(--brass)}
+#app .salon .room-status{color:#abd9ca}
+#app .salon .room-status.offline{color:#fad999}
+#app .salon .room-entry{border:1px solid var(--hairline);border-radius:4px;background:var(--velvet);box-shadow:0 12px 54px #020f1161,inset 0 0 0 4px #ffd99507}
+#app .salon .room-entry label{color:var(--brass)}
+#app .salon .room-entry input{border-radius:3px;border:1px solid #95aea866;background:#021114b8;color:#f6f1dd}
+#app .salon .room-entry input::placeholder{color:#afc2bd99}
+#app .salon .room-entry input:focus{border-color:#f8dca6;box-shadow:0 0 0 2px #dfbe7540}
+#app .salon .room-entry-actions>span{display:flex;align-items:center;gap:12px;margin:0;color:var(--steel)}
+#app .salon .room-entry-actions>span::before,#app .salon .room-entry-actions>span::after{content:"";height:1px;background:var(--hairline);flex:1}
+#app .salon .room-entry .room-help{color:var(--steel)}
+#app .salon .room-entry .room-error:empty{display:none}
+#app .salon .room-crest{font-size:0;background:url('./assets/interface-v24/president-crest.png') center / contain no-repeat}
+@media(min-height:601px) and (min-width:851px), (min-height:601px) and (orientation:landscape) {
+ #app .salon.room-welcome{
+  grid-template-columns:clamp(345px,34vw,540px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  padding:3dvh 5vw 5dvh;gap:2dvh 5vw;
+  background:linear-gradient(180deg,#061517da,transparent 23% 60%,#041516ba 84%,#041516f7),linear-gradient(90deg,#061519db,#05161796 32%,transparent 55%),var(--menu-background) 48% center/cover
+ }
+ #app .salon .room-heading{
+  display:grid;grid-template-columns:1fr 2fr 1fr;gap:0;align-items:center;
+  padding-bottom:1.9dvh
+ }
+ #app .salon .room-heading>button{justify-self:start;font:500 clamp(13px,1vw,18px) var(--body)}
+ #app .salon .room-heading>div{line-height:1;text-shadow:0 2px 6px #041517}
+ #app .salon .room-heading>div>span{font-size:clamp(10px,1.3dvh,14px);letter-spacing:.23em}
+ #app .salon .room-heading h1{font-size:clamp(29px,min(3.9vw,5.6dvh),63px);line-height:1.1;margin-top:3px}
+ #app .salon .room-heading>.room-status{justify-self:end;margin:0 3vw 0 0;font:500 clamp(12px,1vw,17px) var(--body);text-shadow:0 2px 4px #000}
+ #app .salon.room-welcome .room-status{color:var(--ivory)}
+ #app .salon .room-intro{
+  grid-area:2/2;align-self:end;justify-self:end;max-width:660px;padding:0;
+  display:flex;flex-direction:column;align-items:end;text-align:right;text-shadow:0 2px 8px #020e10
+ }
+ #app .salon .room-intro .palace-flourish{display:none}
+ #app .salon .room-intro h2{font-size:clamp(30px,min(3.7vw,5.8dvh),65px);text-wrap:balance;line-height:1.02}
+ #app .salon .room-intro p{max-width:32em;text-wrap:pretty;margin:1.8dvh 0 0;color:#e3e7df;font:450 clamp(14px,min(1.38vw,2.2dvh),21px)/1.4 var(--body)}
+ #app .salon .room-crest{display:none}
+ #app .salon .room-entry{grid-area:2/1;padding:clamp(18px,3.8dvh,42px)}
+ #app .salon .room-entry label{font-size:clamp(13px,min(1.15vw,1.86dvh),17px);line-height:1.2;gap:1.18dvh}
+ #app .salon .room-entry input{font-size:clamp(16px,min(1.37vw,2.33dvh),22px);min-height:6.4dvh;padding:1.35dvh}
+ #app .salon .room-entry-actions{margin-top:2.4dvh;gap:2dvh}
+ #app .salon .room-entry-actions>span{font-size:clamp(10px,1.3dvh,13px)}
+ #app .salon .room-entry button{width:100%;font:650 clamp(20px,min(2vw,3.35dvh),34px)/1.1 var(--display);min-height:7.1dvh;padding:1dvh}
+ #app .salon .room-entry button span{margin-left:7px}
+ #app .salon .room-entry .room-help{font:400 clamp(12px,min(1.15vw,1.66dvh),16px)/1.4 var(--body);margin:2dvh 0 0}
+}
+@media(max-width:850px) and (orientation:portrait){
+ #app .salon.room-welcome{
+  background:linear-gradient(180deg,#031318d1,transparent 21%,#021519da 42%,#041517 61%),var(--menu-background) 82% top / auto 64% no-repeat,#031619;
+  padding-top:max(env(safe-area-inset-top),8px)
+ }
+ #app .salon .room-intro{align-self:end;margin-bottom:1.5dvh;text-shadow:0 2px 5px #031014}
+ #app .salon .room-intro h2{font-size:clamp(26px,8.05vw,42px)}
+ #app .salon .room-crest{display:none}
+ #app .salon .room-heading h1{font-weight:600;color:var(--ivory)}
+ #app .salon.room-welcome .room-status{color:#e8e4cf}
+ #app .salon .room-entry label{font-weight:500}
+}
+@media(orientation:portrait) and (max-height:660px){
+ #app .salon .room-entry-actions{margin-top:9px;gap:7px}
+ #app .salon .room-intro{margin:0;gap:3px}
+ #app .salon .room-intro h2{font-size:22px}
+ #app .salon .room-entry:has(.room-addresses,.room-error:not(:empty)) .room-help{display:none}
+}
+
+/* Lobby. Keep all six seats visible even when the host is on a phone. */
+#app .salon.room-lobby{background:var(--velvet)}
+#app .salon.room-lobby .room-people{
+ border:1px solid var(--hairline);border-radius:4px;
+ background:linear-gradient(145deg,#24434677,#071c1f96)
+}
+#app .salon .room-invite{flex-wrap:nowrap}
+#app .salon .room-invite>strong{color:#fbdb97}
+#app .salon .room-invite button{margin-left:auto;background:#27494261;color:#fbe2b3}
+#app .salon .room-seats article{border-radius:0;background:#051a1c80}
+#app .salon .room-seats article.room-me{background:linear-gradient(100deg,#44837b40,#dfb97715)}
+#app .salon .room-seats article img{border-radius:50%;border:1px solid #c9ab7f9c;flex-shrink:0}
+#app .salon .room-seats article div{min-width:0}
+#app .salon .room-seats article strong,#app .salon .room-heroes button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .salon .room-seats article small{color:#b1ccbf}
+#app .salon .room-heroes button{
+ border:1px solid var(--hairline);border-radius:4px;background:var(--inlay);box-shadow:none
+}
+#app .salon .room-heroes button[aria-pressed=true]{
+ border:1px solid #f1d297;
+ background:linear-gradient(130deg,#235045,#123137);box-shadow:0 0 15px #f4ca7517
+}
+#app .salon .room-heroes button:not(:disabled):hover{border-color:var(--brass)}
+#app .salon .room-heroes button:disabled{opacity:1}
+#app .salon .room-heroes button:disabled img{opacity:.55;filter:saturate(.6)}
+#app .salon .room-heroes button img{border-radius:0}
+#app .salon .room-heroes button>span{background:none;min-height:0}
+#app .salon .room-heroes button strong{color:var(--ivory)}
+#app .salon .room-heroes button:disabled :is(strong,small){color:#abb9b8}
+#app .salon .room-heroes button[aria-pressed=true] small{color:#ffdc94}
+#app .salon .room-ability{
+ background:linear-gradient(113deg,#41665c42,#0c21231f);border:0;border-left:1px solid #e7c68c8a;border-radius:0
+}
+#app .salon .room-ability>strong{color:var(--brass)}
+#app .salon .room-ability p{color:#d9e3dc}
+#app .salon .room-launch{border-color:var(--hairline)}
+#app .salon .room-launch button[aria-pressed=true]{border-color:#84b1a3;color:#bfead6}
+#app .salon .room-launch button:disabled{background:#e2c08329;color:#d9ccaF;opacity:.65}
+@media(min-height:601px) and (min-width:851px), (min-height:601px) and (orientation:landscape) {
+ #app .salon.room-lobby{padding:2.55dvh 3vw 3.25dvh;gap:2.1dvh 2.3vw;grid-template-columns:30% minmax(0,1fr)}
+ #app .salon.room-lobby .room-people{padding:2.1dvh 1.4vw;gap:1.55dvh}
+ #app .salon .room-invite{gap:1vw}
+ #app .salon .room-invite>strong{font-size:clamp(16px,1.9vw,38px);letter-spacing:.14em}
+ #app .salon .room-invite>span{font-size:clamp(9px,.73vw,15px);letter-spacing:.12em}
+ #app .salon .room-invite button{font-size:clamp(12px,.9vw,16px);min-height:4.7dvh;white-space:nowrap}
+ #app .salon .room-people h2{font-size:clamp(23px,min(2.4vw,3.8dvh),39px)}
+ #app .salon .room-seats{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:.8dvh;overflow:visible}
+ #app .salon .room-seats article{padding:.32dvh .8vw;gap:1vw;max-height:9.25dvh}
+ #app .salon .room-seats article img{width:min(3.9vw,5.55dvh);height:auto;aspect-ratio:4/5}
+ #app .salon .room-seats article strong{font:500 clamp(13px,min(1.16vw,1.94dvh),20px)/1.2 var(--body)}
+ #app .salon .room-seats article span{font-size:clamp(11px,min(.93vw,1.47dvh),16px)}
+ #app .salon .room-seats article small{font-size:clamp(11px,min(.9vw,1.45dvh),15px)}
+ #app .salon .room-people p{font-size:clamp(12px,min(1.1vw,1.7dvh),17px);margin:0;color:var(--steel)}
+ #app .salon .room-selection{gap:2.1dvh;grid-template-rows:auto minmax(0,1fr) auto}
+ #app .salon .room-factions{border-top:none}
+ #app .salon .room-factions button{font:600 clamp(14px,min(1.55vw,2.7dvh),26px)/1 var(--display);padding:.8dvh .6vw 1.8dvh;gap:.45em}
+ #app .salon .room-factions .faction-emblem{width:1.58em;height:1.77em}
+ #app .salon .room-factions .faction-emblem>path{display:none}
+ #app .salon .room-factions .faction-emblem g{stroke:#ecc585;stroke-width:2.5}
+ #app .salon .room-heroes{gap:1vw}
+ #app .salon .room-heroes button{position:relative;display:grid;align-items:end;justify-items:center}
+ #app .salon .room-heroes button img{position:absolute;inset:0;width:100%;height:100%;object-position:center 14%}
+ #app .salon .room-heroes button>span{position:relative;padding:6dvh 4px 2dvh;gap:1dvh;background:linear-gradient(0deg,#06171a 9%,#06171ad4 52%,transparent);text-shadow:0 2px 6px #041417}
+ #app .salon .room-heroes button strong{font-size:clamp(16px,min(1.67vw,3dvh),31px);text-wrap:balance;line-height:1.05}
+ #app .salon .room-heroes button small{font:450 clamp(11px,.88vw,16px)/1.14 var(--body)}
+ #app .salon .room-ability{padding:1.65dvh 1.53vw}
+ #app .salon .room-ability>span{font-size:clamp(10px,.8vw,15px);display:block;color:var(--steel)}
+ #app .salon .room-ability h2{font-size:clamp(22px,min(2.3vw,4dvh),42px);line-height:1.05}
+ #app .salon .room-ability>strong{font:550 clamp(13px,min(1.16vw,2dvh),19px)/1.25 var(--body)}
+ #app .salon .room-ability p{font-size:clamp(13px,min(1.22vw,2.08dvh),20px);line-height:1.34;margin:.6dvh 0 0}
+ #app .salon .room-launch{padding-top:2dvh;gap:1.45vw}
+ #app .salon .room-launch .room-error{font:450 clamp(12px,1.05vw,17px) var(--body)}
+ #app .salon .room-launch button{font:650 clamp(20px,min(1.75vw,3.1dvh),32px)/1.1 var(--display);padding:1dvh 2.7vw;min-height:6.8dvh}
+}
+@media(max-width:1250px) and (min-height:601px){
+ #app .salon .room-invite>span{display:none}
+ #app .salon .room-invite button{padding-inline:7px}
+}
+@media(min-height:601px) and (max-height:745px){
+ #app .salon .room-seats article>div>span,#app .salon .room-people p{display:none}
+ #app .salon .room-seats article>div{gap:3px}
+ #app .salon .room-ability>span{display:none}
+}
+@media(max-width:850px) and (orientation:portrait){
+ #app .salon .room-invite>span{display:block}
+ #app .salon .room-factions{grid-template-columns:1.1fr 1.1fr 1fr .74fr}
+ #app .salon .room-heroes button>span{padding-inline:6px}
+ #app .salon .room-heroes button small{font-weight:400}
+ #app .salon .room-heroes button>span>small>span{display:none}
+ #app .salon .room-seats article.room-me b{display:inline;padding:0 2px;font-size:8px}
+}
+@media(orientation:portrait) and (max-height:660px){
+ #app .salon.room-lobby{gap:6px}
+ #app .salon .room-heroes button>span{padding:1px 3px}
+ #app .salon .room-seats article.room-me b{display:none}
+ #app .salon .room-ability>h2,#app .salon .room-ability>strong{display:inline}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #app .salon .room-entry{overflow:visible}
+ #app .salon .room-entry-actions{margin-top:0}
+ #app .salon .room-factions{grid-template-columns:1.1fr 1.1fr 1fr .74fr}
+}
+
+/* The double doors reveal the game once. The existing entrance owns
+   cancellation, skip controls and the transition deadline. */
+.campaign-entrance .entrance-wing{
+ background:linear-gradient(90deg,#001014b5,transparent 58%,#010b1075),radial-gradient(ellipse at 100% 52%,#51857940,transparent 71%),linear-gradient(133deg,#051619ba,#103339ae 51%,#051316ce),var(--scene-grain)
+}
+.campaign-entrance .entrance-wing-right{background:linear-gradient(270deg,#001014b5,transparent 58%,#010b1075),radial-gradient(ellipse at 0 52%,#51857940,transparent 71%),linear-gradient(227deg,#051619ba,#103339ae 51%,#051316ce),var(--scene-grain)}
+.campaign-entrance .entrance-wing i{border-radius:3px;border-color:#efcf8e66}
+.campaign-entrance .entrance-identity{color:var(--ivory)}
+.campaign-entrance .entrance-identity h2{line-height:1.09;color:var(--ivory)}
+.campaign-entrance .entrance-identity small{font-family:var(--body);color:var(--brass)}
+.campaign-entrance .entrance-identity p{font:450 clamp(13px,1.45vw,22px) var(--body)}
+.campaign-entrance .entrance-dial{
+ position:absolute;inset:-1px;border-radius:50%;
+ background:repeating-conic-gradient(#f5d490ba 0deg .62deg,transparent 1deg 4deg);
+ mask:radial-gradient(circle,transparent 59%,#000 60% 69%,transparent 70%)
+}
+.campaign-entrance .entrance-skip{border-radius:4px;background:#061b1f}
+@media(orientation:landscape) and (max-height:450px){
+ .campaign-entrance .entrance-seal{width:98px;height:98px;margin-bottom:12px}
+ .campaign-entrance .entrance-seal>.palace-painting{width:84px;height:44px}
+ .campaign-entrance .entrance-identity h2{font-size:33px;margin-block:8px}
+ .campaign-entrance .entrance-identity p{margin-block:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .salon *,#app .salon *::before,#app .salon *::after{animation:none!important;transition:none!important}
+}
+body.reduce-motion #app .salon *,body.reduce-motion #app .salon *::before,body.reduce-motion #app .salon *::after{animation:none!important;transition:none!important}
+@media(max-height:360px) and (orientation:landscape){
+ #app .salon .selection-turns{margin-top:4px;gap:4px}
+ #app .salon .selection-turns span{padding:4px}
+ #app .salon .selection-turns b{font-size:15px;line-height:1.04}
+ #app .salon .selection-cities>span{padding:3px;font-size:14px}
+}
+
+/* Prologue, candidate library and chronicle. The scene and portraits are
+   still paintings. A short glint travels along the section rule. */
+#app .world-shell{background:var(--velvet);box-shadow:none;color:var(--ivory)}
+#app .world-shell :is(.world-hero-art,.world-prologue-scene,.world-dossier-panels){animation:none}
+#app .world-shell :is(.reference-texture,.reference-corners){display:none}
+#app .world-shell :is(.world-prologue-header,.world-header,.world-factions){border-color:var(--hairline)}
+#app .world-shell :is(.world-button,.world-factions button,.world-detail-tabs button){
+ color:#e1e9e1;position:relative;background:var(--inlay);
+ border:1px solid var(--hairline);border-radius:4px;box-shadow:none;
+ transition:background-color .2s,border-color .2s,color .2s,filter .2s
+}
+#app .world-shell :is(.world-factions,.world-detail-tabs) button{
+ border-color:transparent;border-radius:0;background:none;color:#c5d5d5
+}
+#app .world-shell :is(.world-button,.world-factions button,.world-detail-tabs button):hover:not(:disabled){background-color:#47756850;color:#ffe4ac;filter:none}
+#app .world-shell .world-button[aria-pressed=true]{color:#ffdfa8;border-color:#e4c386ad;background:#f5d9921a}
+#app .world-shell :is(.world-factions,.world-detail-tabs) button[aria-pressed=true]{
+ background:linear-gradient(transparent,#f4c67921);box-shadow:inset 0 -2px #dbb977;color:#ffdea2
+}
+#app .world-shell :is(.world-factions,.world-detail-tabs) button[aria-pressed=true]::before{
+ content:"";position:absolute;inset:auto 10% 0;height:2px;background:linear-gradient(90deg,transparent,#fff0cf,transparent)
+}
+#app .world-shell .world-prologue-header{background:linear-gradient(180deg,#0718199c,transparent)}
+#app .world-shell .world-prologue-header>strong{color:#f2d89f}
+#app .world-shell .world-prologue-header button{background:#071719d9;color:var(--brass)}
+#app .world-shell .world-prologue-copy h1{color:var(--ivory);text-transform:none;letter-spacing:-.016em;text-shadow:0 2px 6px #0005}
+#app .world-shell .world-eyebrow{font:500 clamp(10px,min(1vw,1.52dvh),16px)/1.2 var(--body);letter-spacing:.18em;color:var(--brass)}
+#app .world-shell .world-rule{flex:none;background:linear-gradient(90deg,transparent,#e6c2879c,transparent)}
+#app .world-shell .world-rule::after{
+ content:"";width:6px;height:6px;top:-3px;left:calc(50% - 3px);transform:rotate(45deg);
+ background:var(--brass);box-shadow:0 0 0 3px #0e2224,0 0 10px 1px #ffcd7b5c
+}
+#app .world-shell .world-fiction-label{
+ background:none;color:#d0dfd9;border:0;padding-inline:0;letter-spacing:.08em;
+ font:450 clamp(10px,min(1vw,1.55dvh),15px) var(--body);text-transform:uppercase
+}
+#app .world-shell .world-numbers{flex:none}
+#app .world-shell .world-numbers b{color:#ffda99}
+#app .world-shell .world-text-link{border-color:var(--hairline);color:#e2d5b9;justify-self:center;margin:0}
+#app .world-shell .world-button.world-primary,
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-footer>button:last-child{
+ background:var(--gilt);color:#102829;text-shadow:0 1px 0 #fff8;
+ border:1px solid #f6dfac;border-image:none;border-radius:4px;letter-spacing:0;text-transform:none;font-weight:700;
+ box-shadow:inset 0 0 0 3px #ffda7c35,inset 0 0 0 4px #64411b8f,inset 0 -3px 4px #77480040,0 1px 0 1px #754d22,0 6px 21px #01070966;
+ position:relative;overflow:hidden
+}
+#app .world-shell .world-button.world-primary:hover:not(:disabled){filter:brightness(1.09);color:#102829}
+#app .world-shell .world-header h1{color:var(--ivory);letter-spacing:0;text-transform:none}
+#app .world-shell .world-hero{border-color:var(--hairline);border-radius:4px}
+#app .world-shell .world-hero-strip button{background:#07191c;border:1px solid #ceab6c75;box-shadow:none;color:#ede2c9}
+#app .world-shell .world-hero-strip button[aria-pressed=true]{border-color:#ffe8b1;outline:1px solid #dcb168;outline-offset:1px;box-shadow:0 0 14px #f4cb7740}
+#app .world-shell .world-hero-strip button:focus-visible{outline:2px solid #adf1e0;outline-offset:1px}
+#app .world-shell .world-hero-name h2{text-transform:none;color:var(--ivory)}
+#app .world-shell .world-hero-name small{color:#e7d2ab}
+#app .world-shell .world-panel{
+ background:linear-gradient(135deg,#3b655d3d,#16343854);border:1px solid #b7c8b32e;
+ border-radius:4px;box-shadow:inset 0 1px #fcd9a413;color:#edf1e8
+}
+#app .world-shell .world-panel h3{color:#f8db9c;text-transform:none;letter-spacing:0}
+#app .world-shell .world-history-art{box-shadow:none;border-radius:3px;filter:drop-shadow(0 3px 5px #0004)}
+#app .world-shell .world-history-body .world-source{color:#a5e0d1;border-color:#a5e0d15e;text-align:left}
+#app .world-shell .world-ability .selection-example{background:#06191bb8;border-color:var(--hairline);border-radius:3px}
+#app .world-shell .selection-example dt{background:#28444388}
+#app .world-shell .world-metrics strong{color:#ffe8b8;border-radius:3px}
+#app .world-shell .world-footer p,#app .world-shell .world-why{color:var(--steel)}
+@media(min-height:601px) and (min-width:851px), (min-height:601px) and (orientation:landscape) and (min-width:701px){
+ #app .world-prologue .world-prologue-scene::after{
+  background:linear-gradient(90deg,#031318fc,#04191af0 20%,#041719d6 31%,transparent 49%),linear-gradient(180deg,#03121661,transparent 15% 65%,#05171ae6)
+ }
+ #app .world-prologue .world-prologue-copy{width:clamp(345px,38vw,806px);padding:1.55dvh 3.8vw}
+ #app .world-prologue .world-prologue-copy h1{font-size:min(5.3vw,8.35dvh);line-height:.96;margin:1.7dvh 0 0}
+ #app .world-prologue .world-rule{margin:2.6dvh 0 1.65dvh}
+ #app .world-prologue .world-prologue-copy>p{font:400 clamp(14px,min(1.28vw,2.1dvh),23px)/1.42 var(--body);margin:.65dvh 0;color:#e6ebe2}
+ #app .world-prologue .world-fiction-label{margin:.8dvh 0 0;color:var(--brass)}
+ #app .world-prologue .world-numbers{margin:1.3dvh 0 1.15dvh}
+ #app .world-prologue .world-numbers .world-object{height:min(5vw,7.55dvh);width:auto}
+ #app .world-prologue .world-faction-symbols>span:first-child{height:7.55dvh;grid-template-columns:repeat(2,3.8dvh)}
+ #app .world-prologue .world-faction-symbols svg{width:3.1dvh;height:3.35dvh}
+ #app .world-prologue .world-numbers>div>span:last-child{font-size:min(1.42vw,2.4dvh)}
+ #app .world-prologue .world-prologue-actions{margin-top:1.55dvh;gap:.8dvh}
+ #app .world-prologue .world-primary{font-size:min(2.28vw,3.68dvh);padding:.95dvh;min-height:7.6dvh}
+ #app .world-prologue .world-button:not(.world-primary),#app .world-prologue .world-text-link{font:500 clamp(12px,min(1.2vw,1.85dvh),19px)/1.2 var(--body)}
+ #app .world-prologue .world-prologue-journey{height:12%;min-height:64px}
+ #app .world-library .world-factions{padding-block:0;gap:0}
+ #app .world-library .world-factions button{min-height:clamp(38px,6.6dvh,72px);padding-inline:1.9vw}
+ #app .world-library .world-factions .faction-emblem>path{display:none}
+ #app .world-library .world-factions .faction-emblem g{stroke:#ecc585;stroke-width:2.5}
+ #app .world-library .world-hero{isolation:isolate;border-top-left-radius:0}
+ #app .world-library .world-hero::before{z-index:0;background:linear-gradient(0deg,#051619 6%,#06191bc9 29%,transparent 62%)}
+ #app .world-library :is(.world-hero-name,.world-hero-strip){position:relative;z-index:1}
+ #app .world-library .world-hero-name h2{font-size:min(3.45vw,5.9dvh);letter-spacing:0}
+ #app .world-library .world-hero-strip button{border-radius:4px}
+ #app .world-library .world-dossier-panels{grid-template-rows:minmax(0,39fr) minmax(0,61fr)}
+ #app .world-library .world-panel h3{font-size:clamp(20px,min(2vw,3.27dvh),34px);line-height:1.02}
+ #app .world-library .world-history-body p{font:400 clamp(12px,min(1.15vw,1.78dvh),20px)/1.31 var(--body)}
+ #app .world-library .world-history-body .world-source{font:500 clamp(11px,min(.94vw,1.48dvh),16px)/1.22 var(--body)}
+ #app .world-library .world-ability-body{grid-template-rows:minmax(0,1fr) auto;grid-template-columns:1.1fr 1fr}
+ #app .world-library .world-ability-summary>.world-object{width:33%;height:100%;max-height:14dvh}
+ #app .world-library .world-metrics{gap:0}
+ #app .world-library .world-metrics strong{padding:.37dvh 0;font-size:min(1.85vw,2.98dvh)}
+ #app .world-library .world-ability-rule{font:400 clamp(12px,min(1.04vw,1.77dvh),18px)/1.32 var(--body)}
+ #app .world-library .world-ability .selection-example{padding:1.15dvh .84vw}
+ #app .world-library .selection-example>span{font-size:min(1.35vw,2.37dvh);margin-bottom:.55dvh}
+ #app .world-library .fortune-rewards img{height:6.25dvh}
+ #app .world-library .fortune-rewards strong{font-size:min(1.8vw,3.15dvh)}
+ #app .world-library .selection-example .fortune-note{text-align:center;font-size:min(1.11vw,1.97dvh)}
+ #app .world-library .world-ability>.world-journey{height:23%;margin-top:1.45dvh}
+ #app .world-library .world-journey>div>span{white-space:normal;font-size:clamp(14px,min(1.35vw,2.35dvh),22px)}
+ #app .world-library .world-why{font-size:min(1.18vw,1.98dvh);margin-top:1dvh}
+ #app .world-library .world-footer p{font:400 clamp(12px,1vw,16px)/1.2 var(--body)}
+}
+@media(min-height:601px) and (max-height:740px) and (orientation:landscape){
+ #app .world-library .world-ability>.world-journey{height:19%;min-height:40px;margin-top:.7dvh}
+ #app .world-library .world-ability .selection-example{padding:.65dvh .8vw}
+ #app .world-library .world-ability .world-why{display:none}
+ #app .world-library .world-ability :is(.selection-turns,.selection-cities){margin-top:3px}
+ #app .world-library .world-ability :is(.selection-turns b,.selection-cities>span){font-size:15px}
+ #app .world-library .world-history-body p{font-size:12px}
+ #app .world-library .world-character small{font-size:12px;margin-top:3px}
+}
+@media(max-width:850px) and (orientation:portrait){
+ #app .world-shell.world-library{padding-block:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+ #app .world-library .world-hero{background:var(--inlay)}
+ #app .world-library .world-factions{grid-template-columns:1.15fr 1.18fr 1fr .65fr;gap:0;padding-bottom:0}
+ #app .world-library .world-factions button{font-size:clamp(12px,3.67vw,21px)}
+ #app .world-library .world-history-body p{font:400 clamp(13px,3.74vw,17px)/1.39 var(--body)}
+ #app .world-library .world-history-body .world-source{font:500 clamp(11px,3.38vw,15px)/1.35 var(--body)}
+ #app .world-library .world-header h1{font-size:clamp(23px,6.6vw,35px)}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #app .world-prologue .world-prologue-scene::after{background:linear-gradient(180deg,transparent 55%,#051b1f);pointer-events:none}
+ #app .world-prologue .world-prologue-header{padding-top:max(6px,env(safe-area-inset-top))}
+ #app .world-prologue .world-prologue-copy{background:linear-gradient(180deg,#051b1f,transparent 74%)}
+ #app .world-prologue .world-prologue-copy h1{font-size:min(10.3vw,5.65dvh);line-height:.99;text-wrap:balance}
+ #app .world-prologue .world-prologue-copy h1 br{display:none}
+ #app .world-prologue .world-prologue-copy p{font:400 clamp(13px,min(3.8vw,2.27dvh),18px)/1.38 var(--body);text-wrap:balance}
+ #app .world-prologue .world-numbers{max-height:12.3dvh}
+ #app .world-prologue .world-text-link{font-family:var(--body);font-size:13px}
+}
+@media(max-width:700px) and (orientation:portrait) and (min-height:761px){
+ #app .world-prologue .world-prologue-scene{height:34%}
+ #app .world-prologue .world-prologue-copy h1{margin-top:1.75dvh}
+ #app .world-prologue .world-prologue-copy .world-rule{margin:1.65dvh 0}
+ #app .world-prologue .world-numbers{margin:1.26dvh 0}
+ #app .world-prologue .world-prologue-actions{gap:.65dvh}
+ #app .world-prologue .world-primary{min-height:6.65dvh;padding:5px}
+}
+@media(max-width:700px) and (orientation:portrait) and (min-height:760px){
+ #app .world-library .world-history-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:14px}
+ #app .world-library .world-history-body img{object-fit:contain;object-position:center;height:100%}
+ #app .world-library .world-history-body p{text-align:center;text-wrap:pretty}
+ #app .world-library .world-history-body .world-source{margin:auto;min-height:34px;text-align:center}
+ #app .world-library .world-record{align-content:center;grid-template-rows:auto auto;gap:10px}
+ #app .world-library .world-record .world-button{min-height:36px}
+}
+
+/* Handbook. Scope the material treatment to the open chapter. The airport
+   has its own palette, including its navigation and footer. */
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])){
+ --rb-stone:var(--scene-grain); --rb-gold-frame:none;
+ background:var(--velvet);color:var(--ivory);box-shadow:inset 0 0 0 1px var(--hairline)
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport]))::after,
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.reference-corners,.reference-texture),
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-header>div,.rb-progress)::before,
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-header>div,.rb-progress)::after{content:none;display:none}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-header,.rb-footer){
+ background:linear-gradient(90deg,#021417a8,#051a1c77,#021417a8);
+ border-color:var(--hairline);border-width:1px;box-shadow:none
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-header h2{
+ color:var(--brass);background:none;filter:none;letter-spacing:.055em
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(button,select){
+ box-shadow:none;border:1px solid var(--hairline);border-image:none;border-radius:4px;
+ background:var(--inlay);color:#e7e9dd;text-shadow:none;filter:none;
+ transition:background-color .2s,border-color .2s,color .2s
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(button,select):hover:not(:disabled){
+ background-color:#396d6445;border-color:#deb5789c;color:#ffe9bb
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-footer>button:last-child:hover{color:#102829;filter:brightness(1.09)}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-page-heading h3{
+ color:var(--ivory);text-shadow:none;text-wrap:balance;font-style:normal
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-sidebar{
+ border:0;border-right:1px solid var(--hairline);background:#05181b75;padding:0;box-shadow:none
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-sidebar,.rb-tabs)>button{
+ border:0;border-radius:0;background:none;color:#ccd9d5;box-shadow:inset 0 -1px #cfb9833d
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-sidebar>button[aria-current]{
+ color:#ffdf9a;background:linear-gradient(90deg,#f6d8971f,#e6c69208);box-shadow:inset 2px 0 var(--brass)
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-tabs,.rb-hero-picker)>button[aria-pressed=true]{
+ color:#fed895;background:linear-gradient(transparent,#efd1951b);box-shadow:inset 0 -2px var(--brass)
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-panel,.rb-hero-copy,.rb-deck-scene,.rb-city,.rb-overview-hq,.rb-overview-office,.rb-overview-payment,.rb-goal-ribbon){
+ border:1px solid #d5c29340;border-image:none;border-radius:4px;
+ background:linear-gradient(135deg,#44696136,#10303740);box-shadow:inset 0 1px #f4dda810
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-panel h4{
+ color:var(--ivory);text-shadow:none;text-wrap:balance
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-study{border-color:var(--hairline);border-radius:4px;box-shadow:none}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-study>span{display:none}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-city-caption{
+ background:#0b2527;border-color:#e4c893a6;box-shadow:0 2px 7px #020f1359
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-city-stats,.rb-ribbon){
+ border-image:none;background:linear-gradient(110deg,#ddcba6,#f3e7c7,#d9bd87);
+ box-shadow:inset 0 1px #fcf1d0a6;color:#241e14
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(.rb-arrow,.rb-number strong,.rb-display){color:var(--brass);text-shadow:none}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-office-showcase>.rb-arrow{font-size:26px}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-note{
+ color:#e4ece6;background:linear-gradient(90deg,transparent,#42676140,transparent);border-color:var(--hairline)
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-progress{color:var(--steel)}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-search-panel{
+ background:var(--velvet);border:1px solid var(--hairline);border-radius:4px;box-shadow:0 12px 54px #000a
+}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-search-panel input{background:#031417;border-color:var(--hairline);color:var(--ivory)}
+#dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) :is(button,select):focus-visible{
+ outline:2px solid #e8cc92;outline-offset:-3px
+}
+@media(min-height:601px){
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-sidebar>button{padding-inline:7px;gap:7px}
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-sidebar>button>span{font-size:clamp(16px,1.39vw,20px)}
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-header h2{font-size:clamp(20px,min(2.4vw,4dvh),38px)}
+}
+@media(min-height:701px) and (min-width:1100px){
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-page-heading h3{font-size:clamp(29px,min(2.85vw,4.85dvh),46px)}
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-header>div::before,
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-header>div::after{
+  content:"";display:block;width:8%;height:1px;background:linear-gradient(90deg,#e1bc79,transparent)
+ }
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-prep-grid>.rb-panel h4{font-size:clamp(20px,1.65vw,26px)}
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-workspace{gap:1.55vw;padding-inline:1.2vw}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-mobile-sections select{
+  color:#efd9b1;font:500 clamp(13px,3.8vw,20px)/1.2 var(--body);background-color:#0a2528
+ }
+ #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-footer button{font-size:clamp(17px,5vw,24px)}
+ #dialog .rb-crafted:has(.rb-body[data-rule-section=abilities]) .rb-tabs{
+  display:grid;grid-template-columns:1.26fr 1fr 1.12fr .7fr;gap:0
+ }
+ #dialog .rb-crafted:has(.rb-body[data-rule-section=abilities]) .rb-tabs>button{
+  padding-inline:1px;min-width:0;font:600 clamp(12px,3.8vw,20px)/1.05 var(--display)
+ }
+ #dialog .rb-crafted:has(.rb-body[data-rule-section=preparation]) .rb-prep-grid h4{font-size:clamp(17px,5vw,23px)}
+}
+@media(max-width:700px) and (orientation:portrait) and (min-height:810px){
+ #dialog .rb-crafted:has(.rb-body[data-rule-section=preparation]) .rb-prep-grid :is(.rb-number,.rb-start)>.rb-object{
+  display:block;width:35px;height:35px
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #app .world-shell .world-rule{animation:salon-rule .65s var(--s-ease)}
+ body:not(.reduce-motion) #app .world-shell :is(.world-detail-tabs,.world-factions) button[aria-pressed=true]::before{animation:salon-rule .48s var(--s-ease)}
+ body:not(.reduce-motion) #app .world-shell .world-primary::after,
+ body:not(.reduce-motion) #dialog .rb-crafted:has(.rb-body:not([data-rule-section=airport])) .rb-footer>button:last-child::after{
+  content:"";position:absolute;inset:1px;pointer-events:none;background:linear-gradient(103deg,transparent 34%,#fff5 49%,transparent 62%);
+  animation:salon-flash 1.15s var(--s-ease) .25s both
+ }
+}
+@keyframes salon-flash{from{transform:translateX(-104%)}to{transform:translateX(104%)}}

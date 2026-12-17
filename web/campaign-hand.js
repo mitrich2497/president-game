@@ -1,5 +1,5 @@
 import {canControl,canSettleSwan,catalogueCard,money,PERSONAS,viewerId} from './engine.js';
-import {cardArt,deckEscape as esc,DECK_NAMES} from './deck-folio.js';
+import {cardArt,deckMark,deckEscape as esc,DECK_NAMES} from './deck-folio.js';
 import {DESIGN_ASSETS,PORTRAIT_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 
@@ -89,7 +89,7 @@ const portrait=id=>`<img src="${PORTRAIT_ASSETS[id]}" alt="" draggable="false">`
 function illustration(entry,showName){
  const {card,kind,id}=entry;
  const long=card.name.split(' ').some(word=>word.length>12);
- return `<span class="ch-picture ch-${kind}">${kind==='persona'?portrait(id):cardArt(kind,card)}<span class="ch-label">${badge(entry)}
+ return `<span class="ch-picture ch-${kind}" data-deck="${kind}" data-art="${id}">${kind==='persona'?portrait(id):cardArt(kind,card,{scene:true,mount:true})}${showName?deckMark(kind):''}<span class="ch-label">${badge(entry)}
   ${showName?`<strong class="ch-name${long?' ch-long':''}">${esc(card.name)}</strong>`:''}</span></span>`;
 }
 function arrow(step,label){
@@ -101,7 +101,7 @@ function gallery(hand,cards,group,index){
   const n=key==='all'?hand.cards.length:hand.cards.filter(c=>c.kind===key).length;
   return `<button data-hand="filter" data-group="${key}" aria-pressed="${group===key}" ${n?'':'disabled'}>${title} <b>${n}</b></button>`;
  }).join('');
- const faces=visible.map((entry,i)=>`<button class="ch-card" data-hand="read" data-index="${i+start}" aria-current="${i+start===index}">${illustration(entry,true)}</button>`).join('');
+ const faces=visible.map((entry,i)=>`<button class="ch-card" data-deck="${entry.kind}" data-hand="read" data-index="${i+start}" aria-current="${i+start===index}"><span class="folio-sr">${esc(groups[entry.kind])} · </span>${illustration(entry,true)}</button>`).join('');
  const pages=cards.length>pageSize;
  return `<div class="ch-owner">${portrait(hand.persona)}<strong>${trimmed(esc(hand.name))}</strong></div>
   <div class="ch-tabs" role="group" aria-label="Виды карт">${tabs}</div>
@@ -117,7 +117,7 @@ function reader(hand,cards,index){
  const {rows,note,pay}=summary(entry,hand);
  const symbol=kind==='persona'?'':`<img src="${DESIGN_ASSETS[kind]}" alt="">`;
  const label=kind==='persona'?card.era:groups[kind];
- return `<div class="ch-focus">${illustration(entry,false)}
+ return `<div class="ch-focus" data-deck="${kind}">${illustration(entry,false)}
   <article class="ch-details">
    <div class="ch-category">${symbol}<strong>${trimmed(esc(label))}</strong></div>
    <h3>${esc(card.name)}</h3>

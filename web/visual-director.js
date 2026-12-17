@@ -1,3 +1,4 @@
+import {accentDialog} from './illumination.js';
 import {getVotes,money,viewerId,voteTarget} from './engine.js';
 
 // Presentation is observational: it never changes the campaign or consumes dice.
@@ -56,6 +57,7 @@ export function revealVisualDialog(dialog){
  visualDialogVersions.set(dialog,(visualDialogVersions.get(dialog)||0)+1);
  delete dialog.dataset.vfxClosing;
  for(const [animation,entry] of [...visualAnimations])if(entry.element===dialog||dialog.contains(entry.element)||!entry.element.isConnected){animation.cancel();entry.finish();}
+ accentDialog(dialog,playVisual,visualMotionAllowed);
  // Keep the city panorama off a full-screen scaling surface on mobile GPUs.
  if(dialog.querySelector('.city-dialog')&&globalThis.matchMedia?.('(pointer:coarse), (max-width:900px)').matches){
   visualReveal(dialog,'.city-dialog .primary',30);

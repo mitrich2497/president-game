@@ -1,4 +1,4 @@
-import {getVotes,money,PERSONAS,voteTarget} from './engine.js';
+import {CITY_BY_ID,getVotes,money,PERSONAS,viewerId,voteTarget} from './engine.js';
 import {CAMPAIGN_COLORS,localSeatLabel,presentationPlayerId} from './campaign-ui.js';
 import {AVATAR_ASSETS} from './design-assets.js';
 import {heroMonogram} from './infrastructure-ui.js';
@@ -8,6 +8,14 @@ const escapeText=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;'
 const crest='./assets/interface-v24/president-crest.png';
 const divider='<div class="hr" aria-hidden="true"><svg viewBox="0 0 56 12"><path d="M1 6h13l5-3 5 3-5 3-5-3M55 6H42l-5-3-5 3 5 3 5-3M22 6l6-5 6 5-6 5Z" stroke="currentColor" fill="none"/><circle cx="28" cy="6" r="1.7" fill="currentColor"/></svg></div>';
 const compactNames={catherine:'Екат. II',catherine_i:'Екат. I',nicholas:'Ник. II'};
+const skyline=`<svg class="desk-skyline" viewBox="0 0 300 92" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <path d="M2 80h296M17 84h88m90 0h88M58 88h38m108 0h38M117 84h24l9 5 9-5h24M150 81l5 3-5 3-5-3Z"/>
+ <path d="M6 80V65h18V54l7-7 7 7v26M28 52v-9h6v9m-3-9V31M13 68v5m6-5v5m9-14v10m6-10v10M38 61h14v19m0-14h28m-25 6h21M220 80V63h16v-7l10-8 9 8v24m-12-29v-8h6v8m-3-8V28m-5 34v12m10-12v12m4-8h11v-7l10-5 9 5v21m-15-16v8m6-8v8m5-8v8m4-5h12"/>
+ <path d="M61 65V51h10v14m-12-14 7-20 7 20m-7-21V19m-4 26h8m-5 11h2v4h-2zM80 80V52h140v28M78 52l9-10h35m56 0h35l9 10M90 42v-6m119 6v-6M81 56h138M77 80h146m-140-4h134"/>
+ <path d="M119 77V50l31-13 31 13v27M115 50l35-17 35 17Zm4 4h62M133 41V31h34v10M131 31h38m-35-1c0-17 32-17 32 0m-24 0q1-12 8-12t8 12m-8-12V3l9 3-9 4M126 58v13m8-13v13m8-13v13m16-13v13m8-13v13m8-13v13m-28 4V64a4 4 0 0 1 8 0v11M114 77h72m-78 3h83"/>
+ <path d="M87 61v9m7-9v9m7-9v9m7-9v9m7-9v9m70-9v9m7-9v9m7-9v9m7-9v9m7-9v9"/>
+ <path d="M22 37h18m12-16h28m-5 5h16m16-14h13m64 10h38m-13-5h10m3 17h15m17 9h29" opacity=".58"/>
+</svg>`;
 
 const soundLabel=on=>on?'Выключить звук':'Включить звук';
 const soundIcon=on=>on?'sound':'muted';
@@ -34,6 +42,7 @@ export function turnMast(s,ui,{icon}){
    ${tool('rules','book','Правила игры')}
    ${tool('sound',soundIcon(soundOn),soundLabel(soundOn),`aria-pressed="${soundOn}"`)}
    ${tool('toggleFull','fit','Полноэкранный режим','aria-pressed="false"')}
+   ${tool('holdings','flag','Мои регионы')}
    ${tool('cards','cards','Мои карты')}
    ${tool('menu','menu','Меню партии')}
   </nav>
@@ -55,7 +64,7 @@ function candidate(s,player,icon){
  const progress=Math.min(100,votes/voteTarget(s)*100);
  return `<button type="button" class="candidate${active?' current':''}" data-action="candidate" data-player="${player.id}" aria-label="${escapeText(label)}" title="${escapeText(label)}"${active?' aria-current="true"':''} style="--accent:${color}">
   <span class="face" aria-hidden="true"><img src="${AVATAR_ASSETS[player.persona]}" alt="" draggable="false"><span class="seat-number">${player.id+1}</span></span>
-  <span class="candidate-data" aria-hidden="true"><strong class="seat-name"${!compactNames[player.persona]&&shortName.length>6?' data-long':''}><span class="seat-full">${escapeText(fullName)}</span><span class="seat-short">${escapeText(shortName)}</span><span class="seat-mark">${heroMonogram(player.persona)}</span></strong>
+  <span class="candidate-data" aria-hidden="true"><strong class="seat-name"${!compactNames[player.persona]&&shortName.length>6?' data-long':''}><span class="seat-full">${escapeText(fullName)}</span><span class="seat-short">${escapeText(shortName)}</span><span class="seat-mark">${heroMonogram(player.persona)}</span>${status==='ВЫ'?'<small>Вы</small>':''}</strong>
    <span class="stats"><span class="seat-budget">${icon('coins')}${budget}</span><span class="seat-votes">${icon('people')}${votes}%</span></span>
    <span class="gauge"><span style="width:${progress}%"></span></span>
   </span>
@@ -72,14 +81,44 @@ function reportLine(event,s){
  return `<li class="bullet" style="--news-accent:${color}">${leading?'<b>'+escapeText(leading)+'</b>':''}${escapeText(action)}${escapeText(progress)}.</li>`;
 }
 
+// Show the remaining distance to either victory, always from the viewer's seat.
+function milestones(s,icon){
+ if(s.phase==='finished')return '';
+ const me=s.players[viewerId(s)],votes=getVotes(s,me.id);
+ function dial(symbol,remaining,unit){
+  return `<div class="milestone"><span class="dial" aria-hidden="true">${icon(symbol)}
+    <svg viewBox="0 0 80 80" fill="none" stroke="currentColor">
+     <circle cx="40" cy="40" r="37" stroke-dasharray=".8 3.075" stroke-width="3"/>
+     <circle cx="40" cy="40" r="32" stroke-opacity=".27"/>
+     <circle cx="40" cy="40" r="32" pathLength="100" stroke-width="3" stroke-dasharray="${Math.max(0,Math.min(100,remaining/unit*100))} 100" transform="rotate(-90 40 40)"/>
+     <path d="M40 1l4 7-4 5-4-5Z" fill="currentColor" stroke="none"/>
+    </svg>
+   </span><b>${symbol==='people'?Math.max(0,remaining)+'%':money(Math.max(0,remaining))}</b>${symbol==='people'?' голосов':''}</div>`;
+ }
+ return `<div class="milestones"><div class="kicker">${icon('crown')} До победы</div>
+  <div class="dials">${dial('people',voteTarget(s)-votes,voteTarget(s))}<i>или</i>${dial('coins',15000-me.cash,15000)}</div>
+ </div>`;
+}
+
+function cityTally(s){
+ const places=Object.keys(CITY_BY_ID);
+ const owned=places.filter(pos=>s.regions[pos]);
+ const bars=places.map(pos=>{
+  const region=s.regions[pos];
+  return region?`<i style="background:${CAMPAIGN_COLORS[region.owner]}"></i>`:'<i></i>';
+ }).join('');
+ return `<div class="city-tally"><span>Свободные города</span><b>${places.length-owned.length} из ${places.length}</b><span class="city-strip" aria-hidden="true">${bars}</span></div>`;
+}
+
 export function turnRoster(s,{icon}){
  const news=(s.news||[]).slice(0,2);
  return `<aside class="score" aria-label="Участники и сводка" data-seats="${s.players.length}" style="--seat-count:${s.players.length}">
-  <div class="cap" aria-hidden="true">Участники ${divider}</div>
+  <div class="cap" aria-hidden="true">Кандидаты ${divider}</div>
   <div class="roster">${s.players.map(player=>candidate(s,player,icon)).join('')}</div>
   <section class="report" aria-label="Сводка кампании">
+   ${milestones(s,icon)}
    <div class="kicker">${icon('list')} Сводка</div>
-   ${news.length?'<ul class="report-lines">'+news.map(event=>reportLine(event,s)).join('')+'</ul>':'<p class="report-empty">Событий пока нет.</p>'}
+   ${news.length?'<ul class="report-lines">'+news.map(event=>reportLine(event,s)).join('')+'</ul>':cityTally(s)+skyline}
    <button type="button" class="journal-button" data-action="log">Весь журнал ${icon('book')}</button>
   </section>
  </aside>`;

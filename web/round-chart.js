@@ -1,3 +1,4 @@
+import {playVisual} from './visual-director.js';
 import {PORTRAIT_ASSETS} from './design-assets.js';
 import {deckEscape as esc} from './deck-folio.js';
 import {PERSONAS} from './engine.js';
@@ -143,6 +144,7 @@ function selectLine(who){
  });
  if(focus!==-1)el('lines')?.append(el('line-'+focus));
 }
+let revealedMetric;
 function drawChart(){
  const w=graph.clientWidth,h=graph.clientHeight;
  if(!w||!h)return;
@@ -188,6 +190,10 @@ function drawChart(){
  chart.innerHTML=content+'</g>';
  selectLine(focus);
  current(cursor);
+ if(key!==revealedMetric){
+  revealedMetric=key;
+  playVisual(el('lines'),[{clipPath:'inset(-5% 98% -5% -5%)'},{clipPath:'inset(-5% -5% -5% -5%)'}],{duration:570});
+ }
 }
 function current(t){
  cursor=Math.max(0,Math.min(count,t));

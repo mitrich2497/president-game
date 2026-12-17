@@ -26,7 +26,7 @@ function change(before,after,moneyChange=false){
  if(after===undefined||before===after)return esc(before);
  const unit=moneyChange?before.match(/ (млн|млрд) ₽$/)?.[0]:null;
  const start=unit&&after.endsWith(unit)?before.slice(0,-unit.length):before;
- return `${esc(start)} <span>→</span> ${esc(after)}`;
+ return `${esc(start)} <span>→</span> <em class="offer-value">${esc(after)}</em>`;
 }
 
 function cityBrief(s,icon,busy,disabled){
@@ -46,7 +46,7 @@ function cityBrief(s,icon,busy,disabled){
  </div>`;
  const d=s.decision;
  const outcome=forecast?`<div class="forecast-cash">
-  <span>После ${forecast.action==='buy'?'покупки':'постройки'}</span><b>${money(forecast.cash)}</b><i class="lozenge" aria-hidden="true"></i><b>${forecast.votes}%</b>
+  <span>После ${forecast.action==='buy'?'покупки':'постройки'}</span><b>${icon('coins')}${money(forecast.cash)}</b><i class="lozenge" aria-hidden="true"></i><b>${icon('people')}${forecast.votes}%</b>
  </div>`
   :d.kind==='end'?`<p class="brief-outcome">${esc(d.text||d.title)}</p>`
   :`<p class="brief-outcome">${options.length?'Недостаточно средств.':'Развитие города сейчас недоступно.'}</p>`;
