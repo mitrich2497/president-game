@@ -501,17 +501,17 @@
 }
 .airport-dial-number{font-family:var(--body);font-size:27px;font-weight:650;letter-spacing:-1px;stroke-width:1.9px}
 .airport-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,.5vw,9px);width:100%;margin:0 auto}
-.air-key-5{--ink:#b6dafe;--enamel:#143766}
-.air-key-6{--ink:#ffb5a3;--enamel:#761a26}
-.air-key-7{--ink:#90f4d0;--enamel:#006751}
+.air-key-5{--seal:0%;--ink:#b6dafe;--enamel:#143766}
+.air-key-6{--seal:50%;--ink:#ffb5a3;--enamel:#761a26}
+.air-key-7{--seal:100%;--ink:#90f4d0;--enamel:#006751}
 .airport-key>div{
  display:grid;grid-template-columns:auto auto;align-content:center;align-items:center;justify-content:center;justify-items:center;
  gap:3px 6px;padding:clamp(5px,.9dvh,12px) 2px;color:#ffebbe;
- background:linear-gradient(185deg,#ffffff0d,transparent 45%,#01130e70),linear-gradient(130deg,var(--enamel),#041d19);
- box-shadow:inset 0 0 0 2px #0818148f,0 3px 6px #0005;
- border:1px solid #e8c1789e;border-radius:10px 4px
+ background:linear-gradient(180deg,#ffffff19,transparent 24%,#020d0ccc 100%),linear-gradient(115deg,var(--enamel),#070b0885),url(./assets/collection-airport/panel-leather.webp);
+ box-shadow:inset 0 0 0 2px #0818148f,inset 0 0 0 3px #ffd08530,0 3px 6px #0005;
+ border:1px solid #dcaf68;border-radius:9px
 }
-.airport-key svg{color:var(--ink);width:clamp(19px,3.8dvh,40px);height:auto;justify-self:end}
+.airport-key .air-seal{width:clamp(21px,4.2dvh,44px);aspect-ratio:1;justify-self:end;border-radius:50%;background:url(./assets/collection-airport/route-seals.webp) var(--seal) center/300% 100% no-repeat;box-shadow:0 0 0 1px #eac280,0 1px 3px 1px #130a03}
 .airport-key b{font:650 clamp(15px,2.4dvh,26px)/1 var(--body);color:var(--ink);justify-self:start}
 .airport-key span,.airport-key small{grid-column:1/-1}
 .airport-key b{grid-column:2;grid-row:1}
@@ -549,7 +549,7 @@
  .airport-key span{font-size:clamp(15px,4.5vw,21px)}
  .airport-key small{font-size:clamp(10px,2.8vw,14px)}
  .airport-key b{font-size:clamp(15px,4.3vw,22px)}
- .airport-key svg{width:clamp(19px,6vw,31px)}
+ .airport-key .air-seal{width:clamp(21px,6.6vw,32px)}
 }
 @media (orientation:portrait) and (max-height:635px){
  #dialog .airport-direction .airport-route-note{display:none}
