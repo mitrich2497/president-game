@@ -433,6 +433,7 @@ async function enterCampaign(fresh=false){
  shownResult=null;
  if(campaignEntrance.active||busy)return;
  fullscreen.enterForGame();
+ if(fresh)lastAnnouncement=null;
  lastCourtOffer=null;
  campaignPaused=false;const epoch=++campaignEpoch;
  if(dialog.open)dialog.close();clearMoments();
@@ -469,7 +470,7 @@ function showPendingAirport(){
  if(!player.airportPending||player.bot||!canControl(state))return false;
  const arrived=state.phase==='decision'&&state.decision?.kind==='end';
  if(!arrived&&state.phase!=='airport')return false;
- const identity=airportVisit();
+ const identity=campaignEpoch+':'+airportVisit();
  if(identity===lastAirportPrompt)return false;
  lastAirportPrompt=identity;
  if(arrived){
@@ -492,7 +493,8 @@ function openAirport(infoOnly=false){
  }
  showAirportWheel();
 }
-const airportVisit=()=>[campaignEpoch,state.current,state.round,state.serial,state.phase].join(':');
+// Pausing invalidates pending UI work but does not start a new departure.
+const airportVisit=()=>[state.network?.code||'local',state.current,state.round,state.serial,state.phase].join(':');
 let airportClock,lastAnnouncement;
 function updateAirportClock(){
  clearTimeout(airportClock);
@@ -893,7 +895,7 @@ async function handleClick(event){
  if(a==='startGame'&&screen==='setup'){await enterCampaign(true);return;}
  if(busy||botRunning){toast('Дождитесь завершения хода.');return;}
  
- if(a==='scenario'){lastCourtOffer=null;campaignPaused=false;campaignEpoch++;forecast=false;clearMoments();if(!state.scenario)storage.write(BACKUP,JSON.stringify(state));screen='game';state=scenario(b.dataset.scenario,{human:state.players[0].persona,mode:'manual'});newsOverlay.reset();selected=state.players[0].position;dialog.close();persist();render();if(state.phase==='airport')openAirport();else showPendingEvent();return;}
+ if(a==='scenario'){lastAnnouncement=null;lastCourtOffer=null;campaignPaused=false;campaignEpoch++;forecast=false;clearMoments();if(!state.scenario)storage.write(BACKUP,JSON.stringify(state));screen='game';state=scenario(b.dataset.scenario,{human:state.players[0].persona,mode:'manual'});newsOverlay.reset();selected=state.players[0].position;dialog.close();persist();render();if(state.phase==='airport')openAirport();else showPendingEvent();return;}
  if(a==='restore'){forecast=false;clearMoments();const old=parseCampaign(storage.read(BACKUP));if(!old){toast('Резервная партия недоступна. Текущий сценарий сохранён.');return;}campaignPaused=false;campaignEpoch++;if(dialog.open)dialog.close();state=old;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;persist();render();showPendingEvent();runBot();return;}
  if(!canControl(state)){toast(state.network&&!network.connected?'Восстанавливаем подключение.':'Сейчас решение принимает другой участник.');return;}
  if(a==='hqSelect'){openHQ();return;}
