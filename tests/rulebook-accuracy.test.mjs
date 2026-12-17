@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CITY_BY_ID, getVotes, money, newGame, reduce, SWAN} from '../web/engine.js';
+import {CITY_BY_ID, EXITS, getVotes, money, newGame, reduce, SWAN} from '../web/engine.js';
 import {rulesContent} from '../web/rulebook.js';
 
 test('the infrastructure guide describes the actual price of a headquarters', () => {
@@ -18,6 +18,17 @@ test('the airport guide demonstrates a legal landing that cancels the extra roll
   assert.equal(landed.players[0].airportPending, true);
   assert.equal(landed.extraRoll, false);
   assert.ok(rulesContent('airport', {page: 3}).includes('2 шага (1 + 1): 04 → 06'));
+});
+
+test('the airport guide matches all the special sectors and explains a direct flight', () => {
+  const guide = rulesContent('airport', {page: 2});
+  const text = guide.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const exit of EXITS.slice(4)) {
+    assert.ok(text.includes(exit.chance + '% ' + exit.name), exit.name);
+  }
+  assert.match(text, /кроме аэропорта/);
+  assert.match(text, /без прохождения старта/);
+  assert.match(text, /действие клетки сработает сразу/i);
 });
 
 test('Catherine’s guide demonstrates the real Debates card and its doubled cost', () => {

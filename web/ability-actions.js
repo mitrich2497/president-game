@@ -1,4 +1,4 @@
-import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,AIRPORTS,randomAirport,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
+import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,TILE_BY_ID,AIRPORTS,randomAirport,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
 
 // Decisions use public board information and the bot's own cards only.
 // The same policy is used by the application and by complete-game tests.
@@ -31,6 +31,14 @@ export function botTurnAction(s,random=Math.random){
  if(s.phase==='ready')return {type:'ROLL',dice:[die(),die()]};
  if(s.phase==='airport')return {type:'AIRPORT',value:randomAirport(random)};
  if(s.phase==='jailed')return p.persona==='lenin'?{type:'LENIN_CONTINUE'}:p.cash>=500?{type:'JAIL_PAY'}:{type:'JAIL_TRY',dice:[die(),die()]};
+ if(d.kind==='airportChoice'){
+  // Compare only public, affordable gains. Infrastructure still allows a free move when funds are low.
+  const cities=Object.values(CITY_BY_ID).filter(c=>!s.regions[c.position]&&c.acquisition_cost_million_rub<=p.cash);
+  const score=c=>cityVotes(s,c.position,p.id,'base');
+  cities.sort((a,b)=>score(b)-score(a)||a.acquisition_cost_million_rub-b.acquisition_cost_million_rub);
+  const position=cities[0]?.position??Object.values(TILE_BY_ID).find(t=>t.kind==='infra').n;
+  return {type:'AIRPORT_CHOOSE',position};
+ }
  if(d.kind==='city'){const c=CITY_BY_ID[p.position];return p.cash>=c.acquisition_cost_million_rub?{type:'BUY'}:{type:'END_TURN'};}
  if(d.kind==='owncity'){
   const c=CITY_BY_ID[p.position],r=s.regions[p.position],win=level=>votes+cityVotes(s,p.position,p.id,level)-cityVotes(s,p.position,p.id,r.level)>=target;

@@ -2,22 +2,40 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cardDiePose} from '../web/card-cube.js';
 import {animateDice,settleDice,skipDice} from '../web/dice-motion.js';
-import {airportInstrument,dialPlate,spinAirportNeedle} from '../web/airport-instrument.js';
+import {airportDirection,airportInstrument,dialPlate,flightIcon,routeKey,spinAirportNeedle} from '../web/airport-instrument.js';
 import {EXITS} from '../web/engine.js';
 
-test('airport leather stays upright and registered to the seven routes on both dials',()=>{
+test('airport leather stays upright and registered to the eight routes on both dials',()=>{
  // If the order or odds change, review the relief artwork before shipping.
  assert.deepEqual(EXITS.map(e=>[e.district||e.name,e.chance]),[
   ['УФО',20],['СФО',20],['СКФО',20],['ПФО',20],
-  ['Президент',10],['Под следствием',5],['Остановка у суда',5]
+  ['Президент',8],['Под следствием',4],['Остановка у суда',4],['Свободный выбор',4]
  ]);
  for(const svg of [airportInstrument(EXITS),dialPlate(EXITS,true)]){
   const images=svg.match(/<image\b[^>]+>/g);
   assert.equal(images.length,1);
-  assert.match(images[0],/route-leather\.webp/);
+  assert.match(images[0],/href="[^"]+"/);
   assert.doesNotMatch(images[0],/transform/);
   assert.deepEqual([...svg.matchAll(/data-sector="(\d+)"/g)].map(m=>Number(m[1])),EXITS.map(e=>e.value));
  }
+});
+
+test('airport legend and rule key use the same unique emblems for the two court outcomes and free choice',()=>{
+ const panel=airportDirection(EXITS,label=>label);
+ const key=routeKey(EXITS);
+ assert.match(panel,/Любая из 44 клеток/);
+ const emblems=new Set();
+ for(const {value,chance,name} of EXITS.slice(4)){
+  const icon=flightIcon(value);
+  emblems.add(icon);
+  for(const view of [panel,key]){
+   const row=view.split('class="flight-row flight-'+value+'">')[1].split('</div>')[0];
+   assert.ok(row.includes(icon));
+   assert.ok(row.includes(name));
+   assert.ok(row.replace(/<[^>]+>/g,'').includes(chance+'%'));
+  }
+ }
+ assert.equal(emblems.size,4);
 });
 
 test('card die is a rigid body, bounces twice and rests face up',()=>{
@@ -66,7 +84,11 @@ test('show result reveals the saved card roll once, continue closes it',async()=
 test('airport points to each resolved sector and keeps it through cancel and reduced motion',async()=>{
  globalThis.document=new EventTarget();
  try{
-  const centers=[0,72,144,216,270,297,315];
+  const centers=[0,72,144,216,266.4,288,302.4,316.8];
+  const pointsTo=(transform,degrees)=>{
+   const match=/^rotate\(([\d.]+)deg\)$/.exec(transform);
+   assert.ok(match&&Math.abs(Number(match[1])-degrees)<1e-7,`${transform} should rotate to ${degrees}°`);
+  };
   for(let i=1;i<=centers.length;i++){
    let frames,abort;
    const needle={style:{},animate(keyframes){
@@ -75,9 +97,9 @@ test('airport points to each resolved sector and keeps it through cancel and red
     return {finished,cancel:()=>abort(new Error('interrupted'))};
    }};
    const done=spinAirportNeedle(needle,i);
-   assert.equal(frames[0].transform,'rotate(36deg)');
-   assert.equal(needle.style.transform,'rotate('+centers[i-1]+'deg)');
-   assert.equal(frames.at(-1).transform,'rotate('+(720+centers[i-1])+'deg)');
+   pointsTo(frames[0].transform,36);
+   pointsTo(needle.style.transform,centers[i-1]);
+   pointsTo(frames.at(-1).transform,720+centers[i-1]);
    document.dispatchEvent(new Event('visibilitychange'));
    await done;
    frames=null;

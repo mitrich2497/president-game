@@ -1,0 +1,44 @@
+/* Only the active seat can designate a destination. Pawns must not steal
+   taps on occupied tiles. The confirm button lives outside the map. */
+#app .airport-choosing .pawn,
+#app .airport-choosing .pawn *{pointer-events:none}
+#app .airport-choosing .board-svg [data-tile] .tile-hit{cursor:pointer}
+#app .airport-choosing .board-svg [data-tile].selected:not([data-city-light]) .tile-hit{
+ fill:transparent;stroke:#9ffff0!important;stroke-width:4.5px!important;filter:drop-shadow(0 0 5px #31ffc3)
+}
+.study .standard .airport-pick .picture{flex:1 1 auto;max-height:60%}
+.study .standard .airport-pick .credit{gap:.55em;color:#ffe2a0}
+.study .airport-pick .credit svg{width:1.15em;height:1.35em;flex:none}
+.study .standard .airport-pick .place-name{font-size:clamp(18px,min(9cqi,8.7cqh),46px)}
+.study .airport-pick .turn-actions button{font-size:clamp(17px,7cqi,30px)}
+.study .airport-pick .destination-switch{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-block:auto}
+.study .airport-pick .destination-switch .turn-copy{flex:1;min-width:0;text-wrap:balance;padding-block:0}
+.study .destination-switch button{
+ display:grid;place-items:center;flex:none;width:clamp(32px,13cqi,48px);height:clamp(38px,11cqh,54px);
+ color:var(--gold);border:1px solid #cca46299;border-radius:6px;
+ background:linear-gradient(150deg,#154e40,#041f1d);box-shadow:inset 0 0 0 2px #061b17,0 3px 10px #0005
+}
+.study .destination-switch svg{width:46%;height:auto}
+.study .destination-switch [data-step="-1"] svg{transform:rotate(180deg)}
+@container brief (width < 210px){
+ .study .airport-pick .destination-switch{gap:3px}
+ .study .destination-switch button{width:26px}
+ .study .airport-pick .destination-switch .turn-copy{font-size:11px}
+}
+@container brief (height < 260px){
+ .study .standard .airport-pick .place-name{font-size:clamp(16px,7.7cqi,24px)}
+ .study .standard .airport-pick .credit{display:flex;letter-spacing:.12em}
+ .study .airport-pick .turn-actions button{font-size:clamp(15px,6.6cqi,23px);min-height:36px}
+}
+@container brief (height < 165px){
+ .study .standard .airport-pick .picture{min-height:36px}
+ .study .standard .airport-pick .place-name{font-size:clamp(15px,7.15cqi,23px)}
+}
+@media (max-aspect-ratio:1/1){
+ .study .standard .airport-pick .picture{
+  background:linear-gradient(90deg,#051915fa,#061a15c9 36%,#031b1555 66%,transparent),var(--art) center 43%/cover
+ }
+ #app .study .playarea.airport-choosing{
+  grid-template-rows:clamp(36px,4.74dvh,60px) min(calc(100vw - 27px),calc(100% - clamp(234px,31dvh,354px))) minmax(0,1fr)
+ }
+}

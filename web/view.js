@@ -1,7 +1,7 @@
 import {specialGuide} from './special-guide.js';
 import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
-import {canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
+import {canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
 import {turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
 import {turnBrief} from './turn-brief.js';
@@ -102,10 +102,11 @@ function cityLight({x,y,w,h}){
 }
 function boardHTML(s,selected,ui={}){
  const activePosition=s.players[s.current].position;
+ const picking=choosingDestination(s)&&canControl(s);
  const tiles=TILES.map(t=>{
   const r=tileRect(t),owned=s.regions[t.n];
   const isCity=t.kind==='city';
-  const cityState=isCity?` data-city-light="${t.n===activePosition?'current':''}"`:'';
+  const cityState=(isCity?` data-city-light="${t.n===activePosition?'current':''}"`:'')+(picking?` aria-pressed="${t.n===selected}"`:'');
   const ownership=owned?esc(s.players[owned.owner].name)+(owned.level==='base'?'':' · '+CITY_LEVEL_NAMES[owned.level]):'';
   return `<g class="tile-hotspot ${selected===t.n?'selected':''}" data-tile="${t.n}"${cityState} tabindex="0" role="button" aria-label="${esc(t.name)}${ownership?', '+ownership:''}${owned&&infrastructureEntries(s,t.n).length?', инфраструктура: '+infrastructureEntries(s,t.n).map(x=>s.players[x.player].name+' '+x.count+'/'+infrastructureLimit(s,x.player)).join(', '):''}"><title>${esc(t.name)}${ownership?' · '+ownership:''}</title><rect class="tile-hit" x="${r.x+3}" y="${r.y+3}" width="${r.w-6}" height="${r.h-6}" rx="7"/>${isCity?cityLight(r):''}${regionMarkers(s,t.n,r)}</g>`;
  }).join('');
@@ -197,8 +198,61 @@ function turnTitle(s,stagedDice,completed){
 }
 
 function actionButton(label,action,disabled,secondary=false,extra=''){
- const symbol={roll:'dice',airport:'airport',infraOpen:'hq',sue:'scales',swap:'cards',eventCard:'cards',new:'crown',forecast:'compass'}[action];
+ const symbol={roll:'dice',airport:'airport',airportChoose:'airport',infraOpen:'hq',sue:'scales',swap:'cards',eventCard:'cards',new:'crown',forecast:'compass'}[action];
  return `<button class="${secondary?'pass':'commit'}" data-action="${action}" ${disabled?'disabled':''} ${extra}>${symbol?icon(symbol):''}<span>${label}</span></button>`;
+}
+
+export const choosingDestination=s=>s.phase==='decision'&&s.decision?.kind==='airportChoice';
+
+function destinationHint(s,position){
+ const city=CITY_BY_ID[position],region=s.regions[position];
+ if(city){
+  if(!region)return 'Открытие кампании · '+money(city.acquisition_cost_million_rub);
+  if(region.owner===s.current)return 'Ваш город · '+cityVotes(s,position)+'% поддержки';
+  return 'Плата сопернику · '+money(city.levels[region.level].money_million_rub);
+ }
+ return {
+  start:'Без выплаты за проход «Старта».',court:'Соперники смогут вас обвинить.',
+  president:s.players[s.current].persona==='lenin'?'Ленин не пропустит ход.':'Вы пропустите следующий ход.',
+  swan:'Возьмите карту события.',travel:'Возьмите карту маршрута.',
+  lawyer:'Предъявите иск или замените карту.',infra:'Постройте объект или уберите чужой.'
+ }[TILE_BY_ID[position].kind];
+}
+
+function destinationBrief(s,position,busy){
+ const active=canControl(s),player=s.players[s.current];
+ const tile=active&&canChooseAirportTile(s,position)?TILE_BY_ID[position]:null;
+ const number=tile?String(position).padStart(2,'0'):'';
+ const title=tile?deckTileLabel(position):'Свободный выбор';
+ const src=!tile||tile.kind==='start'?'./assets/collection-airport/flight-apron.webp':
+  './assets/board-tiles/'+(tile.kind==='city'?'city-'+position:'tile-'+tile.kind)+'.webp';
+ const hint=!active?(s.network&&!s.network.connected?'Восстанавливаем связь…':player.name+' выбирает клетку.'):
+  tile?destinationHint(s,position):'Выберите клетку на поле или стрелками.';
+ const action=active?actionButton(busy?'Перелёт…':'Подтвердить перелёт','airportChoose',busy||!tile,false,tile?'data-position="'+position+'"':''):'';
+ const step=(direction,label)=>active?`<button data-action="airportStep" data-step="${direction}" aria-label="${label}" ${busy?'disabled':''}><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M6 3l9 9-9 9" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>`:'';
+ return `<div class="brief standard-brief airport-pick" aria-live="polite">
+  <div class="picture" style="--art:url(${src})">
+   ${turnTrim}<span class="credit"><svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 22S2 14 2 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="10" cy="9" r="3"/></svg>${tile?'Клетка '+number:'Аэропорт'}</span><span class="place-name">${esc(title)}</span>
+  </div>
+  <div class="destination-switch">
+   ${step(-1,'Предыдущая клетка')}
+   <div class="turn-copy"><span>${esc(hint)}</span></div>
+   ${step(1,'Следующая клетка')}
+  </div>
+  ${action?'<div class="turn-actions main-command">'+action+'</div>':''}
+ </div>`;
+}
+
+// Keep the map and its decoded artwork in place while comparing destinations.
+export function updateDestinationPreview(app,s,position){
+ const panel=app.querySelector('.airport-choosing .airport-pick');
+ if(!panel)return;
+ const step=panel.contains(document.activeElement)&&document.activeElement.dataset.step;
+ const old=app.querySelector('[data-tile].selected'),next=app.querySelector('[data-tile="'+position+'"]');
+ old?.classList.remove('selected');old?.setAttribute('aria-pressed','false');
+ next?.classList.add('selected');next?.setAttribute('aria-pressed','true');
+ panel.outerHTML=destinationBrief(s,position,false);
+ if(step)app.querySelector('.airport-pick [data-step="'+step+'"]')?.focus({preventScroll:true});
 }
 
 function standardBrief(s,busy,rolling,ui,completed){
@@ -227,7 +281,7 @@ function standardBrief(s,busy,rolling,ui,completed){
  </div>`;
 }
 
-function turnOrder(s,busy,stagedDice,ui){
+function turnOrder(s,busy,stagedDice,ui,selected){
  const completed=s.phase==='decision'&&s.decision?.kind==='end'&&SWAN.find(c=>isDieCard(c)&&
   (s.cardRoll?c.id===s.cardRoll.cardId:c.name===s.decision.title));
  const specialized=turnBrief(s,{busy,icon,choice:ui.choice??0});
@@ -236,7 +290,7 @@ function turnOrder(s,busy,stagedDice,ui){
  const arrival=key?`data-arrival-key="${key}" data-arrival-kind="${arrivalKind(s)}" data-arrival-position="${s.players[s.current].position}"`:'';
  return `<aside class="order ${kind}" ${arrival} aria-label="Панель хода" aria-busy="${busy}">
   ${turnTitle(s,stagedDice,completed)}
-  ${specialized||standardBrief(s,busy,!!stagedDice,ui,completed)}
+  ${choosingDestination(s)?destinationBrief(s,selected,busy):specialized||standardBrief(s,busy,!!stagedDice,ui,completed)}
   <nav aria-label="Моя кампания">
    <button data-action="cards">${icon('cards')}Мои карты <b>${campaignCardCount(s.players[viewerId(s)])}</b></button><i></i>
    <button data-action="holdings">${icon('flag')}Мои регионы</button>
@@ -248,10 +302,10 @@ function turnBody(s,selected,zoom,busy,stagedDice,ui){
  const training=s.scenario?`<div class="scenario-ribbon"><span>Сценарий: ${{catherine_i:'поворот судьбы Екатерины I',anna:'защита Анны',witte:'ответное развитие Витте',stolypin:'два проекта Столыпина',kirov:'защита Кирова',trotsky:'перехват Троцкого','court-visit':'остановка на судебной клетке','lawyer-deck':'карты «Юрист»','swan-deck':'карты «Чёрный лебедь»','swan-blizzard':'Метель','travel-deck':'карты «Командировка»',kolchak:'манёвр Колчака',milyukov:'событие Милюкова',khrushchev:'иски Хрущёва',kerensky:'ответ Керенского',airport:'аэропорт',yaroslavl:'штаб в Ярославле',rent:'платёж сопернику',infrastructure:'инфраструктура и перехват',multiplayer:'партия на четверых'}[s.scenario]}</span><button data-action="restore">Вернуться к партии ↗</button></div>`:'';
  return `${training}
    ${s.network?'<div class="arrival-goal"></div>':''}
-   <div class="playarea">
+   <div class="playarea${choosingDestination(s)&&canControl(s)&&!busy?' airport-choosing':''}">
     ${turnRoster(s,{icon})}
     ${playMap(s,selected,zoom,busy,stagedDice?.length===2?stagedDice:null,ui)}
-    ${turnOrder(s,busy,stagedDice,ui)}
+    ${turnOrder(s,busy,stagedDice,ui,selected)}
    </div>
    ${stagedDice?.length===1?cardToss(s,stagedDice[0]):''}`;
 }

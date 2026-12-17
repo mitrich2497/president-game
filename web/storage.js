@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
+import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,airportChoiceDecision,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -108,8 +108,12 @@ export function parseCampaign(raw){
   s.log=s.log.map(l=>{valid(record(l)&&integer(l.id,0,s.serial)&&integer(l.turn,1,s.round)&&integer(l.player,0,last)&&typeof l.text==='string'&&l.text.length<3000);return {id:l.id,turn:l.turn,player:l.player,text:l.text};});
   const p=s.players[s.current],d=s.decision;
   if(s.phase==='decision'){
-   valid(record(d)&&['city','owncity','swan','travel','lawyer','hq','infrastructure','president','end','moveChoice','lawyerSecond','reaction','courtAccusation','cardChoice'].includes(d.kind));
-   if(['swan','travel'].includes(d.kind)){
+   valid(record(d)&&['city','owncity','swan','travel','lawyer','hq','infrastructure','president','end','moveChoice','lawyerSecond','reaction','courtAccusation','cardChoice','airportChoice'].includes(d.kind));
+   if(d.kind==='airportChoice'){
+    valid(s.lastExit?.value===8&&AIRPORTS.includes(p.position)&&!p.airportPending&&!p.jail&&!p.skip);
+    valid(!s.extraRoll&&!s.lastRoll&&!s.cardRoll&&!cardChain&&d.actor===undefined&&d.recipient===undefined);
+    s.decision=airportChoiceDecision();
+   }else if(['swan','travel'].includes(d.kind)){
     const card=(d.kind==='swan'?SWAN:TRAVEL).find(c=>c.id===d.card?.id);
     const actor=d.actor??p.id;
     valid(!!card&&integer(actor,0,last)&&(cardChain?.used[d.kind].includes(card.id)||actor===p.id&&TILE_BY_ID[p.position]?.kind===d.kind));

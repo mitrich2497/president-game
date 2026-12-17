@@ -15,7 +15,7 @@ function atAirport(human='nicholas'){
 const spin=(value,human)=>reduce(atAirport(human),{type:'AIRPORT',value});
 
 test('Аэропорт — каждый из ста билетов даёт один и тот же сектор на сервере, у бота и у игрока',()=>{
- const chances=[20,20,20,20,10,5,5];
+ const chances=[20,20,20,20,8,4,4,4];
  assert.deepEqual(EXITS.map(e=>e.chance),chances);
  const tickets=chances.flatMap((chance,i)=>Array(chance).fill(i+1));
  assert.equal(tickets.length,100);
@@ -27,7 +27,7 @@ test('Аэропорт — каждый из ста билетов даёт од
   assert.deepEqual(botTurnAction(s,random),{type:'AIRPORT',value});
  }
  for(const bad of [-1,100,1.5,NaN,'55'])assert.throws(()=>airportForTicket(bad),RangeError);
- for(const bad of [0,8,1.5,NaN,'6',undefined])assert.throws(()=>spin(bad),/Неверный сектор/);
+ for(const bad of [0,9,1.5,NaN,'6',undefined])assert.throws(()=>spin(bad),/Неверный сектор/);
 });
 
 test('У каждого округа свой выход и обычный бросок в этом же ходу. Старые сохранения получают текущие веса',()=>{
@@ -91,7 +91,7 @@ test('Командировка «Гибкость» предлагает ров�
 });
 
 test('Сервер определяет маршрут один раз независимо от запроса клиента. Переподключение даёт обоим тот же исход',()=>{
- for(const [ticket,value] of [[19,1],[20,2],[40,3],[60,4],[80,5],[90,6],[95,7]]){
+ for(const [ticket,value] of [[19,1],[20,2],[40,3],[60,4],[80,5],[87,5],[88,6],[91,6],[92,7],[95,7],[96,8],[99,8]]){
   let draws=0;
   const service=new RoomCore({airportTicket:()=>{draws++;return ticket;},die:()=>assert.fail('Кубик не нужен')});
   const a=service.create('А'),{code}=a,b=service.join(code,'Б');
@@ -107,7 +107,8 @@ test('Сервер определяет маршрут один раз неза�
    const {game:g,event}=service.poll(code,seat.token);
    assert.deepEqual(event.action,{type:'AIRPORT',value});
    assert.equal(g.lastExit.value,value);
-   assert.equal(g.players[0].position,EXITS[value-1].position);
+   assert.equal(g.players[0].position,value===8?18:EXITS[value-1].position);
+   if(value===8)assert.equal(g.decision.kind,'airportChoice');
    assert.equal(g.players[0].jail,value===6?3:0);
    assert.equal(g.players[0].skip,value===5?1:0);
   }

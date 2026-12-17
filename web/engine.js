@@ -9,9 +9,10 @@ export const EXITS=[
  {value:2,chance:20,position:18,city:19,name:'Сибирский федеральный округ',wheelLabel:'Сибирский',district:'СФО',color:'#528ab6'},
  {value:3,chance:20,position:30,city:31,name:'Северо-Кавказский федеральный округ',wheelLabel:'Северо-Кавказский',district:'СКФО',color:'#a58ac9'},
  {value:4,chance:20,position:42,city:43,name:'Приволжский федеральный округ',wheelLabel:'Приволжский',district:'ПФО',color:'#cb8ea5'},
- {value:5,chance:10,position:24,name:'Президент',color:'#beab77'},
- {value:6,chance:5,position:12,name:'Под следствием',color:'#a64d51'},
- {value:7,chance:5,position:12,name:'Остановка у суда',color:'#419992'}
+ {value:5,chance:8,position:24,name:'Президент',color:'#beab77'},
+ {value:6,chance:4,position:12,name:'Под следствием',color:'#a64d51'},
+ {value:7,chance:4,position:12,name:'Остановка у суда',color:'#419992'},
+ {value:8,chance:4,name:'Свободный выбор',color:'#dfac52'}
 ];
 // The wheel and all random draws use the same whole percentages. The two
 // court sectors share a destination, but have different effects.
@@ -24,6 +25,14 @@ export function airportForTicket(ticket){
  throw new Error('Неверная сумма вероятностей аэропорта.');
 }
 export function randomAirport(random=Math.random){return airportForTicket(Math.floor(random()*100));}
+export function airportChoiceDecision(){
+ return {kind:'airportChoice',title:'Свободный выбор',text:'Выберите любую клетку, кроме аэропорта. Её действие сработает сразу, без броска кубиков и выплаты за проход «Старта».'};
+}
+export function canChooseAirportTile(s,position){
+ // The four gate numbers represent one airport and are absent from TILE_BY_ID.
+ return s.phase==='decision'&&s.decision?.kind==='airportChoice'&&s.lastExit?.value===8&&
+  AIRPORTS.includes(current(s).position)&&Number.isInteger(position)&&Object.hasOwn(TILE_BY_ID,position);
+}
 export const PERSONAS={
  catherine:{name:'Екатерина II',short:'Екатерина',portrait:0,era:'Императрицы',style:'Влияние и возможности',ability:'Положительные эффекты «Чёрного лебедя» и их стоимость удваиваются.'},
  nicholas:{name:'Николай II',short:'Николай',portrait:1,era:'Российская империя',style:'Развитие округов',ability:'Может построить региональное отделение в своей столице, не собирая весь округ.'},
@@ -719,11 +728,19 @@ export function reduce(state,a){
    sendJail(s,p.id);
    done(s,'Судебное следствие',p.persona==='lenin'?'Вы под следствием. В следующий ход Ленин может бесплатно выйти и бросить кубики.':'Вы отправлены под следствие. В следующий ход можно заплатить 250 млн ₽, попытаться выбросить дубль или ждать три хода.');
   }
-  else {
+  else if(exit.value===7){
    // A stop from the wheel bypasses the accusation offered on a normal visit.
    teleport(s,p.id,exit.position);
    done(s,exit.name,'Без обвинения и следствия. В следующий ход бросьте кубики как обычно.');
   }
+  else {s.phase='decision';s.decision=airportChoiceDecision();}
+  break;
+ }
+ case 'AIRPORT_CHOOSE':{
+  assert(canChooseAirportTile(s,a.position),'Выберите доступную клетку для перелёта.');
+  teleport(s,p.id,a.position);
+  log(s,p.name+': перелёт на клетку «'+tileName(a.position)+'» № '+a.position+'.');
+  arrive(s);
   break;
  }
  case 'BUY':{
@@ -851,7 +868,10 @@ export function reduce(state,a){
   else waitInvestigation(s,a.dice);break;
  }
  case 'JAIL_WAIT':assert(s.phase==='jailed','Ожидание сейчас недоступно.');s.lastRoll=null;waitInvestigation(s);break;
- case 'END_TURN':assert(s.phase==='decision'&&!['swan','travel','moveChoice','reaction','courtAccusation','cardChoice'].includes(s.decision?.kind),'Сначала выполните карту.');advanceTurn(s);break;
+ case 'END_TURN':
+  assert(s.decision?.kind!=='airportChoice','Сначала выберите клетку для перелёта.');
+  assert(s.phase==='decision'&&!['swan','travel','moveChoice','reaction','courtAccusation','cardChoice'].includes(s.decision?.kind),'Сначала выполните карту.');
+  advanceTurn(s);break;
  default:throw new Error('Неизвестное действие.');
  }
  checkVictory(s);return s;

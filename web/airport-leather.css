@@ -1,5 +1,5 @@
 /* Embossed dial and transfer scene from the approved airport art. */
-#dialog:has(> .airport-reference:is(.airport-direction,.airport-arrival)) {
+#dialog:has(> .airport-reference.airport-arrival) {
  border:3px double #e8c589;
  outline:1px solid #7c5225;
  border-radius:clamp(15px,2vw,33px);
@@ -11,293 +11,9 @@
  max-height:calc(100dvh - 20px);
  overflow:hidden;
 }
-#dialog:has(> .airport-reference:is(.airport-direction,.airport-arrival))::backdrop {
+#dialog:has(> .airport-reference.airport-arrival)::backdrop {
  background:radial-gradient(ellipse,#06150fcb,#010905ee);
  backdrop-filter:none;
-}
-#dialog:has(> .airport-direction) {
- width:min(1430px,86vw,calc((100dvh - 34px)*1.88));
-}
-#dialog .airport-direction.modal-body {
- isolation:isolate;
- padding:clamp(13px,3.2dvh,38px) clamp(16px,2.7vw,54px) clamp(12px,3.9dvh,43px);
-}
-.airport-direction>.modal-top {
- position:relative;
- display:block;
- text-align:center;
- border:0;
- padding:0;
- margin:0 0 clamp(7px,1.3dvh,15px);
-}
-.airport-direction>.modal-top>div {
- display:flex;
- flex-direction:column-reverse;
- align-items:center;
-}
-#dialog .airport-direction>.modal-top h2 {
- font:700 clamp(32px,6.65dvh,67px)/.93 var(--display);
- color:#ffe3a9;
- letter-spacing:.06em;
- text-shadow:0 2px 3px #100b03,0 .5px 0 #fff6d8;
-}
-#dialog .airport-direction>.modal-top .eyebrow {
- display:flex;
- gap:clamp(10px,2.7vw,40px);
- align-items:center;
- width:100%;
- justify-content:center;
- margin:.22em 0 0;
- padding:0;
- font:italic 700 clamp(19px,3.4dvh,38px)/.95 var(--display);
- color:#eac88b;
- text-transform:none;
- letter-spacing:.035em;
- white-space:nowrap;
-}
-.airport-direction>.modal-top .eyebrow::before,
-.airport-direction>.modal-top .eyebrow::after {
- content:"";
- width:min(25%,240px);
- height:1px;
- background:linear-gradient(90deg,transparent,#f4cb85 85%,#fff0c19c);
-}
-.airport-direction>.modal-top .eyebrow::after { transform:scaleX(-1); }
-#dialog .airport-reference>.modal-top .icon-button {
- position:absolute;
- z-index:2;
- right:0;
- top:0;
- width:clamp(33px,5.6dvh,54px);
- height:clamp(33px,5.6dvh,54px);
- color:#ffdfa1;
- background:linear-gradient(150deg,#264337,#081d15);
- border:1px solid #d5af6c;
- border-radius:10px;
- box-shadow:inset 0 0 0 2px #050e09,inset 0 0 0 3px #bc915959,0 0 3px #000b;
- font:500 clamp(24px,4.4dvh,38px)/1 Georgia,serif;
-}
-#dialog .airport-reference>.modal-top .icon-button:hover { background:#234c38; }
-.airport-direction .airport-navigation {
- display:grid;
- grid-template-columns:minmax(0,.83fr) minmax(0,1fr);
- grid-template-areas:"dial landscape" "dial controls";
- grid-template-rows:auto auto;
- gap:clamp(6px,1.12dvh,16px) clamp(6px,1.05vw,21px);
- align-items:center;
- text-align:center;
-}
-#dialog .airport-direction .wheel-wrap {
- grid-area:dial;
- position:relative;
- isolation:isolate;
- align-self:center;
- justify-self:center;
- container-type:inline-size;
- width:min(100%,calc(100dvh - 162px),640px);
- max-width:none;
- aspect-ratio:1;
- border:0;
- border-radius:50%;
- margin:0;
- background:none;
- box-shadow:none;
-}
-#dialog .airport-direction .wheel-wrap::before { content:none; }
-.airport-dial-art,.airport-dial-shine {
- position:absolute;
- width:100%;
- height:100%;
- inset:0;
- pointer-events:none;
-}
-.airport-dial-art {
- object-fit:contain;
- filter:drop-shadow(0 .32em .3em #0009);
-}
-#dialog .airport-direction .instrument-plate { inset:0; width:100%; height:100%; position:absolute; z-index:2; pointer-events:none; }
-.airport-direction .instrument-sector {
- fill:#ffe19e00;
- stroke:#ffe9b000;
- stroke-width:1.5;
- transition:fill .4s,stroke .4s,filter .4s;
-}
-.airport-direction .instrument-sector.selected-sector {
- fill:#f7bd6523;
- stroke:#ffec9e;
- stroke-width:2.6;
- filter:drop-shadow(0 0 7px #ffcc786e);
-}
-.airport-dial-number {
- fill:#ffeac0;
- font:700 36px var(--display);
- text-anchor:middle;
- stroke:#160c05;
- stroke-width:1;
- paint-order:stroke fill;
-}
-.airport-number-chosen { fill:#ffecaf; filter:drop-shadow(0 0 9px #ffc26899); }
-#dialog .airport-direction .wheel-label {
- pointer-events:none;
- z-index:3;
- width:auto;
- white-space:nowrap;
- opacity:1;
- padding:0 2px;
- color:#fff1cb;
- text-shadow:0 1px 2px #0b0804,0 2px 5px #0b0804;
- font:700 clamp(15px,3.2dvh,38px)/1 var(--display);
- font-size:5.1cqw;
-}
-#dialog .airport-direction .wheel-label.chosen-route {
- color:#fff6ce;
- text-shadow:0 0 11px #ffe3a4,0 2px 2px #2e1808;
-}
-#dialog .airport-direction .wheel-hub {
- position:absolute;
- left:39%;
- top:38.5%;
- width:22%;
- height:22%;
- visibility:hidden;
-}
-#dialog .airport-direction .wheel-needle {
- position:absolute;
- z-index:4;
- /* Crop the composited layer to 120 x 240 in the 640-unit dial.
-    The cropped SVG still pivots about the spindle at (320,315). */
- inset:20.3125% auto auto 40.625%;
- width:18.75%;
- height:37.5%;
- transform-origin:50% 77.083333%;
- border-radius:0;
- transition:none;
- filter:none;
- will-change:transform;
-}
-#dialog .airport-direction .wheel-needle svg {display:block;width:100%;height:100%}
-.airport-dial-shine {
- z-index:1;
- opacity:0;
- background:radial-gradient(circle at 50% 49.2%,transparent 35%,#ffdb7726 58%,transparent 62%);
- transition:opacity .25s;
-}
-.is-routing .airport-dial-shine { opacity:1; }
-#dialog .airport-direction .route-landscape {
- grid-area:landscape;
- position:relative;
- width:100%;
- height:auto;
- aspect-ratio:716/371;
- max-height:39dvh;
- margin:0;
- border:3px double #e2b979;
- border-radius:clamp(8px,1.4vw,24px);
- overflow:hidden;
- box-shadow:inset 0 0 8px #0009,0 2px 4px #0007;
- align-self:end;
- background:#071c15;
-}
-#dialog .airport-direction .route-landscape img {
- display:block;
- width:100%;
- height:100%;
- object-fit:cover;
- object-position:center;
-}
-#dialog .airport-direction .route-landscape img.route-outcome-art { object-fit:cover; object-position:center 37%; }
-#dialog .airport-direction .airport-route-panel {
- grid-area:controls;
- min-width:0;
- grid-template-columns:minmax(0,1fr);
- display:grid;
- align-content:start;
- align-self:start;
- gap:clamp(4px,.9dvh,10px);
- padding:0;
- margin:0;
- border:0;
- box-shadow:none;
- background:none;
-}
-#dialog .airport-direction .wheel-outcome {
- min-height:0;
- margin:0;
- color:#ffdfa0;
- font:700 clamp(20px,4dvh,44px)/1 var(--display);
-}
-#dialog .airport-direction .wheel-description {
- min-height:0;
- margin:0!important;
- color:#efdbad!important;
- font:700 clamp(17px,3.5dvh,37px)/1.03 var(--display)!important;
-}
-#dialog .airport-direction .airport-route-note {
- display:flex;
- gap:clamp(5px,1.1vw,16px);
- align-items:center;
- justify-content:center;
- margin:0 0 clamp(4px,1.2dvh,12px);
- color:#f5dca9;
- white-space:normal;
- font:italic 700 clamp(15px,3dvh,32px)/1.1 var(--display);
-}
-.airport-route-note::before,.airport-route-note::after {
- content:"";
- flex:0 1 min(13%,82px);
- height:1px;
- background:linear-gradient(90deg,#d2a56e00,#e8b776cc);
-}
-.airport-route-note::after { transform:scaleX(-1); }
-#dialog .airport-direction .airport-route-note[hidden] { display:none; }
-#dialog .airport-direction .route-in-motion :is(.wheel-description,.airport-route-note) {visibility:hidden}
-#dialog .airport-direction .route-in-motion .airport-route-panel {position:relative;}
-#dialog .airport-direction .route-in-motion .wheel-outcome {
- position:absolute;
- left:0;right:0;top:24%;
- transform:translateY(-50%);
-}
-#dialog .airport-reference .primary {
- color:#ffebbc;
- border:4px double #ffd581;
- border-radius:clamp(8px,1.67vw,24px);
- text-shadow:0 2px 3px #05130c;
- background:
-  radial-gradient(ellipse at 56% 0%,#7de1b682,transparent 68%),
-  linear-gradient(155deg,#16654b,#041f17 68%);
- box-shadow:inset 0 0 0 2px #472716,inset 0 0 0 3px #88d6ad74,
-  inset 0 -4px 10px #57cd9a43,0 0 12px #f8c96332,0 4px 10px #0006;
- font:700 clamp(20px,4.1dvh,45px)/1 var(--display);
- min-height:clamp(44px,9.6dvh,112px);
- width:100%;
- padding:5px clamp(6px,2dvw,18px);
-}
-#dialog .airport-reference .primary:not(:disabled):hover {
- background:radial-gradient(ellipse at 56% 0%,#8ce7beda,transparent 72%),linear-gradient(155deg,#1a6d51,#063326 68%);
-}
-#dialog .airport-reference .primary:focus-visible {
- outline:2px solid #a7f3c9;
- outline-offset:3px;
-}
-#dialog .airport-reference .primary>.metal-frame,
-#dialog .airport-reference .primary::after,
-#dialog .airport-reference .primary::before { display:none; }
-#dialog .airport-direction #wheel-action {
- width:95%;
- margin:clamp(1px,1dvh,14px) auto 0;
-}
-#dialog .airport-direction #wheel-action .primary {
- font:700 clamp(22px,4.2dvh,47px)/1 var(--display);
- min-height:clamp(43px,9.85dvh,111px);
-}
-.airport-direction .airport-compass {
- flex:none;
- color:#e8bd73;
- width:clamp(27px,6.2dvh,74px);
- height:auto;
- margin-right:.42em;
- padding-right:.37em;
- border-right:1px solid #ecd39eaa;
 }
 
 #dialog:has(> .airport-arrival) {
@@ -389,70 +105,20 @@
 }
 
 @media (max-width:700px) and (orientation:portrait) {
- #dialog:has(> .airport-reference:is(.airport-direction,.airport-arrival)) {
+ #dialog:has(> .airport-reference.airport-arrival) {
   width:calc(100% - 12px);
   max-width:calc(100% - 12px);
   max-height:calc(100dvh - 12px);
   border-radius:17px;
  }
- #dialog .airport-direction.modal-body {
-  padding:clamp(8px,1.7dvh,15px) clamp(7px,2.7vw,13px) clamp(12px,2.5dvh,23px);
- }
- #dialog .airport-direction>.modal-top {
-  margin-bottom:clamp(8px,1.4dvh,13px);
- }
- #dialog .airport-direction>.modal-top h2 { font-size:clamp(25px,9.5vw,44px); }
- #dialog .airport-direction>.modal-top .eyebrow { font-size:clamp(15px,4.6vw,21px); }
- #dialog .airport-reference>.modal-top .icon-button { width:32px; height:32px; }
- .airport-direction .airport-navigation {
-  grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"landscape" "dial" "controls";
-  grid-template-rows:auto auto auto;
-  gap:clamp(3px,.9dvh,8px);
- }
- #dialog .airport-direction .route-landscape { height:clamp(58px,13dvh,142px); aspect-ratio:auto; }
- #dialog .airport-direction .wheel-wrap { width:min(100%,calc(77dvh - 202px),500px); }
- #dialog .airport-direction .airport-route-panel {min-height:calc(11.1vw + 5.85vw + 3dvh + clamp(42px,8dvh,61px));align-content:end}
- #dialog .airport-direction .wheel-outcome {text-wrap:balance}
- #dialog .airport-direction .wheel-outcome { font-size:clamp(19px,5.55vw,27px); }
- #dialog .airport-direction .wheel-description { font-size:clamp(17px,5.65vw,26px)!important; }
- #dialog .airport-direction .airport-route-note { display:block; font-size:clamp(14px,4.6vw,20px); }
- .airport-route-note::before,.airport-route-note::after { content:none; }
- #dialog .airport-direction #wheel-action .primary { font-size:clamp(21px,6.1vw,29px); min-height:clamp(42px,8dvh,61px); }
- .airport-direction .airport-compass { width:clamp(25px,8vw,45px); }
  .airport-arrival-art { height:min(53dvh,100vw,460px); }
  #dialog .airport-arrival-copy p { font-size:clamp(17px,5.6vw,30px); }
  #dialog .airport-arrival-copy .primary { width:100%; }
 }
-@media (min-width:701px) and (max-aspect-ratio:3/2) {
- #dialog:has(> .airport-direction) {width:min(95vw,1430px)}
- #dialog .airport-direction .wheel-description {font-size:clamp(17px,2.4vw,36px)!important}
- #dialog .airport-direction .wheel-outcome {font-size:clamp(19px,2.8vw,42px)}
- #dialog .airport-direction .airport-route-note {font-size:clamp(15px,2vw,30px)}
- #dialog .airport-direction #wheel-action .primary {font-size:clamp(20px,2.9vw,42px); min-height:8vw}
- #dialog .airport-direction .airport-compass {width:5.8vw}
-}
 @media (orientation:landscape) and (max-height:570px) {
- #dialog:has(> .airport-direction) { width:min(calc(100% - 14px),calc((100dvh - 8px)*2.15)); max-width:calc(100% - 14px); }
- #dialog .airport-direction.modal-body { padding:8px 13px 9px; }
- #dialog .airport-direction>.modal-top h2 { font-size:clamp(23px,7.5dvh,44px); }
- #dialog .airport-direction>.modal-top .eyebrow { font-size:clamp(15px,4.6dvh,23px); }
- #dialog .airport-direction .wheel-wrap { width:min(100%,calc(100dvh - 108px)); }
- #dialog .airport-direction .route-landscape { max-height:30dvh; }
- #dialog .airport-direction .wheel-outcome { font-size:clamp(18px,5.5dvh,25px); }
- #dialog .airport-direction .wheel-description { font-size:clamp(17px,5.2dvh,24px)!important; }
- #dialog .airport-direction .airport-route-note { font-size:clamp(14px,4.35dvh,22px); }
- #dialog .airport-direction #wheel-action .primary {font-size:clamp(16px,min(3vw,5.6dvh),24px);padding:4px 5px}
- .airport-route-note::before,.airport-route-note::after { content:none; }
  .airport-arrival-art { height:35dvh; }
  #dialog .airport-arrival-copy p { font-size:clamp(17px,5.2dvh,28px); }
 }
-.reduce-motion #dialog .airport-direction .airport-dial-shine { display:none; }
-@media (prefers-reduced-motion:reduce) {
- #dialog .airport-direction .airport-dial-shine { display:none; }
-}
-
-#dialog .airport-direction::before,#dialog .airport-direction::after,
 #dialog .airport-arrival::before,#dialog .airport-arrival::after {
  content:"";
  position:absolute;
@@ -461,144 +127,360 @@
  top:0;
  width:clamp(73px,8vw,133px);
  aspect-ratio:4 / 1;
- transform:translate(-50%,-17%);
+ transform:translateX(-50%);
  background:url('./assets/collection-airport/crest.webp') center / contain no-repeat;
  pointer-events:none;
 }
-#dialog .airport-direction::after,#dialog .airport-arrival::after {
+#dialog .airport-arrival::after {
  top:auto;
  bottom:0;
- transform:translate(-50%,17%) rotate(180deg);
-}
-@media (max-width:700px) and (orientation:portrait) {
- #dialog .airport-direction::before,#dialog .airport-direction::after {
-  width:58px;
-  transform:translate(-50%,-41%);
- }
- #dialog .airport-direction::after { transform:translate(-50%,41%) rotate(180deg); }
+ transform:translateX(-50%) rotate(180deg);
 }
 @media (orientation:landscape) and (max-height:570px) {
- #dialog .airport-direction::before,#dialog .airport-direction::after,
  #dialog .airport-arrival::before,#dialog .airport-arrival::after { display:none; }
 }
 
 /* Focus lands on the heading for a screen reader. Controls retain their visible ring. */
 #dialog .airport-direction>.modal-top h2:focus,
 #dialog .airport-arrival-copy h2:focus { outline:none; }
-#dialog .airport-direction::before,#dialog .airport-arrival::before { transform:translateX(-50%); }
-#dialog .airport-direction::after,#dialog .airport-arrival::after { transform:translateX(-50%) rotate(180deg); }
 #app:has(+ #dialog[open] > .airport-direction) *,
 #app:has(+ #dialog[open] > .airport-direction) *::before,
 #app:has(+ #dialog[open] > .airport-direction) *::after {
  animation-play-state:paused!important;
 }
 
-/* The seven arcs are proportional to the odds. Small slices have pictograms
-   and a separate, readable key, with the same symbols on both layouts. */
-.air-inscription,.airport-dial-number{
- font-family:var(--display);font-weight:700;fill:#fff0c8;stroke:#140d06;stroke-width:3px;
- paint-order:stroke fill;text-anchor:middle;stroke-linejoin:round
+/* Night departure. A separate set of controls keeps the artwork text-free. */
+#dialog[open]:has(>.airport-direction){
+ width:min(100vw,177.778dvh); height:min(56.25vw,100dvh); max-width:none; max-height:100dvh;
+ margin:auto; padding:0; border:0; outline:0; box-shadow:none; border-radius:0;
+ overflow:hidden; background:#051318;
 }
-.airport-dial-number{font-family:var(--body);font-size:27px;font-weight:650;letter-spacing:-1px;stroke-width:1.9px}
-.airport-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,.5vw,9px);width:100%;margin:0 auto}
-.air-key-5{--seal:0%;--ink:#b6dafe;--enamel:#143766}
-.air-key-6{--seal:50%;--ink:#ffb5a3;--enamel:#761a26}
-.air-key-7{--seal:100%;--ink:#90f4d0;--enamel:#006751}
-.airport-key>div{
- display:grid;grid-template-columns:auto auto;align-content:center;align-items:center;justify-content:center;justify-items:center;
- gap:3px 6px;padding:clamp(5px,.9dvh,12px) 2px;color:#ffebbe;
- background:linear-gradient(180deg,#ffffff19,transparent 24%,#020d0ccc 100%),linear-gradient(115deg,var(--enamel),#070b0885),url(./assets/collection-airport/panel-leather.webp);
- box-shadow:inset 0 0 0 2px #0818148f,inset 0 0 0 3px #ffd08530,0 3px 6px #0005;
- border:1px solid #dcaf68;border-radius:9px
+#dialog[open]:has(>.airport-direction)::backdrop{background:#010a0df7;backdrop-filter:none}
+#dialog:has(>.airport-direction)>.metal-frame,
+#dialog:has(>.airport-direction)::before,#dialog:has(>.airport-direction)::after,
+#dialog .airport-direction .metal-frame{display:none}
+#dialog .airport-direction.modal-body{
+ position:relative; isolation:isolate; display:block; container-type:size;
+ width:100%; height:100%; max-height:none; margin:0; padding:0; overflow:hidden;
+ background:none; color:#fffbef; font-family:var(--body);
+ --row:5.69cqh; --cta:8.55cqh; --tool:clamp(36px,3cqw,60px); --hpad:3.85cqw;
+ --top:3.7cqh; --foot:4.7cqh; --gap:2.35cqh;
+ --rim:conic-gradient(from 25deg,#fbd799,#784722 8%,#f3d9a1 20%,#855224 32%,#e0ad5a 40%,#fff5c3 48%,#80501f 62%,#d89b53 77%,#ffebae 90%,#fbd799);
+ --title:linear-gradient(180deg,#e1b870 8%,#fff6dd 28%,#fff0c8 59%,#e2af62 83%,#fffff0 100%);
 }
-.airport-key .air-seal{width:clamp(21px,4.2dvh,44px);aspect-ratio:1;justify-self:end;border-radius:50%;background:url(./assets/collection-airport/route-seals.webp) var(--seal) center/300% 100% no-repeat;box-shadow:0 0 0 1px #eac280,0 1px 3px 1px #130a03}
-.airport-key b{font:650 clamp(15px,2.4dvh,26px)/1 var(--body);color:var(--ink);justify-self:start}
-.airport-key span,.airport-key small{grid-column:1/-1}
-.airport-key b{grid-column:2;grid-row:1}
-.airport-key span{font:700 clamp(16px,min(2.7dvh,1.8vw),28px)/1 var(--display)}
-.airport-key small{font:500 clamp(11px,min(1.7dvh,1.2vw),17px)/1.16 var(--body);color:#e2e8d9}
-#dialog .airport-direction .route-landscape{aspect-ratio:1200/491;max-height:33dvh}
-#dialog .airport-direction .route-landscape img{object-position:center 63%}
-#dialog .airport-direction .airport-route-panel{width:100%;min-height:0}
-#dialog .airport-direction .airport-route-note{margin:0;font-size:clamp(15px,min(2vw,2.6dvh),27px)}
-#dialog .airport-direction .wheel-description{font-size:clamp(17px,min(2.6vw,3.35dvh),34px)!important}
-#dialog .airport-direction .route-result .airport-key{display:none}
-#dialog .airport-direction .route-result .route-landscape{height:min(32dvh,300px)}
-#dialog .airport-direction #wheel-action{width:100%;margin-top:4px}
-#dialog .airport-direction #wheel-action .primary{min-height:clamp(44px,7.8dvh,82px);font-size:clamp(20px,min(3.1vw,3.9dvh),41px)}
-#dialog .airport-direction .route-in-motion .wheel-outcome{top:12%;font-size:clamp(18px,2.9dvh,32px)}
-#dialog .airport-direction .route-result .wheel-outcome{font-size:clamp(21px,3.6dvh,37px)}
-#dialog .airport-direction .route-result .wheel-description{font-size:clamp(16px,2.7dvh,27px)!important}
-#dialog .airport-direction .wheel-wrap{filter:none}
-#dialog .airport-direction .wheel-needle{background:none;box-shadow:none}
-#dialog .airport-direction .wheel-needle::before,#dialog .airport-direction .wheel-needle::after{display:none}
-#dialog .airport-direction .airport-dial-shine{z-index:3}
-#dialog .airport-direction .modal-top h2{padding-top:.08em}
-@media (orientation:portrait) and (max-width:760px){
- #dialog .airport-direction.modal-body{padding:clamp(12px,2.3dvh,24px) clamp(9px,2.8vw,15px) clamp(13px,2.4dvh,25px)}
- #dialog .airport-direction .airport-navigation{grid-template-columns:100%;grid-template-areas:"landscape" "dial" "controls";grid-template-rows:auto auto auto;gap:clamp(4px,.86dvh,10px)}
- #dialog .airport-direction .route-landscape,#dialog .airport-direction .route-result .route-landscape{height:clamp(48px,calc(26dvh - 81px),169px);aspect-ratio:auto}
- #dialog .airport-direction .wheel-wrap{width:min(100%,calc(72dvh - 152px),480px)}
- #dialog .airport-direction .airport-route-panel{gap:clamp(4px,.85dvh,9px)}
- #dialog .airport-direction .wheel-description{font-size:clamp(18px,5.8vw,25px)!important}
- #dialog .airport-direction .airport-route-note{font-size:clamp(15px,4.7vw,21px)}
- #dialog .airport-direction .route-result .wheel-outcome{font-size:clamp(19px,5.9vw,29px)}
- #dialog .airport-direction .route-result .wheel-description{font-size:clamp(15px,4.9vw,22px)!important}
- #dialog .airport-direction .route-in-motion .wheel-outcome{font-size:clamp(18px,5vw,24px)}
- #dialog .airport-direction #wheel-action .primary{font-size:clamp(19px,6.1vw,29px);min-height:clamp(43px,7.2dvh,66px)}
- .airport-key span{font-size:clamp(15px,4.5vw,21px)}
- .airport-key small{font-size:clamp(10px,2.8vw,14px)}
- .airport-key b{font-size:clamp(15px,4.3vw,22px)}
- .airport-key .air-seal{width:clamp(21px,6.6vw,32px)}
+#dialog .airport-direction>.modal-top{
+ position:absolute; z-index:6; inset:var(--top) var(--hpad) auto auto; width:auto;
+ display:flex; align-items:center; gap:clamp(7px,1.18cqw,22px); min-height:0;
+ background:none; margin:0; padding:0; border:0;
 }
-@media (orientation:portrait) and (max-height:635px){
- #dialog .airport-direction .airport-route-note{display:none}
- #dialog .airport-direction .airport-route-panel{gap:4px}
- #dialog .airport-direction #wheel-action{margin:0}
- #dialog .airport-direction .route-in-motion .wheel-outcome{top:8%;font-size:16px}
- .airport-key>div{padding:4px 1px;gap:2px 4px}
+#dialog .airport-direction>.modal-top>div{position:absolute;inset:0 0 auto auto;white-space:nowrap;clip-path:inset(50%);pointer-events:none}
+#dialog .airport-direction>.modal-top>button:is(.icon-button,.dialog-fullscreen){
+ position:relative; inset:auto; display:grid; place-items:center;
+ width:var(--tool); height:var(--tool); min-width:0; min-height:0;
+ transform:none; padding:0; margin:0; color:#ffe7b7; font:400 calc(var(--tool)*.68)/1 var(--body);
+ border:1px solid transparent; border-radius:50%;
+ background:linear-gradient(145deg,#293635,#061517 56%,#132729) padding-box,var(--rim) border-box;
+ box-shadow:inset 0 0 0 2px #030e12,inset 0 0 0 3px #ffd27b26,0 2px 10px #0009;
+ transition:filter .2s,translate .15s;
 }
-@media (orientation:portrait) and (max-height:525px){
- #dialog .airport-direction .route-landscape{display:none}
- #dialog .airport-direction .wheel-wrap{width:min(100%,calc(100dvh - 242px))}
- #dialog .airport-direction .airport-navigation{grid-template-areas:"dial" "controls";grid-template-rows:auto auto}
+#dialog .airport-direction>.modal-top>button:hover{filter:brightness(1.35)}
+#dialog .airport-direction>.modal-top>button:active{translate:0 1px}
+#dialog .airport-direction>.modal-top>button>svg{width:47%;height:47%;pointer-events:none}
+#dialog .airport-direction .airport-navigation{position:absolute;inset:0;display:block;padding:0;margin:0}
+.flight-scenery,.flight-scenery::after{overflow:clip;position:absolute;inset:0;pointer-events:none}
+.flight-scenery img{
+ position:absolute; top:0; right:0; width:94%; height:89%; object-fit:cover; object-position:right center;
+ mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(0deg,transparent,#000 20%);
+ mask-composite:intersect;
 }
-@media (orientation:landscape) and (max-height:570px){
- #dialog .airport-direction .airport-navigation{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4px 10px}
- #dialog .airport-direction .route-landscape,#dialog .airport-direction .route-result .route-landscape{height:clamp(44px,calc(63dvh - 160px),165px);aspect-ratio:auto}
- #dialog .airport-direction .airport-route-note{display:none}
- #dialog .airport-direction .airport-route-panel{gap:3px}
- #dialog .airport-direction .route-result .wheel-outcome{font-size:clamp(16px,5.5dvh,25px)}
- #dialog .airport-direction .route-result .wheel-description{font-size:clamp(14px,4dvh,21px)!important}
- #dialog .airport-direction #wheel-action .primary{min-height:38px;font-size:clamp(16px,min(3vw,5.6dvh),24px)}
- #dialog .airport-direction .route-in-motion .wheel-outcome{top:6%;font-size:16px}
- .airport-key>div{padding:4px 1px;gap:2px 4px}
- .airport-key span{font-size:clamp(13px,2.6vw,18px)}
- .airport-key small{font-size:clamp(9px,1.7vw,13px)}
+.flight-scenery::after{
+ content:""; background:radial-gradient(ellipse at 24% 49%,#15585242,transparent 58%),
+ linear-gradient(180deg,#010b1191,transparent 16%,transparent 40%,#031014b5 56%,#031014ea 74%,#020b10a6),
+ linear-gradient(90deg,#03121694,#00111448 36%,transparent 66%);
 }
+.flight-brand{
+ position:absolute;left:var(--hpad);top:var(--top);height:var(--tool);color:#f9e3b6;
+ display:flex;align-items:center;gap:1.02cqw;font:650 2.03cqw/1 var(--display);
+ letter-spacing:.13em;text-shadow:0 2px 6px #000b;
+}
+.flight-brand svg{width:3.86cqw;color:#ffdf9a;filter:drop-shadow(0 1px 5px #fcc47338)}
+.flight-brand span{margin-left:.5cqw;font:550 .87cqw/1 var(--body);letter-spacing:.17em;padding:.2em 0 .2em 1.55cqw;border-left:1px solid #d5b6797a;color:#d9ddcf}
 
-.airport-scale{display:contents}
-#dialog .airport-direction .modal-top>button{padding:0;display:grid;place-items:center;line-height:1}
-#dialog .airport-direction .modal-top>button.icon-button{font-size:clamp(23px,3.8dvh,33px)}
-@media(orientation:portrait) and (max-width:760px){
- #dialog[open]:has(> .airport-direction){
-  height:min(990px,calc(100dvh - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
-  max-height:calc(100dvh - 14px)
+/* Fixed, proportionally divided relief. Only the small rotor is animated. */
+#dialog .airport-direction .wheel-wrap{
+ position:absolute;left:4.55cqw;top:54%;width:42.6cqw;max-width:none;height:auto;aspect-ratio:1;
+ transform:translateY(-50%);margin:0;isolation:isolate;border:0;background:none;filter:none;box-shadow:none;overflow:visible;
+}
+#dialog .airport-direction .wheel-wrap::before{
+ content:"";position:absolute;inset:1.5%;box-shadow:0 2.2cqw 2.4cqw #000a,0 .6cqw .65cqw #000c,0 0 3cqw #69998119;
+ border-radius:50%;animation:none;border:none;
+}
+.flight-radar{position:absolute;inset:-5%;width:110%;height:110%;opacity:.94;pointer-events:none}
+.instrument-plate{position:absolute;inset:0;width:100%;height:100%}
+.air-inscription{font:700 49px/1 var(--display);letter-spacing:1px;fill:#fff6dc;stroke:#150b07;stroke-width:6px;paint-order:stroke fill}
+.instrument-sector.selected-sector{fill:#ffdf8345;stroke:#ffe09f;stroke-width:5px}
+.instrument-sector[data-sector="6"].selected-sector{fill:#fc312934;stroke:#ffada1}
+.instrument-sector[data-sector="7"].selected-sector{fill:#00d78d30;stroke:#8bffcc}
+#dialog .airport-direction .wheel-hub{visibility:hidden}
+#dialog .airport-direction .wheel-needle,
+#dialog .airport-direction .wheel-needle i{
+ position:absolute;display:block;inset:29.57% auto auto 29.44%;width:39.5%;height:39.5%;
+ transform-origin:center;pointer-events:none;background:none;filter:none;clip-path:none;box-shadow:none;transition:none;
+}
+#dialog .airport-direction .wheel-needle i{inset:0;width:100%;height:100%;transform:rotate(-36deg)}
+#dialog .airport-direction .wheel-needle::before,#dialog .airport-direction .wheel-needle::after{display:none}
+#dialog .airport-direction .wheel-needle i::before,#dialog .airport-direction .wheel-needle i::after{
+ content:"";position:absolute;inset:0;background:url('./assets/collection-airport/flight-dial.webp') 48.66% 48.88% / 253.165% no-repeat;
+ clip-path:circle(33.24%);
+}
+#dialog .airport-direction .wheel-needle i::after{clip-path:polygon(64.71% 26.4%,69.14% 19.01%,71.97% 16.15%,75.42% 15.14%,74.68% 18.1%,69.95% 27.16%,64.71% 33.9%)}
+#dialog .airport-direction .wheel-wrap::after{
+ content:"";position:absolute;inset:0;clip-path:polygon(55.70% 37.96%,58.65% 35.41%,60.51% 33.67%,59.46% 35.99%,57.88% 39.55%);
+ background:linear-gradient(126deg,#946b32 49.6%,#ffebae 50.54%,#764219 50.74%,#efc471 51.5%);
+}
+.flight-deck{position:absolute;right:4.2cqw;width:43.2cqw;bottom:var(--foot)}
+.flight-title{
+ display:flex;align-items:center;justify-content:center;gap:.32em;
+ font:650 4.45cqw/1 var(--display);letter-spacing:.085em;
+ color:#fff3d4;margin-bottom:1.4cqh;
+}
+.flight-title span,.flight-brand{
+ text-shadow:none;background:var(--title);background-clip:text;-webkit-background-clip:text;
+ -webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 4px #000c)
+}
+.flight-brand span{-webkit-text-fill-color:#ded6bf}
+.flight-title::before,.flight-title::after{
+ content:"";flex:1;height:.14em;background:linear-gradient(90deg,transparent,#fdd08c 84%,#fff7d9);
+ clip-path:polygon(0 45%,80% 45%,89% 3%,100% 50%,89% 97%,80% 55%,0 55%)
+}
+.flight-title::after{transform:scaleX(-1)}
+.flight-controls{--cut:9px}
+.flight-manifest,.flight-result{
+ position:relative;isolation:isolate;text-align:left;
+ border-block:1px solid #efcc8299;
+ background:linear-gradient(110deg,#172e2e8a,#021215ab 45%,#10292e96),#04181bd1;
+ box-shadow:inset 0 0 0 1px #bea57425,inset 0 1px 1px #ffdb9644,0 4px 16px #0005;
+ clip-path:polygon(0 var(--cut),var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+}
+.flight-manifest::before,.flight-result::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:repeating-radial-gradient(ellipse 42% 140% at 108% -24%,transparent 0 7px,#f6dab313 7.5px 8px,transparent 8.5px 12px);
+ mask-image:linear-gradient(90deg,transparent 49%,#000)
+}
+.flight-row{
+ position:relative;display:grid;grid-template-columns:2.55cqw 43fr 41fr 16fr;align-items:center;
+ column-gap:.78cqw;height:var(--row);padding:0 3.2% 0 2.25%;
+ text-align:left;color:#fff4db;font:520 1.19cqw/1.1 var(--body)
+}
+.flight-1{--ink:#ffda90;--wash:#a57530;--stamp:100%}
+.flight-5{--ink:#aed8ff;--wash:#377ace;--stamp:0%}
+.flight-7{--ink:#79efba;--wash:#009770;--stamp:50%}
+.flight-6{--ink:#ff9883;--wash:#ce4d42;--stamp:25%}
+.flight-8{--ink:#ffdb90;--wash:#ac618f;--stamp:75%}
+.flight-manifest .flight-row{
+ background:linear-gradient(90deg,color-mix(in srgb,var(--wash) 32%,transparent),transparent 40%,transparent 70%,color-mix(in srgb,var(--wash) 20%,transparent));
+}
+.flight-manifest .flight-row::before{
+ content:"";position:absolute;inset:25% auto 25% 0;width:2px;
+ background:var(--ink);box-shadow:0 0 12px var(--ink);
+}
+.flight-manifest .flight-row+.flight-row::after{
+ content:"";position:absolute;inset:0 1% auto;height:1px;
+ background:linear-gradient(90deg,transparent,#f7dda750 8%,#cedcd326 50%,#f7dda740 92%,transparent);
+}
+.flight-row span{letter-spacing:-.013em;text-shadow:0 1px 2px #0009}
+.flight-row small{font:400 1cqw/1.12 var(--body);color:#bfceca}
+.flight-row strong{
+ justify-self:end;color:var(--ink);white-space:nowrap;letter-spacing:-.03em;
+ font:640 1.54cqw/1 var(--body);font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #02090bd9;
+}
+.flight-row strong :is(b,em){font-style:normal;font-size:.75em;font-weight:550;letter-spacing:0}
+.flight-row strong em{margin-left:.06em}
+.flight-badge{
+ display:grid;place-items:center;justify-self:center;flex:none;width:min(2.48cqw,4.5cqh);aspect-ratio:1;
+ border:1px solid transparent;border-radius:50%;filter:brightness(1.13) saturate(1.09);
+ background:url('./assets/collection-airport/flight-coins.webp') var(--stamp) center / 500% 100% no-repeat padding-box,
+   var(--rim,linear-gradient(130deg,#ffde97,#986630,#ffe2a0)) border-box;
+ box-shadow:0 1px 3px #000c,0 0 0 1px #0009,inset 0 0 0 1px #07141be6,inset 0 1px 2px 1px #e6debd4f;
+}
+.flight-manifest .flight-row:hover{background-color:#ffe8b609}
+.airport-navigation:has(.flight-manifest .flight-1:hover) [data-sector]:is([data-sector="1"],[data-sector="2"],[data-sector="3"],[data-sector="4"]),
+.airport-navigation:has(.flight-manifest .flight-5:hover) [data-sector="5"],
+.airport-navigation:has(.flight-manifest .flight-6:hover) [data-sector="6"],
+.airport-navigation:has(.flight-manifest .flight-7:hover) [data-sector="7"],
+.airport-navigation:has(.flight-manifest .flight-8:hover) [data-sector="8"]{fill:#fff0a422;stroke:#ffe09f;stroke-width:4}
+.flight-result,.flight-emblem,.flight-emblem>.flight-badge{display:none}
+.airport-navigation:is([data-route="5"],[data-route="6"],[data-route="7"],[data-route="8"]) .flight-emblem{display:block}
+.airport-navigation[data-route="5"] .flight-emblem>.flight-5,
+.airport-navigation[data-route="6"] .flight-emblem>.flight-6,
+.airport-navigation[data-route="7"] .flight-emblem>.flight-7,
+.airport-navigation[data-route="8"] .flight-emblem>.flight-8{
+ display:grid;width:min(7.5cqh,calc(var(--row)*1.44));box-shadow:0 0 12px #020b0e,0 0 25px color-mix(in srgb,var(--wash) 40%,transparent)
+}
+:is(.route-in-motion,.route-result) .flight-manifest{display:none}
+:is(.route-in-motion,.route-result) .flight-result{
+ height:calc(var(--row)*5 + 2px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.6cqh;
+}
+#dialog .airport-direction .wheel-outcome{font:650 2.7cqw/1.05 var(--display);margin:0;min-height:0;color:#ffdc95;text-wrap:balance}
+#dialog .airport-direction .wheel-description{font:400 1.24cqw/1.43 var(--body)!important;margin:0!important;color:#e0e7e4!important;text-wrap:balance;max-width:95%}
+#dialog .airport-direction .wheel-description:empty{display:none}
+/* The button has a fixed hit box. Only its brass face moves on press. */
+#dialog .airport-direction #wheel-action{
+ position:relative;margin-top:var(--gap);filter:drop-shadow(0 5px 5px #000b) drop-shadow(0 0 11px #efb15f33)
+}
+#dialog .airport-direction #wheel-action .primary{
+ width:100%;height:var(--cta);min-height:0;padding:0;margin:0;isolation:isolate;position:relative;
+ display:grid;place-items:center;grid-template:100% / 100%;justify-content:stretch;box-shadow:none;border:0;border-radius:0;text-shadow:0 1px 0 #fff6ca94;
+ color:#15201e;font:660 1.43cqw/1 var(--body);background:none;--c:.73cqw;
+ --shape:polygon(0 var(--c),var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)));
+}
+#dialog .airport-direction #wheel-action .primary::before,#dialog .airport-direction #wheel-action .primary::after{
+ content:"";display:block;position:absolute;clip-path:var(--shape);z-index:-1;inset:0;opacity:1;transform:none;
+ width:auto;height:auto;pointer-events:none;animation:none;mask:none;
+ background:linear-gradient(108deg,#966433,#fff5c8 17%,#885e25 33%,#f7d293 48%,#775023 73%,#ffe8b7 90%,#a4793e);
+}
+#dialog .airport-direction #wheel-action .primary::after{
+ inset:1px;border:2px solid #211407;box-shadow:inset 0 2px 1px #ffefb0,inset 0 -3px 1px #724119,inset 0 -6px 4px #a97035,inset 0 0 0 4px #ffe4a560;
+ background:
+  repeating-radial-gradient(ellipse 42% 210% at -27% 12%,transparent 0 4px,#753e111f 4.5px 5px,transparent 5.5px 7px) left center / 17% 100% no-repeat,
+  repeating-radial-gradient(ellipse 42% 210% at 127% 88%,transparent 0 4px,#753e111f 4.5px 5px,transparent 5.5px 7px) right center / 17% 100% no-repeat,
+  linear-gradient(175deg,transparent 39%,#fffbdd35 40%,transparent 72%),
+  repeating-linear-gradient(3deg,#fff1ad0d 0 1px,#77420009 1px 2px,transparent 2px 4px),
+  linear-gradient(110deg,#b97c37 0%,#edbb6a 14%,#ffdc96 30%,#fff0c0 49%,#eac182 77%,#af702e);
+ transition:translate .13s;
+}
+#dialog .airport-direction #wheel-action .button-content{
+ display:flex;align-items:center;justify-content:center;gap:.56em;color:inherit;font:inherit;letter-spacing:-.014em;
+ text-shadow:inherit;pointer-events:none;width:100%;height:100%;position:relative;clip-path:var(--shape);
+ transition:translate .13s;padding-bottom:2px;
+}
+#dialog .airport-direction #wheel-action .button-content::before,
+#dialog .airport-direction #wheel-action .button-content::after{
+ content:"";position:absolute;top:34%;bottom:34%;width:11%;left:3%;
+ background:linear-gradient(90deg,#74431300,#673d17a6 79%,#5e3b1ada);
+ clip-path:polygon(0 16%,100% 16%,87% 35%,8% 35%,8% 46%,79% 46%,68% 63%,26% 63%,26% 74%,58% 74%,47% 90%,37% 90%);
+}
+#dialog .airport-direction #wheel-action .button-content::after{left:auto;right:3%;transform:scaleX(-1)}
+#dialog .airport-direction #wheel-action svg{width:1.68em;height:1.68em;filter:drop-shadow(0 1px 0 #fff6c884)}
+#dialog .airport-direction #wheel-action .primary:hover:not(:disabled){filter:brightness(1.075)}
+#dialog .airport-direction #wheel-action .primary:active:not(:disabled):is(.gilded){transform:none}
+#dialog .airport-direction #wheel-action .primary:active:not(:disabled)::after,
+#dialog .airport-direction #wheel-action .primary:active:not(:disabled) .button-content{translate:0 2px}
+#dialog .airport-direction #wheel-action .primary:focus-visible{outline:2px solid #fff4cb;outline-offset:3px}
+#dialog .airport-direction #wheel-action::after{
+ content:"";position:absolute;pointer-events:none;width:31%;height:2px;top:2px;left:8%;
+ background:linear-gradient(90deg,transparent,#fff8e6 50%,transparent);
+ filter:drop-shadow(0 0 4px #ffc852) drop-shadow(0 0 8px #fff3a7);
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .airport-direction #wheel-action::after{animation:runway-gleam 6s ease-in-out infinite alternate}
+ body:not(.reduce-motion) #dialog .airport-direction #wheel-action .primary:hover svg{transform:translate(1px,-1px) rotate(9deg);transition:transform .28s}
+ @keyframes runway-gleam{0%,9%{transform:translateX(0);opacity:.5}52%{opacity:1}90%,100%{transform:translateX(168%);opacity:.55}}
+}
+/* The board's information popup uses the same icons and probabilities. */
+#dialog .airport-info-dialog .airport-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#dialog .airport-key .flight-row{
+ width:100%;height:auto;text-align:left;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;
+ gap:3px 7px;padding:8px;background:#051e1cab;border:1px solid #cfa8715e;
+ border-radius:6px;color:#fff4d5;font:500 clamp(13px,1.3vw,17px)/1.12 var(--body);
+}
+#dialog .airport-key .flight-row .flight-badge{width:24px;grid-row:1/3}
+#dialog .airport-key .flight-row small{grid-column:2/4;font:400 .86em/1.1 var(--body);color:#c5d6cd}
+#dialog .airport-key .flight-row strong{grid-row:1;grid-column:3;font-size:1em;padding:0}
+#dialog .airport-info-dialog .airport-intro{min-height:0}
+@media (max-width:760px),(max-height:520px){
+ #dialog .airport-key .flight-row{grid-template-columns:auto 1fr;font-size:clamp(11px,3.2vw,14px);gap:3px;padding:5px}
+ #dialog .airport-key .flight-row .flight-badge{width:1.55em;grid-row:1}
+ #dialog .airport-key .flight-row small{grid-column:1/3;grid-row:3;font-size:11px}
+ #dialog .airport-key .flight-row strong{grid-row:1;grid-column:2;justify-self:start}
+ #dialog .airport-key .flight-row span{grid-row:2;grid-column:1/3}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #dialog .airport-key .flight-row{font-size:clamp(11px,3.3dvh,14px)}
+}
+@media (max-width:1190px) and (orientation:landscape){
+ #dialog[open]:has(>.airport-direction){width:min(100vw,198dvh);height:min(68vw,100dvh)}
+ #dialog .airport-direction.modal-body{--row:6.25cqh;--cta:clamp(40px,8cqh,65px);--gap:2.1cqh;--foot:4.3cqh}
+ .flight-brand{font-size:2.5cqw}
+ .flight-brand span{font-size:1.2cqw}
+ .flight-deck{right:3.3cqw;width:44.5cqw}
+ .flight-title{font-size:4.55cqw}
+ .flight-row{font-size:1.37cqw;grid-template-columns:3.35cqw 43fr 41fr 16fr}
+ .flight-row strong{font-size:1.39cqw}
+ .flight-row small{font-size:max(11px,1.12cqw)}
+ .flight-manifest .flight-badge{width:min(3.35cqw,5.08cqh)}
+ #dialog .airport-direction .wheel-outcome{font-size:3cqw}
+ #dialog .airport-direction .wheel-description{font-size:1.65cqw!important}
+ #dialog .airport-direction #wheel-action .primary{font-size:1.76cqw}
+ .flight-scenery img{height:80%}
+}
+@media (orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:450px){
+ #dialog .airport-direction.modal-body{--row:7.3cqh;--gap:2cqh;--tool:clamp(32px,9cqh,39px);--top:2.5cqh;--foot:3.2cqh;--cta:clamp(34px,11.3cqh,46px)}
+ #dialog .airport-direction .wheel-wrap{width:min(43.6cqw,76cqh);top:55.5%;left:4cqw}
+ .flight-brand{font-size:min(3cqw,5.4cqh)}
+ .flight-brand svg{width:5.7cqw}
+ .flight-brand span{display:none}
+ .flight-scenery img{height:72%;object-fit:cover;width:77%;right:0}
+ .flight-title{font-size:min(5.25cqw,8.75cqh);margin-bottom:1cqh}
+ #dialog .airport-direction #wheel-action .button-content::before,#dialog .airport-direction #wheel-action .button-content::after{width:7%}
+ .flight-row{font-size:clamp(11px,2.1cqw,17px);grid-template-columns:3.6cqw 1fr auto;column-gap:1cqw}
+ .flight-row small{display:none}
+ .flight-row strong{font-size:1.11em}
+ .flight-manifest .flight-badge{width:min(3.6cqw,6.2cqh)}
+ #dialog .airport-direction .wheel-outcome{font-size:clamp(16px,3.25cqw,29px)}
+ #dialog .flight-result{gap:1cqh}
+ #dialog .airport-direction .wheel-description{font-size:clamp(12px,2.08cqw,17px)!important;line-height:1.25!important}
+ #dialog .airport-direction #wheel-action .primary{font-size:clamp(12px,2.35cqw,18px);--c:1cqw}
+}
+@media (orientation:portrait){
+ #dialog[open]:has(>.airport-direction){width:100vw;height:100dvh}
+ #dialog .airport-direction.modal-body{
+  --sw:min(90cqw,41.2cqh);--row:clamp(35px,4.87cqh,65px);--cta:clamp(46px,6.65cqh,80px);
+  --foot:max(2.6cqh,env(safe-area-inset-bottom));--gap:2cqh;
+  --top:max(2.2cqh,env(safe-area-inset-top));--tool:clamp(36px,4.65cqh,52px);--hpad:5.2cqw;
  }
- #dialog .airport-direction.modal-body{height:100%;display:flex;flex-direction:column;box-sizing:border-box}
- #dialog .airport-direction>.modal-top{flex:none}
- #dialog .airport-direction .airport-navigation{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
- #dialog .airport-direction .airport-scale{display:grid;place-items:center;grid-area:dial;align-self:stretch;justify-self:stretch;min-height:0;container-type:size}
- #dialog .airport-direction .airport-scale .wheel-wrap{grid-area:auto;width:min(100%,calc(100dvh - 398px),480px)}
- @supports (width:1cqh){#dialog .airport-direction .airport-scale .wheel-wrap{width:min(100cqw,100cqh,500px)}}
- #dialog .airport-direction .route-result .airport-route-panel{align-self:center;gap:clamp(7px,1.7dvh,21px)}
- #dialog .airport-direction .route-result .route-landscape{height:clamp(62px,calc(29dvh - 83px),212px)}
+ .flight-scenery img{width:100%;height:min(38%,82cqw);object-position:92% center;mask-image:none}
+ .flight-scenery::after{background:linear-gradient(180deg,#07162065,transparent 11%,transparent 14%,#04161bab 24%,#04161b 37%,#06171c 68%,#041218),linear-gradient(90deg,#030d12c9,transparent 73%)}
+ #dialog .airport-direction .wheel-wrap{
+  width:var(--sw);left:50%;top:auto;bottom:calc(var(--foot) + var(--cta) + var(--row)*5 + var(--gap) + 2.85cqh);
+  transform:translateX(-50%);
+ }
+ .flight-brand{font-size:min(4.7cqw,2.6cqh);gap:2.4cqw}
+ .flight-brand svg{width:min(9cqw,5cqh)}
+ .flight-brand span{display:none}
+ .flight-deck{position:static}
+ .flight-title::before,.flight-title::after{display:none}
+ .flight-title{position:absolute;top:calc(var(--top) + var(--tool) + 1.45cqh);left:var(--hpad);font-size:min(9.4cqw,4.8cqh);padding:0}
+ .flight-controls{width:89.6cqw;left:var(--hpad);bottom:var(--foot);position:absolute}
+ .flight-row{grid-template-columns:1.96em 1fr auto;grid-template-rows:1fr 1fr;column-gap:.7em;font-size:clamp(13px,min(3.88cqw,1.83cqh),23px);line-height:1.08}
+ .flight-manifest .flight-badge{grid-row:1/3;width:min(2em,calc(var(--row)*.79))}
+ .flight-row span{grid-column:2;align-self:end}
+ .flight-manifest .flight-row{column-gap:.8em}
+ .flight-row small{font-size:max(11px,.82em);align-self:start;grid-column:2}
+ .flight-row strong{font-size:1.23em;grid-row:1/3;grid-column:3}
+ #dialog .airport-direction .wheel-outcome{font-size:clamp(24px,min(7.7cqw,3.9cqh),46px)}
+ #dialog .airport-direction .wheel-description{font-size:clamp(14px,min(4.03cqw,2cqh),23px)!important}
+ #dialog .airport-direction #wheel-action .primary{font-size:clamp(14px,min(4.17cqw,2cqh),24px);--c:2.2cqw}
 }
-@media(orientation:portrait) and (max-width:760px) and (max-height:750px){
- #dialog .airport-direction .route-landscape{height:clamp(45px,calc(19dvh - 46px),98px)}
- #dialog .airport-direction .airport-route-panel{gap:4px}
- #dialog .airport-direction .airport-route-note{display:none}
+@media (orientation:portrait) and (min-aspect-ratio:3/5){
+ .flight-controls{width:82cqw;left:9cqw}
+ .flight-scenery img{height:36%;object-position:right center}
 }
-@media(orientation:portrait) and (max-width:760px) and (max-height:525px){
- #dialog .airport-direction .airport-navigation{grid-template-rows:minmax(0,1fr) auto}
+@media (orientation:portrait) and (max-height:690px){
+ #dialog .air-inscription{font-size:60px}
+ #dialog .airport-direction.modal-body{--sw:min(82cqw,38.5cqh);--row:clamp(30px,5.42cqh,38px);--foot:2cqh;--cta:clamp(40px,7cqh,50px);--top:max(1.2cqh,env(safe-area-inset-top))}
+ .flight-title{top:calc(var(--top) + var(--tool) + .4cqh);font-size:min(8.7cqw,4.6cqh)}
+ .flight-controls{width:89.6cqw;left:var(--hpad)}
+ .flight-row{font-size:13px}
+}
+@media (orientation:portrait) and (max-height:548px){
+ #dialog .airport-direction.modal-body{--row:5.26cqh;--sw:38.2cqh;--gap:1.8cqh;--cta:8.25cqh;--tool:33px}
+ .flight-row{grid-template-rows:1fr;grid-template-columns:1.55em 1fr auto}
+ .flight-manifest .flight-badge{grid-row:1;width:min(1.62em,calc(var(--row)*.87))}
+ .flight-row span{align-self:center}
+ .flight-row small{display:none}
+ .flight-row strong{grid-row:1;font-size:1.08em}
+ #dialog .airport-direction .wheel-outcome{font-size:clamp(18px,4.5cqh,24px)}
+ #dialog .flight-result{gap:1cqh}
+ #dialog .airport-direction .wheel-description{font-size:13px!important;line-height:1.25!important}
 }
