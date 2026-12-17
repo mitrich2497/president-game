@@ -128,7 +128,7 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
  if(!isolatedTest&&(data.code!==invitationCode||inVk&&initial))replaceRoomAddress(data.code);
  if(!data.started){if(screen==='room'){const old=app.querySelector('.room-seats')?.innerHTML;const template=document.createElement('template');template.innerHTML=roomScreen(data,{faction:roomFaction,connected:network.connected});if(changed||old!==template.content.querySelector('.room-seats')?.innerHTML)render();}return;}
  const next=data.game;if(!next)return;next.network.revision=data.revision;
- if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();soundscape.play('campaign');showPendingEvent();return;}
+ if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();if(state.phase!=='airport'||!canControl(state))soundscape.play('campaign');showPendingEvent();return;}
  if(changed){
   const onBoard=screen==='game';
   if(next.phase==='finished'){
@@ -143,7 +143,7 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
    const replay=action.type==='AIRPORT'&&!wheelBusy&&!canControl(state);
    await commit(action,{remote:data});
    if(replay&&!dialog.open&&screen==='game'&&!campaignPaused&&state===next){
-    showAirportWheel();
+    showAirportWheel(false);
     await spin(action.value);
    }
   }
@@ -440,7 +440,8 @@ async function enterCampaign(fresh=false){
  try{
   await campaignEntrance.play(()=>{
    if(fresh){forecast=false;if(!hasSaved||archiveCampaign())storage.remove(BACKUP);state=newGame({players:roster});newsOverlay.reset();selected=0;persist();}
-   screen='game';render();window.scrollTo(0,0);soundscape.play('campaign');
+   screen='game';render();window.scrollTo(0,0);
+   if(state.phase!=='airport'||!canControl(state))soundscape.play('campaign');
   },{fresh,player,round:fresh?1:state.round});
  }catch(error){console.warn('Campaign entrance unavailable.',error);toast('Не удалось открыть экран кампании. Вернитесь в меню и повторите.');return;}
  if(epoch!==campaignEpoch||screen!=='game')return;
@@ -468,10 +469,13 @@ function showPendingAirport(){
  if(!player.airportPending||player.bot||!canControl(state))return false;
  const arrived=state.phase==='decision'&&state.decision?.kind==='end';
  if(!arrived&&state.phase!=='airport')return false;
- const identity=[campaignEpoch,state.current,state.round,state.serial,state.phase].join(':');
+ const identity=airportVisit();
  if(identity===lastAirportPrompt)return false;
  lastAirportPrompt=identity;
- if(arrived)modal('Пересадка',airportArrival(primary),'Аэропорт','airport-reference airport-arrival');
+ if(arrived){
+  soundscape.airport.prepare();
+  modal('Пересадка',airportArrival(primary),'Аэропорт','airport-reference airport-arrival');
+ }
  else openAirport();
  focusAirportHeading();
  return true;
@@ -488,10 +492,34 @@ function openAirport(infoOnly=false){
  }
  showAirportWheel();
 }
-function showAirportWheel(){
+const airportVisit=()=>[campaignEpoch,state.current,state.round,state.serial,state.phase].join(':');
+let airportClock,lastAnnouncement;
+function updateAirportClock(){
+ clearTimeout(airportClock);
+ const clock=dialog.querySelector('.departures-clock');
+ if(!clock||!dialog.open||wheelBusy||wheelValue)return;
+ const now=new Date(),two=value=>String(value).padStart(2,'0');
+ clock.textContent=two(now.getHours())+':'+two(now.getMinutes());
+ airportClock=setTimeout(updateAirportClock,60010-now.getSeconds()*1000-now.getMilliseconds());
+}
+function showAirportWheel(announce=true){
  wheelValue=null;
  wheelBusy=false;
  modal('Аэропорт',airportDirection(EXITS,primary,state.players[state.current].persona==='lenin',state.round),'Выбор направления','airport-dialog airport-reference airport-direction');
+ const speaker=dialog.querySelector('[data-action="airportSignal"]');
+ if(!speaker)return;
+ updateAirportClock();
+ speaker.disabled=!soundscape.enabled||soundscape.settings.effectsVolume===0;
+ if(speaker.disabled){
+  speaker.title='Звуковые эффекты выключены';
+  speaker.setAttribute('aria-label',speaker.title);
+ }
+ soundscape.airport.prepare();
+ const visit=airportVisit();
+ if(announce&&lastAnnouncement!==visit){
+  lastAnnouncement=visit;
+  soundscape.airport.play('signal');
+ }
  focusAirportHeading();
 }
 async function spin(replay=null){
@@ -524,7 +552,8 @@ async function spin(replay=null){
   wheel.classList.add('is-routing');
   output.textContent='Выбираем направление…';
   const reduced=document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduced)soundscape.play('wheel');
+  clearTimeout(airportClock);
+  soundscape.airport.play('takeoff');
   await spinAirportNeedle(wheel.querySelector('.wheel-needle'),result,reduced);
   if(epoch!==campaignEpoch||!dialog.open||!wheel.isConnected)return;
   selected=state.players[state.current].position;
@@ -544,7 +573,7 @@ async function spin(replay=null){
   dialog.querySelector('#wheel-action').innerHTML=primary(label,'confirmRoute');
   revealAirportRoute(result);
   dialog.querySelector('[data-action="confirmRoute"]')?.focus({preventScroll:true});
-  soundscape.play('route');
+  if(!reduced)soundscape.play('route');
  }catch(error){
   toast(error.message);
   if(wheel.isConnected){dialog.close();render();}
@@ -582,7 +611,10 @@ async function commit(action,{remote=null}={}){
  else if(newLawyer&&!dialog.open)modal('Новая карта «Юрист»',lawyerSwapResultContent(newLawyer),'','deck-dialog deck-event-dialog folio-event-dialog');
  else showPendingEvent();
  const moment=momentFor(before,state,action);if(moment&&!(moment.kind==='development'&&actionPlayerId(before)!==viewerId(before)))showMoment(moment);
- for(const {name,delay,gain} of actionSoundCues(before,state,action,{court,moment}))soundscape.play(name,{delay,gain});
+ for(const {name,delay,gain} of actionSoundCues(before,state,action,{court,moment})){
+  if(name==='turn'&&dialog.open&&dialog.querySelector('.flight-manifest'))continue;
+  soundscape.play(name,{delay,gain});
+ }
  if(['BUY','HQ','OFFICE'].includes(action.type)){const pos=action.position??state.players[before.current].position;floatIncome(point(pos,before.current),pos,cityVotes(state,pos)+'% поддержки');}
  if(state.phase==='finished'&&electionResult(state).won)soundscape.play('victory');
  return true;
@@ -623,6 +655,7 @@ async function handleClick(event){
  }
  if(event.target.closest('[data-airport]')){openAirport();return;}
  const b=event.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;
+ if(a==='airportSignal'){soundscape.airport.play('signal');return;}
  if(a==='chooseLawyer'){
   if(busy||!canControl(state)||state.decision?.kind!=='cardChoice'||state.decision.purpose!=='swap')return;
   const index=Number(b.dataset.index);
@@ -965,7 +998,13 @@ dialog.addEventListener('input',event=>{
 });
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(!wheelBusy)closePanel();});
 // Reading a city, card or reference pauses computer decisions until the window closes.
-dialog.addEventListener('close',()=>{setTimeout(()=>{showPendingEvent();runBot();},200);});
+dialog.addEventListener('close',()=>{
+ // A modal replaced in the same frame can already have a new open event.
+ if(!dialog.open||!dialog.querySelector('.airport-direction')){
+  clearTimeout(airportClock);soundscape.airport.stop();
+ }
+ setTimeout(()=>{showPendingEvent();runBot();},200);
+});
 if(isolatedTest){
  const demo=new URLSearchParams(location.search).get('scene');
  if(demo==='hotline'){

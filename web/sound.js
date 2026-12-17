@@ -1,3 +1,4 @@
+import {createAirportAudio} from './airport-audio.js';
 import {createAmbientMusic,CAMPAIGN_MUSIC} from './ambient-music.js';
 import {TACTILE_CUES,renderFoley} from './foley.js';
 import {STUDIO_FOLEY} from './studio-foley.js';
@@ -47,8 +48,12 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
  const hidden=()=>!!globalThis.document?.hidden;
  const ramp=(param,value)=>{if(!param)return;param.cancelScheduledValues?.(context.currentTime);if(param.setTargetAtTime)param.setTargetAtTime(value,context.currentTime,.035);else param.value=value;};
  const applyLevels=()=>{if(!context)return;ramp(master?.gain,enabled?.65:0);ramp(effects?.gain,effectsVolume**2);ramp(music?.gain,musicEnabled?musicVolume**1.5*.6:0);};
+ const airport=createAirportAudio({
+  available:()=>enabled&&effectsVolume>0&&!hidden()&&!!globalThis.fetch,
+  context:()=>context,destination:()=>effects,ready:()=>unlocking||unlocked&&context?.state==='running',duck:()=>score?.duck()
+ });
  function release(voice){if(!voices.delete(voice))return;for(const node of voice.nodes)try{node.disconnect();}catch{}}
- function stopVoices(group){for(const voice of [...voices])if(!group||voice.group===group){try{voice.source.stop();}catch{}release(voice);}}
+ function stopVoices(group){if(!group||group==='effects')airport.stop(0);for(const voice of [...voices])if(!group||voice.group===group){try{voice.source.stop();}catch{}release(voice);}}
  function stopMusic(){score?.pause();}
  function buffer(){
   if(noise)return noise;if(!context.createBuffer)return null;
@@ -144,7 +149,7 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
   try{scheduleCue(name,options);}catch{stopVoices('effects');}
  }
  return {
-  get enabled(){return enabled;},get settings(){return settings();},get musicState(){return score?.status||'idle';},get musicTrack(){return score?.track||CAMPAIGN_MUSIC;},get musicIndex(){return score?.index||0;},selectMusic(index){if(!context)return;score??=createAmbientMusic(context,music,{onStateChange:onMusicStateChange,onTrackChange:onMusicStateChange});return score.select(index);},unlock,play,
+  get enabled(){return enabled;},get settings(){return settings();},get musicState(){return score?.status||'idle';},get musicTrack(){return score?.track||CAMPAIGN_MUSIC;},get musicIndex(){return score?.index||0;},selectMusic(index){if(!context)return;score??=createAmbientMusic(context,music,{onStateChange:onMusicStateChange,onTrackChange:onMusicStateChange});return score.select(index);},unlock,play,airport,
   preview(name){stopVoices('effects');pending=null;lastCue.delete(name);play(name);},
   async toggle(){
    const version=++generation;enabled=!enabled;unlocking=null;
@@ -156,6 +161,6 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
   setMusicVolume(value){musicVolume=soundVolume(value,.25);if(musicVolume===0)stopMusic();applyLevels();startMusic();onSettingsChange(settings());},
   setMusicEnabled(value){musicEnabled=!!value;if(!musicEnabled)stopMusic();applyLevels();startMusic();onSettingsChange(settings());},
   suspend(){generation++;unlocking=null;pending=null;unlocked=false;stopMusic();stopVoices();lastCue.clear();context?.suspend().catch(()=>{});},
-  dispose(){generation++;unlocking=null;pending=null;unlocked=false;score?.dispose();score=null;stopVoices();lastCue.clear();textures.clear();variants.clear();context?.close().catch(()=>{});context=null;master=null;effects=null;music=null;noise=null;studio=null;studioTask=null;}
+  dispose(){airport.dispose();generation++;unlocking=null;pending=null;unlocked=false;score?.dispose();score=null;stopVoices();lastCue.clear();textures.clear();variants.clear();context?.close().catch(()=>{});context=null;master=null;effects=null;music=null;noise=null;studio=null;studioTask=null;}
  };
 }

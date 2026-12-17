@@ -8,3 +8,8 @@ https://github.com/sgossner/VSCO-2-CE
 
 Original composition: «Сад фонарей». New composition and arrangement, not a transcription of Minecraft or any existing soundtrack.
 No third-party game music or proprietary game audio is included.
+
+Airport departure board
+airport-signal.mp3 — Signal before the announcement at the airport (version 2), 2024.
+Provided by the project owner. Original MP3 audio frames, embedded cover omitted.
+airport-takeoff.m4a — original stereo synthesis for President, no sampled recordings.

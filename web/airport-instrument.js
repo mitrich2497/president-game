@@ -22,6 +22,26 @@ const wedge=({start,end})=>'M'+point(166,start)+'L'+point(503,start)+'A503 503 0
 export function flightIcon(id){
  return `<i class="flight-badge flight-${id}" aria-hidden="true"></i>`;
 }
+function departureHeader(){
+ return `<div class="departures-head">
+  <svg class="takeoff-sign" viewBox="0 0 32 32" aria-hidden="true">
+   <path fill="currentColor" d="M3 25h26v2H3zm2-6L2 12l2-1 5 4 5-2-7-8 3-1 10 7 6-2c4-1 5 2 2 4l-19 7z"/>
+  </svg>
+  <span>Вылеты</span>
+  <i class="departures-rail"></i>
+  <time class="departures-clock" title="Местное время"></time>
+  <button type="button" class="departures-pa" data-action="airportSignal" aria-label="Послушать сигнал аэропорта" title="Послушать сигнал аэропорта">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+    <path class="pa-wave" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>
+    <path class="pa-muted" d="m16 10 5 5m0-5-5 5"/>
+   </svg>
+  </button>
+ </div>`;
+}
+
+// Keep real, contiguous text for screen readers. Split only the numeric tiles.
+const splitFlaps=value=>[...String(value)].map(digit=>`<i>${digit}</i>`).join('');
 function keyRows(exits,lenin,full){
  const rows=[
   [1,'Федеральный округ','Бросьте кубики'],
@@ -32,7 +52,7 @@ function keyRows(exits,lenin,full){
  ];
  return rows.slice(full?0:1).map(([id,name,note])=>{
   const exit=exits.find(x=>x.value===id);
-  const chance=(id===1?'<b>4 × </b>':'')+exit.chance+'<em>%</em>';
+  const chance=(id===1?'<b>4 × </b>':'')+(full?splitFlaps(exit.chance):exit.chance)+'<em>%</em>';
   return `<div class="flight-row flight-${id}">${flightIcon(id)}<span>${name}</span><small>${note}</small><strong>${chance}</strong></div>`;
  }).join('');
 }
@@ -47,7 +67,7 @@ export function dialPlate(exits,guide=false){
  const anchors=[[627,163],[951,634],[773,1033],[474,1034]];
  const labels=anchors.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><text class="air-inscription" y="16" text-anchor="middle">${exits[i].district}</text></g>`).join('');
  return `<svg class="${guide?'rb-compass':'instrument-plate'}" viewBox="0 0 1254 1254" role="img" aria-label="${title}">
-  <image width="1254" height="1254" href="${AIRPORT_ART}flight-dial.webp" style="clip-path:circle(48.95% at 49.65% 49.75%)"/>
+  <image width="1254" height="1254" href="${AIRPORT_ART}flight-dial.webp?v=kremlin" style="clip-path:circle(48.95% at 49.65% 49.75%)"/>
   ${awards}${labels}</svg>`;
 }
 
@@ -107,7 +127,7 @@ export function airportDirection(exits,primary,lenin=false,round=1){
   <section class="flight-deck" aria-label="Маршрут кампании">
    <div class="flight-title" aria-hidden="true"><span>АЭРОПОРТ</span></div>
    <div class="flight-controls">
-    <div class="flight-manifest airport-route-note">${keyRows(exits,lenin,true)}</div>
+    <section class="flight-manifest airport-route-note" aria-label="Табло вылетов и вероятности маршрутов">${departureHeader()}${keyRows(exits,lenin,true)}</section>
     <div class="flight-result" role="status" aria-live="polite">
      <div class="flight-emblem" aria-hidden="true">${[5,6,7,8].map(flightIcon).join('')}</div>
      <strong class="wheel-outcome" id="wheel-outcome"></strong>
