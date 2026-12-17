@@ -1,6 +1,7 @@
 import {PORTRAIT_ASSETS} from './design-assets.js';
 import {deckEscape as esc} from './deck-folio.js';
 import {PERSONAS} from './engine.js';
+import {CAMPAIGN_COLORS} from './campaign-ui.js';
 
 const template=`<link rel="stylesheet" href="./round-chart.css">
 <svg aria-hidden="true" width="0" height="0" class="vault">
@@ -71,10 +72,10 @@ const template=`<link rel="stylesheet" href="./round-chart.css">
  </div>
 </main>
 `;
-const colors=['#ffcb61','#63e5bb','#81baff','#ff8d8a','#d2a0ff','#86eff8'];
 const shapes=['diamond','circle','square','triangle','star','hexagon'];
 const fmt=(n,decimal=false)=>n.toLocaleString('ru-RU',{maximumFractionDigits:decimal?3:0});
 export const resultBudget=n=>Math.abs(n)<1000?fmt(n)+' млн ₽':fmt(n/1000,true)+' млрд ₽';
+export const victoryReason=(votes,cash)=>cash>=15000?'бюджет '+resultBudget(cash):fmt(votes)+'% поддержки';
 
 // Distances are proportional to actual round numbers, including sparse old samples.
 export function chartScale(rows,metric,goal){
@@ -85,14 +86,18 @@ export function chartScale(rows,metric,goal){
  const step=[1,2,2.5,5,10].find(n=>n*unit>=rough)*unit;
  return {low:Math.floor(low/step)*step,high:Math.ceil(high/step)*step,step};
 }
-export function mountHistory(host,seats,rows,goal,winner){
+// The board and the two charts keep the same seat identity across reconnects.
+export function chartSeries(seats,rows,viewer){
+ return seats.map(p=>({
+  name:p.name,short:['catherine','catherine_i','nicholas'].includes(p.persona)?p.name:PERSONAS[p.persona].short,
+  color:CAMPAIGN_COLORS[p.id],shape:shapes[p.id],photo:PORTRAIT_ASSETS[p.persona],mine:p.id===viewer,
+  support:rows.map(r=>r.votes[p.id]),finance:rows.map(r=>r.cash[p.id])
+ }));
+}
+export function mountHistory(host,seats,rows,goal,winner,viewer){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML=template;
- const players=seats.map((p,i)=>({
-  name:p.name,short:['catherine','catherine_i','nicholas'].includes(p.persona)?p.name:PERSONAS[p.persona].short,
-  color:colors[i],shape:shapes[i],photo:PORTRAIT_ASSETS[p.persona],
-  support:rows.map(r=>r.votes[i]),finance:rows.map(r=>r.cash[i])
- }));
+ const players=chartSeries(seats,rows,viewer);
  const count=rows.length-1,first=rows[0].round,last=rows[count].round;
  const el=id=>root.getElementById(id);
  const legend=el('legend'),chart=el('chart'),graph=el('graph');
@@ -123,7 +128,7 @@ function marker(shape,x,y,r,color,stroke='#081f1c',sw=1.2){
 function drawLegend(){
  legend.innerHTML=players.map((p,i)=>
   '<button class="candidate" aria-pressed="false" style="--color:'+p.color+'" data-key="'+i+'">'+
-  '<span class="portrait"><img src="'+p.photo+'" alt=""></span>'+
+  '<span class="portrait"><img src="'+p.photo+'" alt="">'+(p.mine?'<span class="self-label">Вы</span>':'')+'</span>'+
   '<span class="person"><strong><span class="short">'+esc(p.short)+'</span><span class="full">'+esc(p.name)+'</span></strong><span class="score">'+
   '<svg viewBox="0 0 42 21" aria-hidden="true"><path d="M1 10.5H41" stroke="currentColor" stroke-width="2.5"/>'+
   marker(p.shape,21,10.5,6.7,p.color)+'</svg><span></span></span></span></button>').join('');
@@ -208,11 +213,11 @@ function current(t){
  });
  const most=Math.max(...players.map(p=>p[key][cursor]));
  const leaders=players.filter(p=>p[key][cursor]===most);
- const winning=cursor===count&&(key==='support'?players[winner].support[count]>=goal:players[winner].finance[count]>=15000);
  let insight;
  if(!count)insight='В сохранении есть данные только за последний раунд.';
  else if(!round)insight='Старт кампании. Выберите раунд на графике.';
- else if(winning)insight='Победитель — <b>'+esc(players[winner].name)+'</b> · '+label(players[winner][key][cursor]);
+ // The winner can differ from the leader in the currently selected metric.
+ else if(cursor===count)insight='Победитель — <b>'+esc(players[winner].name)+'</b> · '+victoryReason(rows[count].votes[winner],rows[count].cash[winner]);
  else if(leaders.length===1)insight='<b>'+esc(leaders[0].name)+'</b> '+(key==='support'?'лидирует по поддержке':'лидирует по бюджету')+' — '+label(most);
  else insight='Лидерство делят '+leaders.length+' '+(leaders.length>4?'кандидатов':'кандидата')+' · '+label(most);
  el('insight').innerHTML=insight;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {RoomService} from '../multiplayer.mjs';
 import {createRoomClient} from '../web/multiplayer-client.js';
 import {scenario} from '../web/engine.js';
-import {roomScreen} from '../web/multiplayer-ui.js';
+import {roomBadge,roomScreen} from '../web/multiplayer-ui.js';
 
 const key='president.room.v1';
 function memory(){const records=new Map();return {records,getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};}
@@ -146,4 +146,43 @@ test('an action rejected by the rules clears the queue and keeps the valid turn 
  assert.equal(client.connected,true);
  assert(errors.length);
  assert.equal(await client.play({type:'ROLL'}),true);
+});
+
+test('returning to menu releases only the completed room shortcut and keeps its results by invite',async t=>{
+ const {service,client,make,storage,legacyStorage}=await game(t);
+ const code=client.code,room=service.get(code);
+ assert.equal(client.exitFinished(),false);
+ assert.equal(client.active,true);
+ room.game.phase='finished';room.game.winner=1;room.revision++;
+ await client.reconnect();
+ const final=client.snapshot.game;
+ assert.equal(final.phase,'finished');
+ assert.equal(client.exitFinished(),true);
+ assert.equal(client.active,false);
+ assert.equal(client.snapshot,null);
+ for(const target of [storage,legacyStorage]){
+  assert.equal(target.getItem(key),null);
+  assert.ok(target.getItem(key+'.'+code));
+ }
+ const next=make();
+ assert.equal(next.active,false);
+ await next.create('Ещё партия');
+ assert.notEqual(next.code,code);
+ assert.equal(next.snapshot.started,false);
+ next.stop();
+ const byInvitation=make({roomCode:code});
+ await byInvitation.resume();
+ assert.equal(byInvitation.snapshot.game.network.viewer,final.network.viewer);
+ assert.equal(byInvitation.snapshot.game.winner,final.winner);
+ assert.deepEqual(byInvitation.snapshot.game.players,final.players);
+ assert.equal(client.exitFinished(),false);
+});
+
+test('connection badge follows the player who must respond and stops waiting at the finish',async t=>{
+ const {client}=await game(t),s=structuredClone(client.snapshot.game);
+ s.phase='decision';s.decision={actor:0,recipient:1};s.network.members[1].connected=false;
+ assert.match(roomBadge(s),/Ожидаем подключения/);
+ s.phase='finished';s.network.connected=false;
+ assert.match(roomBadge(s),/Партия завершена/);
+ assert.doesNotMatch(roomBadge(s),/Ожидаем|Восстанавливаем/);
 });

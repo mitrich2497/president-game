@@ -19,6 +19,29 @@ const fields={ROLL:[],AIRPORT:[],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['pos
 const cleanName=value=>String(value||'Игрок').replace(/[\p{C}<>]/gu,'').trim().slice(0,28)||'Игрок';
 const memberPublic=(m,now)=>({id:m.id,name:m.name,persona:m.persona,ready:m.ready,connected:now-m.seen<12000});
 
+// A verdict reveals the spent card only. Do not copy the two hands from the
+// pre-verdict snapshot into the saved event, even for the clients involved.
+function publicVerdict(court){
+ if(!court)return null;
+ const participant=({id,name,persona})=>({id,name,persona});
+ return {...court,plaintiff:participant(court.plaintiff),defendant:participant(court.defendant)};
+}
+
+function eventForViewer(room,viewer){
+ const {action,court,previousRevision,swapOwner}=room.event;
+ const visible=structuredClone(action);
+ // Old rooms have no swapOwner. Both forms of exchange require the current
+ // player, even when Kerensky becomes the next actor immediately afterwards.
+ const isSwap=swapOwner!==undefined||action.type==='LAW_SWAP'||
+  (action.type==='CARD_CHOICE'&&['0','1'].includes(action.value)&&room.game.cardChain?.used?.travel?.includes('justice'));
+ if(isSwap&&viewer!==(swapOwner??room.game.current)){
+  delete visible.index;
+  delete visible.value;
+ }
+ if(court&&viewer!==court.plaintiff.id&&viewer!==court.defendant.id)delete visible.index;
+ return {action:visible,court:structuredClone(publicVerdict(court)),previousRevision};
+}
+
 // The authoritative state and bearer-token hashes never enter the static directory.
 export class RoomCore {
  constructor({now=()=>Date.now(),die=()=>randomInt(1,7)}={}){this.rooms=new Map();this.now=now;this.die=die;}
@@ -52,9 +75,9 @@ export class RoomCore {
    const s=structuredClone(room.game);delete s.decks;
    s.players.forEach(p=>{if(p.id!==member.id)p.hand=p.hand.map(()=>null);});
    // LAW_SWAP's private receipt names the new card. Other players see the action only.
-   if(s.current!==member.id&&s.decision?.title==='Карта заменена')s.decision.text='Кандидат заменил одну закрытую карту «Юрист».';
+   if(s.current!==member.id&&s.decision?.title==='Карта заменена'&&room.event?.action.type!=='KERENSKY_RESPONSE')s.decision.text='Кандидат заменил одну закрытую карту «Юрист».';
    s.network={code:room.code,viewer:member.id,connected:true,members};result.game=s;
-   if(room.event){result.event=structuredClone(room.event);if(result.event.court){for(const who of ['plaintiff','defendant'])delete result.event.court[who].hand;}}
+   if(room.event)result.event=eventForViewer(room,member.id);
   }
   return result;
  }
@@ -95,8 +118,9 @@ export class RoomCore {
    const before=room.game;
    try{room.game=withCampaignNews(before,reduce(before,action),action);}
    catch(error){if(error instanceof RuleViolation)fail(error.message,422);throw error;}
-   const court=courtResult(before,room.game,action);if(court)for(const who of ['plaintiff','defendant'])court[who]={...court[who],hand:undefined};
+   const court=publicVerdict(courtResult(before,room.game,action));
    room.event={action,court,previousRevision:original.revision};
+   if(action.type==='LAW_SWAP'||(action.type==='CARD_CHOICE'&&before.decision?.purpose==='swap'&&action.value!=='continue'))room.event.swapOwner=member.id;
   }
   room.revision++;room.updated=this.now();room.receipts.push(receipt);room.receipts=room.receipts.slice(-256);this.save(room);
   return kind==='leave'?{left:true}:this.snapshot(room,room.members.find(m=>m.key===member.key));

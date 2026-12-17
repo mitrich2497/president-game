@@ -1,4 +1,5 @@
 import {specialGuide} from './special-guide.js';
+import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
 import {canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
@@ -122,7 +123,7 @@ function command(s,busy,rolling=false){
  const secondary=(text,a,extra,disabled)=>actionButton(text,a,disabled,true,extra);
  const p=s.players[actionPlayerId(s)],disabled=busy||!canControl(s),d=s.decision;let actions='',context='';
  const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
- if(s.phase==='finished'){context=`<strong>${esc(s.players[s.winner].name)} побеждает</strong><span>${getVotes(s,s.winner)}% поддержки · ${money(s.players[s.winner].cash)}</span>`;actions=primary('Итоги партии','results');}
+ if(s.phase==='finished'){context=`<strong>${esc(s.players[s.winner].name)} побеждает</strong><span>${getVotes(s,s.winner)}% поддержки · ${resultBudget(s.players[s.winner].cash)}</span>`;actions=primary('Итоги партии','results');}
  else if(s.phase==='ready'){actions=primary(busy?(rolling?'Бросок кубиков…':'Фишка движется…'):p.bot?'Ход соперника':'Бросить кубики','roll',disabled);if(!busy&&s.notice)context=`<span>${esc(s.notice)}</span>`;}
  else if(s.phase==='airport'){context='<span>Сначала выберите направление вылета. Затем бросьте кубики.</span>';actions=primary('Выбрать направление','airport',disabled);}
  else if(s.phase==='jailed'){context=`<strong>Судебное следствие · ${3-p.jail}/3</strong><span>Ещё ${p.jail} ${p.jail===1?'ваш ход':'ваших хода'} ожидания. Дубль: одна попытка за ход.</span>`;actions=(p.persona==='lenin'?primary('Продолжить · способность','leninContinue',disabled):primary('Выйти · 250 млн ₽','jailPay',disabled||p.cash<250))+`<div class="turn-pair">${secondary('Выбросить дубль','jailTry','',disabled)}${secondary('Подождать ход','jailWait','',disabled)}</div>`;}

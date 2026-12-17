@@ -1,7 +1,7 @@
 import {showResults,electionResult} from './finale.js';
 import {openCampaignHand} from './campaign-hand.js';
 import {installFreedom} from './freedom.js';
-import {createRoomClient,createRoomStorage} from './multiplayer-client.js';
+import {createRoomClient,createRoomStorage,validVkUserId} from './multiplayer-client.js';
 import {createVkPlatform,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
 import {roomScreen,roomBadge,ROOM_ACTIONS} from './multiplayer-ui.js';
 import {createArrivalDirector} from './arrival-motion.js';
@@ -106,9 +106,11 @@ function replaceRoomAddress(code){
  invitationCode=code||'';roomCodeDraft=invitationCode;
  vkPlatform?.setRoom(invitationCode);
 }
-const vkUserId=inVk?launchUrl.searchParams.get('vk_user_id'):null;
-const roomStorage=isolatedTest?testStorage:createRoomStorage(()=>localStorage,vkUserId);
-const legacyRoomStorage=isolatedTest?null:createRoomStorage(()=>sessionStorage,vkUserId);
+const vkUserIds=inVk?launchUrl.searchParams.getAll('vk_user_id'):[];
+const vkUserId=vkUserIds.length===1?vkUserIds[0]:null;
+const temporaryVk=inVk&&!validVkUserId(vkUserId);
+const roomStorage=isolatedTest?testStorage:createRoomStorage(()=>temporaryVk?sessionStorage:localStorage,vkUserId,{inVk});
+const legacyRoomStorage=isolatedTest||temporaryVk?null:createRoomStorage(()=>sessionStorage,vkUserId,{inVk});
 const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStorage,apiOrigin:roomApiOrigin,onEntryChange:()=>{if(screen==='room')render();},onLeft:()=>{
  replaceRoomAddress(null);roomFaction=null;openMenu();
 },onExpired:()=>{
@@ -124,8 +126,13 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
  const next=data.game;if(!next)return;next.network.revision=data.revision;
  if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();soundscape.play('campaign');showPendingEvent();return;}
  if(changed){
-  if(dialog.open&&!wheelBusy&&dialog.querySelector('.hand-dialog,.deck-event-dialog,.court-offer-dialog,.infrastructure-dialog,.city-dialog'))dialog.close();
-  if(data.event&&data.event.previousRevision===state.network.revision&&screen==='game')await commit(data.event.action,{remote:data});
+  const onBoard=screen==='game';
+  if(next.phase==='finished'){
+   if(dialog.open)dialog.close();
+   if(screen==='world'&&worldView.origin==='game')screen='game';
+   campaignPaused=false;boardExpanded=false;zoom=1;
+  }else if(dialog.open&&!wheelBusy&&dialog.querySelector('.hand-dialog,.deck-event-dialog,.court-offer-dialog,.infrastructure-dialog,.city-dialog'))dialog.close();
+  if(data.event&&data.event.previousRevision===state.network.revision&&onBoard)await commit(data.event.action,{remote:data});
   else{state=next;selected=state.players[state.current].position;render();showPendingEvent();}
  }else{state.network={...next.network};const badge=document.querySelector('.room-game-badge');if(badge){const html=roomBadge(state);if(badge.outerHTML!==html)badge.outerHTML=html;}}
 }});
@@ -155,7 +162,7 @@ function roomInvite(){
 }
 function roomControls(){
  if(!state.network)return;
- if(!state.network.connected)app.insertAdjacentHTML('beforeend','<div class="room-connection-note" role="status">Восстанавливаем связь · ваше место сохранено</div>');
+ if(!state.network.connected&&state.phase!=='finished')app.insertAdjacentHTML('beforeend','<div class="room-connection-note" role="status">Восстанавливаем связь · ваше место сохранено</div>');
  const label=app.querySelector('.arrival-goal');if(label)label.innerHTML=roomBadge(state);else app.insertAdjacentHTML('beforeend',roomBadge(state));
  if(!canControl(state))for(const button of app.querySelectorAll('[data-action]'))if(ROOM_ACTIONS.has(button.dataset.action))button.disabled=true;
 }
@@ -340,11 +347,12 @@ let lastCourtOffer=null;
 let lastAirportPrompt=null;
 let shownResult=null;
 function showPendingEvent(){
- if(screen!=='game'||busy||campaignPaused||campaignEntrance.active||dialog.open)return;
+ if(screen!=='game'||busy||campaignPaused||campaignEntrance.active)return;
  if(state.phase==='finished'){
-  if(shownResult!==state){shownResult=state;showResults(state,dialog,modal);}
+  if(shownResult!==state&&(!dialog.open||state.network)){shownResult=state;showResults(state,dialog,modal);}
   return;
  }
+ if(dialog.open)return;
  if(showPendingAirport())return;
  if(state.decision?.kind==='courtAccusation'&&canControl(state)){
   const key=[state.round,state.current,state.serial,state.decision.actor].join(':');
@@ -391,7 +399,7 @@ function openWorld(persona=null,tab='premise'){
 function returnFromWorld(){
  if(worldOnboarding){screen='prologue';render();return;}
  screen=['game','setup'].includes(worldView.origin)?worldView.origin:'menu';render();
- if(screen==='game')setTimeout(runBot,250);
+ if(screen==='game'){showPendingEvent();setTimeout(runBot,250);}
 }
 function beginFromWorld(persona=null){
  storage.write(WORLD_SEEN,'yes');worldOnboarding=false;
@@ -543,7 +551,7 @@ async function commit(action,{remote=null}={}){
  const newLawyer=state.phase==='finished'?null:receivedLawyerCard(before,state,action);
  if(court&&(state.network?[court.plaintiff.id,court.defendant.id].includes(viewerId(state)):(!court.plaintiff.bot||!court.defendant.bot)))modal('Решение суда',deckVerdictContent(state,court),'','deck-dialog deck-event-dialog folio-event-dialog');
  else if(newLawyer&&!dialog.open)modal('Новая карта «Юрист»',lawyerSwapResultContent(newLawyer),'','deck-dialog deck-event-dialog folio-event-dialog');
- else if(!dialog.open)showPendingEvent();
+ else showPendingEvent();
  const moment=momentFor(before,state,action);if(moment&&!(moment.kind==='development'&&actionPlayerId(before)!==viewerId(before)))showMoment(moment);
  for(const {name,delay,gain} of actionSoundCues(before,state,action,{court,moment}))soundscape.play(name,{delay,gain});
  if(['BUY','HQ','OFFICE'].includes(action.type)){const pos=action.position??state.players[before.current].position;floatIncome(point(pos,before.current),pos,cityVotes(state,pos)+'% поддержки');}
@@ -602,7 +610,11 @@ async function handleClick(event){
  }
  if(a==='roomBack'){
   if(busy){toast('Дождитесь завершения текущего действия.');return;}
-  if(state.network||network.snapshot?.started||!network.connected){network.stop();if(offlineCampaign){state=offlineCampaign.state;hasSaved=offlineCampaign.hasSaved;offlineCampaign=null;}newsOverlay.reset(state.news||[]);}
+  if(state.network||network.snapshot?.started||!network.connected){
+   if(network.exitFinished())replaceRoomAddress(null);else network.stop();
+   if(offlineCampaign){state=offlineCampaign.state;hasSaved=offlineCampaign.hasSaved;offlineCampaign=null;}
+   newsOverlay.reset(state.news||[]);
+  }
   else if(network.active){await network.leave();return;}
   roomFaction=null;openMenu();return;
  }

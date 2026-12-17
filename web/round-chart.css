@@ -193,6 +193,11 @@ figure:after,aside:after{content:'';position:absolute;top:-.37vh;left:50%;width:
 .candidate,.person{min-width:0;min-height:0}
 .person strong{white-space:normal;line-height:1}
 .portrait img{height:100%;object-fit:cover}
+.self-label{
+ position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);padding:.08em .4em;
+ font:700 clamp(9px,1.35vmin,16px)/1 var(--sans);text-shadow:none;
+ color:#021813;background:var(--color);border-radius:1em;box-shadow:0 0 0 1px #041e18;
+}
 .short{display:none}
 #legend.crowded .portrait{width:min(6.6vh,5vw)}
 #legend.crowded strong{font-size:min(2.55vh,1.7vw)}

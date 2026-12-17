@@ -2,7 +2,7 @@ import {campaignHistory,getVotes,viewerId,voteTarget} from './engine.js';
 import {PORTRAIT_ASSETS} from './design-assets.js';
 import {deckEscape as esc} from './deck-folio.js';
 import {referenceCorners} from './reference-art.js';
-import {mountHistory,resultBudget} from './round-chart.js';
+import {mountHistory,resultBudget,victoryReason} from './round-chart.js';
 
 // In a shared hot-seat game no single human owns the results screen.
 export function electionResult(s){
@@ -29,7 +29,7 @@ const emblems={
 const emblem=k=>'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="'+emblems[k]+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export function finaleMarkup(s,result=electionResult(s)){
  const {won,player,winner,place,votes,title}=result;
- const detail=winner.cash>=15000?'бюджет '+resultBudget(winner.cash):getVotes(s,winner.id)+'% поддержки';
+ const detail=victoryReason(getVotes(s,winner.id),winner.cash);
  const score=(k,v)=>'<span>'+emblem(k)+v+'</span>';
  return referenceCorners()+`<section class="election-scene ${won?'election-win':'election-loss'}">
   <h1>${title}</h1>
@@ -57,7 +57,7 @@ export function showResults(s,dialog,modal,chart=false){
  if(chart){
   modal('Статистика партии','<button class="election-back" data-action="results" aria-label="Назад к итогам">‹</button><div class="history-mount"></div>','','election-dialog election-stats');
   const host=dialog.querySelector('.history-mount');
-  if(host)mountHistory(host,s.players,campaignHistory(s),voteTarget(s),s.winner);
+  if(host)mountHistory(host,s.players,campaignHistory(s),voteTarget(s),s.winner,s.network?.viewer);
  }else{
   const result=electionResult(s);
   modal(result.title,finaleMarkup(s,result),'','election-dialog');

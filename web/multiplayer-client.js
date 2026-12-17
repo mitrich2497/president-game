@@ -1,33 +1,22 @@
 // Only the seat credential and an unacknowledged command are stored locally.
 // The server remains authoritative for progress, dice and private cards.
 const SESSION_KEY='president.room.v1';
-const LEGACY_VK_OWNER='president.vk.room-owner.v1';
 const validCode=code=>/^[A-Z2-9]{6}$/.test(code);
 const entryKey=code=>SESSION_KEY+'.entry'+(code?'.'+code:'');
-export function createRoomStorage(getStorage,vkUserId){
- const account=typeof vkUserId==='string'&&/^[1-9][0-9]{0,19}$/.test(vkUserId)?vkUserId:'';
- const prefix=account?'president.vk.'+account+'.':'';
- let initialized=false;
- function storage(){
-  const target=getStorage();
-  if(!account||initialized)return target;
-  if(target.getItem(LEGACY_VK_OWNER)===null){
-   const oldKeys=Array.from({length:target.length},(_,index)=>target.key(index))
-    .filter(key=>key===SESSION_KEY||key?.startsWith(SESSION_KEY+'.'));
-   // Older versions had no account marker. Only the first VK account can import them.
-   target.setItem(LEGACY_VK_OWNER,account);
-   for(const key of oldKeys){
-    const value=target.getItem(key);
-    if(value!==null&&target.getItem(prefix+key)===null)target.setItem(prefix+key,value);
-   }
-  }
-  initialized=true;
-  return target;
- }
+export function validVkUserId(value){
+ return typeof value==='string'&&/^[1-9][0-9]{0,19}$/.test(value);
+}
+export function createRoomStorage(getStorage,vkUserId,{inVk=vkUserId!=null}={}){
+ // Unscoped credentials belong to the standalone game. There is no proof
+ // that an incoming VK account owns any of those seats or pending actions.
+ const account=validVkUserId(vkUserId)?vkUserId:'';
+ const temporary=inVk&&!account;
+ const prefix=account?'president.vk.'+account+'.':temporary?'president.vk.guest.':'';
  return {
-  getItem:key=>storage().getItem(prefix+key),
-  setItem:(key,value)=>storage().setItem(prefix+key,value),
-  removeItem:key=>storage().removeItem(prefix+key)
+  temporary,
+  getItem:key=>getStorage().getItem(prefix+key),
+  setItem:(key,value)=>getStorage().setItem(prefix+key,value),
+  removeItem:key=>getStorage().removeItem(prefix+key)
  };
 }
 function readEntry(storage,code){
@@ -70,8 +59,11 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
     if(target===storage)durable=true;
    }catch{}
   }
-  if(!durable&&!storageWarning)onError?.('Браузер не разрешает сохранять место в комнате. Не закрывайте вкладку; разрешите хранение данных сайта для возвращения в игру.');
-  storageWarning=!durable;
+  if(!storageWarning){
+   if(!durable)onError?.('Браузер не разрешает сохранять место в комнате. Не закрывайте вкладку; разрешите хранение данных сайта для возвращения в игру.');
+   else if(storage.temporary)onError?.('ВК не передал данные профиля. Место сохранится только до закрытия этой вкладки.');
+  }
+  storageWarning=!durable||!!storage.temporary;
  }
  async function request(url,body,token=credential?.token){
   const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),8000);controllers.add(controller);
@@ -203,6 +195,17 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
   stopped=true;generation++;clearTimeout(timer);polling=null;pending=false;
   for(const controller of controllers)controller.abort();
  }
+ // Leave the finished campaign out of automatic restoration. Its invitation
+ // still opens the results with this seat, even after starting a new room.
+ function exitFinished(){
+  if(!credential||snapshot?.game?.phase!=='finished')return false;
+  const code=credential.code;
+  stop();
+  for(const target of [storage,legacyStorage])try{
+   if(readSeat(target)?.code===code)target.removeItem(SESSION_KEY);
+  }catch{}
+  credential=null;snapshot=null;status(false);return true;
+ }
  function reset(){
   const old=credential;stop();clearEntry();credential=null;snapshot=null;status(false);
   for(const target of [storage,legacyStorage])try{
@@ -214,7 +217,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
  return {
   get active(){return !!(credential||entry);},get entering(){return !!entry;},get code(){return credential?.code||entry?.code||null;},get snapshot(){return snapshot;},get connected(){return connected;},get pending(){return pending||!!credential?.command;},
   info:()=>request('/api/info',null,null),create:name=>connect(null,name),join:(code,name)=>connect(code.trim().toUpperCase(),name),command,play:action=>command('action',{action}),resume,reset,stop,
-  reconnect:()=>{if(!stopped)return poll();},disconnect:()=>status(false),
+  exitFinished,reconnect:()=>{if(!stopped)return poll();},disconnect:()=>status(false),
   async leave(){if(!connected)return false;return command('leave');}
  };
 }

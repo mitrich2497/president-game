@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createVkPlatform,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from '../web/vk-platform.js';
-import {createRoomClient,createRoomStorage} from '../web/multiplayer-client.js';
+import {createRoomClient,createRoomStorage,validVkUserId} from '../web/multiplayer-client.js';
 import {RoomCore} from '../multiplayer-core.mjs';
 import worker from '../worker/index.js';
 
@@ -185,13 +185,64 @@ test('a missing or rejected VK Bridge falls back to the usual invitation control
  assert.equal(await platform.copyInvite(vkRoomInvite('XYZ789')),false);
 });
 
-test('two VK accounts in one browser restore their own seats in the same room',async t=>{
+function sharedStorage(){
  const records=new Map(),raw={
   get length(){return records.size;},key:index=>[...records.keys()][index]??null,
   getItem:key=>records.get(key)??null,setItem:(key,value)=>records.set(key,value),removeItem:key=>records.delete(key)
  };
- const server=new RoomCore(),host=server.create('Первый игрок'),legacy=createRoomStorage(()=>raw);
- legacy.setItem('president.room.v1',JSON.stringify({code:host.code,token:host.token}));
+ return raw;
+}
+
+test('first VK visitor cannot inherit an unrelated browser seat or a pending entry',()=>{
+ const raw=sharedStorage(),tab=sharedStorage(),room=new RoomCore().create('Обычная версия');
+ const key='president.room.v1',saved=JSON.stringify({code:room.code,token:room.token});
+ raw.setItem(key,saved);
+ raw.setItem(key+'.'+room.code,saved);
+ tab.setItem(key+'.entry',JSON.stringify({code:room.code,seat:room.token}));
+ for(const roomCode of [null,room.code]){
+  for(const user of ['111','222']){
+   const client=createRoomClient({
+    storage:createRoomStorage(()=>raw,user),
+    legacyStorage:createRoomStorage(()=>tab,user),roomCode
+   });
+   assert.equal(client.active,false);
+   assert.equal(client.entering,false);
+  }
+ }
+ assert.equal(createRoomStorage(()=>raw).getItem(key),saved);
+ assert.equal(raw.length,2);
+ assert.equal(tab.length,1);
+});
+
+test('an anonymous VK launch restores only its temporary tab seat',async t=>{
+ for(const invalid of [null,undefined,'','0','-1','abc','123.4','123456789012345678901',123])assert.equal(validVkUserId(invalid),false);
+ assert.equal(validVkUserId('123'),true);
+ const tab=sharedStorage(),key='president.room.v1',server=new RoomCore();
+ const ordinary=server.create('Сайт'),guest=server.create('ВК'),errors=[];
+ tab.setItem(key,JSON.stringify({code:ordinary.code,token:ordinary.token}));
+ const open=(source,user)=>createRoomClient({
+  storage:createRoomStorage(()=>source,user,{inVk:true}),onError:msg=>errors.push(msg),
+  fetcher:async(url,{headers})=>{
+   assert(url.includes(guest.code));
+   return {ok:true,json:async()=>server.poll(guest.code,headers.Authorization.slice(7))};
+  }
+ });
+ assert.equal(open(tab,null).active,false);
+ createRoomStorage(()=>tab,null,{inVk:true}).setItem(key,JSON.stringify({code:guest.code,token:guest.token}));
+ const restored=open(tab,null);
+ t.after(()=>restored.stop());
+ await restored.resume();
+ assert.equal(restored.snapshot.code,guest.code);
+ assert(errors.some(msg=>msg.includes('до закрытия')));
+ assert.equal(open(tab,'222').active,false);
+ assert.equal(open(sharedStorage(),null).active,false);
+ assert.equal(JSON.parse(tab.getItem(key)).code,ordinary.code);
+});
+
+test('two VK accounts in one browser restore their own seats in the same room',async t=>{
+ const raw=sharedStorage(),server=new RoomCore(),host=server.create('Первый игрок');
+ // Simulate an existing, already account-bound seat from the previous release.
+ raw.setItem('president.vk.111.president.room.v1',JSON.stringify({code:host.code,token:host.token}));
  const fetcher=async(path,{body,headers})=>{
   const url=new URL(path,'https://game.example'),token=headers.Authorization?.slice(7);
   const input=body&&JSON.parse(body);
@@ -207,14 +258,27 @@ test('two VK accounts in one browser restore their own seats in the same room',a
  await second.join(host.code,'Второй игрок');
  const seat=second.snapshot.you;
  assert.notEqual(seat,host.you);
+ first.stop();second.stop();
+ const guestToken=JSON.parse(raw.getItem('president.vk.222.president.room.v1')).token;
+ const command=(token,kind,details={})=>server.command(host.code,token,{
+  kind,...details,request:crypto.randomUUID(),revision:server.get(host.code).revision
+ });
+ command(host.token,'ready',{ready:true});
+ command(guestToken,'ready',{ready:true});
+ command(host.token,'start');
  for(const [account,expected] of [['111',host.you],['222',seat]]){
   const reopened=open(account);t.after(()=>reopened.stop());await reopened.resume();
   assert.equal(reopened.snapshot.you,expected);
   assert.equal(reopened.snapshot.code,host.code);
+  const {game}=reopened.snapshot;
+  assert.equal(game.network.viewer,expected);
+  assert.deepEqual(game.players[expected].hand,server.get(host.code).game.players[expected].hand);
+  assert.deepEqual(game.players[1-expected].hand,[null,null]);
  }
  first.reset();
  assert.equal(open('111',host.code).active,false);
- assert(legacy.getItem('president.room.v1'));
+ assert.equal(open('222',host.code).active,true);
+ assert.equal(createRoomStorage(()=>raw).getItem('president.room.v1'),null);
 });
 
 test('the dedicated game entry sends no launch parameters to assets and limits embedding to VK',async()=>{
