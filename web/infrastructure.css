@@ -42,7 +42,8 @@
 .infra-price{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0;font-size:11px;color:#c3cebc}.infra-price strong{font-size:15px;color:#f2d494}
 .infra-preview .primary{width:100%;font-size:23px;min-height:48px;line-height:1.1}
 .infra-select-prompt{padding:70px 28px;text-align:center;color:#d0d9c7}.infra-select-prompt svg{width:95px;margin:0 auto 20px;opacity:.8}.infra-select-prompt h3{font:500 30px/1.1 'Cormorant',Georgia,serif}.infra-select-prompt p,.infra-empty{font-size:13px;line-height:1.65;color:#bfd0c1}
-.infra-empty{padding:16px;border:1px dashed #af975c60;border-radius:8px}
+.infra-tabs button:disabled{opacity:.6;cursor:default}
+.infra-unavailable .primary{width:100%}
 .infra-footnote{font-size:11px;line-height:1.5;color:#c5cbb6;margin:18px 0 0;padding-top:14px;border-top:1px solid #a4895238}
 .city-infrastructure{margin:18px 0;padding:16px;border:1px solid #b49d6659;border-radius:10px;background:#032a25b8}
 .infra-section-heading{display:flex;align-items:center;gap:12px;justify-content:space-between}.infra-section-heading h4{font:600 25px/1.1 'Cormorant',Georgia,serif;margin:0;color:#f4dba4}.infra-section-heading>span{font-size:10px;color:#bdc9b7;white-space:nowrap}
@@ -74,3 +75,13 @@ dialog:has(.infrastructure-dialog){width:min(1040px,calc(100vw - 32px));max-widt
 @media(max-width:700px){.infrastructure-dialog .modal-top{position:sticky;min-height:65px;box-sizing:border-box;padding-right:40px;display:block}.infrastructure-dialog .modal-top>div{min-width:0}.infrastructure-dialog .modal-top h2{font-size:clamp(23px,7vw,29px)}.infrastructure-dialog .modal-top>.icon-button{position:absolute;right:0;top:10px}.infra-confirm .primary{font-size:24px}}
 @media(max-width:350px){.infra-city-hero{height:110px}.infra-preview-body{padding:12px}.infra-outcome{padding:12px 0 6px}.infra-outcome p,.infra-retention{font-size:11px;line-height:1.45}.infra-confirm .primary{font-size:22px;padding:10px}.infra-intro .eyebrow{font-size:8px}.infra-tabs span{font-size:18px}}
 .infra-confirm .infra-price{margin:0 0 9px}
+dialog:has(.infra-unavailable){width:min(540px,calc(100vw - 24px))}
+.infrastructure-dialog:has(.infra-unavailable){height:auto;overflow:auto}
+@media(max-width:700px){
+ .infra-preview:has(.infra-select-prompt){display:none}
+ .infra-targets{max-height:min(34dvh,240px)}
+ .infra-tabs button{padding-inline:2px}
+}
+@media(max-width:360px){
+ .infra-tabs span{font-size:clamp(16px,5vw,18px)}
+}

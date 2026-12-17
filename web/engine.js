@@ -305,7 +305,7 @@ export function travelRoute(s,c=s.decision?.card){
  }
  case 'infra':case 'infra-remove':
   route=nextRoute(from,n=>TILE_BY_ID[n]?.kind==='infra');
-  note=effect==='infra'?'После перемещения выполните действие клетки. Штаб оплачивается отдельно.':'После прибытия уберите один чужой объект в своём городе.';break;
+  note=effect==='infra'?'Сразу выберите действие клетки. Строительство штаба платное.':'Снимите чужой объект у себя. Если их нет, выберите действие клетки.';break;
  case 'airport':route=nextRoute(from,n=>AIRPORTS.includes(n));note='Сразу выберите один из четырёх округов.';break;
  case 'president':case 'president-persona':
   route=forwardTo(from,24);note=effect==='president-persona'?'На встрече получите дополнительную карту личности.':'После встречи следующий ход пропускается. Владимир Ленин продолжает кампанию без пропуска.';break;
@@ -489,7 +489,11 @@ function resolveTravel(s,d){
   s.extraRoll=false;
   makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:'Выберите округ, из которого начнётся следующий бросок.'});return;
  case 'infra-remove':
-  if(!makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:'Уберите один чужой объект из своего города.'}))finishCard(s,c.name,'На вашей территории нет чужих объектов.');return;
+  if(!makeCardChoice(s,{deck:'travel',card:c,actor,purpose,prompt:'Уберите один чужой объект из своего города.'})){
+   arrive(s);
+   s.decision.text='В ваших городах нет чужих объектов. Вы можете воспользоваться «Инфраструктурой» как обычно.';
+  }
+  return;
  case 'president-persona':{
   p.extraPersonas??=[];
   const taken=new Set(s.players.flatMap(player=>[player.persona,...(player.extraPersonas||[])]));
@@ -531,6 +535,14 @@ function resolveCardChoice(s,a){
   const [pos,target]=a.value.split(':').map(Number);
   removeInfrastructure(s,pos,target);
   message='В городе '+CITY_BY_ID[pos].city+' убран чужой объект.';
+  if(d.deck==='travel'){
+   // The removal is the stop's action. Resolve hero bonuses before the next queued card.
+   log(s,p.name+' · «'+c.name+'»: '+message);
+   done(s,c.name,message);
+   extraInfrastructure(s,d,'remove',pos);
+   if(s.decision.kind==='end')nextQueuedCard(s);
+   return;
+  }
   if(d.deck==='swan'){
    sendJail(s,target);message+=' Застройщик отправлен под следствие.';
    if(context.remaining>1&&makeCardChoice(s,{...d,context:{remaining:context.remaining-1}}))return;
@@ -701,8 +713,8 @@ export function reduce(state,a){
  }
  case 'INFRA_REMOVE':{
   assert(canRemoveInfrastructure(s,a.position,a.target),'Можно убрать один чужой объект только из собственного города на клетке «Инфраструктура».');
-  const previous=s.decision,r=s.regions[a.position],c=CITY_BY_ID[a.position];r.infrastructure[a.target]--;
-  if(!r.infrastructure[a.target])delete r.infrastructure[a.target];if(!Object.keys(r.infrastructure).length)delete r.infrastructure;
+  const previous=s.decision,r=s.regions[a.position],c=CITY_BY_ID[a.position];
+  removeInfrastructure(s,a.position,a.target);
   log(s,p.name+' бесплатно убирает один объект '+s.players[a.target].name+' из '+c.city+'.');
   done(s,'Объект убран',c.city+': осталось '+(r.infrastructure?.[a.target]||0)+'/'+infrastructureLimit(s,a.target)+' объектов кандидата '+s.players[a.target].name+'.');extraInfrastructure(s,previous,'remove',a.position);break;
  }

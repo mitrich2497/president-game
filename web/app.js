@@ -345,6 +345,7 @@ function openEvent(announce=true){
 }
 let lastCourtOffer=null;
 let lastAirportPrompt=null;
+let lastInfrastructureDecision=null;
 let shownResult=null;
 function showPendingEvent(){
  if(screen!=='game'||busy||campaignPaused||campaignEntrance.active)return;
@@ -354,6 +355,10 @@ function showPendingEvent(){
  }
  if(dialog.open)return;
  if(showPendingAirport())return;
+ if(infrastructureTurn(state)&&(state.cardChain?.used?.travel?.length||state.decision.followup)){
+  if(canControl(state)&&lastInfrastructureDecision!==state.decision)openInfrastructure();
+  return;
+ }
  if(state.decision?.kind==='courtAccusation'&&canControl(state)){
   const key=[state.round,state.current,state.serial,state.decision.actor].join(':');
   if(lastCourtOffer!==key){lastCourtOffer=key;modal('Судебное следствие',courtOfferContent(state),'Соперник на судебной клетке','court-offer-dialog');}
@@ -437,8 +442,9 @@ function openHand(kind='view',target=null){
  if(kind==='sue'&&target===null){const rivals=lawsuitTargets(state);if(rivals.length===1)return openHand('sue',rivals[0].id);modal('Выберите ответчика','<p class="dialog-lead">Выберите кандидата, затем одну из его закрытых карт.</p><div class="law-target-list">'+rivals.map(p=>'<button data-action="sueTarget" data-target="'+p.id+'">'+portrait(p.persona)+'<strong>'+p.name+'</strong><small>'+getVotes(state,p.id)+'% поддержки</small></button>').join('')+'</div>','Судебная практика');return;}
  modal('Предъявить иск',lawyerHandContent(state.players[target],kind),'Юрист · судебная практика','hand-dialog deck-dialog');
 }
-function openInfrastructure(mode='place',position=null,target=null){
- if(screen!=='game'||busy||!infrastructureTurn(state)||state.players[state.current].bot)return;
+function openInfrastructure(mode=null,position=null,target=null){
+ if(screen!=='game'||busy||!infrastructureTurn(state)||!canControl(state))return;
+ lastInfrastructureDecision=state.decision;
  soundscape.play('page');modal('Инфраструктура',infrastructurePanel(state,mode,position,target),'Расширение и защита влияния','infrastructure-dialog');
  if(position!==null&&matchMedia('(max-width:700px)').matches){requestAnimationFrame(()=>dialog.querySelector('.infra-preview')?.scrollIntoView({block:'start',behavior:'instant'}));}
 }
@@ -812,7 +818,7 @@ async function handleClick(event){
  if(a==='restore'){forecast=false;clearMoments();const old=parseCampaign(storage.read(BACKUP));if(!old){toast('Резервная партия недоступна. Текущий сценарий сохранён.');return;}campaignPaused=false;campaignEpoch++;if(dialog.open)dialog.close();state=old;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;persist();render();showPendingEvent();runBot();return;}
  if(!canControl(state)){toast(state.network&&!network.connected?'Восстанавливаем подключение.':'Сейчас решение принимает другой участник.');return;}
  if(a==='hqSelect'){openHQ();return;}
- if(a==='infraOpen'||a==='infraMode'){openInfrastructure(b.dataset.mode||'place');return;}
+ if(a==='infraOpen'||a==='infraMode'){openInfrastructure(b.dataset.mode);return;}
  if(a==='infraTarget'){openInfrastructure(b.dataset.mode,Number(b.dataset.position),b.dataset.target!==undefined?Number(b.dataset.target):null);return;}
  if(a==='courtAccuse'){if(state.phase==='decision'&&state.decision?.kind==='courtAccusation')openHand('sue',state.decision.target);return;}
  if(a==='sue'){openHand('sue');return;}
@@ -846,7 +852,7 @@ async function handleClick(event){
  if(!action)return;
  const cityCommand=b.dataset.cityCommand==='true',cityPosition=Number(b.dataset.position);
  if(dialog.open)dialog.close();const applied=await commit(action);
- if(cityCommand&&applied&&state.phase!=='finished'){selected=cityPosition;if(infrastructureTurn(state)&&state.decision.followup)openInfrastructure(state.decision.followup.mode);else openCity();}
+ if(cityCommand&&applied&&state.phase!=='finished'){selected=cityPosition;if(!infrastructureTurn(state))openCity();}
  if(a==='swanSettle'&&applied&&state.phase!=='finished')openHand();
  runBot();
  showPendingEvent();
