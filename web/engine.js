@@ -37,7 +37,8 @@ export function actionPlayerId(s){return s.phase==='decision'?(s.decision?.recip
 export function canControl(s){return !s.players[actionPlayerId(s)].bot&&(!s.network||(s.network.connected&&s.network.viewer===actionPlayerId(s)));}
 export function viewerId(s){if(s.network)return s.network.viewer;const id=actionPlayerId(s);return s.players[id].bot?s.players.find(p=>!p.bot).id:id;}
 export function lawsuitTargets(s){const d=s.decision;return s.players.filter(p=>['reaction','courtAccusation'].includes(d?.kind)?p.id===d.target:p.id!==s.current&&!d?.accused?.includes(p.id));}
-const clone=s=>structuredClone(s);
+// Game state is also saved as JSON. Older embedded browsers lack structuredClone.
+const clone=s=>typeof structuredClone==='function'?structuredClone(s):JSON.parse(JSON.stringify(s));
 export class RuleViolation extends Error {}
 const assert=(v,m)=>{if(!v)throw new RuleViolation(m);};
 const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
@@ -148,7 +149,7 @@ export function lapIncome(s,id=s.current){
  const p=s.players[id];
  return (p.persona==='brezhnev'?1500:1000)+200*(p.retainedSwan?.factory||0);
 }
-export function planMove(from,steps){assert(Number.isInteger(from)&&from>=0&&from<48,'Неверная позиция.');assert(Number.isInteger(steps)&&steps>0&&steps<=48,'Неверное число шагов.');const path=Array.from({length:steps},(_,i)=>(from+i+1)%48);return {from,to:path.at(-1),path,startPasses:path.filter(n=>n===0).length};}
+export function planMove(from,steps){assert(Number.isInteger(from)&&from>=0&&from<48,'Неверная позиция.');assert(Number.isInteger(steps)&&steps>0&&steps<=48,'Неверное число шагов.');const path=Array.from({length:steps},(_,i)=>(from+i+1)%48);return {from,to:path[path.length-1],path,startPasses:path.filter(n=>n===0).length};}
 function moveOnRoute(s,route){
  const p=current(s);
  p.position=route.to;p.airportPending=false;

@@ -27,6 +27,8 @@ jobs:
           node-version: '24'
       - name: Verify game rules and multiplayer
         run: npm test
+      - name: Install pinned browser bundler
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
       - name: Build game
         run: npm run build
       - uses: actions/configure-pages@v5

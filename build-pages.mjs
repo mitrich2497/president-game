@@ -1,3 +1,4 @@
+import {buildClient} from './build-client.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -9,7 +10,7 @@ const online='https://president-campaign-oct22.vlast2497.chatgpt.site/';
 await fs.rm(target,{recursive:true,force:true});
 await fs.cp(path.join(root,'web'),target,{recursive:true});
 await fs.rm(path.join(target,'network-launch.json'),{force:true});
-const html=await fs.readFile(path.join(target,'index.html'),'utf8');
+const html=await buildClient(target);
 const page=html.replace('<head>','<head><meta name="president-room-server" content="'+online+'">');
 await fs.writeFile(path.join(target,'index.html'),page);
 await fs.writeFile(path.join(target,'vk.html'),page);
