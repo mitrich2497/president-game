@@ -282,7 +282,7 @@ dialog:has(.visual-rulebook)>.metal-frame{display:none}
  .rb-three-cities .rb-city-caption h4{font-size:13px}.rb-prerequisites .rb-note{font-size:10px}
  .rb-route strong{font-size:18px}.rb-route small{font-size:11px}
 }
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (orientation:landscape){
  dialog:has(.visual-rulebook){width:100vw;height:100dvh;margin:0;border:0;border-radius:0}
  .visual-rulebook{grid-template-rows:42px minmax(0,1fr) 44px}
  .rb-header img{height:28px}.visual-rulebook .rb-header h2{font-size:26px}.rb-header-caption{display:none}.rb-back{font-size:18px!important;min-height:30px;padding:3px 10px}
@@ -346,7 +346,7 @@ dialog:has(.visual-rulebook)>.metal-frame{display:none}
  .rb-hero-picker .portrait{width:43px;height:50px}.rb-compass{height:200px}.rb-airport-directions-layout{grid-template-rows:200px minmax(0,1fr)}
  .rb-airport-directions-layout .rb-route strong{font-size:26px}.rb-airport-directions-layout .rb-route small{font-size:15px}
 }
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (orientation:landscape){
  .rb-prep-grid,.rb-turn-grid{gap:8px}
  .visual-rulebook .rb-prep-grid>.rb-panel{padding:6px;gap:4px}
  .rb-compass{display:none}.rb-airport-directions-layout{grid-template-columns:1fr}
@@ -376,7 +376,7 @@ dialog:has(.visual-rulebook)>.metal-frame{display:none}
  .rb-office-layout .rb-city-stats small{grid-column:2;margin:0}
  .rb-office-layout .rb-city-stats .ui-icon{grid-row:1/3}
 }
-@media(max-height:480px) and (min-width:560px){.rb-page-heading{min-height:26px;padding:0 8px}.rb-sidebar>button{font-size:17px}}
+@media(max-height:480px) and (orientation:landscape){.rb-page-heading{min-height:26px;padding:0 8px}.rb-sidebar>button{font-size:17px}}
 
 html:has(dialog[open] .visual-rulebook),body:has(dialog[open] .visual-rulebook){height:100dvh;min-height:0;overflow:hidden}
 
@@ -422,7 +422,7 @@ html:has(dialog[open] .visual-rulebook),body:has(dialog[open] .visual-rulebook){
  .rb-sliced .rb-capture-focus{padding:10px;gap:8px}
  .rb-sliced>.rb-airport-directions-layout{flex:1 1 auto;min-height:0}
 }
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (orientation:landscape){
  .rb-compact-reading .rb-hero-art{display:none}
  .rb-compact-reading .rb-hero-detail{grid-template-columns:minmax(0,1fr)}
  .rb-compact-reading .rb-hero-copy{gap:7px;padding:10px}
@@ -468,8 +468,8 @@ html:has(dialog[open] .visual-rulebook),body:has(dialog[open] .visual-rulebook){
 @media(max-width:900px) and (min-height:800px) and (orientation:portrait){.rb-airport-directions-layout{grid-template-rows:160px minmax(0,1fr)}}
 @media(min-width:701px) and (max-width:900px) and (orientation:portrait){.rb-airport-directions-layout{grid-template-rows:200px minmax(0,1fr)}.rb-airport-directions-layout .rb-route strong{font-size:26px}}
 @media(max-width:360px){.rb-airport-directions-layout .rb-route strong{font-size:18px}}
-@media(max-height:480px) and (min-width:560px){.rb-airport-directions-layout .rb-route strong{font-size:20px}}
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (orientation:landscape){.rb-airport-directions-layout .rb-route strong{font-size:20px}}
+@media(max-height:480px) and (orientation:landscape){
  .rb-sliced>.rb-goal-preview{display:grid;grid-template-columns:1fr auto 1fr;align-content:center;gap:10px}
  .rb-sliced>.rb-goal-preview h4{grid-column:1/-1}
  .rb-sliced>.rb-goal-preview .rb-number strong{font-size:28px}
@@ -485,7 +485,7 @@ body:has(dialog[open] .visual-rulebook)>#app{height:100dvh;overflow:hidden}
 .rb-sidebar button>span{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 @media(min-width:1100px){.rb-workspace{grid-template-columns:238px minmax(0,1fr)}}
 @media(max-width:360px){.rb-tabs>button{font-size:14px;letter-spacing:-.15px;overflow-wrap:anywhere;hyphens:auto}.rb-tabs{gap:4px}}
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (orientation:landscape){
  .rb-workspace{grid-template-columns:176px minmax(0,1fr)}
  .rb-sidebar>button{font-size:16px}
  .rb-page-heading{display:block;line-height:26px}.rb-page-heading>.palace-flourish{display:none}

@@ -1,5 +1,5 @@
 import {randomBytes,randomInt,createHash} from 'node:crypto';
-import {PERSONAS,newGame,reduce,actionPlayerId,RuleViolation} from './web/engine.js';
+import {PERSONAS,newGame,reduce,actionPlayerId,RuleViolation,airportForTicket} from './web/engine.js';
 import {withCampaignNews} from './web/campaign-news.js';
 import {courtResult} from './web/deck-ui.js';
 
@@ -44,7 +44,9 @@ function eventForViewer(room,viewer){
 
 // The authoritative state and bearer-token hashes never enter the static directory.
 export class RoomCore {
- constructor({now=()=>Date.now(),die=()=>randomInt(1,7)}={}){this.rooms=new Map();this.now=now;this.die=die;}
+ constructor({now=()=>Date.now(),die=()=>randomInt(1,7),airportTicket=()=>randomInt(100)}={}){
+  this.rooms=new Map();this.now=now;this.die=die;this.airportTicket=airportTicket;
+ }
  save(room){this.rooms.set(room.code,room);}
  remove(code){this.rooms.delete(code);}
  get(code){const room=this.rooms.get(String(code).toUpperCase());if(!room||room.updated<this.now()-7*86400000)fail('Комната не найдена или срок её хранения истёк.',404);return room;}
@@ -113,7 +115,8 @@ export class RoomCore {
    if(member.id!==actionPlayerId(room.game))fail('Сейчас решение принимает другой участник.',403);
    const source=input.action;if(!source||!Object.hasOwn(fields,source.type))fail('Неизвестное игровое действие.');
    const action={type:source.type};for(const key of fields[source.type])if(Object.hasOwn(source,key))action[key]=source[key];
-   if(['ROLL','JAIL_TRY'].includes(action.type))action.dice=[this.die(),this.die()];if(action.type==='AIRPORT')action.value=this.die();
+   if(['ROLL','JAIL_TRY'].includes(action.type))action.dice=[this.die(),this.die()];
+   if(action.type==='AIRPORT')action.value=airportForTicket(this.airportTicket());
    if(action.type==='CARD_CHOICE'&&action.value==='roll')action.die=this.die();
    const before=room.game;
    try{room.game=withCampaignNews(before,reduce(before,action),action);}

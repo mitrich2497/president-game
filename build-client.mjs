@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {build} from 'esbuild';
+import {build,transform} from 'esbuild';
 import {buildArt} from './build-art.mjs';
 
 // One atomic response for the VK frame. In particular a cold browser must
@@ -18,7 +18,8 @@ export async function buildClient(dir){
  };
  const [styles,boot,script]=await Promise.all([Promise.all(sheets),bundle('vk-start.js','iife'),bundle('app.js','esm')]);
  if(!styles.length||!html.includes('<script type="module" src="./app.js"></script>'))throw Error('Missing client entry');
- const {game,css,menu,mobileMenu,narrowMenu,crest}=await buildArt(dir,script,styles.join('\n'));
+ const {game,css:sourceCss,menu,mobileMenu,narrowMenu,crest}=await buildArt(dir,script,styles.join('\n'));
+ const {code:css}=await transform(sourceCss,{loader:'css',minifyWhitespace:true,charset:'utf8',legalComments:'inline'});
  if(/<\/script/i.test(game+boot)||/<\/style/i.test(css))throw Error('Embedded source contains an unsafe end tag');
  const early=`<meta name="referrer" content="no-referrer">
 <script>

@@ -1,0 +1,343 @@
+/* A spread uses the height of its own panel. Only the visible items are focusable. */
+folio-pages{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;min-width:0;min-height:0}
+folio-pages [hidden]{display:none!important}
+#dialog .folio-index-results{padding:0;overflow:visible}
+.fp-library{height:100%}
+#dialog folio-pages>:is(.folio-card-grid,.folio-choice-list){
+ display:grid;grid-template-columns:repeat(var(--spread-cols,2),minmax(0,1fr));
+ grid-template-rows:repeat(var(--spread-rows,1),minmax(0,1fr));min-height:0;
+ gap:clamp(5px,1.3vmin,10px);padding:0;max-height:none;overflow:visible
+}
+#dialog folio-pages>.folio-card-grid{grid-auto-rows:0}
+#dialog .fp-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+#dialog .fp-nav .folio-utility{min-height:38px;min-width:48px;padding:0 12px;font:600 27px/1 var(--folio-serif)}
+.fp-nav span{display:flex;gap:9px;align-items:center;color:#ffdea3;font:500 clamp(12px,3.2vw,15px)/1.1 'Golos Text',sans-serif}
+.fp-nav span::before,.fp-nav span::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#be9757)}
+.fp-nav span::after{transform:rotate(180deg)}
+#dialog .fp-nav button:disabled{opacity:.42}
+#dialog .folio-index-card{
+ container-type:inline-size;grid-template-rows:minmax(0,1fr) auto minmax(2.06em,auto);
+ gap:4px;padding:5px;text-align:center;align-content:stretch;
+ border-radius:11px 6px;background:linear-gradient(160deg,#154d38,#08291f 80%);box-shadow:inset 0 0 0 2px #4e4129,0 3px 6px #0005;
+ font:600 clamp(14px,4.4vw,20px)/1 var(--folio-serif)
+}
+#dialog .folio-index-image{width:100%;height:100%;min-height:0;aspect-ratio:auto}
+#dialog .folio-index-card>small{font-size:clamp(10px,2.7vw,12px);padding:0}
+#dialog .folio-index-card>strong{font-size:clamp(13px,11.4cqi,23px);line-height:1.03;padding:0;align-self:center;text-wrap:balance}
+#dialog .folio-index-card:active,#dialog .fp-nav button:active{border-color:#fff1b7;background-color:#166952}
+#dialog .folio-choice-list .deck-button{
+ min-height:0;min-width:0;height:100%;padding:5px;container:folio-option / size;position:relative;overflow:hidden;
+ border-width:1px;border-radius:10px 6px;
+ box-shadow:inset 0 0 0 2px #564629,0 3px 5px #0004
+}
+#dialog .folio-choice-list .deck-button>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#dialog .folio-choice-list .deck-button strong{
+ display:block;font:600 clamp(13px,11.7cqi,23px)/1.01 var(--folio-serif);text-wrap:balance;
+ color:#fff0c8;letter-spacing:0
+}
+#dialog .folio-choice-list .deck-button small{display:block;color:#ffdfa3;font:500 clamp(10px,7cqi,12px)/1.1 'Golos Text',sans-serif}
+#dialog .folio-choice-list .fp-option{position:relative;z-index:1;pointer-events:none}
+#dialog .folio-choice-list .fp-panorama{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none
+}
+#dialog .folio-choice-list .deck-button:has(.fp-panorama){align-items:end;padding-block:6px;isolation:isolate}
+#dialog .folio-choice-list .deck-button:has(.fp-panorama)::after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,#06151430,#031915b0 38%,#031915f2 100%);
+ border:2px solid #142b2280;border-radius:inherit
+}
+#dialog .folio-choice-list .deck-button .fp-option strong:has(span){font-size:clamp(12px,9.3cqi,22px);white-space:nowrap}
+#dialog .fp-option strong span{display:block;color:#ffedc5;white-space:normal;font:500 clamp(10px,6.8cqi,13px)/1.16 'Golos Text',sans-serif}
+#dialog .fp-option .deck-portrait{
+ width:clamp(26px,4.3dvh,46px);height:auto;aspect-ratio:1;border-radius:50%
+}
+#dialog .folio-choice-list .fp-option:has(.deck-portrait){gap:2px}
+#dialog .folio-choice-list .deck-button:has(.deck-portrait){padding:3px}
+#dialog .fp-option:has(.deck-portrait) small{letter-spacing:0}
+@container folio-option (max-height:96px){
+ #dialog .folio-choice-list .fp-option:has(.deck-portrait){
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;
+  gap:2px 4px;width:100%;padding:0 2px
+ }
+ #dialog .fp-option .deck-portrait{grid-row:1/3;align-self:center;width:clamp(23px,20cqi,36px)}
+ #dialog .folio-choice-list .deck-button .fp-option:has(.deck-portrait) strong{font-size:clamp(13px,9.8cqi,19px)}
+}
+#dialog .folio-choice-list .fp-option:has(.deck-portrait) strong{font-size:clamp(13px,10.5cqi,20px)}
+#dialog .fp-choices{height:clamp(160px,35dvh,370px)}
+#dialog .fp-choices:has(.deck-button:last-child:nth-child(-n+2)){height:clamp(90px,15dvh,132px)}
+#dialog :is(.folio-event-dialog,.court-offer-dialog,.hand-dialog) .deck-portrait,
+#dialog .law-target-list .portrait{position:relative;line-height:0}
+#dialog :is(.folio-event-dialog,.court-offer-dialog,.hand-dialog) .deck-portrait img,
+#dialog .law-target-list .portrait img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dialog .law-target-list .portrait img{transform:none;object-position:50% 25%}
+#dialog .folio-game-art .folio-plaque{position:absolute;bottom:10px}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) folio-pages :is(.folio-index-card,.deck-button):not([hidden]){animation:folio-turn .2s ease-out both}
+}
+@keyframes folio-turn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:700px) and (orientation:portrait){
+ #dialog .folio-collection-lobby .folio-library-top h2{line-height:1.12}
+ #dialog .folio-index,#dialog .folio-reading{padding:10px;gap:8px}
+ #dialog .folio-library-tabs{grid-template-columns:.94fr .9fr 1.1fr 1.84fr}
+ #dialog .folio-library-tabs .folio-utility{font-size:clamp(12px,3.84vw,17px)}
+ #dialog .folio-library-top .folio-utility{min-width:36px;padding:0 6px;min-height:36px}
+ #dialog .folio-reading .folio-library-top button:first-child span{display:none}
+ #dialog :is(.folio-index,.folio-reading) .folio-library-top h2{font-size:clamp(17px,5.25vw,26px)}
+ #dialog .folio-read-body{grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ #dialog .folio-read-image{min-height:0;height:100%;max-height:none}
+ #dialog .folio-read-text{padding:0 2px;max-height:none;overflow:visible}
+ #dialog .folio-read-text h3{font-size:clamp(24px,7.5vw,39px);line-height:1}
+ #dialog .folio-read-text p{font-size:clamp(17px,5.1vw,24px);margin:4px auto;line-height:1.12}
+ #dialog .folio-reading-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px}
+ #dialog .folio-reading-controls .folio-utility{min-width:42px;padding:5px;font-size:clamp(18px,5.6vw,26px)}
+ #dialog .folio-game-head .folio-x{min-width:36px;min-height:36px}
+ #dialog .folio-game-head h2{font-size:clamp(14px,4.4vw,23px);letter-spacing:0}
+ #dialog .folio-game-head:has(.dialog-fullscreen)>.dialog-fullscreen{margin-left:auto}
+ #dialog .folio-followup .folio-game-art{height:clamp(78px,21dvh,218px)}
+ #dialog .folio-followup .folio-game-head{padding-bottom:7px;gap:4px}
+ #dialog .folio-followup .folio-event-player .deck-portrait{width:clamp(29px,8.5vw,42px)}
+ #dialog .folio-followup .folio-play-description{font-size:clamp(16px,5.1vw,23px);margin:4px auto 8px}
+ #dialog .folio-followup .folio-game-detail h3{margin:0 auto 2px;line-height:1;font-size:clamp(24px,7.8vw,40px)}
+ #dialog .folio-followup .folio-divider{height:12px}
+ #dialog .folio-swan-illustration{height:clamp(89px,31dvh,340px)}
+ #dialog .folio-swan-details .deck-button{min-height:clamp(43px,7dvh,65px);padding:7px;font-size:clamp(19px,5.7vw,30px)!important}
+ #dialog .folio-swan-details .folio-swan-choice strong{font:600 clamp(19px,5.7vw,30px)/1 var(--folio-serif)}
+ #dialog .folio-swan .folio-swan-details .folio-play-description{font-size:clamp(16px,5.1vw,23px)}
+ #dialog .folio-swan .folio-plaque{font-size:clamp(23px,7.9vw,43px);max-width:97%;line-height:.99}
+ #dialog .folio-swan:has([data-action=swanPass]) .folio-swan-illustration{height:clamp(72px,25dvh,290px)}
+}
+@media(max-width:700px) and (max-height:620px) and (orientation:portrait){
+ #dialog .folio-followup{padding:8px 10px 12px}
+ #dialog .folio-followup .folio-game-art{height:16dvh}
+ #dialog .folio-followup .folio-game-body{gap:5px}
+ #dialog .folio-followup .folio-event-player>strong{font-size:17px}
+ #dialog .folio-followup .folio-play-description{font-size:16px;line-height:1.08}
+ #dialog .folio-swan .folio-game-head{padding-bottom:5px}
+ #dialog .folio-swan-details .folio-note{margin:4px auto}
+ #dialog .folio-swan-details .deck-button{min-height:42px;padding:6px}
+}
+
+/* The deciding player, their opponent and the two choices form one scene. */
+#dialog:has(.court-offer-dialog,.law-target-list,.deck-hand-closed){
+ width:min(660px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);
+ padding:0;border:1px solid #e8c180;outline:1px solid #775332;border-radius:15px;
+ background:radial-gradient(ellipse at 42% 0,#255c446a,transparent 71%),#06261e url('./assets/collection-airport/panel-leather.webp') repeat;
+ box-shadow:inset 0 0 0 3px #153629,inset 0 0 0 4px #a68648,0 12px 32px #0008
+}
+#dialog .modal-body:is(.court-offer-dialog,:has(.law-target-list),:has(.deck-hand-closed)){
+ width:100%;padding:clamp(12px,3.8vw,22px);background:none
+}
+#dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top{
+ position:static;inset:auto;align-items:center;margin:0 0 clamp(7px,1.8dvh,16px);
+ padding:0 0 clamp(6px,1.4dvh,12px);background:none;
+ border-bottom:1px solid #b98e5399
+}
+#dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top h2{
+ font:600 clamp(21px,6.35vw,36px)/1.01 var(--display);color:#fff1c8;margin:2px 0 0
+}
+#dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top .eyebrow{
+ font:600 clamp(9px,2.4vw,12px)/1.1 'Golos Text',sans-serif;letter-spacing:.08em
+}
+#dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top .icon-button{
+ position:relative;inset:auto;width:36px;height:36px;min-width:36px;border-radius:8px;align-self:start;padding:0
+}
+#dialog .court-offer{gap:clamp(7px,1.35dvh,14px)}
+#dialog .court-offer-art{display:block;height:clamp(72px,17.4dvh,164px)}
+#dialog .court-offer-art :is(picture,img){width:100%;height:100%;display:block;object-fit:cover;object-position:50% 48%}
+#dialog .court-offer .deck-eyebrow{letter-spacing:.12em;font-size:clamp(9px,2.4vw,12px);color:#e2bf7e}
+#dialog .court-offer h3{color:#fff1c8;font-size:clamp(23px,6.8vw,36px);line-height:1}
+#dialog .court-offer .deck-parties{
+ display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);align-items:center;gap:4px;padding-block:2px
+}
+#dialog .court-offer .deck-parties>div{gap:4px}
+#dialog .court-offer .deck-parties strong{white-space:normal;line-height:1.04;font-size:clamp(17px,5vw,25px);text-wrap:balance}
+#dialog .court-offer .deck-parties small{font-size:clamp(9px,2.4vw,12px);letter-spacing:.035em;text-wrap:balance}
+#dialog .court-offer .deck-portrait{
+ width:clamp(44px,9.8dvh,82px);height:auto;aspect-ratio:1;border:2px solid #edc57d;border-radius:50%;
+ box-shadow:0 0 0 2px #644722,0 4px 12px #0006;margin:0 auto 4px
+}
+#dialog .court-offer .deck-portrait img{max-height:none}
+#dialog .court-offer p{font:500 clamp(16px,4.7vw,21px)/1.12 var(--display);text-wrap:balance}
+#dialog .court-offer .court-offer-warning{
+ padding:8px;border-color:#bb90536b;color:#edd09f;background:#3a261c66;
+ font:400 clamp(12px,3.35vw,15px)/1.28 'Golos Text',sans-serif
+}
+#dialog .court-offer .deck-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:2px 0 0}
+#dialog .court-offer .deck-actions button{min-height:44px;font:600 clamp(19px,5.7vw,25px)/1.04 var(--display);padding:5px}
+#dialog .court-offer-order{color:#c5d3c7;font:400 clamp(11px,3.1vw,13px)/1.18 'Golos Text',sans-serif;text-wrap:balance}
+#dialog .modal-body:has(.law-target-list) .dialog-lead{
+ font:500 clamp(16px,4.7vw,21px)/1.14 var(--display);color:#d9e8d9;margin:0 0 clamp(8px,2.1dvh,16px)
+}
+#dialog .law-target-list{display:grid;grid-template-columns:1fr;gap:clamp(6px,1.2dvh,12px);margin:0}
+#dialog .law-target-list button{
+ min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
+ gap:3px 12px;min-height:clamp(52px,11dvh,82px);padding:5px 10px;
+ background:linear-gradient(145deg,#134938,#082d23);border:1px solid #bb935b99;
+ border-radius:11px 6px;box-shadow:inset 0 0 0 2px #0f241b,0 4px 7px #0003
+}
+#dialog .law-target-list .portrait{
+ grid-row:1/3;align-self:center;width:clamp(34px,7dvh,58px);height:auto;aspect-ratio:1;
+ outline:1px solid #e8c985;outline-offset:1px
+}
+#dialog .law-target-list strong{align-self:end;color:#fff0c8;font:600 clamp(18px,5.6vw,27px)/1 var(--display)}
+#dialog .law-target-list small{align-self:start;color:#d4dfca;font:500 clamp(11px,3.1vw,14px)/1.2 'Golos Text',sans-serif}
+#dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro{padding:0 0 12px;gap:10px}
+#dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro .deck-portrait{width:clamp(43px,14vw,76px);height:auto;aspect-ratio:4/5}
+#dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro h3{font-size:clamp(20px,5.7vw,27px)}
+#dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro p{font:400 clamp(12px,3.5vw,15px)/1.25 'Golos Text',sans-serif}
+#dialog .deck-hand-closed{gap:clamp(7px,3vw,26px)}
+#dialog .deck-hand-closed .deck-back{width:min(97%,30dvh);height:auto;aspect-ratio:2/3;filter:none;border-radius:11px}
+#dialog .deck-hand-closed .folio-back-picture{width:100%;height:100%;display:block}
+#dialog .deck-hand-closed .deck-hand-caption{margin:9px 0 0;font:600 clamp(16px,4.65vw,24px)/1.08 var(--display)}
+#dialog .deck-hand-closed .deck-slot{margin-bottom:6px}
+#dialog .deck-hand-closed .deck-hand-card{border:1px solid #b4975e80;padding:7px 3px 10px;border-radius:11px;background:linear-gradient(#011c1852,#104233)}
+#dialog .deck-hand-closed .deck-hand-card:active,#dialog .law-target-list button:active{border-color:#ffdc91;box-shadow:inset 0 0 18px #3ab8854a}
+@media(max-height:650px) and (orientation:portrait){
+ #dialog .court-offer-art{height:clamp(44px,10.6dvh,68px)}
+ #dialog .court-offer{gap:5px}
+ #dialog .court-offer .deck-portrait{width:43px}
+ #dialog .court-offer .court-offer-warning{font-size:12px;padding:5px}
+ #dialog .court-offer p{font-size:16px}
+ #dialog .court-offer .deck-parties strong{font-size:17px}
+ #dialog .court-offer h3{font-size:23px}
+ #dialog .court-offer .deck-parties small{font-size:9px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #dialog .folio-verdict .folio-game-head{padding-bottom:6px;margin-bottom:9px}
+ #dialog .folio-verdict .folio-game-body{gap:6px}
+ #dialog .folio-verdict .folio-game-art{height:clamp(93px,24dvh,265px)}
+ #dialog .folio-verdict .folio-game-detail h3{font-size:clamp(22px,6.8vw,43px);max-width:100%;line-height:1.01;margin:0 auto 2px}
+ #dialog .folio-verdict .folio-play-description{font-size:clamp(16px,4.75vw,24px);line-height:1.08;margin:3px auto 6px}
+ #dialog .folio-verdict .folio-game-detail .folio-divider{height:1.8dvh}
+ #dialog .folio-verdict .folio-party .deck-portrait{width:min(18vw,8dvh)}
+ #dialog .folio-verdict .folio-party>strong{font-size:clamp(15px,4.25vw,22px)}
+ #dialog .folio-party i{font-size:clamp(15px,4vw,21px)}
+ #dialog .folio-verdict-payment strong{font-size:clamp(15px,4.2vw,22px)}
+ #dialog .folio-verdict .folio-party small{font-size:clamp(10px,2.85vw,13px)}
+ #dialog .folio-verdict .folio-investigation{font-size:clamp(15px,4.4vw,22px);margin:4px 0 7px;line-height:1.04}
+ #dialog .folio-verdict .deck-button{font-size:clamp(20px,6vw,29px);min-height:43px;padding:6px}
+}
+@media(max-height:620px) and (orientation:portrait){
+ #dialog .folio-verdict .folio-game-art{height:17dvh}
+ #dialog .folio-verdict .folio-party .deck-portrait{width:38px}
+ #dialog .folio-swan:has([data-action=swanPass]) .folio-swan-illustration{height:21dvh}
+}
+
+/* The short, wide WebView has room for two columns instead of a tall stack. */
+@media(orientation:landscape) and (max-height:600px){
+ #dialog:has(.deck-library-dialog):not(:has(.folio-collection-lobby)){
+  height:calc(100dvh - 10px);max-height:none;max-width:none;width:min(1100px,calc(100vw - 12px))
+ }
+ #dialog .folio-collection-lobby{padding:7px 2vw;gap:6px}
+ .folio-collection-lobby>.folio-divider,.folio-collection-lobby footer .folio-divider{display:none}
+ #dialog .folio-collection-lobby .folio-library-top h2{font-size:clamp(17px,3.8vw,40px)!important}
+ #dialog .folio-collection-lobby .folio-utility{min-height:36px;font-size:clamp(15px,3vw,23px)}
+ #dialog .folio-shelves{gap:7px}
+ #dialog .folio-shelf{gap:6px}
+ #dialog .folio-stack{height:calc(100% - clamp(49px,16dvh,75px));width:auto;aspect-ratio:2/3}
+ #dialog .folio-shelf-title>strong{font-size:clamp(16px,3.2vw,30px)}
+ #dialog .folio-shelf-title>small{font-size:clamp(14px,2.7vw,23px);white-space:nowrap;gap:5px}
+ #dialog .folio-all{margin:0 auto;font-size:clamp(18px,3.2vw,28px);min-height:36px;padding:3px 14px}
+ #dialog .folio-index,#dialog .folio-reading{padding:7px 10px;gap:5px}
+ #dialog .folio-index{display:grid;grid-template-columns:1fr minmax(150px,30%);grid-template-rows:auto auto 1fr}
+ .folio-index .folio-library-top,.folio-index .folio-index-results{grid-column:1/-1}
+ #dialog .folio-library-tabs{display:grid;grid-template-columns:1fr 1fr 1.24fr 1.82fr;gap:4px}
+ #dialog .folio-index .folio-utility,#dialog .folio-reading .folio-utility{font-size:17px;padding:3px 6px;min-height:34px}
+ #dialog .folio-library-tabs .folio-utility{padding:2px;font-size:clamp(13px,2.4vw,18px)}
+ #dialog .folio-index .folio-search{min-height:34px;padding:1px 5px}
+ #dialog :is(.folio-index,.folio-reading) .folio-library-top h2{font-size:clamp(20px,4vw,34px)}
+ #dialog .folio-reading .folio-reading-controls .folio-utility{min-width:42px}
+ #dialog .folio-read-image{min-height:0;max-height:100%}
+ #dialog .folio-read-text{padding:0 3px}
+ #dialog .folio-read-text h3{margin:4px 0;font-size:clamp(22px,6.8dvh,38px)}
+ #dialog .folio-read-text p{font-size:clamp(16px,4.35dvh,23px);line-height:1.07}
+ #dialog .fp-nav .folio-utility{min-height:34px}
+ #dialog .fp-library .folio-index-card{font-size:15px;gap:2px;padding:4px}
+ #dialog:has(.folio-game){width:min(1080px,calc(100vw - 12px));max-width:none;max-height:calc(100dvh - 10px)}
+ #dialog .folio-game{padding:7px 10px 10px}
+ #dialog .folio-game .folio-game-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 0 5px
+ }
+ #dialog .folio-game .folio-game-head .dialog-fullscreen{margin-left:auto}
+ #dialog .folio-game .folio-game-head .folio-x{width:34px;height:34px;min-height:34px}
+ #dialog .folio-game .folio-game-head h2{font-size:clamp(15px,2.9vw,25px)!important;letter-spacing:.02em;white-space:nowrap}
+ #dialog .folio-game-head .folio-event-player{flex:1;justify-content:flex-start;gap:7px}
+ #dialog .folio-event-player .deck-portrait{width:clamp(29px,9dvh,46px)}
+ #dialog .folio-event-player>strong{font-size:clamp(15px,3vw,24px)}
+ #dialog .folio-game .folio-game-body{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:10px}
+ #dialog .folio-game .folio-game-art{height:clamp(110px,62dvh,372px)}
+ #dialog .folio-game .folio-game-detail h3{font-size:clamp(20px,6.3dvh,34px);line-height:1;margin:2px auto}
+ #dialog .folio-game-detail .folio-divider{height:8px}
+ #dialog .folio-game .folio-play-description{font-size:clamp(15px,4.5dvh,21px);line-height:1.07;margin:3px auto 5px}
+ #dialog .fp-choices{height:clamp(117px,42dvh,214px)}
+ #dialog .fp-choices:has(.deck-button:last-child:nth-child(-n+2)){height:clamp(80px,26dvh,106px)}
+ #dialog .folio-choice-list .deck-button strong{font-size:clamp(15px,11cqi,21px)}
+ #dialog .folio-verdict .folio-game-head{margin-bottom:5px}
+ #dialog .folio-verdict .folio-parties{margin:4px 0;gap:4px}
+ #dialog .folio-verdict .folio-party{gap:2px}
+ #dialog .folio-party .deck-portrait{width:clamp(32px,10dvh,63px)}
+ #dialog .folio-verdict .folio-party :is(strong,i){font-size:clamp(14px,4.2dvh,22px);line-height:1}
+ #dialog .folio-verdict .folio-party small{font-size:clamp(10px,2.7dvh,13px)}
+ #dialog .folio-verdict .folio-investigation{font-size:clamp(14px,4.3dvh,21px);line-height:1;margin:3px auto 6px}
+ #dialog .folio-verdict .folio-verdict-payment strong{font-size:clamp(16px,4.3dvh,22px)}
+ #dialog .folio-verdict .folio-arrow{font-size:23px}
+ #dialog .folio-verdict .deck-button{font-size:clamp(18px,5.5dvh,27px);min-height:37px;padding:5px}
+ #dialog .folio-verdict .folio-legal-notes{font-size:11px;line-height:1.1;margin:2px auto}
+ #dialog .folio-swan{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);grid-template-rows:auto minmax(0,1fr) auto;gap:3px 14px}
+ #dialog .folio-swan .folio-game-head{grid-column:1/-1}
+ #dialog .folio-swan .folio-swan-illustration{grid-column:1;grid-row:2/4;height:auto;min-height:54dvh;position:relative}
+ #dialog .folio-swan .folio-swan-illustration :is(picture,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ #dialog .folio-swan .folio-plaque{
+  grid-column:1;grid-row:3;max-width:96%;margin:4px auto 7px;text-wrap:balance;line-height:1;
+  padding:.14em .35em;font-size:clamp(22px,4.15vw,34px)
+ }
+ #dialog .folio-swan .folio-swan-details{grid-column:2;grid-row:2/4;align-self:center;padding:0}
+ #dialog .folio-swan .folio-swan-options{grid-template-columns:1fr;grid-auto-flow:row;gap:5px}
+ #dialog .folio-swan .folio-swan-details .deck-button{min-height:38px;padding:5px 6px;font-size:clamp(17px,4.8dvh,24px)!important}
+ #dialog .folio-swan .folio-swan-details .deck-button strong{font:600 clamp(17px,4.8dvh,24px)/1 var(--folio-serif)}
+ #dialog .folio-swan .folio-swan-details .deck-button>span{gap:1px}
+ #dialog .folio-swan .folio-ability{font-size:clamp(17px,5dvh,26px)}
+ #dialog .folio-swan .folio-or{font-size:14px;margin:-3px}
+ #dialog .folio-swan .folio-note{font-size:clamp(11px,3dvh,16px)}
+ #dialog:has(.court-offer-dialog,.law-target-list,.deck-hand-closed){width:min(860px,calc(100vw - 16px))}
+ #dialog .modal-body:is(.court-offer-dialog,:has(.law-target-list),:has(.deck-hand-closed)){padding:9px 13px 12px}
+ #dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top{
+  padding-bottom:6px;margin-bottom:6px;min-height:0
+ }
+ #dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top h2{
+  font-size:clamp(19px,5.4dvh,29px);line-height:1
+ }
+ #dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top .eyebrow{
+  font-size:9px;letter-spacing:.05em
+ }
+ #dialog .modal-body:has(.law-target-list) .dialog-lead{font-size:clamp(15px,4.5dvh,20px);line-height:1.08;margin:0 0 7px}
+ #dialog .law-target-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #dialog .law-target-list button{min-height:clamp(48px,17dvh,76px);gap:2px 8px;padding:4px 7px}
+ #dialog .law-target-list .portrait{width:clamp(33px,10dvh,58px)}
+ #dialog .law-target-list strong{font-size:clamp(17px,5.1dvh,24px)}
+ #dialog .law-target-list small{font-size:clamp(11px,3.1dvh,14px)}
+ #dialog .modal-body:has(.deck-hand-closed){display:grid;grid-template-columns:32% minmax(0,1fr);gap:8px}
+ #dialog .modal-body:has(.deck-hand-closed) .modal-top{grid-column:1/-1;margin-bottom:0}
+ #dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro{display:grid;justify-items:center;align-content:center;gap:5px;text-align:center;padding:0}
+ #dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro h3{font-size:clamp(17px,5.1dvh,24px)}
+ #dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro .deck-portrait{width:clamp(42px,16dvh,80px)}
+ #dialog .modal-body:has(.deck-hand-closed) .deck-hand-intro p{font-size:clamp(12px,3.2dvh,15px)}
+ #dialog .deck-hand-closed{width:100%;align-items:center;gap:8px}
+ #dialog .deck-hand-closed .deck-back{width:min(94%,33dvh)}
+ #dialog .deck-hand-closed .deck-hand-caption{font-size:clamp(15px,4.6dvh,22px);margin-top:5px}
+ #dialog .deck-hand-closed .deck-slot{margin-bottom:3px}
+ #dialog .court-offer{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto auto auto auto;gap:5px 14px;align-items:center}
+ #dialog .court-offer .deck-eyebrow{grid-column:1;grid-row:1;font-size:10px}
+ #dialog .court-offer h3{grid-column:2;grid-row:1;font-size:clamp(21px,5.9dvh,30px)}
+ #dialog .court-offer-art{grid-column:1;grid-row:2;height:clamp(46px,18dvh,103px)}
+ #dialog .court-offer .deck-parties{grid-column:1;grid-row:3/5}
+ #dialog .court-offer .deck-portrait{width:clamp(32px,11.4dvh,62px)}
+ #dialog .court-offer .deck-parties>div{gap:2px}
+ #dialog .court-offer .deck-parties strong{font-size:clamp(15px,4.6dvh,20px)}
+ #dialog .court-offer .deck-parties small{font-size:9px}
+ #dialog .court-offer p{grid-column:2;font-size:clamp(15px,4.4dvh,20px);line-height:1.08}
+ #dialog .court-offer .court-offer-warning{font-size:clamp(12px,3.35dvh,15px);padding:4px}
+ #dialog .court-offer .deck-actions{grid-column:2;gap:5px;margin:0}
+ #dialog .court-offer .deck-actions button{min-height:39px;font-size:clamp(17px,4.5dvh,22px)}
+ #dialog .court-offer-order{grid-column:1/-1;font-size:11px}
+}

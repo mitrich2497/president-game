@@ -41,7 +41,7 @@ export function heroAbilityExample(id){
     <span class="fortune-or">или</span>
     <div><img src="${CANDIDATE_ART}reward-votes.webp" alt="" draggable="false"><strong title="+${penalty.votes} процентных пункта поддержки">+${penalty.votes}% голосов</strong></div>
    </div>
-   <p class="fortune-note">В «Дебатах» +${debates.votes}% голосов по-прежнему стоят ${money(debates.cost)}.</p>
+   <p class="fortune-note">«Дебаты» · +${debates.votes}% за ${money(debates.cost)}.</p>
   </div>`;
  }
  const examples={anna:"Уберите объект из Москвы, затем — из Воронежа. Дважды выбрать один город нельзя.",witte:"Уберите чужой объект из своей Москвы, затем поставьте свой в чужом Ярославле. Оба действия бесплатны.",stolypin:"Один объект в Ярославле и один в Воронеже за одну остановку. Второе действие необязательно.",kirov:"В вашем Санкт-Петербурге соперник не сможет поставить новый объект. В городах других округов правило обычное.",trotsky:"В Ярославле уже есть один ваш объект. Второй передаст вам город вместе со штабом; чужие объекты сохранятся.",elizabeth:'Омск: 1% → 2% поддержки без штаба. Другие округа без изменения.',brezhnev:'Проход «Старта»: 1 млрд ₽ + 500 млн ₽ = 1,5 млрд ₽.',stalin:'Выплата 200 млн ₽ превращается в 400 млн ₽. Ответчик отправляется под следствие.',kolchak:'На кубиках 2 + 3: можно пройти 5 или 10 клеток.',milyukov:'Передайте событие сопернику: решение об оплате примет получатель.',khrushchev:'Два разных ответчика. Издержки — только по первому проигранному делу.',kerensky:'Соперник заменяет карту «Юрист» — можно предъявить ответный иск.'};
@@ -49,14 +49,14 @@ export function heroAbilityExample(id){
 }
 export function heroDossier(id,footer=''){
  const h=PERSONAS[id],story=HERO_STORIES[id];
- const ability=id==='catherine_i'?'Штраф «Чёрного лебедя» превращается в награду. Получите ту же сумму или столько голосов, сколько могли потерять.':h.ability;
+ const ability=id==='catherine_i'?'«Чёрный лебедь» даёт на выбор сумму штрафа или голоса, которые вы могли потерять.':h.ability;
  return `<div class="selection-dossier" data-dossier-persona="${id}">
   <button class="selection-history" data-action="heroHistory" data-persona="${id}" aria-label="Историческая справка о персонаже ${h.name}">
-   <span class="selection-block-heading">${icon('book')}<strong>Историческая справка</strong><span aria-hidden="true">↗</span></span>
+   <span class="selection-block-heading">${icon('book')}<strong>Историческая справка</strong><b class="brief-label">История</b><span aria-hidden="true">↗</span></span>
    <span class="selection-history-summary">${id==='catherine'?'1764 · Начало коллекции Эрмитажа':id==='catherine_i'?'1726 · Учреждён Верховный тайный совет':story.fact}</span>
   </button>
   <section class="selection-ability" aria-labelledby="selection-ability-title"><span class="selection-eyebrow">Игровая способность</span><h3 id="selection-ability-title">${h.style}</h3><p>${ability}${id==='nicholas'?' Стоимость постройки оплачивается полностью.':''}</p>${heroAbilityExample(id)}</section>
-  <button class="selection-meaning" data-action="heroMeaning" data-persona="${id}"><span>Почему такая способность?</span><span aria-hidden="true">›</span></button>
+  <button class="selection-meaning" data-action="heroMeaning" data-persona="${id}"><span>Почему такая способность?</span><b class="brief-label">Замысел</b><span aria-hidden="true">›</span></button>
   ${footer}
  </div>`;
 }
@@ -85,7 +85,7 @@ export function heroMeaningDetails(id){
  </article>`;
 }
 export function heroHistoryDetails(id){if(!PERSONAS[id]||!HERO_STORIES[id])return '';const h=PERSONAS[id],story=HERO_STORIES[id];return `<article class="selection-history-detail"><header>${portrait(id)}<div><span>ИСТОРИЧЕСКАЯ СПРАВКА</span><h2>${h.name}</h2><small>${story.date}</small></div></header><p>${story.fact}</p><p>${story.detail}</p><div class="selection-history-links"><a href="${loreEscape(story.url)}" target="_blank" rel="noopener noreferrer">${story.source} ↗</a><button type="button" class="selection-source" data-action="world" data-persona="${id}">Полное досье кандидата ↗</button></div></article>`;}
-export function setupRosterContent(roster,seat){return `<div class="selection-roster-editor"><p>Выберите участника, затем его фракцию и персонажа.</p><div class="selection-player-count" role="group" aria-label="Количество игроков">${[2,3,4,5,6].map(n=>`<button data-action="playerCount" data-count="${n}" aria-pressed="${roster.length===n}">${n}</button>`).join('')}</div><div class="selection-roster-list">${roster.map((p,i)=>`<article style="--seat-color:${PLAYER_COLORS[i]}" class="${seat===i?'selected':''}"><button data-action="selectSeat" data-seat="${i}" aria-label="Настроить игрока ${i+1}: ${PERSONAS[p.persona].name}"><b>${i+1}</b>${portrait(p.persona)}<span>${PERSONAS[p.persona].name}<small>${p.bot?'Компьютер':'Человек'}</small></span></button><div role="group" aria-label="Кто играет за кандидата ${i+1}"><button data-action="seatRole" data-seat="${i}" data-bot="false" aria-pressed="${!p.bot}">Человек</button><button data-action="seatRole" data-seat="${i}" data-bot="true" aria-pressed="${p.bot}" ${i===0?'disabled':''}>Компьютер</button></div></article>`).join('')}</div><small>Люди передают устройство друг другу. Первый участник — человек. Выбор занятого героя меняет персонажей местами.</small></div>`;}
+export function setupRosterContent(roster,seat){return `<div class="selection-roster-editor"><p>Выберите участника, затем его фракцию и персонажа.</p><div class="selection-player-count" role="group" aria-label="Количество игроков">${[2,3,4,5,6].map(n=>`<button data-action="playerCount" data-count="${n}" aria-pressed="${roster.length===n}">${n}</button>`).join('')}</div><div class="selection-roster-list">${roster.map((p,i)=>`<article style="--seat-color:${PLAYER_COLORS[i]}" class="${seat===i?'selected':''}"><button data-action="selectSeat" data-seat="${i}" aria-label="Настроить игрока ${i+1}: ${PERSONAS[p.persona].name}"><b>${i+1}</b>${portrait(p.persona)}<span>${PERSONAS[p.persona].name}<small>${p.bot?'Компьютер':'Человек'}</small></span></button><div role="group" aria-label="Кто играет за кандидата ${i+1}"><button data-action="seatRole" data-seat="${i}" data-bot="false" aria-pressed="${!p.bot}" aria-label="Человек, игрок ${i+1}"><span>Человек</span>${icon('people')}</button><button data-action="seatRole" data-seat="${i}" data-bot="true" aria-pressed="${p.bot}" ${i===0?'disabled':''} aria-label="Компьютер, игрок ${i+1}"><span>Компьютер</span><svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="3.5" width="19" height="13" rx="1.7"/><path d="M12 17v4M6 21h12"/></svg></button></div></article>`).join('')}</div><small>Люди передают устройство друг другу. Первый участник — человек. Выбор занятого героя меняет персонажей местами.</small></div>`;}
 export function characterSelectionScreen(roster,seat,options={}){
  const choice=heroChoiceState(roster,seat,options),h=PERSONAS[choice.persona],story=HERO_STORIES[choice.persona],owner=roster.findIndex(p=>p.persona===choice.persona),target=voteTarget(roster.length);
  const factions=Object.keys(FACTIONS),factionIndex=factions.indexOf(choice.faction);
@@ -102,14 +102,14 @@ export function characterSelectionScreen(roster,seat,options={}){
     <span>${factionEmblem(choice.faction)}<strong>${FACTIONS[choice.faction].name}</strong></span>
     <button data-action="faction" data-faction="${next}" aria-label="Следующая фракция: ${FACTIONS[next].name}">▶</button>
    </nav>
-   <button class="selection-players" data-action="setupRoster" aria-label="Участники"><span>Игрок ${seat+1} из ${roster.length}</span><b><span>Участники</span> ${icon('people')}</b></button>
+   <button class="selection-players" data-action="setupRoster" aria-label="Участники, игрок ${seat+1} из ${roster.length}" ><em class="seat-index">${seat+1}/${roster.length}</em><span>Игрок ${seat+1} из ${roster.length}</span><b><span>Участники</span> ${icon('people')}</b></button>
   </header>
   <nav class="selection-factions" aria-label="Исторические фракции">${Object.entries(FACTIONS).map(([id,f])=>`<button data-action="faction" data-faction="${id}" aria-pressed="${choice.faction===id}">${factionEmblem(id)}<span>${f.name}</span></button>`).join('')}</nav>
   <div class="selection-content">
    <section class="selection-character" aria-label="Герои выбранной фракции">
     <div class="selection-thumbnails" role="group" aria-label="Персонажи фракции ${FACTIONS[choice.faction].name}">${choice.ids.map(id=>{
      const p=PERSONAS[id],taken=roster.findIndex(r=>r.persona===id);
-     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Посмотреть: ${p.name}"><img src="${SELECTION_THUMBNAILS[id]||AVATAR_ASSETS[id]}" alt="" draggable="false"><span>${p.name}</span>${taken>=0&&taken!==seat?`<i>Игрок ${taken+1}</i>`:''}</button>`;
+     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Посмотреть: ${p.name}"><img src="${SELECTION_THUMBNAILS[id]||AVATAR_ASSETS[id]}" alt="" draggable="false"><span>${p.name}</span>${taken>=0&&taken!==seat?`<i title="Игрок ${taken+1}"><span>Игрок </span>${taken+1}</i>`:''}</button>`;
     }).join('')}</div>
     <div class="selection-portrait">${heroPicture}<div class="selection-portrait-caption"><span>${h.era}</span><h2>${h.name}</h2><p>${story.date}</p></div></div>
    </section>

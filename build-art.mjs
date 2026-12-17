@@ -25,13 +25,13 @@ export async function buildArt(dir,game,css){
  }
  for(const src of images){
   const output=webp(src);
-  if(src===crest)add(src,output,{width:520,quality:93});
+  if(src===crest)add(src,output,{width:412,quality:90});
   else if(src.startsWith('./assets/city-icons/'))add(src,output,{width:640});
   else add(src,output);
   if(src.startsWith('./assets/portraits'))add(src,compact(output),{width:240,quality:92});
  }
  const mobileMenu=compact(webp(menu));
- add(menu,mobileMenu,{width:1280,quality:87});
+ add(menu,mobileMenu,{width:1152,quality:83});
  css+='\n@media '+narrowMenu+'{:root{--menu-background:url("'+mobileMenu+'")}}';
  // Differentiate the small painted cells from the detailed atlas views.
  for(const name of await fs.readdir(path.join(dir,'assets/board-tiles'))){

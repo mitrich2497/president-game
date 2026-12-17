@@ -8,7 +8,7 @@ import {electionResult,finaleMarkup} from '../web/finale.js';
 import {chartSeries,resultBudget,victoryReason} from '../web/round-chart.js';
 
 function startRoom(size,die){
- const core=new RoomCore({die});
+ const core=new RoomCore({die,airportTicket:()=>Math.floor(Math.random()*100)});
  const host=core.create('Host'),{code}=host;
  const seats=[host,...Array.from({length:size-1},(_,i)=>core.join(code,'Guest '+(i+1)))];
  const room=()=>core.get(code);

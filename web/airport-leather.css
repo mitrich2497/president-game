@@ -492,3 +492,113 @@
 #app:has(+ #dialog[open] > .airport-direction) *::after {
  animation-play-state:paused!important;
 }
+
+/* The seven arcs are proportional to the odds. Small slices have pictograms
+   and a separate, readable key, with the same symbols on both layouts. */
+.air-inscription,.airport-dial-number{
+ font-family:var(--display);font-weight:700;fill:#fff0c8;stroke:#140d06;stroke-width:3px;
+ paint-order:stroke fill;text-anchor:middle;stroke-linejoin:round
+}
+.airport-dial-number{font-family:var(--body);font-size:27px;font-weight:650;letter-spacing:-1px;stroke-width:1.9px}
+.airport-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,.5vw,9px);width:100%;margin:0 auto}
+.air-key-5{--ink:#b6dafe;--enamel:#143766}
+.air-key-6{--ink:#ffb5a3;--enamel:#761a26}
+.air-key-7{--ink:#90f4d0;--enamel:#006751}
+.airport-key>div{
+ display:grid;grid-template-columns:auto auto;align-content:center;align-items:center;justify-content:center;justify-items:center;
+ gap:3px 6px;padding:clamp(5px,.9dvh,12px) 2px;color:#ffebbe;
+ background:linear-gradient(185deg,#ffffff0d,transparent 45%,#01130e70),linear-gradient(130deg,var(--enamel),#041d19);
+ box-shadow:inset 0 0 0 2px #0818148f,0 3px 6px #0005;
+ border:1px solid #e8c1789e;border-radius:10px 4px
+}
+.airport-key svg{color:var(--ink);width:clamp(19px,3.8dvh,40px);height:auto;justify-self:end}
+.airport-key b{font:650 clamp(15px,2.4dvh,26px)/1 var(--body);color:var(--ink);justify-self:start}
+.airport-key span,.airport-key small{grid-column:1/-1}
+.airport-key b{grid-column:2;grid-row:1}
+.airport-key span{font:700 clamp(16px,min(2.7dvh,1.8vw),28px)/1 var(--display)}
+.airport-key small{font:500 clamp(11px,min(1.7dvh,1.2vw),17px)/1.16 var(--body);color:#e2e8d9}
+#dialog .airport-direction .route-landscape{aspect-ratio:1200/491;max-height:33dvh}
+#dialog .airport-direction .route-landscape img{object-position:center 63%}
+#dialog .airport-direction .airport-route-panel{width:100%;min-height:0}
+#dialog .airport-direction .airport-route-note{margin:0;font-size:clamp(15px,min(2vw,2.6dvh),27px)}
+#dialog .airport-direction .wheel-description{font-size:clamp(17px,min(2.6vw,3.35dvh),34px)!important}
+#dialog .airport-direction .route-result .airport-key{display:none}
+#dialog .airport-direction .route-result .route-landscape{height:min(32dvh,300px)}
+#dialog .airport-direction #wheel-action{width:100%;margin-top:4px}
+#dialog .airport-direction #wheel-action .primary{min-height:clamp(44px,7.8dvh,82px);font-size:clamp(20px,min(3.1vw,3.9dvh),41px)}
+#dialog .airport-direction .route-in-motion .wheel-outcome{top:12%;font-size:clamp(18px,2.9dvh,32px)}
+#dialog .airport-direction .route-result .wheel-outcome{font-size:clamp(21px,3.6dvh,37px)}
+#dialog .airport-direction .route-result .wheel-description{font-size:clamp(16px,2.7dvh,27px)!important}
+#dialog .airport-direction .wheel-wrap{filter:none}
+#dialog .airport-direction .wheel-needle{background:none;box-shadow:none}
+#dialog .airport-direction .wheel-needle::before,#dialog .airport-direction .wheel-needle::after{display:none}
+#dialog .airport-direction .airport-dial-shine{z-index:3}
+#dialog .airport-direction .modal-top h2{padding-top:.08em}
+@media (orientation:portrait) and (max-width:760px){
+ #dialog .airport-direction.modal-body{padding:clamp(12px,2.3dvh,24px) clamp(9px,2.8vw,15px) clamp(13px,2.4dvh,25px)}
+ #dialog .airport-direction .airport-navigation{grid-template-columns:100%;grid-template-areas:"landscape" "dial" "controls";grid-template-rows:auto auto auto;gap:clamp(4px,.86dvh,10px)}
+ #dialog .airport-direction .route-landscape,#dialog .airport-direction .route-result .route-landscape{height:clamp(48px,calc(26dvh - 81px),169px);aspect-ratio:auto}
+ #dialog .airport-direction .wheel-wrap{width:min(100%,calc(72dvh - 152px),480px)}
+ #dialog .airport-direction .airport-route-panel{gap:clamp(4px,.85dvh,9px)}
+ #dialog .airport-direction .wheel-description{font-size:clamp(18px,5.8vw,25px)!important}
+ #dialog .airport-direction .airport-route-note{font-size:clamp(15px,4.7vw,21px)}
+ #dialog .airport-direction .route-result .wheel-outcome{font-size:clamp(19px,5.9vw,29px)}
+ #dialog .airport-direction .route-result .wheel-description{font-size:clamp(15px,4.9vw,22px)!important}
+ #dialog .airport-direction .route-in-motion .wheel-outcome{font-size:clamp(18px,5vw,24px)}
+ #dialog .airport-direction #wheel-action .primary{font-size:clamp(19px,6.1vw,29px);min-height:clamp(43px,7.2dvh,66px)}
+ .airport-key span{font-size:clamp(15px,4.5vw,21px)}
+ .airport-key small{font-size:clamp(10px,2.8vw,14px)}
+ .airport-key b{font-size:clamp(15px,4.3vw,22px)}
+ .airport-key svg{width:clamp(19px,6vw,31px)}
+}
+@media (orientation:portrait) and (max-height:635px){
+ #dialog .airport-direction .airport-route-note{display:none}
+ #dialog .airport-direction .airport-route-panel{gap:4px}
+ #dialog .airport-direction #wheel-action{margin:0}
+ #dialog .airport-direction .route-in-motion .wheel-outcome{top:8%;font-size:16px}
+ .airport-key>div{padding:4px 1px;gap:2px 4px}
+}
+@media (orientation:portrait) and (max-height:525px){
+ #dialog .airport-direction .route-landscape{display:none}
+ #dialog .airport-direction .wheel-wrap{width:min(100%,calc(100dvh - 242px))}
+ #dialog .airport-direction .airport-navigation{grid-template-areas:"dial" "controls";grid-template-rows:auto auto}
+}
+@media (orientation:landscape) and (max-height:570px){
+ #dialog .airport-direction .airport-navigation{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:4px 10px}
+ #dialog .airport-direction .route-landscape,#dialog .airport-direction .route-result .route-landscape{height:clamp(44px,calc(63dvh - 160px),165px);aspect-ratio:auto}
+ #dialog .airport-direction .airport-route-note{display:none}
+ #dialog .airport-direction .airport-route-panel{gap:3px}
+ #dialog .airport-direction .route-result .wheel-outcome{font-size:clamp(16px,5.5dvh,25px)}
+ #dialog .airport-direction .route-result .wheel-description{font-size:clamp(14px,4dvh,21px)!important}
+ #dialog .airport-direction #wheel-action .primary{min-height:38px;font-size:clamp(16px,min(3vw,5.6dvh),24px)}
+ #dialog .airport-direction .route-in-motion .wheel-outcome{top:6%;font-size:16px}
+ .airport-key>div{padding:4px 1px;gap:2px 4px}
+ .airport-key span{font-size:clamp(13px,2.6vw,18px)}
+ .airport-key small{font-size:clamp(9px,1.7vw,13px)}
+}
+
+.airport-scale{display:contents}
+#dialog .airport-direction .modal-top>button{padding:0;display:grid;place-items:center;line-height:1}
+#dialog .airport-direction .modal-top>button.icon-button{font-size:clamp(23px,3.8dvh,33px)}
+@media(orientation:portrait) and (max-width:760px){
+ #dialog[open]:has(> .airport-direction){
+  height:min(990px,calc(100dvh - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height:calc(100dvh - 14px)
+ }
+ #dialog .airport-direction.modal-body{height:100%;display:flex;flex-direction:column;box-sizing:border-box}
+ #dialog .airport-direction>.modal-top{flex:none}
+ #dialog .airport-direction .airport-navigation{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
+ #dialog .airport-direction .airport-scale{display:grid;place-items:center;grid-area:dial;align-self:stretch;justify-self:stretch;min-height:0;container-type:size}
+ #dialog .airport-direction .airport-scale .wheel-wrap{grid-area:auto;width:min(100%,calc(100dvh - 398px),480px)}
+ @supports (width:1cqh){#dialog .airport-direction .airport-scale .wheel-wrap{width:min(100cqw,100cqh,500px)}}
+ #dialog .airport-direction .route-result .airport-route-panel{align-self:center;gap:clamp(7px,1.7dvh,21px)}
+ #dialog .airport-direction .route-result .route-landscape{height:clamp(62px,calc(29dvh - 83px),212px)}
+}
+@media(orientation:portrait) and (max-width:760px) and (max-height:750px){
+ #dialog .airport-direction .route-landscape{height:clamp(45px,calc(19dvh - 46px),98px)}
+ #dialog .airport-direction .airport-route-panel{gap:4px}
+ #dialog .airport-direction .airport-route-note{display:none}
+}
+@media(orientation:portrait) and (max-width:760px) and (max-height:525px){
+ #dialog .airport-direction .airport-navigation{grid-template-rows:minmax(0,1fr) auto}
+}

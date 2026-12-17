@@ -5,13 +5,25 @@ export const CITY_BY_ID = Object.fromEntries(CITIES.map(c=>[c.position,c]));
 export const TILE_BY_ID = Object.fromEntries(TILES.map(t=>[t.n,t]));
 export const AIRPORTS=[6,18,30,42];
 export const EXITS=[
- {value:1,position:6,city:7,name:'Уральский федеральный округ',wheelLabel:'Уральский',district:'УФО',color:'#d8a34d'},
- {value:2,position:18,city:19,name:'Сибирский федеральный округ',wheelLabel:'Сибирский',district:'СФО',color:'#528ab6'},
- {value:3,position:30,city:31,name:'Северо-Кавказский федеральный округ',wheelLabel:'Северо-Кавказский',district:'СКФО',color:'#a58ac9'},
- {value:4,position:42,city:43,name:'Приволжский федеральный округ',wheelLabel:'Приволжский',district:'ПФО',color:'#cb8ea5'},
- {value:5,position:24,name:'Президент',color:'#beab77'},
- {value:6,position:12,name:'Следствие',color:'#798d95'}
+ {value:1,chance:20,position:6,city:7,name:'Уральский федеральный округ',wheelLabel:'Уральский',district:'УФО',color:'#d8a34d'},
+ {value:2,chance:20,position:18,city:19,name:'Сибирский федеральный округ',wheelLabel:'Сибирский',district:'СФО',color:'#528ab6'},
+ {value:3,chance:20,position:30,city:31,name:'Северо-Кавказский федеральный округ',wheelLabel:'Северо-Кавказский',district:'СКФО',color:'#a58ac9'},
+ {value:4,chance:20,position:42,city:43,name:'Приволжский федеральный округ',wheelLabel:'Приволжский',district:'ПФО',color:'#cb8ea5'},
+ {value:5,chance:10,position:24,name:'Президент',color:'#beab77'},
+ {value:6,chance:5,position:12,name:'Под следствием',color:'#a64d51'},
+ {value:7,chance:5,position:12,name:'Остановка у суда',color:'#419992'}
 ];
+// The wheel and all random draws use the same whole percentages. The two
+// court sectors share a destination, but have different effects.
+export function airportForTicket(ticket){
+ if(!Number.isInteger(ticket)||ticket<0||ticket>=100)throw new RangeError('Неверный номер жеребьёвки.');
+ for(const exit of EXITS){
+  if(ticket<exit.chance)return exit.value;
+  ticket-=exit.chance;
+ }
+ throw new Error('Неверная сумма вероятностей аэропорта.');
+}
+export function randomAirport(random=Math.random){return airportForTicket(Math.floor(random()*100));}
 export const PERSONAS={
  catherine:{name:'Екатерина II',short:'Екатерина',portrait:0,era:'Императрицы',style:'Влияние и возможности',ability:'Положительные эффекты «Чёрного лебедя» и их стоимость удваиваются.'},
  nicholas:{name:'Николай II',short:'Николай',portrait:1,era:'Российская империя',style:'Развитие округов',ability:'Может построить региональное отделение в своей столице, не собирая весь округ.'},
@@ -177,7 +189,7 @@ function waitInvestigation(s,dice=null){
 function arrive(s){
  if(s.phase==='finished')return;
  const p=current(s),pos=p.position;
- if(AIRPORTS.includes(pos)){p.airportPending=true;s.extraRoll=false;done(s,'Пересадка в аэропорту','Ход завершён. В начале следующего хода колесо определит направление, затем можно бросить кубики.');log(s,p.name+' останавливается в аэропорту.');return;}
+ if(AIRPORTS.includes(pos)){p.airportPending=true;s.extraRoll=false;done(s,'Пересадка в аэропорту','В начале следующего хода колесо определит направление. Если выпадет округ, бросьте кубики.');log(s,p.name+' останавливается в аэропорту.');return;}
  const t=TILE_BY_ID[pos];s.phase='decision';
  if(t.kind==='city'){
   const city=CITY_BY_ID[pos],r=s.regions[pos];
@@ -680,11 +692,21 @@ export function reduce(state,a){
   log(s,p.name+': '+(a.double?'удвоение':'обычный ход')+', '+steps+' шагов.');move(s,steps);arrive(s);break;
  }
  case 'AIRPORT':{
-  assert(s.phase==='airport','Выбор направления сейчас недоступен.');assert(Number.isInteger(a.value)&&a.value>=1&&a.value<=6,'Неверный сектор.');
-  const exit=EXITS[a.value-1];p.airportPending=false;s.extraRoll=false;s.lastRoll=null;log(s,p.name+': аэропорт → '+exit.name+'.');
-  if(a.value<=4){p.position=exit.position;s.phase='ready';s.decision=null;s.lastExit=exit;s.notice='Идите через '+exit.name+'. Бросьте кубики.';}
-  else if(a.value===5){teleport(s,p.id,24);arrive(s);}
-  else {sendJail(s,p.id);done(s,'Судебное следствие','Вы отправлены под следствие. В следующий ход можно заплатить 250 млн ₽, попытаться выбросить дубль или ждать три хода.');}
+  assert(s.phase==='airport','Выбор направления сейчас недоступен.');
+  const exit=EXITS.find(e=>e.value===a.value);assert(exit,'Неверный сектор.');
+  p.airportPending=false;s.extraRoll=false;s.lastRoll=null;s.lastExit=exit;s.notice=null;
+  log(s,p.name+': аэропорт → '+exit.name+'.');
+  if(exit.district){p.position=exit.position;s.phase='ready';s.decision=null;s.notice='Идите через '+exit.name+'. Бросьте кубики.';}
+  else if(exit.value===5){teleport(s,p.id,exit.position);arrive(s);}
+  else if(exit.value===6){
+   sendJail(s,p.id);
+   done(s,'Судебное следствие',p.persona==='lenin'?'Вы под следствием. В следующий ход Ленин может бесплатно выйти и бросить кубики.':'Вы отправлены под следствие. В следующий ход можно заплатить 250 млн ₽, попытаться выбросить дубль или ждать три хода.');
+  }
+  else {
+   // A stop from the wheel bypasses the accusation offered on a normal visit.
+   teleport(s,p.id,exit.position);
+   done(s,exit.name,'Без обвинения и следствия. В следующий ход бросьте кубики как обычно.');
+  }
   break;
  }
  case 'BUY':{

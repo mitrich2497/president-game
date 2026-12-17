@@ -133,7 +133,7 @@ dialog:has(.rb-crafted){border:0;border-radius:0;background:#031c15;box-shadow:0
  .rb-crafted .rb-caption{font-size:16px}.rb-crafted .rb-success{font-size:16px}.rb-crafted .rb-objects>i .rb-object{height:27px;width:27px}
  .rb-crafted .rb-note{font-size:11px;padding:6px 8px}
 }
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (orientation:landscape){
  .rb-crafted .rb-header>div:before,.rb-crafted .rb-header>div:after,.rb-crafted .rb-search-trigger{display:none}
  .rb-crafted .rb-main{grid-template-rows:26px 30px minmax(0,1fr);gap:5px}
  .rb-crafted .rb-page-heading{min-height:0;padding:0}.rb-crafted .rb-page-heading h3{font-size:24px}.rb-crafted .rb-tabs>button{font-size:17px;padding:3px 6px}
@@ -172,7 +172,7 @@ dialog:has(.rb-crafted){border:0;border-radius:0;background:#031c15;box-shadow:0
  .rb-crafted .rb-office-layout>.rb-city .rb-city-stats small{margin:0}.rb-crafted .rb-office-layout>.rb-city .rb-city-stats>span+span{border:0;border-left:1px solid #9b845777}
  .rb-crafted .rb-office-layout .rb-flag.raised{position:absolute;right:6px;bottom:calc(100% - 1px)}
 }
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (orientation:landscape){
  .rb-crafted .rb-airport-directions-layout .rb-route{padding:5px 8px;gap:7px}
  .rb-crafted .rb-airport-directions-layout .rb-route strong{font-size:16px;line-height:1.05;hyphens:none;overflow-wrap:normal}
  .rb-crafted .rb-airport-directions-layout .rb-route>b{font-size:23px}.rb-crafted .rb-airport-directions-layout .rb-route>.ui-icon{display:none}

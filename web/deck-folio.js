@@ -1,3 +1,4 @@
+import {folioPages} from './folio-pages.js';
 // Approved artwork is kept apart from the live typography and controls.
 export const DECK_NAMES={lawyer:'Юрист',swan:'Чёрный лебедь',travel:'Командировка'};
 const deckDefinitions=Object.entries(DECK_NAMES);
@@ -36,25 +37,27 @@ export function catalogueSearch(catalogues,kind,filter=''){
   });
  });
 }
-export function catalogueResults(catalogues,kind,filter=''){
+export function catalogueResults(catalogues,kind,filter='',start=0){
  const cards=catalogueSearch(catalogues,kind,filter);
  const text=cards.length===1?'1 карта':cards.length%10>=2&&cards.length%10<=4&&!(cards.length%100>=12&&cards.length%100<=14)?cards.length+' карты':cards.length+' карт';
  const header='<div class="folio-result-count" role="status">'+text+'</div>';
  if(!cards.length)return header+'<p class="folio-no-results">Карты не найдены. Попробуйте название или слово из описания.</p>';
- return header+'<div class="folio-card-grid">'+cards.map(({key,deck,card})=>
+ return folioPages('<div class="folio-card-grid">'+cards.map(({key,deck,card})=>
   '<button class="folio-index-card" data-action="deckCard" data-deck="'+key+'" data-card="'+card.id+'">'+
   '<span class="folio-index-image">'+cardArt(key,card,{loading:'lazy'})+'</span>'+
-  '<small>'+deck+' · '+String(card.number).padStart(2,'0')+'</small><strong>'+deckEscape(card.name)+'</strong></button>').join('')+'</div>';
+  '<small>'+deck+' · '+String(card.number).padStart(2,'0')+'</small><strong>'+deckEscape(card.name)+'</strong></button>').join('')+'</div>','Страницы каталога','library',start);
 }
 export function catalogueContent(catalogues,{kind='all',selected=null,filter='',side='face'}={}){
  const tabs='<nav class="folio-library-tabs" aria-label="Колоды карт">'+[['all','Все карты'],...deckDefinitions].map(([id,name])=>
   '<button class="folio-utility" data-action="deckKind" data-deck="'+id+'" aria-pressed="'+(kind===id)+'">'+name+'</button>').join('')+'</nav>';
- const header='<header class="folio-library-top"><button class="folio-utility" data-action="'+(selected?'deckBackToList':'deckHome')+'">← <span>Назад</span></button><h2>'+(kind==='all'?'Все карты':DECK_NAMES[kind])+'</h2><button class="folio-utility folio-x" data-action="close" aria-label="Закрыть">×</button></header>';
+ const header='<header class="folio-library-top"><button class="folio-utility" aria-label="Назад" data-action="'+(selected?'deckBackToList':'deckHome')+'">← <span>Назад</span></button><h2>'+(kind==='all'?'Все карты':DECK_NAMES[kind])+'</h2><button class="folio-utility folio-x" data-action="close" aria-label="Закрыть">×</button></header>';
  if(!selected){
-  return '<div class="folio-index">'+header+tabs+'<label class="folio-search"><span aria-hidden="true">⌕</span><input type="search" data-deck-search aria-label="Поиск карт" placeholder="Найти карту" value="'+deckEscape(filter)+'"></label><div class="folio-index-results">'+catalogueResults(catalogues,kind,filter)+'</div></div>';
+  // Returning from a card reopens the spread that contains it.
+  const start=Number(globalThis.document?.querySelector('#dialog[open] .folio-reading')?.dataset.index)||0;
+  return '<div class="folio-index">'+header+tabs+'<label class="folio-search"><span aria-hidden="true">⌕</span><input type="search" data-deck-search aria-label="Поиск карт" placeholder="Найти карту" value="'+deckEscape(filter)+'"></label><div class="folio-index-results">'+catalogueResults(catalogues,kind,filter,start)+'</div></div>';
  }
  const {key,deck,card}=selected;
  const options=catalogueSearch(catalogues,kind,filter),i=options.findIndex(item=>item.key===key&&item.card.id===card.id);
- const step=(direction,label)=>'<button class="folio-utility" data-action="deckStep" data-direction="'+direction+'" '+(i<0||!options[i+direction]?'disabled':'')+'>'+label+'</button>';
- return '<div class="folio-reading">'+header+'<article class="folio-read-body folio-read-'+key+'"><span class="folio-read-image '+(side==='back'?'is-back':'')+'">'+(side==='back'?deckBack(key):cardArt(key,card,{scene:true}))+'</span><section class="folio-read-text"><div class="folio-number">'+deck+' · '+deckFolio(key,card)+'</div><h3>'+deckEscape(card.name)+'</h3>'+chapterDivider()+'<p>'+deckEscape(card.text)+'</p></section></article><nav class="folio-reading-controls" aria-label="Просмотр карты">'+step(-1,'←')+'<button class="folio-utility" data-action="deckFlip" aria-pressed="'+(side==='back')+'">'+(side==='back'?'Лицевая сторона':'Рубашка')+'</button>'+step(1,'→')+'</nav></div>';
+ const step=(direction,label)=>'<button class="folio-utility" aria-label="'+(direction<0?'Предыдущая карта':'Следующая карта')+'" data-action="deckStep" data-direction="'+direction+'" '+(i<0||!options[i+direction]?'disabled':'')+'>'+label+'</button>';
+ return '<div class="folio-reading" data-index="'+i+'">'+header+'<article class="folio-read-body folio-read-'+key+'"><span class="folio-read-image '+(side==='back'?'is-back':'')+'">'+(side==='back'?deckBack(key):cardArt(key,card,{scene:true}))+'</span><section class="folio-read-text"><div class="folio-number">'+deck+' · '+deckFolio(key,card)+'</div><h3>'+deckEscape(card.name)+'</h3>'+chapterDivider()+'<p>'+deckEscape(card.text)+'</p></section></article><nav class="folio-reading-controls" aria-label="Просмотр карты">'+step(-1,'←')+'<button class="folio-utility" data-action="deckFlip" aria-pressed="'+(side==='back')+'">'+(side==='back'?'Лицевая сторона':'Рубашка')+'</button>'+step(1,'→')+'</nav></div>';
 }

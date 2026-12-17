@@ -1,0 +1,494 @@
+/* City dossier. The artwork is a single static image. No full-size SVG
+   textures, blend modes, animated filters or scrolling sheets in WebView. */
+.city-scene-painting{display:block}
+.city-infra-sheet{order:8;color:#f8e4b7}
+.city-infra-sheet summary{
+ display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+ list-style:none;padding:9px;border:1px solid #ad8d55;border-radius:9px 3px;
+ font:500 15px/1.2 var(--body);background:linear-gradient(180deg,#134136,#082b24)
+}
+.city-infra-sheet summary::-webkit-details-marker{display:none}
+.city-infra-sheet summary svg{width:18px;height:18px;color:#edc388}
+.city-infra-sheet summary:after{content:'›';font:600 24px/.6 var(--display);color:#e6c690}
+.city-infra-sheet summary b,.city-infra-sheet[open] summary span{display:none}
+.city-infra-sheet[open] summary b{display:inline}
+.city-infra-sheet[open] summary:after{content:'×'}
+.city-development[data-interactive=false] .city-infrastructure button{display:none}
+
+@media(max-width:1024px),(max-height:820px) {
+ #dialog:has(.palace-city-dialog),#dialog:has(.collection-atlas-dialog){
+  margin:0;padding:0;width:100vw;height:100dvh;max-height:100dvh;max-width:none;
+  border:none;border-radius:0;box-shadow:none;background:#031e19;overflow:hidden;
+  animation:none;transform:none!important;scale:none!important;translate:none!important;opacity:1!important
+ }
+ #dialog:has(.palace-city-dialog)::backdrop,#dialog:has(.collection-atlas-dialog)::backdrop{
+  background:#041b16;backdrop-filter:none;-webkit-backdrop-filter:none
+ }
+ #dialog:has(.palace-city-dialog)>.metal-frame,
+ #dialog .palace-city-dialog :is(.reference-texture,.palace-flourish,.reference-corners,.city-story,.city-tier-heading,.city-tier-note),
+ #dialog .palace-city-dialog .city-development>:is(h3,.secondary),
+ #dialog .city-reference-shell .city-tier-stats small,
+ #dialog .city-reference-shell .palace-development-track i,
+ #dialog .city-development[data-actionable=true] .city-condition{display:none}
+ #dialog .palace-city-dialog.modal-body{
+  --city-d:var(--display);--city-b:var(--body);
+  --city-pad:clamp(10px,3.55vw,24px);--city-gap:clamp(6px,1.3dvh,15px);
+  --city-header:clamp(44px,7dvh,65px);--city-actor:clamp(44px,7.15dvh,64px);
+  --city-heading:clamp(22px,6.35vw,31px);
+  --city-label:clamp(13px,3.85vw,19px);--city-value:clamp(20px,5.75vw,29px);
+  --city-tab:clamp(17px,5.1vw,26px);
+  width:100%;height:100%;overflow:hidden;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important
+ }
+ #dialog .city-reference-shell{
+  width:100%;height:100%;min-height:0;display:flex;flex-direction:column;
+  background:linear-gradient(112deg,#10392c,#052720 55%,#051f1a);box-shadow:none;
+  color:#ffedc5;overflow:hidden;isolation:auto
+ }
+ #dialog .city-reference-shell *{
+  min-width:0;hyphens:none;word-break:normal;overflow-wrap:normal;
+  -webkit-mask:none;mask:none;filter:none;backdrop-filter:none;-webkit-backdrop-filter:none;mix-blend-mode:normal
+ }
+ #dialog .city-reference-shell .reference-header{
+  flex:0 0 var(--city-header);height:var(--city-header);min-height:0;position:relative;
+  inset:auto;display:grid;grid-template-columns:40px 1fr 40px;
+  align-items:center;gap:6px;padding:0 var(--city-pad);
+  border-bottom:1px solid #bb985c88;
+  background:linear-gradient(110deg,#113e32,#06241d 58%,#10382d);
+ }
+ #dialog .city-reference-shell .reference-header h2{
+  color:#ffe7b0;font:600 var(--city-heading)/1.12 var(--city-d);
+  letter-spacing:.015em;text-shadow:0 1px 2px #011;white-space:nowrap;margin:0;text-transform:none;
+  display:flex;align-items:center;justify-content:center;gap:9px
+ }
+ #dialog .city-reference-shell .reference-header h2:before,
+ #dialog .city-reference-shell .reference-header h2:after{
+  content:'';height:1px;background:linear-gradient(90deg,transparent,#e9bf74);flex:1;max-width:70px
+ }
+ #dialog .city-reference-shell .reference-header h2:after{transform:rotate(180deg)}
+ #dialog .city-reference-shell .reference-header button,
+ #dialog .collection-atlas-dialog .atlas-heading button{
+  position:relative;display:grid;place-items:center;padding:0;
+  width:36px;height:36px;min-height:0;box-sizing:border-box;border:1px solid #d5ab64bd;border-radius:9px 3px;
+  background:linear-gradient(164deg,#15473a,#05241d);box-shadow:inset 0 0 0 2px #04231f,0 2px 6px #0004;color:#ffdf98
+ }
+ #dialog .city-reference-shell .reference-header .reference-back{font-size:0;gap:0;grid-template-rows:1fr}
+ #dialog .city-reference-shell .reference-back span{
+  display:block;font:500 23px/1 var(--city-b);letter-spacing:0;margin:0;grid-row:1
+ }
+ #dialog .city-reference-shell .city-campaign-bar{
+  flex:0 0 var(--city-actor);min-height:0;height:var(--city-actor);display:flex;align-items:center;flex-wrap:nowrap;
+  padding:0 var(--city-pad);gap:clamp(6px,2.4vw,16px);
+  background:linear-gradient(90deg,#0e392e,#092d23);border-bottom:1px solid #c9a458
+ }
+ #dialog .city-campaign-bar>span{display:flex;flex:none;align-items:center;gap:4px;white-space:nowrap}
+ #dialog .city-campaign-bar>span:first-child{margin:0 auto 0 0;gap:7px;flex:0 1 auto}
+ #dialog .city-campaign-bar>span:first-child>span:last-child{display:grid;gap:2px;white-space:normal}
+ #dialog .city-campaign-bar .portrait{
+  flex:none;width:clamp(31px,9vw,44px);height:auto;aspect-ratio:1;border-radius:50%;
+  border:1px solid #dbbd79;outline:none;overflow:hidden;background:#154237;box-shadow:0 0 0 2px #092017
+ }
+ #dialog .city-campaign-bar .portrait img{display:block;width:100%;height:100%;object-fit:cover}
+ #dialog .city-campaign-bar small{font:500 clamp(9px,2.65vw,12px)/1 var(--city-b);letter-spacing:.085em;text-transform:uppercase;color:#95d8bc}
+ #dialog .city-campaign-bar strong{font:600 clamp(16px,4.7vw,23px)/1.08 var(--city-d);color:#ffebbe}
+ #dialog .city-campaign-bar>span:nth-child(2),#dialog .city-campaign-bar>span[data-votes]:after{
+  color:#fff1cf;font:500 clamp(12px,3.68vw,18px)/1.2 var(--city-b);font-variant-numeric:tabular-nums
+ }
+ #dialog .city-campaign-bar>span[data-votes]{font-size:0;gap:2px}
+ #dialog .city-campaign-bar>span[data-votes]:after{content:attr(data-votes)}
+ #dialog .city-campaign-bar .ui-icon{height:clamp(15px,4.6vw,22px);width:auto;flex:none;color:#efc674}
+ #dialog .city-reference-shell .city-journey{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  flex:1 1 0;min-height:0;gap:0
+ }
+ #dialog .city-reference-shell .city-scene{
+  position:relative;min-height:0;height:auto;isolation:auto;
+  border:none;overflow:hidden;background:linear-gradient(120deg,#7a704f,#155347)
+ }
+ #dialog .city-scene .city-scene-painting,#dialog .city-scene .city-scene-painting img{
+  position:absolute;display:block;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;
+  border:0;border-radius:0;opacity:1;animation:none;transform:none;transition:none
+ }
+ #dialog .city-scene:after{
+  content:'';z-index:0;position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,#001b16 0%,#021c17cd 18%,#09191118 61%,#120c070d),
+   linear-gradient(28deg,#041c15cc 4%,transparent 60%)
+ }
+ #dialog .city-scene .city-scene-title{
+  position:absolute;inset:0;z-index:1;display:flex;align-items:flex-end;justify-content:flex-start;
+  gap:clamp(8px,2.6vw,19px);padding:0 var(--city-pad) clamp(10px,1.85dvh,19px);
+  color:#fff4d2;text-shadow:0 1px 3px #010d0a;
+ }
+ #dialog .city-scene .city-scene-title>svg{
+  width:clamp(42px,13vw,74px);height:auto;aspect-ratio:.86;flex:none;align-self:flex-end;margin-bottom:1px
+ }
+ #dialog .city-scene-title>div{display:flex;flex-direction:column;flex:1;gap:3px;container-type:inline-size}
+ #dialog .city-scene .city-scene-title h2{
+  font:600 clamp(30px,min(7.7dvh,16cqi),54px)/1.06 var(--city-d);text-shadow:0 2px 4px #001c16;
+  text-transform:none;white-space:nowrap;letter-spacing:0;color:#ffebbb;order:1;margin:0
+ }
+ #dialog .city-scene[data-long-title=true] h2{font-size:clamp(24px,12cqi,46px)}
+ #dialog .city-scene .city-scene-title small{
+  order:2;font:400 clamp(10px,4.5cqi,15px)/1.2 var(--city-b);letter-spacing:0;
+  color:#e7e5cd;text-shadow:0 1px 2px #001d15;white-space:normal
+ }
+ #dialog .city-scene .city-scene-title .city-ownership{
+  position:absolute;display:block;top:10px;left:var(--city-pad);
+  border:1px solid #dbb26e;border-radius:8px 2px;padding:5px 9px;
+  color:#ffedc7;background:#07271ff0;font:500 clamp(11px,3.1vw,15px)/1.2 var(--city-b);
+  box-shadow:0 2px 6px #0004;letter-spacing:.01em
+ }
+ #dialog .city-reference-shell .city-development{
+  position:static;isolation:auto;display:flex;flex-direction:column;gap:var(--city-gap);
+  width:auto;height:auto;min-height:0;margin:0;
+  border-radius:0;border:0;border-top:3px double #cda864;
+  padding:var(--city-gap) var(--city-pad) max(var(--city-gap),12px);
+  background:radial-gradient(ellipse at 30% 0%,#17503c88,transparent 70%),
+   linear-gradient(158deg,#103c32,#05271f 55%,#021c18);box-shadow:none
+ }
+ #dialog .city-development>*{flex:none}
+ #dialog .city-development .palace-development-track{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;
+  height:auto;gap:clamp(5px,1.75vw,12px);margin:0
+ }
+ #dialog .city-development .palace-development-track>button{
+  position:relative;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;
+  height:clamp(60px,10.5dvh,98px);min-height:0;padding:2px;
+  border:1px solid #b3985e92;border-radius:11px 3px;color:#f9e3b2;
+  background:linear-gradient(160deg,#154535,#082a21);
+  box-shadow:inset 0 0 0 2px #041e1b;transition:border-color .15s,background-color .15s
+ }
+ #dialog .city-development .palace-development-track>button.selected{
+  border-color:#ffe095;
+  background:radial-gradient(ellipse at top,#2b8062,#0e503b 80%);
+  box-shadow:inset 0 0 0 2px #18543d,inset 0 0 0 3px #edcd8580,0 0 12px #61dcb639
+ }
+ #dialog .city-development .palace-development-track>button:disabled{
+  color:#a0b7a3;opacity:1;background:#06281f;border-color:#789f8255
+ }
+ #dialog .city-development .palace-development-track .campaign-flag{
+  height:clamp(18px,3.55dvh,34px);width:auto;margin:0;flex:none
+ }
+ #dialog .city-development .palace-development-track button:disabled .campaign-flag{opacity:.55}
+ #dialog .city-development .palace-development-track strong,
+ #dialog .city-development .palace-development-track .selected strong{
+  display:block;line-height:1;margin:0;padding:0;border:0;min-height:0;color:inherit;
+  font:600 var(--city-tab)/1 var(--city-d);text-transform:none;background:none;box-shadow:none
+ }
+ #dialog .city-development .palace-development-track small{
+  min-height:0;margin:0;white-space:nowrap;letter-spacing:0;
+  color:#fbeac4;font:500 clamp(10px,3vw,15px)/1.05 var(--city-b)
+ }
+ #dialog .city-development .palace-development-track button:disabled small{color:#a7b6ac}
+ #dialog .city-development .city-tier-summary{
+  display:grid;gap:0;margin:0;padding:0 var(--city-pad);
+  background:linear-gradient(115deg,#11352e,#06261e);border:1px solid #bd9e5e9c;
+  box-shadow:inset 0 0 0 3px #06241c,inset 0 0 0 4px #9f8c573f;border-radius:14px 3px
+ }
+ #dialog .city-development .city-tier-stats{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0}
+ #dialog .city-development .city-tier-stats>div,#dialog .city-development .city-price{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;height:auto;min-height:clamp(36px,6.32dvh,60px);padding:2px 0;margin:0;
+  text-align:left;border:0;border-radius:0;background:none;box-shadow:none
+ }
+ #dialog .city-development .city-tier-stats>div{border-bottom:1px solid #c49c534a}
+ #dialog .city-development .city-tier-stats dt,#dialog .city-development .city-price>span{
+  display:flex;align-items:center;gap:6px;min-height:0;padding:0;margin:0;
+  border:none;line-height:1.15;text-align:left;letter-spacing:0;color:#ebead3;
+  font:400 var(--city-label)/1.15 var(--city-b)
+ }
+ #dialog .city-development .city-tier-stats dt svg{width:1.18em;height:1.18em;color:#d4ae6e;flex:none}
+ #dialog .city-development .city-tier-stats dd,#dialog .city-development .city-price>strong{
+  margin:0;padding:0;font:600 var(--city-value)/1.12 var(--city-d);
+  text-align:right;white-space:nowrap;color:#ffe4a8;font-variant-numeric:tabular-nums;
+  background:none;border:0;box-shadow:none
+ }
+ #dialog .city-development .city-stat-before{
+  font:400 .6em/1.2 var(--city-b);color:#bed1bc;letter-spacing:0
+ }
+ #dialog .city-development .city-price>strong{color:#ffdc91}
+ #dialog .city-development .city-ability-note,#dialog .city-development .city-condition{
+  font:400 clamp(12px,3.55vw,16px)/1.25 var(--city-b);text-align:center;line-height:1.33;margin:0;color:#d1dfcd
+ }
+ #dialog .city-development .city-ability-note{padding:0 0 10px;color:#ffd885}
+ #dialog .city-development .city-after{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;order:8;
+  border:none;border-radius:0;padding:0 4px;background:none;color:#cde7cf;box-shadow:none;
+ }
+ #dialog .city-development .city-after>span{
+  margin:0;font:400 clamp(12px,3.6vw,17px)/1.25 var(--city-b);
+  color:#c5dcc8;letter-spacing:0;text-transform:none
+ }
+ #dialog .city-development .city-after strong{
+  margin:0;font:500 clamp(14px,4.25vw,21px)/1.3 var(--city-b);
+  color:#9ceac4;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap
+ }
+ #dialog .city-development .city-after strong i{color:#e4c384}
+ #dialog .city-development>.primary{
+  position:relative;inset:auto;order:10;width:100%;min-height:clamp(44px,7.5dvh,65px);
+  margin:0;padding:0 7px;letter-spacing:.005em;
+  font:600 clamp(21px,6.6vw,33px)/1.12 var(--city-d);
+  color:#ffefc2;border:3px double #ffdb8d;border-radius:13px 3px;
+  background:linear-gradient(174deg,#20825f,#075139 50%,#063325);
+  box-shadow:inset 0 0 0 2px #0e402e,inset 0 1px 10px #6fd59c44,0 3px 14px #0004;
+ }
+ #dialog .city-development>.primary:disabled{opacity:.78;background:#103128;color:#aecab9;border-color:#759687}
+ #dialog .city-development>.primary .button-content{font:inherit;line-height:1.12;letter-spacing:.005em}
+ #dialog .city-development>.primary .button-content svg{width:.9em;height:.9em}
+ #dialog .city-development>.primary .metal-frame{display:none}
+ #dialog .city-infra-sheet summary{padding:7px 4px;min-height:36px;font-size:clamp(12px,3.5vw,17px)}
+ #dialog .city-infra-sheet[open]{
+  position:absolute;inset:0;z-index:12;padding:var(--city-pad);background:#072920
+ }
+ #dialog .city-infra-sheet[open] + .secondary{display:none}
+ #dialog .city-development:has(.city-infra-sheet[open])>:not(.city-infra-sheet){visibility:hidden}
+ #dialog .city-infra-sheet[open] .city-infrastructure{display:block;margin:10px 0 0;padding:10px;border:1px solid #b19457}
+ #dialog .city-infrastructure :is(p,small){font:400 13px/1.33 var(--city-b);margin:6px 0}
+ #dialog .city-infrastructure .infra-section-heading{gap:5px;flex-wrap:wrap}
+ #dialog .city-infrastructure .infra-section-heading h4{font:600 22px/1.1 var(--city-d)}
+ #dialog .city-infrastructure .infra-builder{display:flex;align-items:center;gap:6px;padding:6px 0;margin:0}
+ #dialog .city-infrastructure .builder-name{font:600 clamp(16px,4.65vw,24px)/1.1 var(--city-d);flex:1 1 0}
+ #dialog .city-infrastructure .infra-projects svg{width:22px;height:23px}
+ #dialog .city-infrastructure .infra-builder>strong{font-size:12px}
+ #dialog .city-infrastructure .secondary{padding:5px 7px;min-height:36px;font:600 17px/1.1 var(--city-d);width:100%;margin:6px 0 0}
+}
+@media(max-width:1024px) and (max-height:645px) and (orientation:portrait){
+ #dialog .palace-city-dialog.modal-body{--city-gap:6px}
+ #dialog .city-development .palace-development-track .campaign-flag{height:17px}
+ #dialog .city-development .city-tier-stats>div,#dialog .city-development .city-price{min-height:34px}
+ #dialog .city-development .city-condition,#dialog .city-development .city-ability-note{font-size:12px;line-height:1.2}
+ #dialog .city-scene .city-scene-title .city-ownership{top:6px;padding:3px 6px}
+ #dialog .city-development .city-ability-note{padding:0 0 6px}
+}
+@media(orientation:landscape) and (max-height:820px),(orientation:landscape) and (max-width:1024px){
+ #dialog .palace-city-dialog.modal-body{
+  --city-pad:clamp(9px,1.75vw,22px);--city-gap:clamp(5px,1.35dvh,13px);
+  --city-heading:clamp(20px,3.5vw,32px);--city-header:clamp(40px,9dvh,58px);
+  --city-actor:clamp(40px,10dvh,60px);
+  --city-label:clamp(12px,2.3vw,18px);--city-value:clamp(17px,3.35vw,29px);
+  --city-tab:clamp(16px,3.1vw,24px)
+ }
+ #dialog .city-reference-shell .city-journey{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);grid-template-rows:minmax(0,1fr)}
+ #dialog .city-development .palace-development-track>button{height:clamp(44px,11dvh,78px)}
+ #dialog .city-reference-shell .city-development{border:0;border-left:3px double #be9b52;justify-content:center;padding-block:var(--city-gap)}
+ #dialog .city-development .palace-development-track .campaign-flag{height:clamp(16px,4dvh,28px)}
+ #dialog .city-development .palace-development-track small{font-size:clamp(10px,1.75vw,14px)}
+ #dialog .city-development .city-tier-stats>div,#dialog .city-development .city-price{min-height:clamp(28px,6.1dvh,58px)}
+ #dialog .city-development .city-after>span{font-size:clamp(12px,1.85vw,16px)}
+ #dialog .city-development .city-after strong{font-size:clamp(13px,2.28vw,20px)}
+ #dialog .city-development .city-ability-note,#dialog .city-development .city-condition{font-size:clamp(12px,1.88vw,16px);line-height:1.17}
+ #dialog .city-development>.primary{min-height:clamp(36px,8.5dvh,60px);font-size:clamp(19px,3.1vw,28px)}
+ #dialog .city-campaign-bar .portrait{width:clamp(30px,7dvh,43px)}
+ #dialog .city-campaign-bar strong{font-size:clamp(15px,2.55vw,20px)}
+ #dialog .city-campaign-bar small{font-size:10px}
+ #dialog .city-campaign-bar>span:nth-child(2),#dialog .city-campaign-bar>span[data-votes]:after{font-size:clamp(13px,2.25vw,18px)}
+ #dialog .city-scene .city-scene-title{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px}
+ #dialog .city-scene .city-scene-title>svg{align-self:flex-start;width:clamp(38px,9vw,68px)}
+ #dialog .city-scene-title>div{flex:none;width:100%}
+ #dialog .city-scene .city-scene-title .city-ownership{font-size:clamp(11px,1.9vw,14px)}
+ #dialog .city-infra-sheet summary{min-height:30px;font-size:clamp(12px,2vw,16px);padding:3px 5px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #dialog .city-development .palace-development-track .campaign-flag{display:none}
+ #dialog .city-development .palace-development-track>button{height:clamp(39px,12dvh,55px);gap:1px}
+ #dialog .city-infra-sheet[open]{padding:4px 10px}
+ #dialog .city-infra-sheet[open] .city-infrastructure{
+  display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto 1fr auto;grid-auto-flow:column;column-gap:12px;
+  padding:5px 10px;margin-top:3px
+ }
+ #dialog .city-infrastructure .infra-section-heading{grid-column:1;grid-row:1}
+ #dialog .city-infrastructure .infra-section-heading h4{font-size:19px}
+ #dialog .city-infrastructure p{grid-column:1;grid-row:2}
+ #dialog .city-infrastructure small{grid-column:1;grid-row:3}
+ #dialog .city-infrastructure .secondary{grid-column:1;grid-row:4}
+ #dialog .city-infrastructure .infra-builder{grid-column:2;padding:3px 0}
+ #dialog .city-infrastructure :is(p,small){font-size:11px;line-height:1.15;margin:3px 0}
+ #dialog .city-infrastructure .builder-name{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:405px){
+ #dialog .palace-city-dialog.modal-body{--city-header:40px;--city-gap:4px}
+ #dialog .city-reference-shell{display:grid;grid-template-columns:42% 58%;grid-template-rows:var(--city-header) minmax(0,1fr)}
+ #dialog .city-reference-shell .reference-header{grid-column:1/3;grid-row:1}
+ #dialog .city-reference-shell .city-campaign-bar{grid-column:1;grid-row:2;align-self:start;z-index:2;background:#04271fe8;gap:5px}
+ #dialog .city-campaign-bar>span:first-child{gap:5px}
+ #dialog .city-campaign-bar .portrait{width:26px}
+ #dialog .city-campaign-bar strong{font-size:14px}
+ #dialog .city-campaign-bar small,#dialog .city-campaign-bar .ui-icon{display:none}
+ #dialog .city-campaign-bar>span:nth-child(2),#dialog .city-campaign-bar>span[data-votes]:after{font-size:11px}
+ #dialog .city-reference-shell .city-journey{grid-column:1/3;grid-row:2;display:grid}
+ #dialog .city-scene .city-scene-title .city-ownership{top:calc(var(--city-actor) + 10px)}
+ #dialog .city-reference-shell:has(.city-infra-sheet[open]) .city-campaign-bar{visibility:hidden}
+ #dialog .city-development .city-ability-note{padding-bottom:3px}
+ #dialog .city-development>.primary{min-height:36px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .city-development .city-tier-summary{animation:city-tally .24s ease-out}
+}
+@keyframes city-tally{from{opacity:.72}to{opacity:1}}
+@media(max-width:1024px),(max-height:820px) {
+ #dialog .city-development .city-tier-stats dd{flex-shrink:0}
+ #dialog .city-development .city-tier-stats dt{gap:4px}
+ #dialog .city-development .city-tier-stats dt svg{width:1em;height:1em}
+ #dialog .city-development .city-price>span{padding-left:calc(1em + 4px)}
+ #dialog .city-development .city-price>span:before{content:'◆';position:absolute;margin-left:calc(-1.3em - 4px);color:#eac67d;font-size:.7em}
+}
+@media(max-width:350px){
+ #dialog .city-campaign-bar strong{font-size:15px;line-height:1}
+ #dialog .city-campaign-bar>span:first-child>span:last-child{gap:1px}
+ #dialog .city-development .city-tier-summary{padding-inline:9px}
+ #dialog .city-development .city-stat-before{font-size:11px}
+ #dialog .city-development .city-tier-stats dt{font-size:12px}
+}
+@media(max-width:700px) and (max-height:665px) and (orientation:portrait){
+ #dialog .city-infra-sheet[open]{padding:6px 10px}
+ #dialog .city-infra-sheet[open] .city-infrastructure{margin:5px 0 0;padding:7px}
+ #dialog .city-infrastructure :is(p,small){font-size:12px;line-height:1.26;margin:5px 0}
+ #dialog .city-infrastructure .infra-builder{padding:4px 0;gap:4px}
+ #dialog .city-infrastructure .builder-monogram{width:24px;height:26px}
+ #dialog .city-infrastructure .infra-projects svg{width:17px;height:19px}
+ #dialog .city-infrastructure .infra-section-heading h4{font-size:20px}
+}
+@media(orientation:landscape) and (max-height:405px){
+ #dialog .city-infrastructure .infra-projects svg{width:18px;height:18px}
+ #dialog .city-infrastructure .builder-monogram{width:25px;height:25px}
+ #dialog .city-infrastructure .infra-builder{padding:2px 0}
+ #dialog .city-infra-sheet .city-infrastructure .secondary{font-size:16px;padding:4px}
+}
+/* Compact viewports left by embedded browser controls. */
+@media(orientation:portrait) and (max-height:545px){
+ #dialog .palace-city-dialog.modal-body{--city-gap:4px;--city-tab:17px}
+ #dialog .city-development .palace-development-track .campaign-flag{display:none}
+ #dialog .city-development .palace-development-track>button{height:42px}
+ #dialog .city-scene .city-scene-title>svg{width:36px}
+ #dialog .city-scene .city-scene-title h2{font-size:clamp(23px,11.8cqi,29px)}
+ #dialog .city-scene .city-scene-title small{font-size:11px}
+ #dialog .city-reference-shell:has(.city-infra-sheet[open]) .city-campaign-bar{display:none}
+ #dialog .city-development .city-tier-stats>div,#dialog .city-development .city-price{min-height:31px}
+}
+@media(orientation:landscape) and (max-width:550px){
+ #dialog .city-scene[data-long-title=true] h2{font-size:11.5cqi}
+ #dialog .city-development .palace-development-track button:disabled small{font-size:10px;white-space:normal;line-height:1}
+ #dialog .city-development .palace-development-track>button{height:43px;padding:1px}
+ #dialog .city-campaign-bar .portrait{display:none}
+}
+
+/* Atlas. On phones the search and three city shortcuts are always visible.
+   When the architecture tab is selected, it owns the whole detail area. */
+@media(max-width:1024px),(max-height:820px){
+ #dialog .atlas-screen{
+  padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom));
+  padding-left:max(5px,env(safe-area-inset-left));padding-right:max(5px,env(safe-area-inset-right));
+  background:linear-gradient(125deg,#0c392f,#021d17 74%)
+ }
+ #dialog .atlas-heading{height:clamp(39px,6.65dvh,60px);padding-inline:4px;grid-template-columns:38px minmax(0,1fr) 38px}
+ #dialog .atlas-heading h2{font-size:clamp(21px,min(6.7vw,7.5dvh),34px);line-height:1.08;letter-spacing:.025em}
+ #dialog .atlas-heading .atlas-subtitle{display:none}
+ #dialog .atlas-district button{height:100%;padding:0;line-height:.75;min-height:0}
+ #dialog .atlas-district button span[aria-hidden]{line-height:.69}
+ #dialog .atlas-district .atlas-guide-link{height:auto;line-height:1.1}
+ #dialog .atlas-town img,#dialog .atlas-landscape img,#dialog .atlas-city-name>svg{filter:none;transition:none}
+ #dialog .atlas-city-frame{position:relative;min-width:0;min-height:0}
+ #dialog .atlas-city-frame>.reference-corners{inset:2px;width:auto;height:auto;pointer-events:none}
+ #dialog .atlas-landscape{container-type:inline-size}
+ #dialog .atlas-landscape:after{background:linear-gradient(145deg,#041613db 0%,#071b1652 35%,transparent 71%)}
+ #dialog .atlas-city-name{gap:6px;max-width:calc(100% - 20px)}
+ #dialog .atlas-city-name>div{flex:1;min-width:0}
+ #dialog .atlas-city-name h3{
+  font:600 clamp(24px,8.85cqi,48px)/1.08 var(--display);letter-spacing:0;
+  white-space:nowrap;margin:0;text-shadow:0 2px 4px #041610
+ }
+ #dialog .atlas-city-name p{letter-spacing:0;font:500 clamp(12px,3.8cqi,18px)/1.2 var(--body);margin-top:.2em}
+ #dialog .atlas-history-trigger{min-height:31px;padding:4px 8px;line-height:1.02}
+ #dialog .atlas-city-frame:has(.atlas-history){grid-template-rows:minmax(0,1fr)}
+ #dialog .atlas-city-frame:has(.atlas-history) .atlas-metrics,
+ #dialog .atlas-landscape:has(.atlas-history) :is(.atlas-history-trigger,.atlas-city-name){display:none}
+ #dialog .atlas-history{
+  inset:auto 0 0;display:grid;align-content:end;gap:clamp(6px,1.3dvh,16px);
+  background:linear-gradient(0deg,#03241dfa 0%,#05281df2 74%,#03241dba 92%,transparent);
+  padding:clamp(28px,6dvh,66px) 12px clamp(13px,3dvh,32px)
+ }
+ #dialog .atlas-history>span{color:#ffdc95}
+ #dialog .atlas-history h3{font:600 clamp(23px,min(7.7cqi,8dvh),42px)/1.03 var(--display);color:#fff3cb;text-wrap:balance}
+ #dialog .atlas-history p{font:400 clamp(12px,3.3cqi,17px)/1.3 var(--body);color:#e1e9d8}
+ #dialog .atlas-history small{font:400 clamp(11px,3cqi,16px)/1.2 var(--body)}
+ #dialog .atlas-history button{min-height:38px;font-size:clamp(17px,5.45cqi,26px)}
+ #dialog .atlas-screen .atlas-to-list{display:none}
+ #dialog .atlas-economy dl img{filter:none}
+ #dialog .atlas-metrics{background:linear-gradient(120deg,#0e382d,#05211b)}
+}
+@media(max-width:720px) and (orientation:portrait) {
+ #dialog .atlas-screen{gap:5px}
+ #dialog .atlas-levels button{min-height:clamp(36px,5.55dvh,52px);font-size:clamp(16px,4.6vw,23px)}
+ #dialog .atlas-thumbnails{grid-template-rows:clamp(59px,10.8dvh,110px)}
+ #dialog .atlas-town strong{font-size:clamp(12px,14.4cqi,22px);padding-inline:.2em}
+ #dialog .atlas-town.long-title strong{font-size:clamp(10.7px,11.75cqi,21px);letter-spacing:-.01em}
+ #dialog .atlas-economy dt{font:400 clamp(12px,3.65vw,18px)/1.16 var(--body)}
+ #dialog .atlas-economy dd{font:600 clamp(19px,5.6vw,32px)/1.1 var(--display)}
+ #dialog .atlas-screen .atlas-level-hint{font:400 clamp(12px,3.36vw,17px)/1.25 var(--body);padding:6px 1px 3px;text-wrap:balance}
+ #dialog .atlas-screen .atlas-level-hint small{font-size:inherit}
+ #dialog .atlas-economy dl>div{min-height:clamp(34px,6.55dvh,59px);grid-template-columns:clamp(34px,12vw,60px) minmax(0,1fr) auto}
+ #dialog .atlas-economy dl img{height:clamp(30px,5.9dvh,54px);max-height:100%}
+ #dialog .atlas-district strong{font-size:clamp(18px,5vw,25px)}
+ #dialog .atlas-search input{font-size:clamp(16px,4.8vw,22px)}
+}
+@media(max-width:720px) and (orientation:portrait) and (max-height:630px){
+ #dialog .atlas-district,#dialog .atlas-search{min-height:34px}
+ #dialog .atlas-town strong{padding-inline:.1em}
+ #dialog .atlas-history-trigger{right:6px;bottom:6px;min-height:31px}
+ #dialog .atlas-screen .atlas-level-hint{padding:3px 1px 2px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #dialog .atlas-history{gap:6px}
+ #dialog .atlas-history-trigger{right:6px;bottom:6px;min-height:30px}
+ #dialog .atlas-district strong{font-size:clamp(14px,2.4vw,18px)}
+ #dialog .atlas-screen .atlas-level-hint{font-size:14px;line-height:1}
+ #dialog .atlas-levels button{font-size:clamp(15px,2.6vw,21px)}
+}
+#dialog .atlas-district button[data-direction] span[aria-hidden]{
+  display:block;font-size:0;width:9px;height:9px;border-top:2px solid currentColor;border-right:2px solid currentColor;
+  transform:rotate(45deg);margin-right:4px
+}
+#dialog .atlas-district button[data-direction="-1"] span[aria-hidden]{transform:rotate(-135deg);margin:0 0 0 4px}
+
+/* Preserve the desktop artwork and frame. On laptops the city illustration
+   and the controls share the space left below the campaign header. */
+@media(min-width:1025px) and (min-height:821px){
+ #dialog .city-reference-shell .city-journey{
+  min-height:0;height:min(810px,calc(100dvh - 185px));grid-template-rows:minmax(0,1fr)
+ }
+ #dialog .city-journey .city-scene{min-height:0;container-type:inline-size}
+ #dialog .city-scene-painting>img{display:block}
+ #dialog .city-scene .city-scene-title{padding:18px 22px 65px;align-items:center}
+ #dialog .city-scene .city-scene-title>svg{width:11cqi;height:auto}
+ #dialog .city-scene .city-scene-title h2{
+  font-size:clamp(34px,7.3cqi,64px);line-height:1.15;text-transform:none;white-space:nowrap;margin:5px 0
+ }
+ #dialog .city-scene .city-scene-title .city-ownership{
+  position:absolute;bottom:15px;left:calc(11cqi + 36px);display:block;font:500 15px/1.2 var(--body);background:#062921eb
+ }
+ #dialog .city-reference-shell .city-development{justify-content:center;gap:clamp(8px,1.3dvh,15px)}
+ #dialog .city-development>:is(h3,.palace-flourish,.secondary),
+ #dialog .city-development[data-actionable=true] .city-condition,
+ #dialog .city-development :is(.city-tier-heading,.city-tier-note){display:none}
+ #dialog .city-development .palace-development-track .campaign-flag{height:clamp(42px,6.6dvh,69px)}
+ #dialog .city-development .palace-development-track small{font-size:13px}
+ #dialog .city-development .city-tier-summary{gap:9px}
+ #dialog .city-development .city-tier-stats{gap:7px}
+ #dialog .city-development .city-tier-stats>div{grid-template-columns:1fr auto;align-items:center;padding:8px 14px}
+ #dialog .city-development .city-tier-stats small{grid-column:1;font-size:16px;text-align:left;padding-left:34px}
+ #dialog .city-development .city-tier-stats dt{justify-content:flex-start;padding:0 0 4px;border:none;font-size:clamp(18px,1.7vw,24px)}
+ #dialog .city-development .city-tier-stats dd{
+  grid-column:2;grid-row:1/3;white-space:nowrap;margin:0;font-size:clamp(22px,2.25vw,32px)
+ }
+ #dialog .city-development .city-condition{margin:0 auto}
+ #dialog .city-development .city-after{display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+ #dialog .city-development .city-after span{font-size:15px;letter-spacing:0}
+ #dialog .city-development .city-after strong{margin:0;line-height:1.1}
+ #dialog .city-infra-sheet[open]{position:absolute;inset:5px;z-index:3;padding:15px;background:#062921}
+ #dialog .city-infra-sheet[open] .infra-builder{padding-block:5px}
+ #dialog .city-infra-sheet[open] .city-infrastructure{margin-top:8px}
+ #dialog .city-development:has(.city-infra-sheet[open])>:not(.city-infra-sheet){visibility:hidden}
+ #dialog .atlas-district button{line-height:.75}
+ #dialog .atlas-city-frame>.reference-corners,#dialog .city-development>.reference-corners{inset:2px;width:auto;height:auto}
+ #dialog .atlas-city-name h3{line-height:1.12}
+ #dialog .atlas-city-name{padding-bottom:4px}
+}

@@ -56,6 +56,11 @@ export function revealVisualDialog(dialog){
  visualDialogVersions.set(dialog,(visualDialogVersions.get(dialog)||0)+1);
  delete dialog.dataset.vfxClosing;
  for(const [animation,entry] of [...visualAnimations])if(entry.element===dialog||dialog.contains(entry.element)||!entry.element.isConnected){animation.cancel();entry.finish();}
+ // Keep the city panorama off a full-screen scaling surface on mobile GPUs.
+ if(dialog.querySelector('.city-dialog')&&globalThis.matchMedia?.('(pointer:coarse), (max-width:900px)').matches){
+  visualReveal(dialog,'.city-dialog .primary',30);
+  return;
+ }
  playVisual(dialog,[{opacity:0,translate:'0 14px',scale:'.98'},{opacity:1,translate:'0 0',scale:'1'}],{duration:330});
  visualReveal(dialog,'.modal-top,.city-model-hero,.district-landscape,.law-card,.special-detail,.faction-library>section',30);
  if(dialog.querySelector('.victory-dialog')){
@@ -65,6 +70,7 @@ export function revealVisualDialog(dialog){
 }
 export function dismissVisualDialog(dialog){
  if(!dialog.open||dialog.dataset.vfxClosing)return;
+ if(dialog.querySelector('.city-dialog')&&globalThis.matchMedia?.('(pointer:coarse), (max-width:900px)').matches){dialog.close();return;}
  const version=visualDialogVersions.get(dialog);
  dialog.dataset.vfxClosing='true';
  playVisual(dialog,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 8px'}],{duration:160,fill:'forwards'},()=>{
@@ -137,8 +143,7 @@ export function revealAirportRoute(value){
  const wheel=document.querySelector('.wheel-wrap');if(!wheel)return;
  wheel.classList.remove('is-routing');wheel.classList.add('route-revealed');
  wheel.querySelectorAll('.instrument-sector').forEach((sector,i)=>sector.classList.toggle('selected-sector',i===value-1));
- const label=wheel.querySelectorAll('.wheel-label')[value-1];label?.classList.add('chosen-route');
- playVisual(label,[{opacity:.45,scale:'.92'},{opacity:1,scale:'1'}],{duration:600});
+
  visualSparks(wheel.querySelector('.wheel-hub'),10);
  visualReveal(document,'#wheel-outcome,#wheel-description,#wheel-action',60);
 }

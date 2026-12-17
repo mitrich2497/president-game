@@ -50,7 +50,8 @@ test('show result reveals the saved card roll once, continue closes it',async()=
 test('airport points to each resolved sector and keeps it through cancel and reduced motion',async()=>{
  globalThis.document=new EventTarget();
  try{
-  for(let i=1;i<=6;i++){
+  const centers=[0,72,144,216,270,297,315];
+  for(let i=1;i<=centers.length;i++){
    let frames,abort;
    const needle={style:{},animate(keyframes){
     frames=keyframes;
@@ -58,8 +59,8 @@ test('airport points to each resolved sector and keeps it through cancel and red
     return {finished,cancel:()=>abort(new Error('interrupted'))};
    }};
    const done=spinAirportNeedle(needle,i);
-   assert.equal(needle.style.transform,'rotate('+(i-1)*60+'deg)');
-   assert.equal(frames.at(-1).transform,'rotate('+(720+(i-1)*60)+'deg)');
+   assert.equal(needle.style.transform,'rotate('+centers[i-1]+'deg)');
+   assert.equal(frames.at(-1).transform,'rotate('+(720+centers[i-1])+'deg)');
    document.dispatchEvent(new Event('visibilitychange'));
    await done;
    frames=null;

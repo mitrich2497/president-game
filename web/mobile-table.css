@@ -1,0 +1,260 @@
+/* Campaign ledgers use a fixed title and command strip. Page whole entries. */
+.ledger-tray{display:contents}
+.ledger-nav,.infra-back{display:none}
+.ledger [hidden]{display:none!important}
+.ledger .heraldry{grid-column:1/-1}
+.ledger .infra-workspace>h3{grid-column:1/-1;color:#ffe9b0;margin:0;font:600 24px/1.1 var(--display)}
+.ledger .infra-workspace{row-gap:6px;grid-template-rows:auto minmax(0,1fr)}
+@media(max-width:760px),(max-width:1100px) and (max-height:560px){
+ #dialog[open]:has(:is(.ledger,.airport-info-dialog)){
+  --paper:#fbeac4;--gold-leaf:#eac67b;--panel-line:1px solid #d6ad5863;
+  --plate:linear-gradient(112deg,#244c40cc,#092e28e0 66%,#062421);
+  width:calc(100vw - 14px);max-width:740px;height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none;box-sizing:border-box;
+  padding:0;border:1px solid #f1cf7b;border-radius:17px 6px;background:#082e27;
+  color:var(--paper);box-shadow:0 12px 40px #010e13aa
+ }
+ #dialog :is(.ledger,.airport-info-dialog){
+  width:100%;height:100%;min-height:0;max-height:none;display:flex;flex-direction:column;gap:clamp(6px,1.3dvh,12px);padding:clamp(11px,3.8vw,22px);
+  border-radius:inherit;outline:1px solid #d3a25091;outline-offset:-5px;
+  background:radial-gradient(ellipse at 0 0,#23574466,transparent 65%),linear-gradient(170deg,#0b352cee 10%,#021c19f7 98%),var(--menu-background) 39% 100%/cover
+ }
+ #dialog :is(.ledger,.airport-info-dialog)>:not(.ledger-tray,.infra-workspace,.infrastructure-workshop){flex:none}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top{position:relative;display:flex;align-items:center;gap:6px;min-height:0;flex:none;margin:0;background:none;padding:0 0 10px;border-bottom:var(--panel-line)}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top>div{flex:1;min-width:0}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top>.icon-button,#dialog :is(.ledger,.airport-info-dialog) .dialog-fullscreen{position:relative;inset:auto;transform:none;width:36px;height:36px;flex-shrink:0;margin:0}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top .eyebrow{font:650 9px/1.1 var(--body);letter-spacing:1.55px;color:var(--gold-leaf);margin-bottom:5px}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top h2{font:600 clamp(21px,6.6vw,32px)/.99 var(--display);letter-spacing:0;margin:0}
+ #dialog .ledger-tray{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;gap:6px}
+ #dialog .ledger-tray>:first-child{display:grid;grid-template-columns:100%;align-items:start;gap:6px;flex:none;min-height:0;max-height:none;overflow:visible;margin:0;padding:0}
+ #dialog .ledger-tray>:first-child>*{margin:0;box-sizing:border-box}
+ #dialog .ledger-nav{display:grid;align-items:center;grid-template-columns:1fr minmax(62px,auto) 1fr;gap:6px;margin-top:auto;flex:none}
+ .ledger-nav output{text-align:center;font:600 14px/1 var(--body);color:#e9c77f;font-variant-numeric:tabular-nums}
+ #dialog .ledger-nav button,#dialog .ledger-button,#dialog .ledger .news-full-log,#dialog .ledger>[data-action=world]{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:38px;line-height:1.08;padding:6px 8px;
+  border:1px solid #e6ba6c99;border-radius:8px 3px;background:linear-gradient(#164c40,#052921);color:#ffe7ab;font:600 18px/1.1 var(--display);box-shadow:inset 0 1px #fff2
+ }
+ .ledger-nav button:disabled{opacity:.42}
+ #dialog .ledger>.news-full-log,#dialog .ledger>[data-action=world]{min-height:42px;width:100%;background:linear-gradient(165deg,#18735b,#063a2e);border-color:#e4bf79;color:#fff4d1}
+ #dialog .ledger .candidate-bio{
+  display:grid;grid-template-columns:66px 1fr;gap:12px;padding:10px;align-items:center;margin:0;text-align:left;background:var(--plate);border:var(--panel-line);border-radius:12px 3px
+ }
+ #dialog .ledger .candidate-bio .portrait{width:66px!important;height:82px!important;min-width:0}
+ .ledger .candidate-bio h3{display:none}
+ #dialog .ledger .candidate-bio .eyebrow{font-size:9px;letter-spacing:1px}
+ #dialog .ledger .candidate-bio p,#dialog .ledger .dialog-lead,#dialog .airport-info-dialog p{padding:0;margin:5px 0 0;line-height:1.35;font-size:clamp(12px,3.5vw,15px);color:#f5e9d1}
+ #dialog .ledger .cost-strip{margin:0;border-block:var(--panel-line);display:flex;justify-content:space-between;gap:6px;padding:7px 3px}
+ #dialog .ledger .cost-strip span{display:flex;flex-direction:column;font-size:11px;gap:4px}
+ #dialog .ledger .cost-strip span:last-child{text-align:right}
+ #dialog .ledger .cost-strip b{font:600 21px/1 var(--display);margin:0;color:var(--gold-leaf)}
+ #dialog .ledger .section-caption{margin:0;display:flex;justify-content:space-between;align-items:center;font-size:22px;line-height:1.06}
+ #dialog .ledger :is(.city-choice,.infra-target,.standing){
+  min-height:0;width:100%;padding:6px 9px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;
+  text-align:left;background:var(--plate);border:var(--panel-line);border-radius:4px 11px;color:#faeacb
+ }
+ #dialog .ledger .standing.current{border-color:#73dcbc;background:linear-gradient(105deg,#175b46,#0b372e)}
+ #dialog .ledger :is(.city-choice,.infra-target,.standing) :is(.portrait,.city-choice-art,img){width:42px!important;min-width:0;height:44px!important;margin:0;object-fit:contain}
+ #dialog .ledger .standing .portrait img{object-fit:cover}
+ #dialog .ledger :is(.city-choice,.infra-target,.standing) strong{font:600 clamp(18px,5.1vw,24px)/1 var(--display);color:#ffebbe}
+ #dialog .ledger :is(.city-choice,.infra-target,.standing) small{display:block;color:#b9d1c5;font:500 11px/1.15 var(--body);margin-top:4px}
+ #dialog .ledger :is(.city-choice,.infra-target) b{font:600 13px/1.1 var(--body);color:#f8cc79}
+ #dialog .ledger .standing-stat{padding:0;gap:2px;white-space:nowrap}
+ #dialog .ledger .standing-stat strong{font-size:22px}
+ #dialog .ledger .campaign-progress{margin-top:5px;height:3px}
+ #dialog .ledger .overview-intro{display:flex;justify-content:space-between;padding:8px 10px;gap:8px;margin:0;border:var(--panel-line);background:var(--plate)}
+ #dialog .ledger .overview-intro strong{font-size:22px}#dialog .ledger .overview-intro p{font-size:12px;margin:1px 0 0}
+ #dialog .ledger .overview-intro svg{width:30px}
+ #dialog .ledger .overview-actions{margin:0;display:flex;flex-flow:row wrap;gap:5px}
+ #dialog .ledger .overview-actions button{width:auto;flex:1 1 auto;padding:5px 7px;min-height:34px;font-size:12px}
+ #dialog .ledger .overview-actions svg{height:14px;width:14px}
+ #dialog .ledger .save-note{margin:0;font-size:11px}
+ #dialog .ledger .news-journal-tools{margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0}
+ #dialog .ledger .news-journal-tools p{font:400 12px/1.28 var(--body);margin:0}
+ #dialog .ledger .news-journal-tools button{padding:6px;min-height:38px;font-size:12px}
+ #dialog .ledger .news-record{position:relative;inset:auto;width:auto;min-height:0;display:flex;gap:12px;text-align:left;padding:14px 12px;align-items:center;background:var(--plate);border:var(--panel-line);box-shadow:none}
+ #dialog .ledger .news-record .news-kicker{font-size:9px;letter-spacing:1px}
+ #dialog .ledger .news-record .news-portrait{width:47px;height:61px;min-width:47px}
+ #dialog .ledger .news-record h3{margin:4px 0;font:600 clamp(19px,5.6vw,25px)/1.02 var(--display)}
+ #dialog .ledger .news-record p{margin:0;font-size:12px;line-height:1.25}
+ #dialog .ledger .news-card-bottom{margin:3px 0 0}
+ #dialog .ledger .news-show{min-height:28px;padding:2px 0;font-size:12px}
+ #dialog .ledger .chronicle-banner{height:clamp(72px,14dvh,140px);padding:7px;display:flex;align-items:center;gap:12px;margin:0}
+ #dialog .ledger .chronicle-banner strong{font-size:19px;line-height:1;margin:0 0 3px}#dialog .ledger .chronicle-banner .eyebrow{display:none}
+ #dialog .ledger .chronicle-banner img{height:100%;max-width:25%;object-fit:contain}
+ #dialog .ledger .log-item{background:var(--plate);border:var(--panel-line);border-radius:8px 3px;padding:10px 12px}
+ #dialog .ledger .log-item small{font-size:10px;color:#e5c27e;letter-spacing:1px}
+ #dialog .ledger .log-item p{margin:4px 0 0;font:500 14px/1.28 var(--body);color:#f3e7d0}
+ #dialog .ledger .log-pin{display:none}
+ #dialog .ledger .token-display{padding:10px;display:grid;grid-template-columns:70px 1fr;align-items:center;text-align:left;column-gap:12px}
+ #dialog .ledger .token-display>:first-child{grid-row:1/4;width:60px;height:70px;margin:0}
+ #dialog .ledger .token-display :is(h3,p){margin:0;line-height:1.12}
+ #dialog .ledger .token-display h3{font-size:22px}
+ #dialog .ledger .emblem-collection{grid-template-columns:repeat(4,1fr);gap:4px}
+ #dialog .ledger .emblem-collection button{padding:3px;min-height:0}
+ #dialog .ledger .emblem-collection svg{width:35px;height:40px}
+ #dialog .ledger .demo-button{padding:12px}
+ #dialog .ledger .demo-button strong{font:600 20px/1.1 var(--display)}
+ #dialog .ledger .demo-button p{margin:4px 0 0;font:400 13px/1.3 var(--body)}
+}
+@media(max-width:760px),(max-width:1100px) and (max-height:560px){
+ #dialog .ledger :is(.infrastructure-workshop,.infra-workspace){display:flex;flex-direction:column;flex:1;min-height:0;gap:8px;align-items:stretch}
+ #dialog .ledger .infra-intro{margin:0}
+ #dialog .ledger .infra-intro>div:first-child{width:44px;min-width:44px;padding:4px}
+ #dialog .ledger .infra-intro p{line-height:1.28;margin:3px 0 0;font-size:13px}
+ #dialog .ledger .infra-tabs{margin:0;gap:5px}
+ #dialog .ledger .infra-tabs button{min-height:62px;padding:5px 1px}
+ #dialog .ledger .infra-tabs span{font-size:clamp(16px,5vw,20px)}
+ #dialog .ledger .infra-tabs small{font-size:10px}
+ #dialog .ledger .infra-footnote{margin:0;padding-top:7px;line-height:1.3}
+ #dialog .ledger .infra-footnote button{margin:6px 0 0;padding:5px;min-height:36px;width:100%}
+ #dialog .ledger:not(.infra-review) .infra-preview,#dialog .ledger.infra-review :is(.infra-intro,.infra-tabs,.infra-workspace>h3,.ledger-tray,.infra-footnote){display:none}
+ #dialog .ledger.infra-review .infra-preview{display:flex;flex-direction:column;flex:1;min-height:0;overflow:visible;background:#0a3429;border-radius:12px}
+ #dialog .ledger.infra-review .infra-back{font-size:18px;border:0;border-bottom:var(--panel-line);background:#123d32;border-radius:12px 12px 0 0}
+ #dialog .ledger.infra-review .infra-city-hero{flex:1;min-height:68px;height:auto;padding:12px;margin:0}
+ #dialog .ledger.infra-review .infra-city-hero h3{margin:3px 0 0;font-size:clamp(24px,7vw,34px)}
+ #dialog .ledger.infra-review .infra-preview-body{flex:none;padding:10px 12px;overflow:visible}
+ #dialog .ledger.infra-review .infra-owner{padding-bottom:6px}
+ #dialog .ledger.infra-review .infra-owner img{height:36px;width:30px}
+ #dialog .ledger.infra-review .infra-owner strong{font-size:19px}
+ #dialog .ledger.infra-review .infra-outcome{padding:8px 0 0}
+ #dialog .ledger.infra-review .infra-outcome strong{font-size:28px;line-height:1;margin:4px 0}
+ #dialog .ledger.infra-review :is(.infra-outcome p,.infra-retention){font:400 12px/1.26 var(--body);margin:3px 0}
+ #dialog .ledger.infra-review .infra-retention{padding:6px}
+ #dialog .ledger.infra-review .infra-confirm{padding:5px 12px 12px;border-radius:0 0 12px 12px}
+ #dialog .ledger.infra-review .infra-price{margin-bottom:5px}
+ #dialog .ledger.infra-review .infra-confirm .primary{font-size:22px;min-height:44px;padding:6px}
+ #dialog .airport-info-dialog .airport-intro{display:grid;place-items:center;min-height:0;flex:1;margin:0;background:linear-gradient(180deg,#064b4733,#031c1cc9),url('./assets/reference-v45/airport-terminal.jpg') center/cover;border-radius:10px;border:var(--panel-line)}
+ #dialog .airport-info-dialog .airport-intro img{display:none}
+ #dialog .airport-info-dialog .route-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+ #dialog .airport-info-dialog .route-grid div{display:flex;flex-direction:column;align-items:center;position:relative;min-height:0;gap:4px;background:var(--plate);border:var(--panel-line);padding:7px 2px}
+ #dialog .airport-info-dialog .route-grid :is(img,svg){margin:0;width:44px;height:44px;object-fit:contain}
+ #dialog .airport-info-dialog .route-grid b{position:absolute;top:3px;left:4px;font-size:11px;width:17px;height:17px}
+ #dialog .airport-info-dialog .route-grid span{font-size:16px;line-height:1}
+ #dialog .airport-info-dialog .route-grid small{font-size:11px;line-height:1}
+}
+@media(min-aspect-ratio:6/5) and (max-height:560px) and (max-width:1100px){
+ #dialog :is(.ledger,.airport-info-dialog){display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:6px 14px;padding:10px 14px}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top{grid-column:1/-1;min-height:36px;padding:0 0 4px;gap:8px}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top .eyebrow{display:none}
+ #dialog :is(.ledger,.airport-info-dialog) .modal-top h2{font-size:24px}
+ #dialog .ledger .ledger-tray{grid-column:2;grid-row:2/-1}
+ #dialog .ledger .candidate-bio{grid-template-columns:42px minmax(0,1fr);gap:8px;padding:6px}
+ #dialog .ledger .candidate-bio .portrait{width:42px!important;height:52px!important}
+ #dialog .ledger .candidate-bio .eyebrow{font-size:8px}
+ #dialog .ledger .candidate-bio p{font-size:11.5px;line-height:1.18}
+ #dialog .ledger .section-caption{font-size:17px;align-self:start}
+ #dialog .ledger .cost-strip{align-self:start;padding:4px}
+ #dialog .ledger .cost-strip b{font-size:17px}
+ #dialog .ledger>[data-action=world]{font-size:16px;min-height:32px}
+ #dialog .ledger .news-journal-tools{display:grid;gap:10px}
+ #dialog .ledger .news-full-log{align-self:end}
+ #dialog .ledger .overview-intro{padding:5px}
+ #dialog .ledger .overview-intro strong{font-size:18px}
+ #dialog .ledger .overview-actions{align-content:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#dialog .ledger .overview-actions button:last-child{grid-column:span 2}#dialog .ledger .overview-actions svg{display:none}
+ #dialog .ledger .overview-actions button{min-height:29px;font-size:11px;line-height:1.15;padding:2px 3px}
+ #dialog .ledger .save-note{font-size:10px}
+ #dialog .ledger .chronicle-banner{height:auto;grid-row:2/-1;flex-direction:column;justify-content:center;text-align:center;padding:6px}
+ #dialog .ledger .chronicle-banner img{height:70px;max-width:100%}
+ #dialog .ledger .infrastructure-workshop{grid-column:1/-1;grid-row:2/-1;display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:5px 12px}
+ #dialog .ledger .infra-workspace{grid-column:2;grid-row:1/-1;gap:4px}
+ #dialog .ledger .infra-workspace>h3{font-size:19px}
+ #dialog .ledger .infra-intro>div:first-child{display:none}
+ #dialog .ledger .infra-intro p{font-size:11.5px}
+ #dialog .ledger .infra-intro .eyebrow{font-size:8px}
+ #dialog .ledger .infra-tabs{display:flex;flex-direction:column;gap:3px}
+ #dialog .ledger .infra-tabs button{flex:1;min-height:28px;padding:3px}
+ #dialog .ledger .infra-tabs span{font-size:16px}
+ #dialog .ledger .infra-tabs small{display:none}
+ #dialog .ledger .infra-footnote{padding:4px 0 0;font-size:10px}
+ #dialog .ledger .infra-footnote button{min-height:31px;padding:3px}
+ #dialog .ledger.infra-review .infra-workspace{grid-column:1/-1}
+ #dialog .ledger.infra-review .infra-preview{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto 1fr auto}
+ #dialog .ledger.infra-review .infra-back{font-size:16px}
+ #dialog .ledger.infra-review .infra-city-hero{grid-row:2/-1}
+ #dialog .ledger.infra-review .infra-preview-body{grid-row:1/3;grid-column:2;align-self:center;padding:4px 10px}
+ #dialog .ledger.infra-review .infra-owner{padding-bottom:2px}
+ #dialog .ledger.infra-review .infra-outcome{padding:4px 0}
+ #dialog .ledger.infra-review .infra-outcome strong{font-size:21px}
+ #dialog .ledger.infra-review :is(.infra-outcome p,.infra-retention){font-size:11px;line-height:1.15;padding:2px;margin:2px 0}
+ #dialog .ledger.infra-review .infra-confirm{grid-column:2;grid-row:3;padding:3px 10px 6px}
+ #dialog .ledger.infra-review .infra-confirm .primary{min-height:35px;font-size:20px}
+ #dialog .airport-info-dialog{grid-template-rows:auto 1fr auto auto}
+ #dialog .airport-info-dialog .route-grid{grid-column:2;grid-row:2/-1;align-self:center}
+ #dialog .airport-info-dialog p{font-size:12px}
+}
+@media(max-width:760px),(max-width:1100px) and (max-height:560px){
+ #dialog .ledger .city-choice>b{grid-column:3;grid-row:1;align-self:center}
+ #dialog .ledger .city-choice>span{grid-column:2;grid-row:1}
+ #dialog .ledger .infra-targets{scrollbar-gutter:auto}
+ #dialog .ledger .infra-target{align-items:center;gap:7px}
+ #dialog .ledger .infra-target small{font-size:11px}
+ #dialog .ledger .overview-intro .overview-round{padding:0}
+ #dialog .ledger .overview-intro .overview-round b{font-size:18px}
+ #dialog .ledger .news-empty{padding:15px}
+ #dialog .ledger .news-empty h3{margin:8px 0}
+ #dialog .ledger .overview-actions button{justify-content:center;line-height:1.18}
+ #dialog .ledger .candidate-bio>div{min-width:0}
+ #dialog .ledger .candidate-bio :is(p,strong){overflow-wrap:normal;word-break:normal}
+ #dialog .ledger .ledger-tray .news-record:last-child{margin:0}
+}
+@media(min-aspect-ratio:6/5) and (max-height:380px){
+ #dialog .ledger .overview-intro>span:first-child{display:none}
+ #dialog .ledger .overview-intro p{line-height:1.1;font-size:11px;margin:0}
+ #dialog .ledger .overview-intro strong{font-size:16px}
+ #dialog .ledger .candidate-bio{grid-template-columns:1fr}
+ #dialog .ledger .candidate-bio .portrait{display:none}
+ #dialog .ledger .candidate-bio .eyebrow{display:none}
+ #dialog .ledger .cost-strip{margin:0}
+ #dialog .ledger .infra-retention{font-size:11px}
+}
+@media(pointer:coarse),(max-width:900px){
+ #dialog:has(>.city-dialog)::backdrop,#dialog:has(>.city-dialog),#dialog>.city-dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;filter:none!important}
+}
+#dialog .airport-info-dialog .air-odds{display:grid;gap:9px}
+#dialog .airport-info-dialog .air-odds .route-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-column:auto;grid-row:auto;margin:0}
+#dialog .airport-info-dialog .air-odds .route-grid b{position:static;color:#ffe1a3;font:650 13px/1 var(--body);height:auto;width:auto}
+#dialog .airport-info-dialog .air-odds .route-grid div{display:grid;place-items:center;gap:3px;padding:5px 1px;min-width:0}
+#dialog .airport-info-dialog .air-odds .route-grid span{font-size:16px}
+#dialog .airport-info-dialog .air-odds .route-grid small{font-size:clamp(10px,2.9vw,14px)}
+#dialog .airport-info-dialog .air-odds .route-grid svg{width:clamp(27px,6.4dvh,64px);height:clamp(27px,6.4dvh,64px);margin:0}
+#dialog .airport-info-dialog .airport-intro{background-image:url('./assets/collection-airport/terminal.webp');background-size:cover;background-position:center 65%}
+@media (orientation:landscape) and (max-height:560px){
+ #dialog .airport-info-dialog .air-odds{grid-column:2;grid-row:2/-1;align-self:center}
+ #dialog .airport-info-dialog .air-odds .route-grid small{font-size:10px}
+}
+
+#dialog .rb-route .route-code,.study .quick-map{display:none}
+@media (max-width:760px),(max-height:570px){
+ #dialog .rb-route .route-name{display:none}
+ #dialog .rb-route .route-code{display:inline}
+}
+@media (orientation:landscape) and (max-height:470px){
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route{padding:1px 5px;align-items:center;gap:4px}
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route :is(small,strong){font-size:12px;line-height:1.04}
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route>b{font-size:17px}
+}
+@media(max-aspect-ratio:1/1){
+ #app .study .quick-map{display:flex;align-items:center;justify-self:end;justify-content:center;gap:5px;height:var(--turn);padding:0 7px;min-height:0;
+  color:#efd199;font:550 clamp(11px,3vw,16px)/1 var(--type);border:1px solid #c0a46385;border-radius:8px 3px;background:linear-gradient(150deg,#1d4b3b,#061c15)}
+ #app .study .quick-map .ui-icon{width:1.12em;height:1.12em}
+ #app .study .quick-map:active{background:#206547;color:white}
+}
+@media(orientation:portrait) and (max-height:550px){
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route{padding:1px 5px}
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route .route-code{display:inline}
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route :is(small,strong){display:inline;font-size:13px;line-height:1.04}
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route small{margin-left:7px}
+}
+@media(orientation:portrait) and (max-height:550px){
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route>b{font-size:20px;line-height:1}
+}
+@media(orientation:landscape) and (max-width:559px){
+ #dialog .rb-crafted .rb-workspace{grid-template-columns:134px minmax(0,1fr);gap:6px;padding:4px 6px}
+ #dialog .rb-crafted .rb-sidebar>button{font-size:14px;gap:4px;padding:1px 3px}
+ #dialog .rb-crafted .rb-sidebar>button>.rb-object{width:17px;height:17px}
+ #dialog .rb-crafted .rb-page-heading h3{font-size:20px}
+ #dialog .rb-crafted .rb-tabs>button{font-size:14px;padding:1px 2px}
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route{gap:4px;padding:1px 4px}
+ #dialog .rb-crafted .rb-airport-directions-layout .rb-route :is(small,strong){font-size:11px;line-height:1.04}
+ #dialog .rb-crafted .rb-note{font-size:10px;padding:3px 4px}
+ #dialog .rb-crafted .rb-route-roll{gap:3px;font-size:11px}
+}

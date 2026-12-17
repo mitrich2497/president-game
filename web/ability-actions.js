@@ -1,4 +1,4 @@
-import {actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,AIRPORTS,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
+import {actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,AIRPORTS,randomAirport,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
 
 // Decisions use public board information and the bot's own cards only.
 // The same policy is used by the application and by complete-game tests.
@@ -29,7 +29,7 @@ export function botTurnAction(s,random=Math.random){
   const index=(p.swanDebts||[]).findIndex((_,i)=>canSettleSwan(s,i));if(index>=0)return {type:'SWAN_SETTLE',index};
  }
  if(s.phase==='ready')return {type:'ROLL',dice:[die(),die()]};
- if(s.phase==='airport')return {type:'AIRPORT',value:die()};
+ if(s.phase==='airport')return {type:'AIRPORT',value:randomAirport(random)};
  if(s.phase==='jailed')return p.persona==='lenin'?{type:'LENIN_CONTINUE'}:p.cash>=500?{type:'JAIL_PAY'}:{type:'JAIL_TRY',dice:[die(),die()]};
  if(d.kind==='city'){const c=CITY_BY_ID[p.position];return p.cash>=c.acquisition_cost_million_rub?{type:'BUY'}:{type:'END_TURN'};}
  if(d.kind==='owncity'){

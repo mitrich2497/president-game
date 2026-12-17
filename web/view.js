@@ -8,7 +8,7 @@ import {turnBrief} from './turn-brief.js';
 import {deckAsset} from './deck-folio.js';
 import {regionMarkers,infrastructureSummary,campaignFlag,heroMonogram} from './infrastructure-ui.js';
 import {DECK_NAMES,deckTileLabel,campaignCardCount} from './deck-ui.js';
-import {REFERENCE_ART,moscowCrest,referenceCorners,referenceTexture,referenceHeader} from './reference-art.js';
+import {REFERENCE_ART,moscowCrest,referenceCorners,referenceHeader} from './reference-art.js';
 import {palacePainting,palaceFlourish} from './palace-art.js';
 import {rollForecast,forecastPanel} from './tactics.js';
 import {designedBoard} from './board-design.js';
@@ -187,7 +187,7 @@ function turnTitle(s,stagedDice,completed){
  return `<header class="turnhead" role="status">
   <div class="current-name"><div class="kicker">${actorHeading(s)}</div><strong>${esc(name)}</strong></div>
   <div class="balance">${icon('coins')} ${money(actor.cash)}</div>
-  ${dice?`<div class="throw">${dice.map(n=>die(n)).join('')}<b>${sum}${longer?' → '+steps:''}</b></div>`:''}
+  ${dice?`<div class="throw">${dice.map(n=>die(n)).join('')}<b>${sum}${longer?' → '+steps:''}</b></div>`:`<button class="quick-map" data-action="expandBoard" aria-label="Развернуть поле">${icon('mapOpen')}Всё поле</button>`}
  </header>`;
 }
 
@@ -275,6 +275,20 @@ export function renderGameInto(app,s,selected,zoom,busy,stagedDice,ui={}){
  stage.querySelector('.turn-body').innerHTML=turnBody(s,selected,zoom,busy,stagedDice,ui);
 }
 
+function cityPanorama(c){
+ const {position,city}=c;
+ // Reuse the board's landscape on phones. A miniature on a transparent
+ // background looks cropped and forces the WebView to composite another layer.
+ const full=position===5?palacePainting('yaroslavl'):`<img src="${position===1?REFERENCE_ART.moscow:CITY_ICON_ASSETS[position]}" alt="${city} — художественная иллюстрация" draggable="false">`;
+ return `<picture class="city-scene-painting"><source media="(max-width: 1024px), (max-height: 820px)" srcset="./assets/board-tiles/city-${position}.webp">${full}</picture>`;
+}
+function cityInfrastructureSheet(s,position){
+ const entries=infrastructureEntries(s,position);
+ if(!s.regions[position]||(!entries.length&&!(infrastructureTurn(s)&&canControl(s))))return '';
+ const label=entries.length?'Объекты соперников · '+entries.reduce((n,x)=>n+x.count,0):'Управление инфраструктурой';
+ return `<details class="city-infra-sheet"><summary>${icon('hq')}<span>${label}</span><b>К показателям города</b></summary>${infrastructureSummary(s,position)}</details>`;
+}
+
 export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas=!interactive}={}){
  const c=CITY_BY_ID[position];
  if(!c){
@@ -287,29 +301,29 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
   }[kind]||['turn',0,''];
   return `<div class="special-detail ${kind}">${kind!=='start'?designImage(kind,'',tileName(position)):icon('crown')}<span>ОСОБАЯ КЛЕТКА</span></div><p>${text}</p>${secondary('Открыть правила','ruleChapter',`data-chapter="${chapter}" data-rule-page="${page}"`)}`;
  }
- const r=s.regions[position],p=s.players[s.current],own=r?.owner===p.id;
+ const r=s.regions[position],p=s.players[s.current];
  const plan=cityActionPlan(s,position,interactive);
  const preview=cityLevelPreview(s,position,previewLevel||(interactive?plan.next:null)||r?.level||'base',{atlas});
  const showAction=interactive&&plan.type&&plan.next===preview.level;
  const beforeVotes=r?cityVotes(s,position):0;
  const afterVotes=plan.next?cityVotes(s,position,r?.owner??p.id,plan.next):beforeVotes;
- const status=atlas?'Атлас · показатели города':r?(own?'Ваша кампания':'Кампания: '+s.players[r.owner].name):'Свободный город';
+ const status=atlas?'Атлас городов':r?(r.owner===viewerId(s)?'Ваша кампания':s.players[r.owner].name):'Свободный город';
  const district=DISTRICT_STYLE[c.district_on_board];
- const levelHint=preview.level==='regional_office'?'Отделение строится в столице округа при штабах во всех его городах. У Николая II — исключение.':preview.level==='headquarters'?'Штаб повышает поддержку города и плату за остановку соперника.':'Вложение открывает вашу кампанию в свободном городе.';
- return `<div class="reference-shell city-reference-shell ${interactive?'city-play-mode':'city-atlas-mode'}">${referenceTexture()}${referenceHeader(atlas?'АТЛАС ГОРОДОВ':'РАЗВИТИЕ КАМПАНИИ',atlas?'К атласу':'К полю',atlas?'cities':'close')}${interactive?`<div class="city-campaign-bar"><span>${portrait(p.persona)}<span><small>${actorHeading(s)}</small><strong>${p.name}</strong></span></span><span>${icon('coins')} ${money(p.cash)}</span><span data-votes="${getVotes(s,p.id)}%">${icon('people')} ${getVotes(s,p.id)}% поддержки</span></div>`:''}
- <div class="city-journey"><section class="city-scene"><div class="city-scene-painting">${position===1?`<img src="${REFERENCE_ART.moscow}" alt="Панорама Москвы на закате — художественная иллюстрация">`:position===5?palacePainting('yaroslavl'):`<img src="${CITY_ICON_ASSETS[position]}" alt="${c.city} — художественная иллюстрация">`}</div><header class="city-scene-title">${position===1?moscowCrest():emblem(c.district_on_board)}<div><small>${district.name}</small><h2>${c.city}</h2><span>${status}</span></div></header><div class="city-story">${icon('book')}<div><span>АРХИТЕКТУРА ГОРОДА</span><strong>${CITY_ART[position]?.motif||c.city}</strong></div><small>Клетка ${String(position).padStart(2,'0')}</small></div></section>
- <section class="city-development">${referenceCorners()}<h3>Развитие города</h3>${palaceFlourish()}
+ const levelHint=preview.level==='regional_office'?'Отделение доступно в центре округа после постройки всех штабов. Николай II может открыть его раньше.':preview.level==='headquarters'?'Штаб увеличивает поддержку и плату за остановку соперника.':r?'Плату за остановку получает владелец города.':'Кампанию можно открыть при остановке в свободном городе.';
+ return `<div class="reference-shell city-reference-shell ${interactive?'city-play-mode':'city-atlas-mode'}">${referenceHeader(atlas?'Атлас городов':'Развитие города',atlas?'К атласу':'К полю',atlas?'cities':'close')}${interactive?`<div class="city-campaign-bar"><span>${portrait(p.persona)}<span><small>${actorHeading(s)}</small><strong>${p.name}</strong></span></span><span>${icon('coins')} ${money(p.cash)}</span><span data-votes="${getVotes(s,p.id)}%">${icon('people')} ${getVotes(s,p.id)}% поддержки</span></div>`:''}
+ <div class="city-journey"><section class="city-scene" data-position="${position}" data-long-title="${c.city.length>12}">${cityPanorama(c)}<header class="city-scene-title">${position===1?moscowCrest():emblem(c.district_on_board)}<div><small>${district.name}</small><h2>${c.city}</h2></div><span class="city-ownership">${status}</span></header><div class="city-story">${icon('book')}<div><span>АРХИТЕКТУРА ГОРОДА</span><strong>${CITY_ART[position]?.motif||c.city}</strong></div><small>Клетка ${String(position).padStart(2,'0')}</small></div></section>
+ <section class="city-development" data-actionable="${!!(showAction&&plan.allowed)}" data-interactive="${interactive}">${referenceCorners()}<h3>Развитие города</h3>${palaceFlourish()}
  <div class="palace-development-track" role="group" aria-label="Уровень развития города">${['base','headquarters','regional_office'].map((id,i)=>{
   const exists=Object.hasOwn(c.levels,id),current=!atlas&&r?.level===id,chosen=preview.level===id;
   return `<button type="button" data-action="cityLevel" data-position="${position}" data-level="${id}" aria-pressed="${chosen}" aria-controls="city-level-summary" aria-label="${CITY_LEVEL_NAMES[id]}${exists?'':' — в столице округа'}" ${exists?'':'disabled'} class="${current?'current':''} ${chosen?'selected':''} ${exists?'':'unavailable'}">${campaignFlag(s.players[r?.owner??s.current].persona,CAMPAIGN_COLORS[r?.owner??s.current],id==='regional_office')}<i aria-hidden="true">${chosen?'✓':exists?i+1:'—'}</i><strong>${['Влияние','Штаб','Отделение'][i]}</strong><small>${exists?(current?'Сейчас · ':'')+cityLevelPreview(s,position,id,{atlas}).votes+'%':'В столице округа'}</small></button>`;
  }).join('')}</div>
  <div class="city-tier-summary" id="city-level-summary" aria-live="polite" aria-atomic="true" data-preview-level="${preview.level}"><div class="city-tier-heading"><span>${!atlas&&r?.level===preview.level?'ТЕКУЩИЙ УРОВЕНЬ':'ПРОСМОТР УРОВНЯ'}</span><h4>${preview.title}</h4></div>
  <dl class="city-tier-stats"><div><dt>${icon('people')} Голоса города</dt><dd>${showAction&&r?`<span class="city-stat-before">${beforeVotes}% → </span>`:''}${preview.votes}%</dd><small>Всего на этом уровне</small></div><div><dt>${icon('coins')} Плата соперника</dt><dd>${showAction&&r?`<span class="city-stat-before">${money(c.levels[r.level].money_million_rub)} → </span>`:''}${money(preview.payment)}</dd><small>За остановку в городе</small></div></dl>
- <div class="city-price"><span>${preview.level==='base'?'Вложение в кампанию':'Стоимость постройки'}</span><strong>${money(preview.cost)}</strong></div>
- ${preview.votes!==preview.baseVotes?`<p class="city-ability-note">Учтена способность: ${esc(s.players[r?.owner??s.current].name)}. По карточке города — ${preview.baseVotes}%.</p>`:''}</div>
+ <div class="city-price"><span>${preview.level==='base'?'Цена кампании':preview.level==='headquarters'?'Цена штаба':'Цена отделения'}</span><strong>${money(preview.cost)}</strong></div>
+ ${preview.votes!==preview.baseVotes?`<p class="city-ability-note">${esc(s.players[r?.owner??s.current].name)} удваивает ${preview.baseVotes}% поддержки города.</p>`:''}</div>
  <p class="city-tier-note">Голоса заменяют предыдущий уровень. Плата поступает владельцу только при остановке соперника.</p>
- ${showAction?`${primary(plan.label,plan.type,!plan.allowed,`data-position="${position}" data-city-command="true"`)}${plan.allowed?`<div class="city-after"><span>ПОСЛЕ ${plan.type==='buy'?'ВЛОЖЕНИЯ':'ПОСТРОЙКИ'}</span><strong>${money(p.cash-plan.cost)} <i>·</i> ${getVotes(s,p.id)+afterVotes-beforeVotes}% поддержки</strong></div>`:''}`:''}
- <p class="city-condition">${showAction?plan.hint:levelHint}</p>${atlas?'':infrastructureSummary(s,position)}${secondary(atlas?'Вернуться к атласу':'Вернуться на поле',atlas?'cities':'close')}</section></div></div>`;
+ ${showAction?`${primary(plan.label,plan.type,!plan.allowed,`data-position="${position}" data-city-command="true"`)}${plan.allowed?`<div class="city-after"><span>После ${plan.type==='buy'?'вложения':'постройки'}</span><strong>${money(p.cash-plan.cost)} <i>·</i> ${getVotes(s,p.id)+afterVotes-beforeVotes}%</strong></div>`:''}`:''}
+ <p class="city-condition">${showAction?plan.hint:levelHint}</p>${atlas?'':cityInfrastructureSheet(s,position)}${secondary(atlas?'Вернуться к атласу':'Вернуться на поле',atlas?'cities':'close')}</section></div></div>`;
 }
 const CITY_LEVEL_NAMES={base:'Влияние',headquarters:'Предвыборный штаб',regional_office:'Региональное отделение'};
 export function cityLevelPreview(s,position,requestedLevel,{atlas=false}={}){
@@ -328,7 +342,7 @@ export function cityActionPlan(s,position,interactive=true){
  else if(own&&r.level==='base'){type='buildHQ';next='headquarters';cost=c.headquarters_cost_million_rub;condition=decision&&(infrastructureTurn(s)||(d?.kind==='owncity'&&at))&&canHQ(s,position);label='Построить штаб';hint='Штаб доступен при остановке в своём городе или на «Инфраструктуре».';}
  else if(own&&c.regional_office_cost_million_rub&&r.level!=='regional_office'){type='buildOffice';next='regional_office';cost=c.regional_office_cost_million_rub;label='Открыть отделение';hint='Остановитесь в столице округа. Нужны штабы во всех его городах, кроме исключения Николая II.';}
  else hint=own?'Город развит до максимального доступного уровня. Поддержка уже учтена в вашей кампании.':'При остановке здесь вы платите владельцу кампании напрямую.';
- if(type==='buildHQ'&&infrastructureEntries(s,position).length)hint='Сначала уберите чужую инфраструктуру на соответствующей клетке. Пока она есть, штаб недоступен.';
+ if(type==='buildHQ'&&infrastructureEntries(s,position).length)hint='Сначала уберите чужие объекты на клетке «Инфраструктура».';
  if(type&&p.cash<cost)hint='Для этого действия не хватает средств.';
  if(!interactive)hint='Просмотр города. Игровые действия доступны во время кампании.';
  else if(p.bot)hint='Сейчас ход компьютерного соперника. Вы можете изучить город.';

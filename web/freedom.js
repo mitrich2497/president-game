@@ -1,6 +1,7 @@
+import {compactArt} from './asset-variants.js';
 import {AIRPORTS, CITY_BY_ID, TILE_BY_ID, canControl, cardChoice, lapIncome, money, planMove, tileName} from './engine.js';
 import {deckEscape as esc, deckFolio, cardArt} from './deck-folio.js';
-import {PORTRAIT_ASSETS} from './design-assets.js';
+import {AVATAR_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 
 const pageSize = 6;
@@ -30,7 +31,8 @@ export function freedomRoutes(s,to){
 function thumbnail(n){
  if(!n)return '<svg class="fr-start" viewBox="0 0 80 50" aria-hidden="true"><path d="M6 17h36V3l32 22-32 22V33H6Z" fill="#edc677" stroke="#fff1cd"/></svg>';
  const key=AIRPORTS.includes(n)?'golden-hour':TILE_BY_ID[n].kind==='city'?'city-'+n:'tile-'+TILE_BY_ID[n].kind;
- return '<img src="./assets/board-tiles/'+key+'.webp" alt="" draggable="false">';
+ const src='./assets/board-tiles/'+key+'.webp';
+ return '<img src="'+(AIRPORTS.includes(n)?src:compactArt(src))+'" alt="" draggable="false">';
 }
 function destinations(s,items,page){
  const from=s.players[s.decision.actor].position;
@@ -66,7 +68,7 @@ export function freedomContent(s){
  const {card,actor}=s.decision,player=s.players[actor];
  return `<article class="fr-picker" data-card="freedom" data-page="0">${referenceCorners()}
   <header class="fr-head">
-   <div class="fr-owner"><img src="${PORTRAIT_ASSETS[player.persona]}" alt=""><span>${esc(player.name)}<small>Клетка ${number(player.position)}</small></span></div>
+   <div class="fr-owner"><img src="${AVATAR_ASSETS[player.persona]}" alt=""><span>${esc(player.name)}<small>Клетка ${number(player.position)}</small></span></div>
    <div class="fr-title"><small>Командировка · ${deckFolio('travel',card)}</small><h2>${esc(card.name)}</h2></div>
    <div class="edition-head-actions"><button data-action="close" aria-label="Закрыть">×</button></div>
   </header>
