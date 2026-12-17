@@ -71,7 +71,14 @@ body[data-screen=setup]{padding:0;min-height:0;height:100dvh;overflow:hidden}.pa
 @media(max-width:360px) and (orientation:portrait){.concept-edition .route-legend{font-size:6px;max-width:72px}.concept-edition .route-arrow{font-size:16px}}
 .concept-edition .tactical-panel{max-height:70%;margin:0;padding:13px}.concept-edition .tactical-heading{margin-bottom:7px}.concept-edition .tactical-heading small{font-size:6px;margin-bottom:3px}.concept-edition .tactical-heading strong{font:600 22px var(--display)}.concept-edition .forecast-sums{padding-bottom:5px}.concept-edition .forecast-sums button{min-height:54px;padding:5px;gap:4px}.concept-edition .forecast-sums button>span{font-size:18px}.concept-edition .forecast-result{padding:7px 0 0;margin-top:5px;gap:8px}.concept-edition .forecast-result strong{font:600 22px var(--display)}.concept-edition .forecast-result p{margin-top:3px;font-size:9px;line-height:1.4}.concept-edition .forecast-number{height:31px;width:30px;font-size:16px}.concept-edition .forecast-note{margin-top:7px;font-size:8px;line-height:1.4}
 @media(max-width:700px) and (orientation:portrait) and (max-height:740px){.palace-menu-panel{padding:16px 22px 12px;gap:2px}.palace-brand-crest{height:48px;margin-bottom:2px}.palace-brand h1{font-size:39px}.palace-brand p{font-size:21px}.palace-brand>.palace-flourish{margin:6px auto}.palace-invitation p{font-size:21px;margin:4px 0 9px}.palace-navigation>button{min-height:36px;padding:6px 0;font-size:20px;letter-spacing:.02em}.palace-save>.portrait{height:62px;width:48px;min-width:48px}.palace-save small,.palace-save strong{font-size:20px}.palace-save span span{font-size:8px}.palace-menu-meta{padding-top:4px}.palace-previous{margin-top:1px}}
-@media(pointer:coarse){#fullscreen-toggle:before{content:'';position:absolute;inset:-6px}}
+/* Rectangular targets include the corners of round icons. Adjacent dialog
+   buttons have a 4px minimum gap, shared equally by their hit areas. */
+#fullscreen-toggle::before,
+#dialog :is(.dialog-fullscreen,.icon-button,.edition-close,.election-back,.ch-arrow,.folio-x,.atlas-secondary[data-action=close])::before{
+ content:'';position:absolute;inset:-3px;border-radius:0
+}
+#fullscreen-toggle::before{inset:-6px}
+body[data-screen=setup] #fullscreen-toggle::before{inset:-7px}
 
 /* Demo navigation gets its own row, never covering airport directions or actions. */
 .concept-edition.game-stage:has(>.scenario-ribbon){grid-template-rows:var(--scenario-rows,80px minmax(0,1fr) 25px 34px)}

@@ -319,7 +319,7 @@
  text-align:right;
 }
 #dialog .airport-arrival>.modal-top>div { display:none; }
-#dialog .airport-arrival>.modal-top .icon-button { position:relative; overflow:hidden; }
+#dialog .airport-arrival>.modal-top .icon-button { position:relative; }
 .airport-arrival-art {
  display:block;
  width:100%;

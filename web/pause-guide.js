@@ -31,8 +31,9 @@ function shortcut([action,index]){
  const row=Math.floor(index/5),column=index%5,edges=iconEdges[row];
  // Fullscreen sync updates the visible span as well as the accessible name.
  return `<button type="button" class="pause-key" data-action="${action}">
+  <i class="pause-rim" aria-hidden="true"></i>
   <i class="pause-art" aria-hidden="true" style="--sprite-x:${edges[column]};--sprite-w:${edges[column+1]-edges[column]};--row:${row}"></i>
-  <span>${labels[action]}</span>
+  <span${action==='toggleFull'?' data-fullscreen-label':''}>${labels[action]}</span>
  </button>`;
 }
 
@@ -49,7 +50,7 @@ export function pauseGuide({name,persona,round,network,isolatedTest,storageAvail
    <span>${labels.round} ${round}</span>
   </div>
   <div class="table-links">${[...shortcuts,destination].map(shortcut).join('')}</div>
-  <button type="button" class="pause-key pause-resume" data-action="close"><span>${labels.resume}</span></button>
+  <button type="button" class="pause-key pause-resume" data-action="close"><i class="pause-rim" aria-hidden="true"></i><span>${labels.resume}</span></button>
   <small>${note}</small>
  </div>`;
  return {title,body};

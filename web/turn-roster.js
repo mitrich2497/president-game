@@ -9,6 +9,20 @@ const crest='./assets/interface-v24/president-crest.png';
 const divider='<div class="hr" aria-hidden="true"><svg viewBox="0 0 56 12"><path d="M1 6h13l5-3 5 3-5 3-5-3M55 6H42l-5-3-5 3 5 3 5-3M22 6l6-5 6 5-6 5Z" stroke="currentColor" fill="none"/><circle cx="28" cy="6" r="1.7" fill="currentColor"/></svg></div>';
 const compactNames={catherine:'Екат. II',catherine_i:'Екат. I',nicholas:'Ник. II'};
 
+const soundLabel=on=>on?'Выключить звук':'Включить звук';
+const soundIcon=on=>on?'sound':'muted';
+
+export function updateTurnMast(mast,s,ui,{icon}){
+ mast.querySelector('.round b').textContent=s.round;
+ const sound=mast.querySelector('.mast-sound'),on=ui.sound!==false;
+ if(sound.getAttribute('aria-pressed')!==String(on)){
+  sound.setAttribute('aria-pressed',String(on));
+  sound.setAttribute('aria-label',soundLabel(on));
+  sound.title=soundLabel(on);
+  sound.innerHTML=icon(soundIcon(on));
+ }
+}
+
 export function turnMast(s,ui,{icon}){
  const soundOn=ui.sound!==false;
  const tool=(action,image,label,extra='')=>`<button type="button" class="mast-tool mast-${action}" data-action="${action}" aria-label="${label}" title="${label}" ${extra}>${icon(image)}${action==='menu'?'<span>Меню</span>':''}</button>`;
@@ -18,7 +32,7 @@ export function turnMast(s,ui,{icon}){
   <div class="goal">${icon('crown')}<span>Для победы</span><b>${voteTarget(s)}%</b> голосов <i>или</i><b>${money(15000)}</b></div>
   <nav class="tools" aria-label="Управление игрой">
    ${tool('rules','book','Правила игры')}
-   ${tool('sound',soundOn?'sound':'muted',soundOn?'Выключить звук':'Включить звук',`aria-pressed="${soundOn}"`)}
+   ${tool('sound',soundIcon(soundOn),soundLabel(soundOn),`aria-pressed="${soundOn}"`)}
    ${tool('toggleFull','fit','Полноэкранный режим','aria-pressed="false"')}
    ${tool('cards','cards','Мои карты')}
    ${tool('menu','menu','Меню партии')}

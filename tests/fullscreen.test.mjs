@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {installFullscreen} from '../web/fullscreen.js';
+import {pauseGuide} from '../web/pause-guide.js';
 
 function control(){
  return Object.assign(new EventTarget(),{
@@ -55,6 +56,24 @@ test('blocked fullscreen does not interrupt launch, explicit taps explain the re
  await controller.toggle();
  assert.match(messages[0],/полный экран/);
  assert.equal(changes.length,0);
+});
+
+test('only the pause caption changes on fullscreen entry, never a click effect inside an icon',async()=>{
+ const {doc,button,other,install}=fixture();
+ const pause=control(),caption={textContent:''},ripple={textContent:''};
+ const html=pauseGuide({name:'Игрок',persona:'stolypin',round:1}).body;
+ assert.match(html,/data-action="toggleFull"[^>]*>[^]*?<span data-fullscreen-label>На весь экран<\/span>/);
+ other.querySelector=key=>key==='span'?ripple:null;
+ pause.querySelector=key=>key==='[data-fullscreen-label]'?caption:null;
+ doc.querySelectorAll=()=>[button,other,pause];
+ const controller=install();
+ await controller.toggle();
+ assert.equal(caption.textContent,'Выйти из полного экрана');
+ assert.equal(ripple.textContent,'');
+ await controller.toggle();
+ assert.equal(caption.textContent,'На весь экран');
+ assert.equal(ripple.textContent,'');
+ controller.dispose();
 });
 
 test('only one request can run at a time, rejection permits a retry',async()=>{

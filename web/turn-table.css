@@ -26,6 +26,7 @@ body[data-screen=game] #fullscreen-toggle{display:none}
 .study button:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
 .study button[disabled]{cursor:default}
 .study .mast{position:relative;flex:0 0 var(--head);min-height:0}
+.study .turn-body{display:contents}
 .study .playarea{
  position:relative;flex:1;display:grid;min-height:0;min-width:0;
  grid-template-columns:minmax(0,.7fr) min(50.47vw,83.46dvh) minmax(0,1fr);
@@ -309,7 +310,7 @@ body[data-screen=game]:has(.board-expanded) #fullscreen-toggle{
  #dialog .city-reference-shell>.reference-header{grid-template-columns:auto minmax(0,1fr) auto;gap:5px}
  #dialog .city-reference-shell>.reference-header h2{font-size:clamp(18px,5.7vw,27px)}
  #dialog .infrastructure-dialog>.modal-top{display:flex;align-items:start;padding-right:0}
- #dialog .infrastructure-dialog>.modal-top>.icon-button{position:static}
+ #dialog .infrastructure-dialog>.modal-top>.icon-button{position:relative;inset:auto}
  #dialog .infrastructure-dialog>.modal-top h2{font-size:clamp(19px,6vw,28px)}
  #dialog .modal-top:has(>.dialog-fullscreen) h2{font-size:clamp(20px,6.1vw,30px)}
  #dialog .airport-direction>.modal-top:has(>.dialog-fullscreen) h2{font-size:clamp(23px,8.5vw,38px)}

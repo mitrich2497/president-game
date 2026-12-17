@@ -23,7 +23,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #adf4d4;outline-offset:4p
 .reference-menu .palace-navigation>button{display:flex;align-items:center;gap:22px;text-align:left;justify-content:flex-start;min-height:48px;padding:1.6vh 16px;font:600 clamp(22px,2.3vw,40px)/1.1 var(--display);letter-spacing:0;text-transform:none;border:0;border-bottom:1px solid #b59a5050;border-radius:0;background:linear-gradient(90deg,transparent,#0c382326,transparent);color:#f9e6ba}
 .reference-menu .palace-navigation>button:before,.reference-menu .palace-navigation>button:after{display:none}
 .reference-menu .palace-navigation>button .ui-icon{width:30px;height:30px;flex:none;color:#dab775}
-.reference-menu .palace-navigation>button:hover{background:linear-gradient(90deg,#d3ad4d12,#d3ad4d21,transparent);color:#fff6db;transform:translateX(3px)}
+.reference-menu .palace-navigation>button:hover{background:linear-gradient(90deg,#d3ad4d12,#d3ad4d21,transparent);color:#fff6db;}
 .reference-menu-tools{display:flex;justify-content:space-around;gap:8px;padding-top:12px;border-top:1px solid #aa8a4566}
 .reference-menu-tools button{display:flex;align-items:center;gap:7px;min-height:40px;padding:4px;border:0;background:none;font:600 clamp(15px,1.3vw,22px) var(--display);color:#e6ce97}
 .reference-menu-tools .ui-icon{width:23px;height:23px}
@@ -225,7 +225,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #adf4d4;outline-offset:4p
 .swan-ref-detail>h4{font:600 28px/1.1 var(--display);text-align:center;letter-spacing:.06em;margin:4px 0}
 .swan-ref-choices{display:flex;flex-direction:column;gap:15px}
 .swan-choice{position:relative;display:flex;flex-direction:column;gap:9px;text-align:left;min-height:112px;padding:18px 22px;border:3px double #e0bb70;border-radius:18px 3px;background:linear-gradient(130deg,#0b684b,#063729);color:#fff0cc;box-shadow:inset 0 0 0 4px #073425,inset 0 0 0 5px #b3975c66;cursor:pointer;transition:filter .18s,transform .18s}
-.swan-choice:hover:not(:disabled){filter:brightness(1.17);transform:translateY(-2px)}
+.swan-choice:hover:not(:disabled){filter:brightness(1.17);}
 .swan-choice.secondary-choice{background:linear-gradient(130deg,#0d382c,#05271f);border-color:#b49c68}
 .swan-choice>strong{font:600 32px/1.05 var(--display)}
 .swan-choice>span{font:italic 21px/1.2 var(--display);color:#e5d9b9}
@@ -239,7 +239,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #adf4d4;outline-offset:4p
  .deck-event-dialog:has(.swan-reference){padding:12px 12px 20px!important}
  .deck-event-dialog:has(.swan-reference)>.modal-top{position:absolute;top:8px;right:8px;left:auto;width:36px;min-height:34px;padding:0;margin:0;border:0;justify-content:flex-end;background:none;box-shadow:none;z-index:5}
  .deck-event-dialog:has(.swan-reference)>.modal-top>div{display:none}
- .deck-event-dialog:has(.swan-reference)>.modal-top button{width:32px;height:32px;min-height:32px;position:static}
+ .deck-event-dialog:has(.swan-reference)>.modal-top button{width:32px;height:32px;min-height:32px;position:relative;inset:auto}
  .swan-reference{display:flex;flex-direction:column;gap:13px}
  .swan-reference .swan-art-panel{overflow:visible;border-radius:15px 3px}
  .swan-reference .swan-art-panel>img{border-radius:13px 3px 0 0;aspect-ratio:1.6;max-height:23dvh;object-fit:cover}

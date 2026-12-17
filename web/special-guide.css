@@ -140,7 +140,7 @@
 }
 .sg-rules::after{left:auto;right:-.18em}
 #dialog .sg-rules:is(:focus-visible,:hover){filter:brightness(1.16)}
-#dialog .sg-rules:active{transform:translateY(1px)}
+#dialog .sg-rules:active{filter:brightness(.93)}
 @media(min-height:550px) and (max-width:480px) and (max-aspect-ratio:3/5){
  .sg-steps li{padding-block:1.55cqi}
  #dialog .sg-step p,#dialog .sg-note p{line-height:1.17}

@@ -1,7 +1,9 @@
 /* 0.12 · Brass, enamel and light. Only meaningful changes replay an entrance. */
 :root{--motion-ease:cubic-bezier(.22,.72,.2,1)}
-button{position:relative;isolation:isolate;transition:background-color .2s,border-color .2s,box-shadow .25s,translate .2s var(--motion-ease)}
-button:active:not(:disabled){translate:0 1px}
+/* Keep the pointer target stationary through press and release. */
+button{position:relative;isolation:isolate;transition:background-color .2s,border-color .2s,box-shadow .25s}
+button:active:not(:disabled){filter:brightness(.93)}
+button :is(svg,img,[aria-hidden=true]){pointer-events:none}
 button:focus-visible{outline:2px solid #f6dba3;outline-offset:4px}
 .vfx-press{position:absolute;width:90px;height:90px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff4cc55,transparent 67%);z-index:8}
 .launch-navigation>button,.hero-option,.faction-tabs button,.primary,.secondary,.dock-side,.field-menu,.roster-seat>button{overflow:hidden}

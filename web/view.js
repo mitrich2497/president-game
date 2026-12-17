@@ -3,7 +3,7 @@ import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
 import {canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
-import {turnMast,turnRoster} from './turn-roster.js';
+import {turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
 import {turnBrief} from './turn-brief.js';
 import {deckAsset} from './deck-folio.js';
 import {regionMarkers,infrastructureSummary,campaignFlag,heroMonogram} from './infrastructure-ui.js';
@@ -239,21 +239,40 @@ function turnOrder(s,busy,stagedDice,ui){
  </aside>`;
 }
 
-export function renderScreen(s,selected,zoom,busy,stagedDice,ui={}){
+function turnBody(s,selected,zoom,busy,stagedDice,ui){
  const training=s.scenario?`<div class="scenario-ribbon"><span>Сценарий: ${{catherine_i:'поворот судьбы Екатерины I',anna:'защита Анны',witte:'ответное развитие Витте',stolypin:'два проекта Столыпина',kirov:'защита Кирова',trotsky:'перехват Троцкого','court-visit':'остановка на судебной клетке','lawyer-deck':'карты «Юрист»','swan-deck':'карты «Чёрный лебедь»','swan-blizzard':'Метель','travel-deck':'карты «Командировка»',kolchak:'манёвр Колчака',milyukov:'событие Милюкова',khrushchev:'иски Хрущёва',kerensky:'ответ Керенского',airport:'аэропорт',yaroslavl:'штаб в Ярославле',rent:'платёж сопернику',infrastructure:'инфраструктура и перехват',multiplayer:'партия на четверых'}[s.scenario]}</span><button data-action="restore">Вернуться к партии ↗</button></div>`:'';
- return `<main class="game-stage concept-edition arrival-edition ${s.players.length>2?'many-players':''} ${ui.boardExpanded?'board-expanded':''}">
-  <div class="study">
-   ${turnMast(s,ui,{icon})}
-   ${training}
+ return `${training}
    ${s.network?'<div class="arrival-goal"></div>':''}
    <div class="playarea">
     ${turnRoster(s,{icon})}
     ${playMap(s,selected,zoom,busy,stagedDice?.length===2?stagedDice:null,ui)}
     ${turnOrder(s,busy,stagedDice,ui)}
    </div>
-   ${stagedDice?.length===1?cardToss(s,stagedDice[0]):''}
+   ${stagedDice?.length===1?cardToss(s,stagedDice[0]):''}`;
+}
+
+export function renderScreen(s,selected,zoom,busy,stagedDice,ui={}){
+ return `<main class="game-stage concept-edition arrival-edition ${s.players.length>2?'many-players':''} ${ui.boardExpanded?'board-expanded':''}">
+  <div class="study">
+   ${turnMast(s,ui,{icon})}
+   <div class="turn-body">${turnBody(s,selected,zoom,busy,stagedDice,ui)}</div>
   </div>
  </main>`;
+}
+
+// Never detach the toolbar between pointerdown and click on a bot or room
+// update. Native click handling then also cancels a drag off the button.
+export function renderGameInto(app,s,selected,zoom,busy,stagedDice,ui={}){
+ const stage=app.querySelector('.game-stage');
+ if(!stage||stage.querySelector('.score')?.dataset.seats!==String(s.players.length)){
+  app.innerHTML=renderScreen(s,selected,zoom,busy,stagedDice,ui);
+  return;
+ }
+ app.querySelector('.room-connection-note')?.remove();
+ stage.querySelector('.save-status')?.remove();
+ stage.classList.toggle('board-expanded',!!ui.boardExpanded);
+ updateTurnMast(stage.querySelector('.mast'),s,ui,{icon});
+ stage.querySelector('.turn-body').innerHTML=turnBody(s,selected,zoom,busy,stagedDice,ui);
 }
 
 export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas=!interactive}={}){

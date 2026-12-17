@@ -34,8 +34,8 @@ export function installFullscreen(doc,{notify=()=>{}}={}){
    control.title=full?label+' · Esc':label;
    control.dataset.fullscreen=String(full);
    if(control===button)continue;
-   const text=control.querySelector('span');
-   if(text)text.textContent=label;
+   const text=control.querySelector('[data-fullscreen-label]');
+   if(text&&text.textContent!==label)text.textContent=label;
    const icon=control.querySelector('svg');
    if(icon&&!icon.querySelector('.expand'))icon.innerHTML=button.querySelector('svg').innerHTML;
   }

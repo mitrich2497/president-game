@@ -27,11 +27,13 @@
 .study .mast .goal b{font:600 1.12em/1 var(--type);color:#f9d991}
 .study .mast .goal i{font-style:normal;color:var(--dim);margin-inline:.2em}
 .study .mast .goal .ui-icon{margin-right:.15em;width:1.65em;height:1.65em}
-.study .mast .tools{gap:clamp(8px,1.26vw,28px);margin-left:auto;justify-content:flex-end}
+.study .mast .tools{gap:clamp(2px,1.26vw - 12px,16px);margin-left:auto;justify-content:flex-end}
 .study .mast .mast-tool {
- justify-content:center;gap:.48em;min-width:clamp(32px,1.95vw,43px);height:clamp(32px,4.7dvh,55px);
- min-height:0;border-radius:4px;padding:0;color:var(--ivory);
+ justify-content:center;gap:.48em;min-width:clamp(44px,2.4vw,55px);height:min(var(--head),clamp(44px,5.4dvh,55px));
+ min-height:0;border-radius:0;padding:0;color:var(--ivory);
 }
+.study .mast .mast-tool:is(:hover,:focus-visible){background-color:#ffe6af14;box-shadow:inset 0 0 0 1px #e3c08355}
+.study .mast .mast-tool:active{background-color:#ffe6af26}
 .study .mast .mast-tool .ui-icon{width:clamp(19px,1.46vw,31px);height:clamp(19px,1.46vw,31px)}
 .study .mast .mast-menu {
  padding-left:clamp(10px,1.39vw,28px);border-left:1px solid var(--rule);border-top-left-radius:0;border-bottom-left-radius:0;
@@ -143,7 +145,7 @@
 }
 @media (max-width:1100px) {
  .study .mast .goal>span{display:none}
- .study .mast .tools{gap:6px}
+ .study .mast .tools{gap:2px}
 }
 @media (max-width:660px) and (orientation:landscape) {
  .study .mast .goal{display:none}
@@ -168,7 +170,7 @@
  .study .score .journal-button{padding-top:2px;min-height:22px}
 }
 @media (max-height:470px) and (min-aspect-ratio:1/1) {
- .study .mast .mast-tool{height:30px}
+ .study .mast .mast-tool{min-width:clamp(36px,6.6vw,44px)}
  .study .mast .mast-menu span{display:none}
  .study .score{--roster-gap:4px;gap:5px}
  .study .score .cap{min-height:17px}
@@ -191,7 +193,8 @@
  .study .mast .round b{font-weight:600}
  .study .mast .goal,.study .mast .mast-rules,.study .mast .mast-sound,.study .mast-menu span{display:none}
  .study .mast .mast-cards{display:flex}
- .study .mast .tools{gap:5px}
+ .study .mast .tools{gap:2px}
+ .study .mast .mast-tool{min-width:clamp(36px,10.5vw,44px)}
  .study .mast .mast-menu{padding-left:9px}
  .study .mast .mast-tool .ui-icon{width:21px;height:21px}
  .study .score{display:block;padding:4px 0}
@@ -226,7 +229,6 @@
 @media (max-width:360px) and (orientation:portrait) {
  .study .mast{padding-inline:5px 7px;gap:7px}
  .study .mast .mast-menu{padding-left:4px}
- .study .mast .tools{gap:2px}
  .study .mast .wordmark{font-size:4.22vw;letter-spacing:.03em}
  .study .mast .wordmark img{width:31px}
  .study .score:is([data-seats="5"],[data-seats="6"]) .candidate{justify-content:center}

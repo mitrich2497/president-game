@@ -88,7 +88,7 @@
  transition:filter .15s,transform .15s;min-width:0
 }
 .ch-card[aria-current=true]{filter:drop-shadow(0 0 4px #ffcf52) drop-shadow(0 0 7px #c4640b)}
-.ch-card:active{transform:scale(.98)}
+.ch-card:active{filter:brightness(.93)}
 .ch-picture{
  display:block;position:relative;width:100%;height:100%;isolation:isolate;
  filter:drop-shadow(0 6px 6px #0009);container:picture / inline-size
