@@ -1,6 +1,6 @@
 import {getVotes,money,PERSONAS,voteTarget} from './engine.js';
 import {CAMPAIGN_COLORS,localSeatLabel,presentationPlayerId} from './campaign-ui.js';
-import {PORTRAIT_ASSETS} from './design-assets.js';
+import {AVATAR_ASSETS} from './design-assets.js';
 import {heroMonogram} from './infrastructure-ui.js';
 import {newsCopy} from './news-ui.js';
 
@@ -54,7 +54,7 @@ function candidate(s,player,icon){
  const color=CAMPAIGN_COLORS[player.id];
  const progress=Math.min(100,votes/voteTarget(s)*100);
  return `<button type="button" class="candidate${active?' current':''}" data-action="candidate" data-player="${player.id}" aria-label="${escapeText(label)}" title="${escapeText(label)}"${active?' aria-current="true"':''} style="--accent:${color}">
-  <span class="face" aria-hidden="true"><img src="${PORTRAIT_ASSETS[player.persona]}" alt="" draggable="false"><span class="seat-number">${player.id+1}</span></span>
+  <span class="face" aria-hidden="true"><img src="${AVATAR_ASSETS[player.persona]}" alt="" draggable="false"><span class="seat-number">${player.id+1}</span></span>
   <span class="candidate-data" aria-hidden="true"><strong class="seat-name"${!compactNames[player.persona]&&shortName.length>6?' data-long':''}><span class="seat-full">${escapeText(fullName)}</span><span class="seat-short">${escapeText(shortName)}</span><span class="seat-mark">${heroMonogram(player.persona)}</span></strong>
    <span class="stats"><span class="seat-budget">${icon('coins')}${budget}</span><span class="seat-votes">${icon('people')}${votes}%</span></span>
    <span class="gauge"><span style="width:${progress}%"></span></span>

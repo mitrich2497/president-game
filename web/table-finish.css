@@ -1,5 +1,6 @@
 /* One hide, lit at different angles on the table and on its inset panels. */
 :root {
+ --menu-background: url(./assets/reference-v30/menu-panorama.png);
  --campaign-hide: url("./assets/board-tiles/emerald-hide.webp");
  --hide-scale: clamp(334px,36vw,570px);
  --desk-surface:
@@ -42,7 +43,7 @@
  background:
   radial-gradient(ellipse at 46% 5%,#aabe8d30,transparent 48%),
   linear-gradient(172deg,transparent 23%,#021c1255 64%,#00100ec7),
-  url("./assets/reference-v30/menu-panorama.png") 35.6% top / 1260% 620% no-repeat;
+  var(--menu-background) 35.6% top / 1260% 620% no-repeat;
  mask-image:linear-gradient(to right,#000 5%,#000 60%,transparent);
  opacity:.65;
 }

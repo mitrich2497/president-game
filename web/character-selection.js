@@ -1,6 +1,6 @@
 import {PERSONAS,PLAYER_COLORS,voteTarget,money,SWAN,CITY_BY_ID} from './engine.js';
 import {FACTIONS,factionOf,factionEmblem} from './factions.js';
-import {PORTRAIT_ASSETS} from './design-assets.js';
+import {PORTRAIT_ASSETS,AVATAR_ASSETS} from './design-assets.js';
 import {HERO_STORIES} from './character-history.js';
 import {portrait,icon,primary} from './view.js';
 import {referenceCorners} from './reference-art.js';
@@ -109,7 +109,7 @@ export function characterSelectionScreen(roster,seat,options={}){
    <section class="selection-character" aria-label="Герои выбранной фракции">
     <div class="selection-thumbnails" role="group" aria-label="Персонажи фракции ${FACTIONS[choice.faction].name}">${choice.ids.map(id=>{
      const p=PERSONAS[id],taken=roster.findIndex(r=>r.persona===id);
-     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Посмотреть: ${p.name}"><img src="${SELECTION_THUMBNAILS[id]||PORTRAIT_ASSETS[id]}" alt="" draggable="false"><span>${p.name}</span>${taken>=0&&taken!==seat?`<i>Игрок ${taken+1}</i>`:''}</button>`;
+     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Посмотреть: ${p.name}"><img src="${SELECTION_THUMBNAILS[id]||AVATAR_ASSETS[id]}" alt="" draggable="false"><span>${p.name}</span>${taken>=0&&taken!==seat?`<i>Игрок ${taken+1}</i>`:''}</button>`;
     }).join('')}</div>
     <div class="selection-portrait">${heroPicture}<div class="selection-portrait-caption"><span>${h.era}</span><h2>${h.name}</h2><p>${story.date}</p></div></div>
    </section>

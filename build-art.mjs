@@ -1,0 +1,49 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import sharp from 'sharp';
+import {narrowMenu,menuImage as menu} from './web/asset-variants.js';
+
+// Only process illustrations used by the bundled client. The original masters
+// remain available to the development server and previously cached clients.
+const png=/\.\/assets\/[\w/-]+\.png\b/g;
+const webp=url=>url.replace(/\.png$/,'.webp');
+const compact=url=>url.replace('./assets/','./assets/compact/');
+const crest='./assets/interface-v24/president-crest.png';
+export async function buildArt(dir,game,css){
+ const images=new Set([...(game+css).matchAll(png)].map(m=>m[0]));
+ if(!images.has(menu)||!images.has(crest))throw Error('Missing start screen illustrations');
+ const queue=[];
+ function add(input,destination,options={}){
+  queue.push(async()=>{
+   const out=path.join(dir,destination);
+   await fs.mkdir(path.dirname(out),{recursive:true});
+   const img=sharp(path.join(dir,input));
+   if(options.extract)img.extract(options.extract);
+   if(options.width)img.resize({width:options.width,withoutEnlargement:true});
+   await img.webp({quality:options.quality??90,alphaQuality:96,smartSubsample:true}).toFile(out);
+  });
+ }
+ for(const src of images){
+  const output=webp(src);
+  if(src===crest)add(src,output,{width:520,quality:93});
+  else if(src.startsWith('./assets/city-icons/'))add(src,output,{width:640});
+  else add(src,output);
+  if(src.startsWith('./assets/portraits'))add(src,compact(output),{width:240,quality:92});
+ }
+ const mobileMenu=compact(webp(menu));
+ add(menu,mobileMenu,{width:1280,quality:87});
+ css+='\n@media '+narrowMenu+'{:root{--menu-background:url("'+mobileMenu+'")}}';
+ // Differentiate the small painted cells from the detailed atlas views.
+ for(const name of await fs.readdir(path.join(dir,'assets/board-tiles'))){
+  if(!/^(city|tile)-[\w-]+\.webp$/.test(name))continue;
+  const src='./assets/board-tiles/'+name;
+  add(src,compact(src),{width:256,quality:87});
+ }
+ // The prologue only samples this swatch from a full-size illustration.
+ add('./assets/interface-v14/main-menu.png','./assets/compact/texture.webp',
+     {extract:{left:200,top:845,width:240,height:65},quality:95});
+ // Limit peak memory on small CI machines.
+ const worker=async()=>{while(queue.length)await queue.pop()();};
+ await Promise.all([worker(),worker(),worker()]);
+ return {game:game.replace(png,webp),css:css.replace(png,webp),menu:webp(menu),mobileMenu,narrowMenu,crest:webp(crest)};
+}

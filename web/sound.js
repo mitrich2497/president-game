@@ -30,8 +30,14 @@ export const FOLEY_SCORE={
 export function soundVolume(value,fallback=.65){const n=typeof value==='number'?value:Number(value);return value===null||value===''||!Number.isFinite(n)?fallback:Math.max(0,Math.min(1,n));}
 export async function loadStudioRecording(context){
  if(!context.decodeAudioData||!globalThis.fetch)return null;
- const response=await fetch(STUDIO_FOLEY.src);if(!response.ok)throw new Error('Sound recording unavailable');
- return context.decodeAudioData(await response.arrayBuffer());
+ const load=async src=>{
+  const response=await fetch(src,{priority:'low'});
+  if(!response.ok)throw new Error('Sound recording unavailable');
+  return context.decodeAudioData(await response.arrayBuffer());
+ };
+ // The AAC sprite has the same 39 cue boundaries as the original stereo WAV.
+ try{return await load('./assets/audio/foley-studio.m4a');}
+ catch{return load(STUDIO_FOLEY.src);}
 }
 export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.25,musicEnabled=false,onChange=()=>{},onSettingsChange=()=>{},onMusicStateChange=()=>{},recordingLoader=loadStudioRecording}={}){
  effectsVolume=soundVolume(effectsVolume);musicVolume=soundVolume(musicVolume,.25);
@@ -96,6 +102,14 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
   if(!enabled||!unlocked||context?.state!=='running'||!musicEnabled||musicVolume===0||hidden())return;
   score??=createAmbientMusic(context,music,{onStateChange:onMusicStateChange,onTrackChange:onMusicStateChange});score.start();
  }
+ function loadEffects(){
+  if(studioTask||!enabled||!unlocked||effectsVolume===0)return;
+  const current=context;
+  // Keep synthesized cues available while the studio recording is loading.
+  studioTask=Promise.resolve().then(()=>recordingLoader(current)).then(recording=>{
+   if(context===current)studio=recording;
+  }).catch(()=>{});
+ }
  async function unlock(){
   if(!enabled||hidden())return false;
   if(unlocked&&context?.state==='running'){startMusic();return true;}
@@ -114,10 +128,7 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
     if(version!==generation||!enabled||hidden()||context!==current)return false;
     unlocked=current.state==='running';
     if(unlocked){
-     // Keep synthesized cues available while the studio recording is loading.
-     studioTask??=Promise.resolve().then(()=>recordingLoader(current)).then(recording=>{
-      if(context===current)studio=recording;
-     }).catch(()=>{});
+     loadEffects();
      startMusic();
      if(pending&&Date.now()-pending.at<300&&effectsVolume>0)scheduleCue(pending.name,pending.options);
      pending=null;
@@ -141,7 +152,7 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
    else{applyLevels();const ready=await unlock();if(version!==generation)return enabled;if(!ready){enabled=false;stopMusic();stopVoices();applyLevels();}}
    onChange(enabled);if(enabled)play('turn');return enabled;
   },
-  setEffectsVolume(value){effectsVolume=soundVolume(value);if(effectsVolume===0)stopVoices('effects');applyLevels();onSettingsChange(settings());},
+  setEffectsVolume(value){effectsVolume=soundVolume(value);if(effectsVolume===0)stopVoices('effects');else loadEffects();applyLevels();onSettingsChange(settings());},
   setMusicVolume(value){musicVolume=soundVolume(value,.25);if(musicVolume===0)stopMusic();applyLevels();startMusic();onSettingsChange(settings());},
   setMusicEnabled(value){musicEnabled=!!value;if(!musicEnabled)stopMusic();applyLevels();startMusic();onSettingsChange(settings());},
   suspend(){generation++;unlocking=null;pending=null;unlocked=false;stopMusic();stopVoices();lastCue.clear();context?.suspend().catch(()=>{});},

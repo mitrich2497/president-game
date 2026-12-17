@@ -1,3 +1,4 @@
+import {compactArt} from './asset-variants.js';
 import {airportHub} from './airport-hub.js';
 import {TILES} from './data.js';
 import {DISTRICT_PANELS} from './board-design.js';
@@ -103,7 +104,7 @@ function premiumTile(tile, rect, office){
  const labelText = lines.length===1 ? name : lines.map((line,i)=>`<tspan x="${labelX}" y="${13.25+i*12}"${office&&line.length>=8?' textLength="84" lengthAdjust="spacingAndGlyphs"':''}>${line}</tspan>`).join('');
  const illustration = kind === 'start'
   ? `<path d="M20 60h48V47l35 25-35 25V84H20Z" fill="url(#board-brass)" stroke="#ffedba" stroke-width="1.8" filter="drop-shadow(0 3px 3px #201611aa)"/>`
-  : `<image href="./assets/board-tiles/${art}.webp" x="2" y="${artTop}" width="${w-4}" height="${h-artTop-2}" preserveAspectRatio="${align} slice"/>`;
+  : `<image href="${compactArt(`./assets/board-tiles/${art}.webp`)}" x="2" y="${artTop}" width="${w-4}" height="${h-artTop-2}" preserveAspectRatio="${align} slice"/>`;
  return `<g class="painted-cell" data-art-kind="${kind}" transform="translate(${rect.x} ${rect.y})">
   <defs><clipPath id="board-tile-${n}"><rect x="2" y="2" width="${w-4}" height="${h-4}" rx="7"/></clipPath></defs>
   <g clip-path="url(#board-tile-${n})">

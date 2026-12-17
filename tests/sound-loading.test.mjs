@@ -1,7 +1,51 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
-import {createSoundscape} from '../web/sound.js';
+import {readFile} from 'node:fs/promises';
+import {createSoundscape,loadStudioRecording} from '../web/sound.js';
+import {STUDIO_FOLEY} from '../web/studio-foley.js';
+
+test('studio effects request the small AAC file at low priority, with WAV only if needed',async t=>{
+ const originalFetch=globalThis.fetch;
+ t.after(()=>{globalThis.fetch=originalFetch;});
+ const requests=[];
+ globalThis.fetch=async (url,options)=>{
+  requests.push(url);
+  assert.equal(options.priority,'low');
+  return new Response(await readFile(new URL('../web/'+url,import.meta.url)));
+ };
+ const aac='./assets/audio/foley-studio.m4a';
+ const context={decodeAudioData:async data=>data.byteLength};
+ const size=await loadStudioRecording(context);
+ assert.deepEqual(requests,[aac]);
+ assert.ok(size>0&&size<1_100_000);
+ requests.length=0;
+ const fallback=await loadStudioRecording({async decodeAudioData(data){
+  if(data.byteLength===size)throw new Error('Unsupported codec');
+  return data.byteLength;
+ }});
+ assert.deepEqual(requests,[aac,STUDIO_FOLEY.src]);
+ assert.ok(fallback>size);
+});
+
+test('muted effects defer the recording until unmuted and fetch only once',async t=>{
+ const old=globalThis.AudioContext;
+ globalThis.AudioContext=class{
+  state='running';
+  createGain(){return {gain:{},connect(){}};}
+  async close(){}
+ };
+ let loads=0;
+ const sound=createSoundscape({enabled:true,effectsVolume:0,recordingLoader:()=>{loads++;}});
+ t.after(()=>{sound.dispose();globalThis.AudioContext=old;});
+ assert.equal(await sound.unlock(),true);
+ assert.equal(loads,0);
+ sound.setEffectsVolume(.5);
+ sound.setEffectsVolume(0);
+ sound.setEffectsVolume(.8);
+ await sound.unlock();
+ assert.equal(loads,1);
+});
 
 test('a pending studio download does not block cues or music',async t=>{
  let recordingLoads=0,musicStarts=0,resolveRecording;
