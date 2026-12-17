@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
+import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -94,6 +94,10 @@ export function parseCampaign(raw){
     const order=Array.from({length:last},(_,i)=>(p.id+i+1)%s.players.length),start=order.indexOf(d.actor);
     valid(p.position===12&&!p.jail&&d.target===p.id&&integer(d.actor,0,last)&&start>=0&&Array.isArray(d.queue)&&JSON.stringify(d.queue)===JSON.stringify(order.slice(start)));
     Object.assign(result,{actor:d.actor,target:d.target,queue:[...d.queue]});
+   }
+   if(d.courtWin!==undefined){
+    valid(p.position===12&&!p.jail&&['end','courtAccusation'].includes(d.kind)&&isDefenceWin(d.courtWin));
+    result.courtWin=d.courtWin;
    }
    if(d.caseResult!==undefined)result.caseResult=caseResult(d.caseResult);
    if(d.verdict!==undefined){valid(typeof d.verdict==='string'&&d.verdict.length<300);result.verdict=d.verdict;}

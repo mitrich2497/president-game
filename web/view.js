@@ -1,7 +1,7 @@
 import {specialGuide} from './special-guide.js';
 import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
-import {canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
+import {canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
 import {turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
 import {turnBrief} from './turn-brief.js';
@@ -125,12 +125,17 @@ function command(s,busy,rolling=false){
  const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
  if(s.phase==='finished'){context=`<strong>${esc(s.players[s.winner].name)} побеждает</strong><span>${getVotes(s,s.winner)}% поддержки · ${resultBudget(s.players[s.winner].cash)}</span>`;actions=primary('Итоги партии','results');}
  else if(s.phase==='ready'){actions=primary(busy?(rolling?'Бросок кубиков…':'Фишка движется…'):p.bot?'Ход соперника':'Бросить кубики','roll',disabled);if(!busy&&s.notice)context=`<span>${esc(s.notice)}</span>`;}
- else if(s.phase==='airport'){context='<span>Сначала выберите направление вылета. Затем бросьте кубики.</span>';actions=primary('Выбрать направление','airport',disabled);}
+ else if(s.phase==='airport'){context='<span>Крутите колесо. Если выпадет округ, бросьте кубики.</span>';actions=primary('Выбрать направление','airport',disabled);}
  else if(s.phase==='jailed'){context=`<strong>Судебное следствие · ${3-p.jail}/3</strong><span>Ещё ${p.jail} ${p.jail===1?'ваш ход':'ваших хода'} ожидания. Дубль: одна попытка за ход.</span>`;actions=(p.persona==='lenin'?primary('Продолжить · способность','leninContinue',disabled):primary('Выйти · 250 млн ₽','jailPay',disabled||p.cash<250))+`<div class="turn-pair">${secondary('Выбросить дубль','jailTry','',disabled)}${secondary('Подождать ход','jailWait','',disabled)}</div>`;}
  else if(d.kind==='moveChoice'){
   const normal=planMove(p.position,d.steps).to,doubled=planMove(p.position,d.steps*2).to;
   context=`<strong>Решительный манёвр</strong><span>На кубиках ${d.steps}. Выберите длину маршрута — кубики не перебрасываются.</span>`;
   actions=primary(`${d.steps*2} шагов · ${esc(deckTileLabel(doubled))}`,'kolchakDouble',disabled)+secondary(`${d.steps} ${d.steps===5?'шагов':'шага'} · ${esc(deckTileLabel(normal))}`,'kolchakNormal','',disabled);
+ }else if(canSwapAfterCourt(s)){
+  if(viewerId(s)===s.current&&!p.bot){
+   context='<strong>Вы выиграли дело</strong><span>Можно заменить одну свою карту «Юрист».</span>';
+   actions=primary('Выбрать карту','swap',disabled)+secondary(endLabel,'end','',disabled);
+  }else context='<strong>Проверка завершена</strong><span>'+esc(p.name)+' решает, менять ли карту «Юрист».</span>';
  }else if(d.kind==='courtAccusation'){
   context=`<strong>Обвинение: ${esc(s.players[d.target].name)}</strong><span>Выберите закрытую карту соперника или откажитесь. Суд может решить дело против вас.</span><small>Решает ${esc(p.name)}.</small>`;
   actions=primary('Обвинить · выбрать карту','courtAccuse',disabled)+secondary('Не обвинять','courtDecline','',disabled);
@@ -192,7 +197,7 @@ function turnTitle(s,stagedDice,completed){
 }
 
 function actionButton(label,action,disabled,secondary=false,extra=''){
- const symbol={roll:'dice',airport:'airport',infraOpen:'hq',sue:'scales',eventCard:'cards',new:'crown',forecast:'compass'}[action];
+ const symbol={roll:'dice',airport:'airport',infraOpen:'hq',sue:'scales',swap:'cards',eventCard:'cards',new:'crown',forecast:'compass'}[action];
  return `<button class="${secondary?'pass':'commit'}" data-action="${action}" ${disabled?'disabled':''} ${extra}>${symbol?icon(symbol):''}<span>${label}</span></button>`;
 }
 

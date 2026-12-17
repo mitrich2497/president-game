@@ -1,4 +1,4 @@
-import {actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,AIRPORTS,randomAirport,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
+import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,AIRPORTS,randomAirport,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
 
 // Decisions use public board information and the bot's own cards only.
 // The same policy is used by the application and by complete-game tests.
@@ -59,6 +59,13 @@ export function botTurnAction(s,random=Math.random){
    choice=choices.find(option=>option.value==='continue')||choice;
   }
   return choice?{type:'CARD_CHOICE',value:choice.value}:null;
+ }
+ if(canSwapAfterCourt(s)){
+  const index=p.hand.findIndex(id=>{
+   const card=LAWYERS.find(c=>c.id===id);
+   return card&&(card.payer==='defendant'||card.jail==='both'||card.bothLevy);
+  });
+  return index<0?{type:'END_TURN'}:{type:'LAW_SWAP',index};
  }
  if(d.kind==='lawyer'){
   // A dangerous card is known to its owner. Never inspect a rival's hand.

@@ -266,15 +266,31 @@ function advanceTurn(s){
  }
  throw new Error('Не удалось передать ход.');
 }
+function lawsuitWinner(card){
+ return card.number<=10?'plaintiff':card.number<=20?'defendant':null;
+}
+// The entitlement records one public verdict, never a private hand slot.
+// Only a successful defence during this visit can earn it.
+export function isDefenceWin(id){
+ const card=catalogueCard('lawyer',id);
+ return !!card&&lawsuitWinner(card)==='defendant';
+}
+export function canSwapAfterCourt(s){
+ const p=current(s);
+ return s.phase==='decision'&&s.decision?.kind==='end'&&p.position===12&&!p.jail&&isDefenceWin(s.decision.courtWin);
+}
+
 // A normal visit opens a finite clockwise response window. Detention and
 // teleports from verdicts bypass arrive(), so they cannot start another window.
-function offerCourtAccusation(s,queue,result=null){
+function offerCourtAccusation(s,queue,result=null,priorWin=null){
+ const win=priorWin||(result&&isDefenceWin(result.cardId)?result.cardId:null);
  if(!queue.length||current(s).jail||current(s).position!==12){
   done(s,result?.title||'Проверка завершена',result?.text||'Все соперники ответили. Кандидат остаётся на свободе и может завершить ход.');
   if(result){s.decision.verdict=result.verdict;s.decision.caseResult=result;}
+  if(win&&current(s).position===12&&!current(s).jail)s.decision.courtWin=win;
   return;
  }
- s.phase='decision';s.decision={kind:'courtAccusation',actor:queue[0],target:s.current,queue:[...queue],title:'Возможность обвинить',text:current(s).name+' на клетке «Судебное следствие». Выберите закрытую карту этого кандидата или откажитесь от иска.',...(result?{caseResult:result}:{})};
+ s.phase='decision';s.decision={kind:'courtAccusation',...(win?{courtWin:win}:{}),actor:queue[0],target:s.current,queue:[...queue],title:'Возможность обвинить',text:current(s).name+' на клетке «Судебное следствие». Выберите закрытую карту этого кандидата или откажитесь от иска.',...(result?{caseResult:result}:{})};
 }
 
 function cardDie(a){return Number.isInteger(a.die)&&a.die>=1&&a.die<=6?a.die:1+Math.floor(Math.random()*6);}
@@ -667,7 +683,8 @@ function resolveLawsuit(s,plaintiffId,target,index,{waiveCosts=false}={}){
  amounts.push(jail.size?'Под следствием: '+[...jail].map(id=>s.players[id].name).join(', ')+'.':'Без следствия.');
  if(c.effect==='legal-infra'&&!availableCities(s,plaintiffId,'infra',{target}).length)amounts.push('Нет подходящего города ответчика для инфраструктуры.');
  replaceLawyer(s,defendant,index);
- const text=amounts.join(' '),verdict=c.number<=10?'Ответчик проиграл':c.number<=20?'Истец проиграл':'Общее решение';
+ const winner=lawsuitWinner(c);
+ const text=amounts.join(' '),verdict=winner==='plaintiff'?'Ответчик проиграл':winner==='defendant'?'Истец проиграл':'Общее решение';
  log(s,'«'+c.name+'»: '+text);
  return {title:c.name,text,verdict,paid,cardId:c.id,plaintiff:plaintiffId,defendant:target,jail:[...jail]};
 }
@@ -793,7 +810,11 @@ export function reduce(state,a){
   resolveCardChoice(s,a);break;
  }
  case 'LAW_SWAP':{
-  assert(s.phase==='decision'&&s.decision?.kind==='lawyer','Замена доступна на клетке «Юрист».');assert(a.index===0||a.index===1,'Выберите карту.');const card=replaceLawyer(s,p,a.index);assert(card,'Нет карты для замены.');done(s,'Карта заменена','Новая карта: «'+card.name+'». Её исход может определить дело против вас.');log(s,p.name+' заменяет карту «Юрист».');
+  const defence=canSwapAfterCourt(s);
+  assert(defence||(s.phase==='decision'&&s.decision?.kind==='lawyer'),'Сейчас нельзя заменить карту «Юрист».');
+  assert(a.index===0||a.index===1,'Выберите карту.');const card=replaceLawyer(s,p,a.index);assert(card,'Нет карты для замены.');done(s,'Карта заменена','Новая карта: «'+card.name+'». Её исход может определить дело против вас.');log(s,p.name+' заменяет карту «Юрист».');
+  // Kerensky may only respond to a swap on the Lawyer tile.
+  if(defence)break;
   const responder=s.players.find(x=>x.persona==='kerensky'&&x.id!==p.id&&!x.jail);
   if(responder)s.decision={kind:'reaction',actor:responder.id,target:p.id,title:'Ответный иск Керенского',text:p.name+' заменяет карту «Юрист». '+responder.name+' может предъявить немедленный иск или отказаться.'};
   break;
@@ -811,8 +832,8 @@ export function reduce(state,a){
   assert(s.phase==='decision'&&s.decision?.kind==='courtAccusation','Нет предложения обвинить на судебной клетке.');
   const d=s.decision;assert(typeof a.accept==='boolean','Выберите: обвинить или отказаться.');
   assert(d.target===s.current&&d.actor!==d.target&&d.queue[0]===d.actor&&!p.jail,'Предложение обвинения уже недоступно.');
-  if(!a.accept){log(s,s.players[d.actor].name+' отказывается от иска к '+p.name+'.');offerCourtAccusation(s,d.queue.slice(1));}
-  else{const result=resolveLawsuit(s,d.actor,d.target,a.index);offerCourtAccusation(s,d.queue.slice(1),result);beginLawsuitChoices(s,result);}
+  if(!a.accept){log(s,s.players[d.actor].name+' отказывается от иска к '+p.name+'.');offerCourtAccusation(s,d.queue.slice(1),null,d.courtWin);}
+  else{const result=resolveLawsuit(s,d.actor,d.target,a.index);offerCourtAccusation(s,d.queue.slice(1),result,d.courtWin);beginLawsuitChoices(s,result);}
   break;
  }
  case 'KERENSKY_RESPONSE':{

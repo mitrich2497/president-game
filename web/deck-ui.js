@@ -2,7 +2,7 @@ import {compactArt} from './asset-variants.js';
 import {folioPages} from './folio-pages.js';
 import {lawyerBadge} from './campaign-hand.js';
 import {freedomContent} from './freedom.js';
-import {SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
+import {canSwapAfterCourt,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
 import {AVATAR_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 import {DECK_NAMES,deckAsset,deckEscape,deckFolio,deckBack,cardArt,chapterDivider,collectionLobby,catalogueContent,catalogueResults,catalogueSearch} from './deck-folio.js';
@@ -51,6 +51,7 @@ function lawyerSwapFace(card,button=''){
 }
 export function lawyerSwapContent(s){
  const decision=s.decision;
+ const reward=canSwapAfterCourt(s);
  const travel=decision?.kind==='cardChoice'&&decision.deck==='travel'&&decision.purpose==='swap';
  const player=s.players[actionPlayerId(s)];
  const own=!player.bot&&viewerId(s)===player.id;
@@ -63,11 +64,11 @@ export function lawyerSwapContent(s){
   const attrs=(travel?'data-value':'data-index')+'="'+index+'" aria-label="Заменить карту «'+deckEscape(card.name)+'»"';
   return lawyerSwapFace(card,deckButton('Заменить',travel?'cardChoice':'swapCard',{disabled,attrs}));
  }).join(''):'';
- const stay=travel?deckButton('Оставить обе карты','cardChoice',{secondary:true,disabled:!canControl(s),attrs:'data-value="continue"'}):deckButton('Отмена','close',{secondary:true});
+ const stay=reward?deckButton(s.extraRoll?'Оставить обе и бросить ещё раз':'Оставить обе и завершить ход','end',{secondary:true,disabled:!canControl(s)}):travel?deckButton('Оставить обе карты','cardChoice',{secondary:true,disabled:!canControl(s),attrs:'data-value="continue"'}):deckButton('Отмена','close',{secondary:true});
  return lawyerSwapPanel({
   heading:'Замена карты «Юрист»',
-  source:travel?'Командировка «Справедливость» · Клетка 12':'Судебная практика',
-  description:!cards?'Карты видит только их владелец.':travel
+  source:reward?'Дело выиграно · Клетка 12':travel?'Командировка «Справедливость» · Клетка 12':'Судебная практика',
+  description:!cards?'Карты видит только их владелец.':reward?'Обменяйте одну карту на случайную из колоды или оставьте обе.':travel
    ?'Вы не задержаны. Можно обменять одну карту «Юрист» на случайную.'
    :'Выберите карту для обмена на случайную из колоды «Юрист».',
   cards,footer:own?stay:''
@@ -230,8 +231,9 @@ export function deckVerdictContent(s,result){
  const payment=exchange?(towardDefendant?'Истец платит ответчику':'Ответчик платит истцу'):(result.text||card.text).replace(/ ?(?:Под следствием: [^.]+|Без следствия)\./g,'');
  const note=exchange?result.text?.match(/Способность [^.]+\./g)?.join(' '):'';
  const investigation=jailed.length?'Под следствие: '+jailed.map(p=>deckEscape(s.players[p.id].name)).join(', '):'✓ Без следствия';
- const label=s.decision?.kind==='courtAccusation'?'Следующий участник':s.decision?.kind==='lawyerSecond'?'Продолжить · доступен второй иск':'Продолжить';
- return `<article class="folio-game folio-verdict">${referenceCorners()}<header class="folio-game-head"><h2><span aria-hidden="true">⚖</span> Юрист</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('lawyer',card,{scene:true})}${referenceCorners()}<small class="folio-plaque">${deckFolio('lawyer',card)}</small></div><section class="folio-game-detail"><h3>${deckEscape(card.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(payment)}</p><div class="folio-parties">${trialParticipant(plaintiff,'Истец',changes.find(p=>p.id===plaintiff.id),!exchange)}<div class="folio-verdict-payment">${exchange?`<strong>${money(payee.cash)}</strong><b class="folio-arrow ${towardDefendant?'':'folio-arrow-reverse'}">➜</b>`:'<span aria-hidden="true">◆</span>'}</div>${trialParticipant(defendant,'Ответчик',changes.find(p=>p.id===defendant.id),!exchange)}</div><p class="folio-investigation ${jailed.length?'has-investigation':''}">${investigation}</p>${note?`<p class="folio-legal-notes">${deckEscape(note)}</p>`:''}${deckButton(label,'close')}</section></div></article>`;
+ const reward=canSwapAfterCourt(s)&&canControl(s)&&viewerId(s)===s.current;
+ const label=reward?'Выбрать карту для обмена':s.decision?.kind==='courtAccusation'?'Следующий участник':s.decision?.kind==='lawyerSecond'?'Продолжить · доступен второй иск':'Продолжить';
+ return `<article class="folio-game folio-verdict">${referenceCorners()}<header class="folio-game-head"><h2><span aria-hidden="true">⚖</span> Юрист</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('lawyer',card,{scene:true})}${referenceCorners()}<small class="folio-plaque">${deckFolio('lawyer',card)}</small></div><section class="folio-game-detail"><h3>${deckEscape(card.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(payment)}</p><div class="folio-parties">${trialParticipant(plaintiff,'Истец',changes.find(p=>p.id===plaintiff.id),!exchange)}<div class="folio-verdict-payment">${exchange?`<strong>${money(payee.cash)}</strong><b class="folio-arrow ${towardDefendant?'':'folio-arrow-reverse'}">➜</b>`:'<span aria-hidden="true">◆</span>'}</div>${trialParticipant(defendant,'Ответчик',changes.find(p=>p.id===defendant.id),!exchange)}</div><p class="folio-investigation ${jailed.length?'has-investigation':''}">${investigation}</p>${note?`<p class="folio-legal-notes">${deckEscape(note)}</p>`:''}${deckButton(label,reward?'swap':'close')}</section></div></article>`;
 }
 export function deckDock(kind){return `<button class="deck-dock-preview" data-action="eventCard" aria-label="Открыть карту «${DECK_NAMES[kind]}»"><span>${deckBack(kind)}</span><div><strong>${DECK_NAMES[kind]}</strong><em>Открыть карту ↗</em></div></button>`;}
 export function courtOfferContent(s){
