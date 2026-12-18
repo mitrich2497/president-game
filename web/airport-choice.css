@@ -38,6 +38,8 @@
  .study .standard .airport-pick .picture{
   background:linear-gradient(90deg,#051915fa,#061a15c9 36%,#031b1555 66%,transparent),var(--art) center 43%/cover
  }
+}
+@media (orientation:portrait) and (min-width:761px){
  #app .study .playarea.airport-choosing{
   grid-template-rows:clamp(36px,4.74dvh,60px) min(calc(100vw - 27px),calc(100% - clamp(234px,31dvh,354px))) minmax(0,1fr)
  }

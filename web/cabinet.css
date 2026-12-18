@@ -406,7 +406,7 @@
  .study .mast .wordmark img {width:min(9vw,54px)}
 }
 @media (orientation:portrait) and (min-height:725px) {
- .study .playarea {grid-template-rows:clamp(46px,6.35dvh,68px) min(calc(100vw - 27px),48%,calc(100% - 316px)) minmax(0,1fr)}
+ .study .playarea {--seats:clamp(46px,6.35dvh,68px);--reserved:316px}
  .study .score .face {--avatar-size:min(95cqh,39cqw,42px)}
  .study .score .candidate .stats {margin-top:3px}
  .study .score .candidate {padding-inline:clamp(3px,1.3vw,8px)}
@@ -431,6 +431,26 @@
 }
 @media (orientation:portrait) and (min-height:725px) and (max-width:370px) {
  .study .score[data-seats="2"] .stats .ui-icon {display:none}
+}
+
+/* Share a row for paired actions when browser chrome leaves little height. */
+@media (orientation:portrait) and (max-width:760px) {
+ @container order (height < 240px) {
+  .study .order:not(.exchange) .brief:not(.airport-pick) {gap:4px;padding-bottom:7px}
+  .study .order .brief:not(.airport-pick) .picture {min-height:26px}
+  .study .order .brief:not(.airport-pick) .picture .place-name {font-size:18px}
+  .study .standard .brief:not(.airport-pick) .turn-copy {font-size:12px;line-height:1.15;gap:2px}
+  .study .standard .brief .turn-copy strong {font-size:16px}
+  #app .study .turn-actions {gap:7px}
+  #app .study .turn-actions:has(>button + button),
+  #app .study .city .brief-actions:has(>button:nth-child(2):last-child){
+   display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px
+  }
+  #app .study .order:not(.exchange) .brief:not(.airport-pick) .main-command button {
+   min-width:0;min-height:32px;font-size:15px;line-height:1.06;padding:3px 4px
+  }
+  #app .study .main-command:has(>button + button) button .ui-icon {display:none}
+ }
 }
 
 /* The route preview inherits the same materials while leaving the actual
