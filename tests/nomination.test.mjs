@@ -90,3 +90,40 @@ test('online ballot can inspect occupied cards without taking them or offering l
  assert.match(render('anna',false),/data-action="electRoomHero"[^>]*disabled/);
  assert.match(setupScreen(members,1,{online:true}),/class="nom-final" data-action="roomBallotBack"/);
 });
+
+test('ballot measures, engraved signs and diagram examples stay paired for each player',async()=>{
+ const roster=defaultRoster(),stamps=new Set();
+ const {candidateDiagram}=await import('../web/nomination-diagrams.js');
+ for(const id of CANDIDATE_ORDER){
+  const copy=NOMINATION_COPY[id],faction=factionOf(PERSONAS[id]);
+  const diagram=candidateDiagram(id),leaflet=flyerMarkup(id);
+  assert.ok(leaflet.includes(diagram)&&leaflet.includes('data-diagram="'+id+'"'));
+  assert.ok(leaflet.includes(copy.trigger)&&!diagram.includes('undefined'));
+  const position=leaflet.match(/background-position:([^"]+)/)[1];
+  stamps.add(position);
+  for(const online of [true,false]){
+   const html=setupScreen(roster,0,{faction,preview:id,sheet:true,online});
+   const row=html.split('data-action="previewHero" data-persona="'+id+'"')[1].split('</button>')[0];
+   assert.ok(row.includes('<strong>'+copy.metric+'</strong>'));
+   assert.ok(row.includes('background-position:'+position+'"'));
+   assert.ok(html.includes('aria-description="'+copy.trigger));
+  }
+ }
+ assert.equal(stamps.size,CANDIDATE_ORDER.length);
+ assert.equal(candidateDiagram('__proto__'),'');
+ for(const asset of ['insignia','miniatures']){
+  const image=await readFile(new URL('../web/assets/nomination/'+asset+'.webp',import.meta.url));
+  assert.equal(image.toString('ascii',8,12),'WEBP');
+ }
+});
+test('leaflet examples distinguish alternatives, payments, support and movement',async()=>{
+ const {candidateDiagram}=await import('../web/nomination-diagrams.js');
+ const metrics=id=>Array.from(candidateDiagram(id).matchAll(/<text [^>]+>([^<]+)<\/text>/g),m=>m[1]);
+ assert.deepEqual(metrics('catherine'),['500 млн ₽','+2% голосов','1 млрд ₽','+4% голосов']);
+ assert.deepEqual(metrics('catherine_i'),['+500 млн ₽','В бюджет','или','+2%','Голосов']);
+ assert.deepEqual(metrics('elizabeth'),['Без штаба','1%','2%','Со штабом','3%','6%']);
+ assert.deepEqual(metrics('kolchak'),['или','5 шагов','10 шагов']);
+ assert.deepEqual(metrics('brezhnev'),['1 млрд ₽','За круг','+500 млн','Бонус','1,5 млрд ₽','Итого']);
+ assert.deepEqual(metrics('witte'),['−1','У себя','+1','У соперника']);
+ assert.deepEqual(metrics('trotsky'),['Обычно','3','Троцкий','2']);
+});

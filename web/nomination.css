@@ -202,3 +202,27 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
  #app .salon .room-ability button.room-ballot{font-size:clamp(13px,3.55vw,16px);min-height:28px;top:4px;right:5px;padding:3px 6px}
  #app .room-ability h2{padding-right:clamp(92px,25vw,112px)}
 }
+
+/* The roll and the open print use the same enamel die. Keep the ink drawing
+   underneath, so each sign is legible even before the sprite has arrived. */
+#app .nomination .nom-emblem{position:relative;width:9.1cqw;outline-offset:.25cqw}
+#app .nomination .nom-emblem i{position:absolute;inset:-1px;border-radius:50%;background:url('./assets/nomination/insignia.webp') 0 0/400% 400%;pointer-events:none}
+#app .nomination .nom-roll button[aria-pressed=true] .nom-emblem{box-shadow:0 0 0 .45cqw #fff0bc,0 0 0 .8cqw #16533c,0 .6cqw .8cqw #2b160980}
+#app .nomination .nom-roll button[aria-pressed=true] .nom-avatar img{filter:saturate(.88) contrast(1.05);opacity:1}
+#app .nomination .nom-roll button[aria-pressed=true] .nom-avatar{mix-blend-mode:normal;outline-color:#054735}
+#app .nomination .nom-name small{font-weight:560}
+@media (orientation:landscape) and (max-height:610px) and (min-aspect-ratio:3/2){
+ #app .nomination{--right:min(64vw,calc(var(--height)*2.02))}
+ #app .nomination .nom-stage{column-gap:3.3vw}
+ #app .nomination .nom-sheet{height:100%;aspect-ratio:auto;transform:rotate(.45deg)}
+}
+#app .nomination .nom-effect{display:flex;align-items:center;gap:1.55cqw;white-space:nowrap;line-height:1.08;padding-right:2%}
+#app .nomination .nom-effect small{font-weight:510}
+#app .nomination .nom-effect strong{font:740 3.36cqw/1 Golos,sans-serif;letter-spacing:-.03em;color:#893916}
+#app .nomination .nom-roll [aria-pressed=true] .nom-effect strong{color:#014b38}
+#app .nomination .nom-effect i{flex:1;background:repeating-linear-gradient(90deg,currentColor 0 .4cqw,transparent .4cqw 1cqw);min-width:1.6cqw;height:1px;opacity:.5}
+#app .nomination .nom-effect .transfer{position:relative;background:currentColor;opacity:.72}
+#app .nomination .nom-effect .transfer::after{position:absolute;content:'';right:-.2cqw;top:50%;transform:translateY(-50%);border-left:1.5cqw solid;border-block:.65cqw solid transparent}
+@media (orientation:landscape) and (max-height:610px) and (min-aspect-ratio:3/2) and (max-aspect-ratio:2/1){
+ #app .nomination{--right:calc(94vw - var(--left))}
+}

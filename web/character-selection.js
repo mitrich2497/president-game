@@ -88,6 +88,7 @@ export function characterSelectionScreen(roster,seat,options={}){
  };
  const counter=`<span class="nom-count" aria-label="Кандидат ${hi+1} из ${count}"><b>${String(hi+1).padStart(2,'0')}</b> / ${count}</span>`;
  const {online=false,sheet=false,connected=true}=options;
+ const print=NOMINATION_COPY[choice.persona];
  const occupied=online && owner>=0 && owner!==seat;
  const action=online?(choice.pending?'electRoomHero':'roomBallotBack'):choice.pending?'chooseHero':'startGame';
  const label=online?(!choice.pending?'В комнату':occupied?'Уже выбран':!connected?'Нет связи':'Утвердить выбор'):choice.pending?(owner>=0?'Обменять персонажей':'Утвердить выбор'):'Начать кампанию';
@@ -114,11 +115,11 @@ export function characterSelectionScreen(roster,seat,options={}){
     <h2>Избирательный<br>бюллетень</h2>
     <div class="nom-rule"><i></i>${counter}<i></i></div>
     <div class="nom-roll">${ids.map(id=>{
-     const p=PERSONAS[id],taken=roster.findIndex(r=>r.persona===id),summary=NOMINATION_COPY[id].summary;
+     const p=PERSONAS[id],taken=roster.findIndex(r=>r.persona===id),{summary,metric,transfer}=NOMINATION_COPY[id];
      const reservation=taken>=0&&taken!==seat?'Игрок '+(taken+1):'';
-     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Листовка · ${p.name} · ${p.style} · ${summary}${reservation?', '+reservation:''}">
+     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Листовка · ${p.name} · ${p.style} · ${summary} ${metric}${reservation?', '+reservation:''}">
        <span class="nom-avatar"><img src="${AVATAR_ASSETS[id]}" alt="" draggable="false"></span>
-       <span class="nom-name"><b>${p.name}</b><small>${summary}</small></span>
+       <span class="nom-name"><b>${p.name}</b><span class="nom-effect"><small>${summary}</small><i aria-hidden="true" class="${transfer?'transfer':''}"></i><strong>${metric}</strong></span></span>
        <span class="nom-emblem">${candidateEmblem(id)}</span>
        <i class="nom-box">${choice.persona===id?tick:''}${reservation?`<small>${reservation}</small>`:''}</i>
       </button>`;
@@ -127,7 +128,7 @@ export function characterSelectionScreen(roster,seat,options={}){
    </div>
   </section>
   <div class="nom-sheet" aria-live="polite">
-   <button class="nom-front" aria-label="${h.name} · Подробнее о способности · ${h.style}" data-action="heroMeaning" data-persona="${choice.persona}"><candidate-flyer hero="${choice.persona}"></candidate-flyer></button>
+   <button class="nom-front" aria-label="${h.name} · Подробнее о способности · ${h.style}" aria-description="${print.trigger}. ${print.summary} ${print.metric}. ${print.rule} ${print.why}" data-action="heroMeaning" data-persona="${choice.persona}"><candidate-flyer hero="${choice.persona}"></candidate-flyer></button>
   </div>
   <div class="nom-confirm">
     ${stepButton(-1,'prev','Предыдущий кандидат')}

@@ -1132,7 +1132,15 @@ if(isolatedTest){
   if(bot)setTimeout(runBot,300);
  }
 }
-render();showPendingEvent();
+// A direct leaflet preview uses the same isolated storage as other test scenes.
+const leaflet=isolatedTest&&new URLSearchParams(location.search).get('ballot');
+if(leaflet&&Object.hasOwn(PERSONAS,leaflet)){
+ screen='setup';
+ selectedFaction=worldChoice(null,leaflet).faction;
+ previewPersona=leaflet;
+ render({sheet:true});
+}else render();
+showPendingEvent();
 if(isolatedTest&&new URLSearchParams(location.search).get('news')==='demo'){
  const previous=newGame({players:['catherine','nicholas','lenin','stalin'].map(persona=>({persona,bot:false}))});
  previous.current=1;previous.round=3;previous.players[1].position=19;previous.phase='decision';previous.decision={kind:'city',position:19,title:'Омск',text:'Откройте кампанию.'};

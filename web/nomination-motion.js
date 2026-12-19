@@ -82,6 +82,17 @@ export function showNomination(before,scene,direction){
  const index=(root,selector)=>[...root.querySelectorAll(selector)].findIndex(b=>b.getAttribute('aria-pressed')==='true');
  const ordered=faction?'.nom-tabs button':'.nom-roll button';
  const way=direction||(before&&index(scene,ordered)<index(before,ordered)?-1:1);
+ // Keep all values readable while the printed sequence catches the light.
+ if((!before||differentHero||pageChanged)&&(!portrait||sheet)){
+  const print=flyer.querySelector('.nom-front candidate-flyer')?.shadowRoot;
+  const delay=before?290:350;
+  print?.querySelectorAll('.graphic .step').forEach((piece,i)=>{
+   playVisual(piece,[{opacity:.64,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:320,delay:delay+i*82,easing:ease});
+  });
+  const enamel=print?.querySelector('.mark');
+  if(enamel)gild(enamel,delay);
+ }
  if(!before){
   playVisual(scene.querySelector('.nom-title'),[{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],{duration:425,easing:ease});
  }
