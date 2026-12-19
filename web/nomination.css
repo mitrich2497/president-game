@@ -1,0 +1,178 @@
+@font-face{font-family:Golos;src:url('./assets/fonts/GolosText.woff2') format('woff2');font-weight:400 900}
+@font-face{font-family:Corm;src:url('./assets/fonts/CormorantGaramond.woff2') format('woff2');font-weight:300 700}
+body:is([data-screen=setup],[data-screen=room]):has(.nomination){height:100dvh;overflow:hidden;background:#071911}
+body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-toggle{width:44px!important;height:44px!important;display:grid!important;place-items:center;top:calc(4.5dvh - 22px)!important;right:2vw!important;box-shadow:none!important;border:none!important;background:none!important;color:#ffe1a0!important}
+#app .nomination {
+ --gold:#ffe2a3;--cream:#fff2cf;--ink:#2f1e0e;--bar:9dvh;--tabs:6dvh;
+ --height:min(78.1dvh,61vw);--right:calc(var(--height) / 1.77);--left:calc(var(--height)*.677);
+ --texture:url('./assets/reference-v45/emerald-grain.jpg');
+ position:fixed;inset:0;isolation:isolate;width:100%;height:100dvh;margin:0;padding:0;max-width:none;overflow:hidden;
+ color:var(--cream);font:600 16px/1.1 Corm,Georgia,serif;letter-spacing:normal;text-shadow:none;
+ display:grid;grid-template-rows:auto 1fr;user-select:none;
+ background:radial-gradient(ellipse at 42% 42%,#9546150a,transparent 58%,#07020055),url('./assets/nomination/desk.jpg') center bottom/100% 93% no-repeat,#061b13;
+}
+#app .nomination *{box-sizing:border-box;hyphens:none;overflow-wrap:normal;word-break:normal;text-transform:none;-webkit-tap-highlight-color:transparent}
+#app .nomination :is(h1,h2,small,b,button,span,strong,svg){margin:0;padding:0;letter-spacing:inherit;text-shadow:inherit;line-height:inherit;color:inherit;font:inherit;max-width:none}
+#app .nomination button{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;background:transparent;overflow:visible;box-shadow:none;border:0;border-radius:0;outline-offset:3px;cursor:pointer;transform:none;transition:background .16s ease,color .16s ease;touch-action:manipulation;filter:none}
+#app .nomination button:before,#app .nomination button:after{content:none;animation:none;pointer-events:none}
+#app .nomination button:focus-visible{outline:2px solid currentColor}
+#app .nomination svg{display:block;width:1.14em;height:1.14em;flex:none;pointer-events:none}
+#app .nomination .nom-top{
+ background:radial-gradient(ellipse at 50% 80%,#22574566,transparent 65%),linear-gradient(180deg,#071d19aa,#01100ce6),var(--texture) center/400px;
+ box-shadow:0 6px 21px #000b;border-bottom:1px solid #d5a257;z-index:2;
+}
+#app .nomination .nom-topline{display:flex;position:relative;align-items:center;justify-content:space-between;margin:0 2.4vw;height:var(--bar);font-size:clamp(16px,min(2.5dvh,1.8vw),33px);color:var(--gold);text-shadow:0 .09em .2em #120500}
+#app .nomination .nom-players{gap:.52em;margin-right:55px;color:var(--cream);font-size:.92em;min-height:44px}
+#app .nomination .nom-players svg{width:1.36em;height:1.36em;color:var(--gold);stroke-width:1.2}
+#app .nomination .nom-exit{gap:.27em;min-height:44px}
+#app .nomination .nom-exit svg{width:.9em}
+#app .nomination .nom-title{position:absolute;inset:0;pointer-events:none;text-align:center;display:grid;align-content:center;justify-content:center;gap:.22dvh}
+#app .nomination .nom-title div{display:flex;align-items:center;gap:.62em;font-size:min(5.56dvh,4vw)}
+#app .nomination .nom-title div svg{width:1.56em;height:auto;color:#dbaf68}
+#app .nomination .nom-title div svg:last-child{transform:scaleX(-1)}
+#app .nomination .nom-title h1{font-weight:600;letter-spacing:.025em;line-height:1;background:linear-gradient(to bottom,#fff9e6 12%,#ffe4a8 53%,#e0ad5d 76%,#ffe6ae);color:transparent;background-clip:text;-webkit-background-clip:text;text-shadow:none;filter:drop-shadow(0 2px 2px #100703)}
+#app .nomination .nom-title span{font-size:min(1.48dvh,1.3vw);text-transform:uppercase;letter-spacing:.34em;color:#ffefcf;padding-left:.34em;line-height:1.25}
+#app .nomination .nom-tabs{margin:auto;display:flex;width:100%;height:var(--tabs);justify-content:center;border-top:1px solid #d6aa675d;background:linear-gradient(90deg,transparent,#040e09a8 25%,#040e09a8 75%,transparent)}
+#app .nomination .nom-tabs button{font-size:min(2.83dvh,1.85vw);width:22%;gap:.55em;color:#e3ddc6;font-weight:600;letter-spacing:.015em}
+#app .nomination .nom-tabs button svg,.nomination .nom-factions svg{color:#ebc57e;width:1.37em;height:1.37em;stroke-width:2.6}
+#app .nomination .nom-tabs button:not(:last-child):before{position:absolute;content:'';inset:20% 0 20% auto;width:1px;background:linear-gradient(transparent,#f3d2889c 25% 75%,transparent)}
+#app .nomination .nom-tabs button[aria-pressed=true]{color:#ffe7ab;text-shadow:0 1px 5px #000,0 1px 17px #e6b45e83;background:radial-gradient(ellipse at 50% 120%,#ffc67743,transparent 73%)}
+#app .nomination .nom-tabs button[aria-pressed=true]:after{content:'';height:2px;inset:auto 4% -1px;position:absolute;background:linear-gradient(90deg,transparent,#dca35c 23%,#fff5b9 48%,white,#fff5b9 52%,#dca35c 77%,transparent);filter:drop-shadow(0 0 4px #ffae33)}
+#app .nomination .nom-stage{
+ width:fit-content;display:grid;margin:auto auto 0;align-self:start;margin-top:calc((84.8dvh - var(--height))*.36);
+ grid-template-columns:var(--left) var(--right);grid-template-rows:calc(var(--height)*.884) 1fr;column-gap:min(6.6vw,9.3dvh);
+ height:var(--height);grid-template-areas:"ballot sheet" "confirm sheet";justify-content:center;
+}
+#app .nomination .nom-paper,#app .nomination .nom-sheet{position:relative;z-index:1;align-self:center;isolation:isolate;box-shadow:0 1px 3px #000d,3px 6px 12px #0008,10px 24px 23px #0009}
+#app .nomination .nom-paper{grid-area:ballot;aspect-ratio:1086/1448;width:97.8%;transform:rotate(-1.18deg);justify-self:center}
+#app .nomination .nom-sheet{grid-area:sheet;aspect-ratio:100/177;width:100%;transform:rotate(1.42deg);touch-action:pan-y}
+#app .nomination .nom-paper:before,#app .nomination .nom-paper:after,#app .nomination .nom-sheet:before,#app .nomination .nom-sheet:after{position:absolute;inset:0;content:'';z-index:-1;background:linear-gradient(130deg,#d9bc89,#b79763);transform:rotate(2.33deg) translate(.32%,.24%);box-shadow:1px 2px 4px #130b04aa, inset 0 0 0 1px #fff3, inset 0 0 0 5px #432a113b}
+#app .nomination .nom-paper:after{transform:rotate(-.47deg) translate(-.5%,.26%);background:#ecd3ac}
+#app .nomination .nom-sheet:before{transform:rotate(-3.2deg) translate(-.1%,.3%);background:linear-gradient(130deg,#e1c797,#897058)}
+#app .nomination .nom-sheet:after{transform:rotate(-.9deg) translate(-.68%,.25%);background:#eee0bc}
+#app .nomination .nom-print{width:100%;height:100%;container-type:inline-size;position:relative;isolation:isolate;background:linear-gradient(138deg,#fff3b722,transparent 55%,#6e380010),url('./assets/nomination/ballot.jpg') center/100% 100% no-repeat,#f0ddba;color:var(--ink);box-shadow:0 1px 5px #241002ac}
+#app .nomination .nom-print h2{position:absolute;text-align:center;inset:19.1% 5% auto;font-weight:700;font-size:7.85cqw;line-height:.91;letter-spacing:-.03em}
+#app .nomination .nom-rule{position:absolute;top:31.3%;left:23%;width:54%;height:1.7%;display:flex;align-items:center;justify-content:center;gap:3.3cqw;color:#906537}
+#app .nomination .nom-rule:before,#app .nomination .nom-rule:after{content:'';flex:auto;background:linear-gradient(90deg,transparent,currentColor);height:1px}
+#app .nomination .nom-rule:after{transform:scaleX(-1)}
+#app .nomination .nom-rule i{width:1.72cqw;aspect-ratio:1;border:1px solid;transform:rotate(45deg);box-shadow:-1.3cqw 1.3cqw 0 -.36cqw,1.3cqw -1.3cqw 0 -.36cqw}
+#app .nomination .nom-roll{position:absolute;inset:33.7% 7.8% 18.9%;display:grid;grid-template-rows:repeat(4,minmax(0,1fr))}
+#app .nomination .nom-roll button{display:grid;grid-template-columns:16% 1fr 10%;grid-template-rows:100%;align-items:center;justify-items:center;gap:4.7%;border-bottom:1px solid #64421f55;padding:0 3%;isolation:isolate}
+#app .nomination .nom-avatar{height:85%;aspect-ratio:.86;border-radius:50%;border:1px solid #714a29;outline:1px solid #886d42a0;outline-offset:2px;overflow:hidden;background:#cda777;mix-blend-mode:multiply}
+#app .nomination .nom-avatar img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(100%) sepia(.65) brightness(1.13) contrast(.96);opacity:.95}
+#app .nomination .nom-name{justify-self:stretch;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:.8cqw}
+#app .nomination .nom-name b{font-weight:700;font-size:5.52cqw;white-space:nowrap;line-height:1;letter-spacing:-.025em}
+#app .nomination .nom-name small{font:500 2.96cqw/1.09 Golos,sans-serif;letter-spacing:-.015em;color:#71533a}
+#app .nomination .nom-roll button[aria-pressed=true]{color:#04392c}
+#app .nomination .nom-roll button[aria-pressed=true]:before{display:block;content:'';position:absolute;inset:1% 0;background:linear-gradient(90deg,transparent,#17553314 9%,#19633c1c 85%,transparent),repeating-linear-gradient(45deg,transparent 0 2px,#0b4e3213 2px 2.6px),repeating-linear-gradient(-45deg,transparent 0 2px,#0b4e3212 2px 2.6px);mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent);z-index:-1}
+#app .nomination .nom-roll button[aria-pressed=true] small{color:#184131}
+#app .nomination .nom-box{width:7.2cqw;aspect-ratio:1;border:solid max(1.5px,.37cqw) currentColor;position:relative}
+#app .nomination .nom-box svg{width:131%;height:auto;position:absolute;left:5%;bottom:3%;color:#0a4336;filter:drop-shadow(0 0 1px #ffedc8);transform:rotate(3deg)}
+#app .nomination .nom-history{position:absolute;inset:81.9% 12% 10.1% 18.6%;gap:2.1cqw;font-size:4.56cqw;font-weight:700;letter-spacing:-.01em;color:#60381b}
+#app .nomination .nom-history svg{stroke-width:1.32}
+#app .nomination .nom-history svg:last-child{transform:rotate(180deg);width:.7em}
+#app .nomination .nom-front{display:block;text-align:left;width:100%;height:100%;color:#ffdc94;box-shadow:0 0 0 1px #4c3314,0 1px 6px #0009}
+#app .nomination .nom-front:after{position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffde8a74;content:'';background:linear-gradient(128deg,#ffdaa116,transparent 31%,transparent 80%,#3013030b)}
+#app .nomination .nom-confirm{grid-area:confirm;display:flex;align-items:end;justify-content:center;position:relative;gap:2%;container-type:inline-size}
+#app .nomination :is(.nom-final,.nom-read){--edge:#6b411f;flex:none;display:flex;width:98.3%;height:72%;color:#291706;box-shadow:inset 0 1px 0 #ffffd2,inset 0 -2px 0 #985924,inset 0 0 0 3px #e3b467,inset 0 0 0 4px #795021,0 0 0 1px #ffefb0,0 0 0 3px #472710,0 7px 15px #0008,0 0 22px #ffc6562e;border-radius:6px;border:1px solid #754115;font-size:6.64cqw;font-weight:700;letter-spacing:-.022em;line-height:1;gap:.43em;background:linear-gradient(180deg,#fff1bc85,#ffda8f26 30%,transparent 50%,#7d430f1a 72%,#67380854),linear-gradient(115deg,#9c5e22,#e4ad55 11%,#f9d38c 30%,#ffeaad 52%,#e4b468 74%,#b57b34 98%),var(--texture) center/180px;background-blend-mode:normal,normal,normal;text-shadow:0 1px 1px #fff3b1}
+#app .nomination :is(.nom-final,.nom-read) svg{width:.98em;height:1em}
+#app .nomination :is(.nom-final,.nom-read) i{width:1.75cqw;height:1.75cqw;position:absolute;transform:rotate(45deg);border:1px solid var(--edge);background:#e2af62;box-shadow:0 0 0 2px #ffeda37d;left:4%}
+#app .nomination :is(.nom-final,.nom-read) i:last-of-type{left:auto;right:4%}
+#app .nomination :is(.nom-read,.nom-prev,.nom-next,.nom-list,.nom-factions){display:none}
+@media (hover:hover){
+ #app .nomination :is(.nom-players,.nom-exit,.nom-history,.nom-tabs button,.nom-roll button):hover{background-color:#b681291c}
+ #app .nomination .nom-front:hover{outline:1px solid #ffe6ae;outline-offset:0}
+ #app .nomination :is(.nom-final,.nom-read):hover{filter:brightness(1.1)}
+}
+#app .nomination :is(.nom-final,.nom-read):active{filter:brightness(.92)}
+@media (orientation:portrait){
+ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-toggle{top:calc(env(safe-area-inset-top) + 4px)!important;right:max(1.6vw,env(safe-area-inset-right))!important}
+ #app .nomination{
+  --upper:calc(env(safe-area-inset-top) + 52px);--bottom:calc(env(safe-area-inset-bottom) + clamp(63px,9dvh,90px));--bar:calc(var(--upper) + min(12dvh,23vw));--tabs:clamp(44px,6.2dvh,65px);
+  --free:calc(100dvh - var(--bar) - var(--tabs) - var(--bottom) - 30px);
+  --mobile-paper:min(89.5vw,var(--free) * .75);
+  --mobile-flyer:min(94vw,(100dvh - var(--upper) - var(--bottom) - 16px) / 1.77);
+  background:#061c15;grid-template-rows:auto 1fr;
+ }
+ #app .nomination:before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:100dvh;height:100vw;background:linear-gradient(90deg,#02191233,#03191378),url('./assets/nomination/desk.jpg') center/100% 100% no-repeat;transform:translate(-50%,-50%) rotate(90deg);pointer-events:none}
+ #app .nomination .nom-topline{align-items:flex-start;margin-inline:3.3vw;padding-top:calc(4px + env(safe-area-inset-top));font-size:clamp(16px,4.7vw,21px)}
+ #app .nomination .nom-title{inset:calc(var(--upper) - 7px) 0 0;gap:4px}
+ #app .nomination .nom-title h1{font-size:min(10.65vw,6.5dvh)}
+ #app .nomination .nom-title div{font-size:min(6.7vw,4dvh);gap:.4em}
+ #app .nomination .nom-title span{font-size:min(3vw,1.64dvh);letter-spacing:.23em}
+ #app .nomination .nom-players{margin-right:47px;font-size:1em;gap:.36em}
+ #app .nomination .nom-players svg{width:1.26em;height:1.26em}
+ #app .nomination .nom-tabs,#app .nomination .nom-sheet,#app .nomination .nom-final{display:none}
+ #app .nomination .nom-factions{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e8b65b5c;background:linear-gradient(90deg,transparent,#e5993a14,transparent),#03181194;height:var(--tabs);padding:0 3vw;color:var(--gold);font-size:min(5.96vw,3.54dvh)}
+ #app .nomination .nom-factions strong{display:flex;align-items:center;gap:.45em;font-weight:700}
+ #app .nomination .nom-factions strong svg{width:1.38em;height:1.38em}
+ #app .nomination .nom-factions button{height:100%;width:46px}
+ #app .nomination :is(.nom-next,.nom-next-faction) svg{transform:rotate(180deg)}
+ #app .nomination .nom-stage{height:100%;width:100%;margin:0;display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) calc(var(--bottom) + 5px);grid-template-areas:"ballot" "confirm";justify-items:center;align-items:center;gap:0;min-height:0}
+ #app .nomination .nom-paper{width:var(--mobile-paper);transform:rotate(-.68deg)}
+ #app .nomination .nom-name b{font-size:5.7cqw}
+ #app .nomination .nom-name small{font-size:3.28cqw}
+ #app .nomination .nom-history{font-size:4.85cqw}
+ #app .nomination .nom-confirm{width:min(92vw,53dvh);align-items:center;align-self:start;height:calc(var(--bottom) - 10px);justify-content:space-between}
+ #app .nomination .nom-confirm .nom-read{display:flex;width:94.5%;margin:auto;font-size:6.7cqw;height:85%;max-height:70px}
+ #app .nomination.sheet .nom-stage{grid-template-areas:"sheet" "confirm";grid-template-rows:minmax(0,1fr) var(--bottom)}
+ #app .nomination.sheet .nom-sheet{display:block;width:var(--mobile-flyer);transform:none}
+ #app .nomination.sheet .nom-sheet:before{transform:rotate(-1.3deg)}
+ #app .nomination.sheet .nom-sheet:after{transform:rotate(.8deg)}
+ #app .nomination.sheet .nom-topline{height:var(--upper)}
+ #app .nomination.sheet :is(.nom-paper,.nom-title,.nom-exit,.nom-factions,.nom-read){display:none}
+ #app .nomination.sheet .nom-list{display:flex;min-height:44px;gap:.22em}
+ #app .nomination.sheet .nom-list svg{width:.9em}
+ #app .nomination.sheet .nom-confirm{width:min(96vw,60dvh);height:calc(var(--bottom) - 6px);padding-inline:0;gap:0}
+ #app .nomination.sheet .nom-final{display:flex;width:71.5%;height:78%;font-size:min(5.67cqw,3.3dvh);gap:.31em}
+ #app .nomination.sheet .nom-final i{display:none}
+ #app .nomination.sheet .nom-final svg{width:.91em}
+ #app .nomination.sheet .nom-final[data-action=chooseHero],#app .nomination.sheet .nom-final[data-action=electRoomHero] {letter-spacing:-.03em}
+ #app .nomination.sheet :is(.nom-prev,.nom-next){display:flex;height:85%;width:13%;font-size:clamp(22px,6.4vw,36px);color:var(--gold);filter:drop-shadow(0 1px 3px #000)}
+ #app .nomination.sheet:after{content:'';position:absolute;z-index:-1;inset:auto 0 0;height:var(--bottom);background:linear-gradient(180deg,transparent,#051812cc 16%,#00130ffc)}
+}
+#app .nomination .nom-name b {max-width:100%}
+#app .nomination .nom-roll button[data-persona="kerensky"] b{font-size:5.18cqw}
+#app .nomination .nom-roll button[data-persona="kirov"] small{font-size:2.96cqw}
+@media (orientation:portrait) and (max-height:740px){
+ #app .nomination{--bar:calc(var(--upper) + min(9dvh,17.5vw));--mobile-flyer:min(94vw,(100dvh - var(--upper) - var(--bottom) - 16px) * .63)}
+ #app .nomination .nom-title h1{font-size:min(9vw,5.6dvh)}
+ #app .nomination .nom-title span{font-size:min(2.8vw,1.58dvh)}
+ #app .nomination .nom-sheet{height:min(calc(100dvh - var(--upper) - var(--bottom) - 16px),166.38vw);aspect-ratio:auto}
+ #app .nomination .nom-front{container-type:size}
+ #app .nomination.sheet .nom-confirm{width:96vw}
+}
+@media (orientation:landscape) and (max-height:540px){
+ #app .nomination .nom-tabs button{font-size:3.3dvh}
+ #app .nomination .nom-title div{font-size:5.3dvh}
+ #app .nomination .nom-title span{font-size:1.75dvh}
+ #app .nomination :is(.nom-exit,.nom-players){font-size:min(3.6dvh,2.4vw)}
+}
+@media (orientation:portrait) and (max-height:640px) {
+ #app .nomination{--bar:var(--upper);--mobile-flyer:min(95.5vw, (100dvh - var(--upper) - var(--bottom) - 16px)*.704)}
+ #app .nomination .nom-title{display:none}
+ #app .nomination .nom-name b {font-size:5.82cqw}
+ #app .nomination .nom-name small {font-size:3.52cqw}
+ #app .nomination .nom-roll button[data-persona="kirov"] small{font-size:3.12cqw}
+}
+
+/* Paper edge, lamplight and reflected gold are decorative and never hit targets. */
+#app .nomination :is(.nom-glint,.nom-light,.nom-turn,.nom-fold,.nom-surface){
+ display:block;position:absolute;inset:0;pointer-events:none;user-select:none
+}
+#app .nomination .nom-glint{overflow:hidden;inset:1px;border-radius:inherit}
+#app .nomination .nom-light{background:linear-gradient(90deg,transparent 28%,#fff5b92b 42%,#fffde8ad 48%,#fffde85c 51%,transparent 60%);mix-blend-mode:screen}
+#app .nomination .nom-turn{z-index:3;isolation:isolate;overflow:hidden;text-align:left}
+#app .nomination .nom-surface{background:#e8cda3 url('./assets/nomination/ballot.jpg') center/190% auto}
+#app .nomination .nom-fold{background:linear-gradient(90deg,transparent 30%,#25110315 37%,#24150bbb 46%,#eed29a 46.3%,#fff2cf 48%,#af8054 49.9%,#2714075c 50%,transparent 58%)}
+#app .nomination .nom-final:disabled{filter:saturate(.4) brightness(.84);cursor:default}
+#app .room-ability{position:relative}
+#app .salon .room-ability button.room-ballot{
+ position:absolute;right:9px;top:7px;min-height:32px;padding:4px 11px;display:inline-flex;align-items:center;
+ color:#f8dfaf;font:700 16px/1.1 Corm,Georgia,serif;background:#0b3028;border:1px solid #d6af6b90;border-radius:5px
+}
+#app .salon .room-ability button.room-ballot:hover{border-color:#ffdf97}
+@media (max-width:700px){
+ #app .salon .room-ability button.room-ballot{font-size:clamp(13px,3.55vw,16px);min-height:28px;top:4px;right:5px;padding:3px 6px}
+ #app .room-ability h2{padding-right:clamp(92px,25vw,112px)}
+}

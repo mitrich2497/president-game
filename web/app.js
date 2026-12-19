@@ -11,6 +11,7 @@ import {worldScreen,worldPrologue,worldChoice,worldStep,worldReadingCount} from 
 import {arrivalKind} from './arrival-ui.js';
 import {newsPreferences,withCampaignNews} from './campaign-news.js';
 import {createNewsOverlay,newsJournalContent,newsStoryCard,newsCard,NEWS_SAMPLE} from './news-ui.js';
+import {installNominationInput,showNomination} from './nomination-motion.js';
 import {heroChoiceState,heroHistoryDetails,heroMeaningDetails,setupRosterContent} from './character-selection.js';
 import {infrastructurePanel} from './infrastructure-ui.js';
 import {installFullscreen,addDialogFullscreen} from './fullscreen.js';
@@ -88,7 +89,7 @@ let campaignPaused=false;
 document.body.classList.toggle('reduce-motion',storage.read('president.motion.v1')==='reduced');
 let busy=false,botRunning=false,selected=state.players[state.current].position,zoom=1,newPersona='catherine',newMode='bot',wheelValue=null,wheelBusy=false,stagedDice=null,stagedDicePurpose='move';
 let boardExpanded=false;
-let roomServerInfo=null,roomFaction=null,offlineCampaign=null;
+let roomServerInfo=null,roomFaction=null,offlineCampaign=null,roomBallot=null;
 const launchUrl=new URL(location.href);
 const pagesRoomServer=document.querySelector('meta[name="president-room-server"]')?.content;
 const vkOptions={basePath:pagesRoomServer?new URL('.',import.meta.url).pathname:'/'};
@@ -126,7 +127,9 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
  else if(screen==='room')render();
 },onUpdate:async(data,{changed,initial})=>{
  if(!isolatedTest&&(data.code!==invitationCode||inVk&&initial))replaceRoomAddress(data.code);
- if(!data.started){if(screen==='room'){const old=app.querySelector('.room-seats')?.innerHTML;const template=document.createElement('template');template.innerHTML=roomScreen(data,{faction:roomFaction,connected:network.connected});if(changed||old!==template.content.querySelector('.room-seats')?.innerHTML)render();}return;}
+ if(!data.started){
+  if(screen==='room'&&roomBallot){if(changed)render();return;}
+  if(screen==='room'){const old=app.querySelector('.room-seats')?.innerHTML;const template=document.createElement('template');template.innerHTML=roomScreen(data,{faction:roomFaction,connected:network.connected});if(changed||old!==template.content.querySelector('.room-seats')?.innerHTML)render();}return;}
  const next=data.game;if(!next)return;next.network.revision=data.revision;
  if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();if(state.phase!=='airport'||!canControl(state))soundscape.play('campaign');showPendingEvent();return;}
  if(changed){
@@ -181,7 +184,7 @@ function roomControls(){
  if(!canControl(state))for(const button of app.querySelectorAll('[data-action]'))if(ROOM_ACTIONS.has(button.dataset.action))button.disabled=true;
 }
 function syncNews(){newsOverlay.sync(state,newsSettings,{visible:screen==='game',suspended:document.hidden||dialog.open||campaignEntrance.active});}
-function render(){
+function render({sheet,direction}={}){
  queueMicrotask(syncNews);
  if(screen!=='game'&&boardExpanded){boardExpanded=false;zoom=1;}
  document.body.dataset.screen=screen;
@@ -189,6 +192,20 @@ function render(){
  const lobbyFocus=document.activeElement&&app.contains(document.activeElement)?{...document.activeElement.dataset}:null;
  const restoreLobbyFocus=()=>{if(lobbyFocus?.action)[...app.querySelectorAll('[data-action]')].find(el=>Object.entries(lobbyFocus).every(([k,v])=>el.dataset[k]===v))?.focus({preventScroll:true});};
  document.body.classList.toggle('in-lobby',screen!=='game');
+ const room=screen==='room'?network.snapshot:null;
+ if(!room||room.started||roomBallot?.code!==room.code)roomBallot=null;
+ if(screen==='setup'||roomBallot){
+  const before=app.querySelector('.nomination');
+  const members=roomBallot?room.members:roster;
+  const seat=roomBallot?members.findIndex(m=>m.id===room.you):activeSeat;
+  const choice=roomBallot||{faction:selectedFaction,preview:previewPersona};
+  app.innerHTML=setupScreen(members,seat,{...choice,sheet:sheet??before?.classList.contains('sheet'),online:!!roomBallot,connected:network.connected});
+  restoreLobbyFocus();
+  visualDirector.rendered(screen);
+  arrivalDirector.rendered(screen);
+  showNomination(before,app.querySelector('.nomination'),direction);
+  return;
+ }
  if(screen==='room'){
   const inputId=document.activeElement?.id;
   app.innerHTML=roomScreen(network.snapshot,{faction:roomFaction,info:roomServerInfo,connected:network.connected,recovering:network.active&&(!network.snapshot||network.snapshot.started),entering:network.entering,code:network.entering?network.code:network.code||invitationCode});
@@ -200,7 +217,6 @@ function render(){
   restoreLobbyFocus();return;
  }
  if(screen==='menu'){app.innerHTML=launchScreen(offlineCampaign?.state||state,{saved:offlineCampaign?.hasSaved??hasSaved,sound:soundscape.enabled,online:network.active,previous:!!parseCampaign(storage.read(PREVIOUS))});restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;}
- if(screen==='setup'){app.innerHTML=setupScreen(roster,activeSeat,{saved:hasSaved,faction:selectedFaction,preview:previewPersona});restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;}
  if(screen==='world'||screen==='prologue'){app.innerHTML=screen==='prologue'?worldPrologue({onboarding:true}):worldScreen(state,{...worldView,onboarding:worldOnboarding,pageSize:worldReadingCount(window.innerWidth,window.innerHeight)});restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;}
 
  const focus=document.activeElement,focusData=focus&&app.contains(focus)?{...focus.dataset}:null;
@@ -671,6 +687,24 @@ async function handleClick(event){
   b.disabled=true;try{if(a==='roomCreate')await network.create(name);else await network.join(code,name);}finally{b.disabled=false;}return;
  }
  if(a==='roomReconnect'){await network.reconnect();return;}
+ if(a==='roomBallot'&&screen==='room'&&network.snapshot&&!network.snapshot.started){
+  roomBallot={code:network.snapshot.code,faction:roomFaction,preview:null};
+  soundscape.play('page');render({sheet:false});return;
+ }
+ if(a==='roomBallotBack'&&roomBallot){
+  roomBallot=null;render();app.querySelector('[data-action="roomBallot"]')?.focus({preventScroll:true});return;
+ }
+ if(a==='electRoomHero'&&roomBallot){
+  const draft=roomBallot,persona=b.dataset.persona;
+  if(!network.connected||network.pending||network.snapshot.members.some(m=>m.persona===persona))return;
+  b.disabled=true;
+  const applied=await network.command('hero',{persona});
+  if(roomBallot===draft&&screen==='room'){
+   if(applied){roomFaction=draft.faction;roomBallot=null;soundscape.play('card');}
+   render();
+  }
+  return;
+ }
  if(a==='roomFaction'){roomFaction=b.dataset.faction;render();return;}
  if(a==='roomHero'){await network.command('hero',{persona:b.dataset.persona});return;}
  if(a==='roomReady'){const data=network.snapshot,ready=!data.members.find(m=>m.id===data.you).ready;if(ready)fullscreen.enterForGame();await network.command('ready',{ready});return;}
@@ -696,7 +730,8 @@ async function handleClick(event){
  }
  if(state.network&&['new','resume','demo','scenario','restore','restorePrevious','startGame','worldBegin'].includes(a)){toast('Сначала выйдите в главное меню через меню сетевой партии.');return;}
  if(state.network&&ROOM_ACTIONS.has(a)&&(!canControl(state)||network.pending)){toast(!network.connected?'Восстанавливаем подключение…':'Дождитесь своего решения.');return;}
- if(['faction','previewHero','chooseHero','playerCount','selectSeat','seatRole','new','resume','close','settings'].includes(a))soundscape.play('click');
+ if(['faction','previewHero','stepHero','openSheet','backSheet'].includes(a))soundscape.play('page');
+ else if(['chooseHero','playerCount','selectSeat','seatRole','new','resume','close','settings'].includes(a))soundscape.play('click');
  if(a==='close'){if(!wheelBusy)closePanel();return;}
  if(a==='results'||a==='roundChart'){
   if(!busy&&screen==='game'&&state.phase==='finished'){shownResult=state;showResults(state,dialog,modal,a==='roundChart');}
@@ -718,15 +753,27 @@ async function handleClick(event){
  if(a==='worldDetail'&&screen==='world'){if(['history','character','ability'].includes(b.dataset.detail))worldView.detail=b.dataset.detail;render();return;}
  if(a==='worldPage'&&screen==='world'){worldView.page=Number(b.dataset.page);render();return;}
  if(a==='setupRoster'&&screen==='setup'){openSetupRoster();return;}
- if(a==='heroHistory'&&PERSONAS[b.dataset.persona]){modal('История персонажа',heroHistoryDetails(b.dataset.persona),'История и игровая интерпретация','hero-history-dialog');return;}
+ if(a==='heroHistory'&&PERSONAS[b.dataset.persona]){modal('История персонажа',heroHistoryDetails(b.dataset.persona,!!roomBallot),'История и игровая интерпретация','hero-history-dialog');return;}
  if(a==='heroMeaning'&&PERSONAS[b.dataset.persona]){
   modal('Почему такая способность?',heroMeaningDetails(b.dataset.persona),'Замысел авторов','hero-meaning-dialog');
   return;
  }
- if(a==='faction'&&screen==='setup'){const choice=heroChoiceState(roster,activeSeat,{faction:b.dataset.faction});selectedFaction=choice.faction;previewPersona=choice.persona;render();return;}
- if(a==='previewHero'&&screen==='setup'){const choice=heroChoiceState(roster,activeSeat,{faction:selectedFaction});if(choice.ids.includes(b.dataset.persona))previewPersona=b.dataset.persona;render();return;}
+ if(screen==='setup'||roomBallot){
+  if(a==='openSheet'||a==='backSheet'){render({sheet:a==='openSheet'});return;}
+  if(a==='faction'||a==='previewHero'||a==='stepHero'){
+   const members=roomBallot?network.snapshot.members:roster;
+   const seat=roomBallot?members.findIndex(m=>m.id===network.snapshot.you):activeSeat;
+   const faction=a==='faction'?b.dataset.faction:roomBallot?roomBallot.faction:selectedFaction;
+   const choice=heroChoiceState(members,seat,{faction,preview:b.dataset.persona});
+   if(roomBallot)Object.assign(roomBallot,{faction:choice.faction,preview:choice.persona});
+   else{selectedFaction=choice.faction;previewPersona=choice.persona;}
+   const direction=a==='stepHero'?(b.classList.contains('nom-prev')?-1:1):
+    b.closest('.nom-factions')?(b.classList.contains('nom-next-faction')?1:-1):undefined;
+   render({sheet:a!=='faction'&&matchMedia('(orientation:portrait)').matches,direction});return;
+  }
+ }
  if(a==='playerCount'&&screen==='setup'){roster=resizeRoster(roster,Number(b.dataset.count));activeSeat=Math.min(activeSeat,roster.length-1);render();refreshSetupRoster();return;}
- if(a==='selectSeat'&&screen==='setup'){const n=Number(b.dataset.seat);if(roster[n])activeSeat=n;selectedFaction=null;previewPersona=null;if(dialog.open)dialog.close();render();return;}
+ if(a==='selectSeat'&&screen==='setup'){const n=Number(b.dataset.seat);if(roster[n])activeSeat=n;selectedFaction=null;previewPersona=null;if(dialog.open)dialog.close();render({sheet:false});return;}
  if(a==='chooseHero'&&screen==='setup'){const choice=heroChoiceState(roster,activeSeat,{faction:selectedFaction,preview:previewPersona});if(choice.persona!==b.dataset.persona)return;roster=chooseHero(roster,activeSeat,choice.persona);previewPersona=choice.persona;render();return;}
  if(a==='seatRole'&&screen==='setup'){const n=Number(b.dataset.seat);if(roster[n]&&n>0)roster[n].bot=b.dataset.bot==='true';render();refreshSetupRoster();return;}
 
@@ -943,6 +990,7 @@ async function handleClick(event){
  runBot();
  showPendingEvent();
 }
+installNominationInput(app,dialog);
 app.addEventListener('click',handleClick);dialog.addEventListener('click',handleClick);newsOverlay.host.addEventListener('click',handleClick);
 app.addEventListener('input',event=>{
  if(event.target.id==='room-name')roomNameDraft=event.target.value;
