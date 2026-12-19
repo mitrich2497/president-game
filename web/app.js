@@ -24,6 +24,7 @@ import {DECK_NAMES,deckEventContent,deckCollection,deckVerdictContent,courtResul
 import {botTurnAction} from './ability-actions.js';
 import {rulesContent,ruleLocation,ruleStep,ruleSearchMarkup} from './rulebook.js';
 import {adaptRuleLayout,ruleReadingLayout} from './rulebook-layout.js';
+import {bindAirportDrag,airportClickGuard} from './airport-drive.js';
 import {airportArrival,airportDirection,routeKey,spinAirportWheel} from './airport-instrument.js';
 import {palaceFlourish} from './palace-art.js';
 import {launchScreen,setupScreen,heroesContent,defaultRoster,resizeRoster,chooseHero} from './lobby.js';
@@ -526,10 +527,21 @@ function updateAirportClock(){
  clock.textContent=two(now.getHours())+':'+two(now.getMinutes());
  airportClock=setTimeout(updateAirportClock,60010-now.getSeconds()*1000-now.getMilliseconds());
 }
+const quietWheel=()=>document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function showAirportWheel(announce=true){
  wheelValue=null;
  wheelBusy=false;
  modal('Аэропорт',airportDirection(EXITS,primary,state.players[state.current].persona==='lenin',state.round),'Выбор направления','airport-dialog airport-reference airport-direction');
+ const dial=dialog.querySelector('.wheel-wrap');
+ if(state.phase==='airport'&&canControl(state)){
+  dial.classList.add('can-spin');
+  dial.title='Проведите по ободу, чтобы запустить колесо';
+  bindAirportDrag(dial,{
+   allowed:()=>dialog.open&&!wheelBusy&&!wheelValue&&!busy&&state.phase==='airport'&&canControl(state),
+   reduced:quietWheel,
+   launch:gesture=>{soundscape.unlock();void spin(null,false,gesture);}
+  });
+ }
  const speaker=dialog.querySelector('[data-action="airportSignal"]');
  if(!speaker)return;
  updateAirportClock();
@@ -546,7 +558,7 @@ function showAirportWheel(announce=true){
  }
  focusAirportHeading();
 }
-async function spin(replay=null,restore=false){
+async function spin(replay=null,restore=false,launch=null){
  if(wheelBusy||wheelValue||busy||replay===null&&(state.phase!=='airport'||!canControl(state)))return;
  const wheel=dialog.querySelector('.wheel-wrap');
  const button=dialog.querySelector('#wheel-action button');
@@ -555,6 +567,8 @@ async function spin(replay=null,restore=false){
  const note=dialog.querySelector('.airport-route-note');
  if(!wheel||!button||!output||!description||!note)return;
  wheelBusy=true;
+ wheel.classList.remove('can-spin');
+ wheel.removeAttribute('title');
  button.disabled=true;
  const epoch=campaignEpoch;
  try{
@@ -581,13 +595,10 @@ async function spin(replay=null,restore=false){
   wheel.closest('.airport-navigation').classList.add('route-in-motion');
   wheel.classList.add('is-routing');
   output.textContent='Выбираем направление…';
-  const reduced=restore||document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=restore||quietWheel();
   clearTimeout(airportClock);
-  if(!restore){
-   soundscape.airport.play('takeoff');
-   if(!reduced)soundscape.play('roll',{delay:.2,gain:.55});
-  }
-  await spinAirportWheel(wheel,result,dice,reduced);
+  if(!restore)soundscape.airport.play('takeoff');
+  await spinAirportWheel(wheel,result,dice,reduced,{launch,onStart:plan=>soundscape.airport.spin(plan)});
   if(epoch!==campaignEpoch||!dialog.open||!wheel.isConnected)return;
   selected=state.players[state.current].position;
   render();
@@ -613,7 +624,11 @@ async function spin(replay=null,restore=false){
   if(wheel.isConnected){dialog.close();render();}
  }finally{
   wheelBusy=false;
-  if(!wheelValue&&button.isConnected)button.disabled=false;
+  if(!wheelValue&&button.isConnected){
+   button.disabled=false;
+   wheel.classList.add('can-spin');
+   wheel.querySelector('.flight-rotor').style.transform='';
+  }
  }
 }
 async function animateMove(transition){revealMovementPhase();await animateJourney(transition,{onStep:()=>soundscape.play('step')});}
@@ -681,7 +696,9 @@ function previewDestination(position){
  if(boardExpanded||zoom>1){boardExpanded=false;zoom=1;render();}
  else updateDestinationPreview(app,state,position);
 }
+const repeatedAirportClick=airportClickGuard();
 async function handleClick(event){
+ if(repeatedAirportClick(event)){event.preventDefault();return;}
  if(event.target.closest('[data-action="toggleFull"]')){fullscreen.toggle();return;}
  soundscape.unlock();
  if(campaignEntrance.active)return;

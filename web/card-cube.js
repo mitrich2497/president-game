@@ -8,10 +8,14 @@ export function cardDiePose(t,side=-1,turns=1){
   :t<.87 ? .087*arc((t-.70)/.17) : 0;
  const spin=Math.pow(Math.max(0,1-t/.96),1.85)*turns;
  const rock=t>.87?Math.sin((t-.87)/.13*Math.PI)*-5:0;
- const a=(15+484*spin+rock)*rad,b=side*(13+334*spin)*rad,c=side*(9-125*spin)*rad;
+ return diePose(15+484*spin+rock,side*(13+334*spin),side*(9-125*spin),height,side*.89*spin);
+}
+
+export function diePose(pitch,yaw,roll,height,travel=0){
+ const a=pitch*rad,b=yaw*rad,c=roll*rad;
  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
  const x=[cc*cb,sc*cb,-sb],y=[cc*sb*sa-sc*ca,sc*sb*sa+cc*ca,cb*sa],z=[cc*sb*ca+sc*sa,sc*sb*ca-cc*sa,cb*ca];
- return {x,y,z,height,travel:side*.89*spin};
+ return {x,y,z,height,travel};
 }
 
 function gradient(ctx,x,y,u,v,stops){
@@ -55,22 +59,30 @@ function face(ctx,[u,v,n],pips){
  ctx.restore();
 }
 
-function draw(ctx,marks,t,side=-1,pose=cardDiePose(t,side)){
+function draw(ctx,marks,t,side=-1,pose=cardDiePose(t,side),orbit=false){
  const {x,y,z,height,travel}=pose;
  const neg=a=>a.map(v=>-v);
  const faces=[[x,y,z],[neg(z),y,x],[z,y,neg(x)],[x,z,neg(y)],[x,neg(z),y],[neg(x),y,neg(z)]];
  const {width:w,height:h}=ctx.canvas;
- const size=w/3.6;
+ const size=w/(orbit?2.4:3.6);
  ctx.resetTransform();ctx.clearRect(0,0,w,h);
  ctx.setTransform(size,0,0,size,w/2+travel*size,h/2);
  // Contact shadow tightens as the die returns to the table.
- ctx.save();ctx.translate(.08,.51);ctx.scale(.93+.22*height,.34+.14*height);
+ ctx.save();
+ if(orbit){
+  // The wheel is viewed almost straight down. A rising die casts a broader,
+  // lighter shadow away from the top-left light, then seats on the leather.
+  ctx.translate(.05+.22*height,.18+.38*height);
+  ctx.scale(.82+.18*height,.73+.14*height);
+ }else{
+  ctx.translate(.08,.51);ctx.scale(.93+.22*height,.34+.14*height);
+ }
  const shadow=ctx.createRadialGradient(0,0,.05,0,0,1);
  shadow.addColorStop(0,'#000e');shadow.addColorStop(.55,'#0007');shadow.addColorStop(1,'#0000');
  ctx.globalAlpha=1-.96*height;ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
  // Support height varies as a face turns onto an edge or a corner.
  const radius=.1+.4*(Math.abs(x[1])+Math.abs(y[1])+Math.abs(z[1]));
- ctx.translate(0,.64-radius*.9-height*.62);
+ ctx.translate(0,orbit ? .14-radius*.21-height*.34 : .64-radius*.9-height*.62);
  const scale=1+height*.18;ctx.scale(scale,scale);
  const order=[0,1,2,3,4,5].filter(i=>faces[i][2][2]>.001).sort((a,b)=>faces[a][2][2]-faces[b][2][2]);
  for(const index of order)face(ctx,faces[index],marks[index]);
@@ -115,13 +127,12 @@ const pips=inks.map(side=>side.map(n=>[((n-1)%3-1)*.255,(Math.floor((n-1)/3)-1)*
 export function movementPainter(canvas,edge,value,side,orbit=false){
  const ctx=canvas.getContext('2d');
  if(!ctx?.roundRect)return null;
- canvas.width=Math.round(edge*3.6);canvas.height=Math.round(edge*2.9);
+ // On the wheel the entire canvas moves, so it only needs space for a
+ // tumbling cube and its cast shadow. Avoid clearing unused pixels each frame.
+ canvas.width=Math.round(edge*(orbit?2.4:3.6));canvas.height=Math.round(edge*2.9);
+ if(orbit){canvas.style.width='240%';canvas.style.left='-70%';}
  const marks=movementFaces(value).map(n=>pips[n]);
- return t=>{
-  const pose=cardDiePose(t,side,orbit ? 2 : 1);
-  if(orbit)pose.travel=0;
-  draw(ctx,marks,t,side,pose);
- };
+ return (t,pose)=>draw(ctx,marks,t,side,pose,orbit);
 }
 export function paintMovementPair(stage,dice,values){
  if(!stage||dice.length!==2||!stage.offsetWidth)return null;

@@ -1,5 +1,7 @@
 import {EXITS,TILE_BY_ID} from './engine.js';
-import {movementPainter} from './card-cube.js';
+import {createCasts} from './airport-casts.js';
+export {castPosition} from './airport-casts.js';
+import {flightMotion,sectorAt} from './airport-drive.js';
 export const AIRPORT_ART = './assets/collection-airport/';
 
 // The fixed aircraft points north. The painted ring turns around its hub.
@@ -66,16 +68,57 @@ export function routeKey(exits,lenin=false){
  return '<div class="airport-key">'+keyRows(exits,lenin,false)+'</div>';
 }
 
+// A brass escapement with one recess for every four percentage points.
+// Its teeth cross the fixed tip at the same angles as the sound detents.
+function detents(){
+ const seats=Array.from({length:25},(_,i)=>`<g transform="rotate(${i*14.4})">
+  <path d="M-55-486Q0-493 55-486" stroke="#38200b" stroke-width="15"/>
+  <path d="M-55-486Q0-493 55-486" stroke="url(#slot-rim)" stroke-width="10"/>
+  <path d="M-5-489l5-6 5 6-5 5z" fill="#fff2b0"/>
+  <g transform="rotate(7.2)"><path d="M-5-504h10l-3 24h-4z" fill="#efcb83"/></g>
+ </g>`).join('');
+ return `<defs>
+  <linearGradient id="slot-rim" x1="0" x2="1"><stop stop-color="#846339"/><stop offset=".46" stop-color="#d6ad70"/><stop offset=".53" stop-color="#fff5c3"/><stop offset="1" stop-color="#825224"/></linearGradient>
+  <linearGradient id="route-rim" x1="0" y1="0" x2=".82" y2="1">
+   <stop stop-color="#ab6e2d"/><stop offset=".22" stop-color="#ffe4a3"/><stop offset=".44" stop-color="#bd7832"/>
+   <stop offset=".63" stop-color="#ffebae"/><stop offset="1" stop-color="#a66735"/>
+  </linearGradient>
+ </defs><g transform="translate(617 618)" fill="none">
+  <circle r="492" stroke="#150f0b" stroke-width="26"/>
+  <circle r="479" stroke="url(#route-rim)" stroke-width="5"/>${seats}</g>`;
+}
+
+function flightPointer(){
+ return `<svg class="flight-pointer" viewBox="0 0 108 146" aria-hidden="true">
+  <defs>
+   <linearGradient id="aero-brass">
+    <stop stop-color="#88451d"/><stop offset=".14" stop-color="#fff1b7"/><stop offset=".25" stop-color="#ce8b3c"/>
+    <stop offset=".51" stop-color="#fff8d5"/><stop offset=".68" stop-color="#b9702b"/><stop offset="1" stop-color="#663515"/>
+   </linearGradient>
+   <radialGradient id="aero-light" cx=".35" cy=".23" r=".75">
+    <stop stop-color="#fff"/><stop offset=".32" stop-color="#ffea8b"/><stop offset=".6" stop-color="#ff9e14"/><stop offset="1" stop-color="#7c2504"/>
+   </radialGradient>
+  </defs>
+  <path fill="url(#aero-brass)" stroke="#4b210a" stroke-width="3" d="M6 17L22 4H86l16 13v24L79 80L54 140L29 80L6 41Z"/>
+  <path fill="#392213" stroke="#fff1bd" stroke-width="2" d="M15 22l13-10h52l13 10v17L54 115L15 39Z"/>
+  <path fill="#f3b552" d="M21 39L54 63V111Z"/><path fill="#9d541e" d="M87 39L54 63V111Z"/>
+  <path fill="#fff3ba" d="M50 58h8l-4 55Z"/>
+  <circle cx="54" cy="39" r="32" fill="#35190b"/><circle cx="54" cy="39" r="28" fill="url(#aero-brass)"/>
+  <circle class="beacon" cx="54" cy="39" r="19" fill="url(#aero-light)" stroke="#4b280c" stroke-width="3"/>
+  <path fill="#fffce5" d="M44 26q14-7 19 3q-14-2-22 8Z"/>
+ </svg>`;
+}
+
 export function dialPlate(exits,guide=false){
  const slices=arcs(exits);
  const title=exits.map(e=>e.name+' '+e.chance+'%').join(', ');
  const awards=slices.map(arc=>`<path class="instrument-sector" data-sector="${arc.value}" d="${wedge(arc)}" fill="transparent"/>`).join('');
  const seam=guide?'':'<path class="flight-seam" fill="none" d="'+slices.map(arc=>wedge(arc,11)).join('')+'"/>';
- const anchors=[[627,163],[951,634],[773,1033],[474,1034]];
+ const anchors=[[618,189],[951,634],[773,1033],[474,1034]];
  const labels=anchors.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><text class="air-inscription" y="16" text-anchor="middle">${exits[i].district}</text></g>`).join('');
  return `<svg class="${guide?'rb-compass':'instrument-plate'}" viewBox="0 0 1254 1254" role="img" aria-label="${title}">
   <image width="1254" height="1254" href="${AIRPORT_ART}flight-dial.webp?v=kremlin" style="clip-path:circle(48.95% at 49.65% 49.75%)"/>
-  ${awards}${seam}${labels}</svg>`;
+  ${awards}${seam}${labels}${guide?'':detents()}</svg>`;
 }
 
 export function airportInstrument(exits){
@@ -85,6 +128,7 @@ export function airportInstrument(exits){
    <circle r="513" stroke-opacity=".44"/><circle r="539" stroke-opacity=".46" stroke-dasharray="1 9.02" stroke-width="6"/><path d="M0-534V-557M-534 0h-23M0 534v23M534 0h23" stroke-width="1.4"/>${markers}
   </svg>
   <div class="flight-rotor">${dialPlate(exits)}<div class="landing-marks" aria-hidden="true"></div></div>
+  <span class="bezel-glint" aria-hidden="true"></span>${flightPointer()}
   <span class="wheel-hub" aria-hidden="true"></span>
   <span class="wheel-needle" aria-hidden="true"><i></i></span>
  </div>`;
@@ -97,60 +141,33 @@ export function airportPlane(className = '') {
 }
 
 
-const duration=2450;
+
 const rotate=angle=>'rotate('+angle+'deg)';
-// The stamped figures turn with the leather. On settling, repeat each as a
-// level coin so the names and both scales can be read from any orientation.
+// Reuse the full-size engravings on the dial. Register their centre in
+// screen space so even the stag and eagle stay level at the end of a flight.
 function landingMarks(angle){
- const crops=[[632,281,347],[918,439,279],[854,867,306],[417,851,300]];
+ const crops=[[627,282,443,297],[920,442,270,334],[842,876,414,270],[404,853,290,324]];
  return arcs(EXITS).map(({value,angle:center},i)=>{
   const district=EXITS[i].district;
-  const [x,y]=point(district?(center===angle?361:350):404,center-angle);
+  const bearing=center-angle;
+  // Leave room for the nameplate near the southern edge of the ring.
+  const radius=district?342+Math.min(0,Math.cos(bearing*Math.PI/180))*27:value===5?375:403;
+  const [x,y]=point(radius,bearing);
   const position='left:'+x/12.54+'%;top:'+y/12.54+'%';
   const active=center===angle?' landed-here':'';
   if(!district)return '<div class="landing-mark'+active+'" data-mark="'+value+'" style="'+position+'">'+flightIcon(value)+'</div>';
-  const [cx,cy,w]=crops[i];
-  const crop='background-position:'+(cx-w/2)/(1254-w)*100+'% '+(cy-w/2)/(1254-w)*100+'%;background-size:'+125400/w+'%';
+  const [cx,cy,w,h]=crops[i];
+  const crop='background-position:'+(cx-w/2)/(1254-w)*100+'% '+(cy-h/2)/(1254-h)*100+'%;background-size:'+125400/w+'% '+125400/h+'%;width:'+w/h*19.7+'cqw';
   return '<div class="landing-mark district-mark'+active+'" data-mark="'+value+'" style="'+position+'"><i style="'+crop+'"></i><b>'+district+'</b></div>';
  }).join('');
 }
-function createCasts(wheel,dice){
- const size=Math.min(180,Math.max(80,Math.round(wheel.clientWidth*.087*Math.max(1.5,globalThis.devicePixelRatio||1))));
- // Special routes use only the airborne frames. They never roll game dice.
- return (dice||[1,6]).map((value,index)=>{
-  const element=document.createElement('span');
-  element.className='flight-cast';
-  element.setAttribute('aria-hidden','true');
-  const canvas=document.createElement('canvas');
-  const paint=movementPainter(canvas,size,value,index?1:-1,true);
-  if(paint)element.append(canvas);
-  else element.textContent=value;
-  wheel.append(element);
-  return t=>{
-   if(!dice&&t>=.82){element.remove();return;}
-   const p=Math.min(1,Math.max(0,(t-index*.035)/(.96+index*.005)));
-   const [x,y]=castPosition(p,index);
-   element.style.transform='translate('+((x-617)/1.09)+'%,'+((y-618)/1.09)+'%)';
-   element.style.opacity=Math.min(1,p*12,dice?1:(.82-t)*7);
-   paint?.(p);
-  };
- });
-}
-
-// Distances in dial coordinates. Keep the two casts on opposite sides during
-// the fast lap. Each reflection loses energy before they roll in to the hub.
-export function castPosition(t,index){
- const bounces=[[0,278],[.18,397],[.39,244],[.55,398],[.70,255],[.82,334],[.91,272],[1,162]];
- const next=bounces.findIndex(([time])=>time>=t);
- const [end,outer]=bounces[next], [start,inner]=bounces[next-1]||[0,outer];
- const radius=inner+(outer-inner)*(t-start)/(end-start||1);
- const angle=(index?130:230)-(index?675:562)*(1-t)**1.85;
- return point(radius,angle);
-}
-
-function showPace(wheel,dice){
- const pace=wheel.closest('.airport-navigation')?.querySelector('.flight-pace');
+function showPace(wheel,dice,value){
+ const panel=wheel.closest('.airport-navigation');
+ const pace=panel?.querySelector('.flight-pace');
  if(!pace)return;
+ const district=EXITS[value-1]?.district;
+ const code=panel.querySelector('.flight-code');
+ if(code&&district)code.innerHTML=splitFlaps(district);
  pace.hidden=!dice;
  if(!dice){pace.textContent='';return;}
  const [a,b]=dice,n=a+b;
@@ -160,28 +177,44 @@ function showPace(wheel,dice){
 
 // The resolved state is independent of the animation timeline. A restored
 // session, backgrounded WebView or skipped animation displays it immediately.
-export async function spinAirportWheel(wheel,value,dice=null,reduced=false){
+export async function spinAirportWheel(wheel,value,dice=null,reduced=false,options={}){
  const route=arcs(EXITS).find(a=>a.value===value);
  const rotor=wheel.querySelector('.flight-rotor');
  if(!route||!rotor)return;
  const pair=EXITS[value-1].district&&Array.isArray(dice)&&dice.length===2&&dice.every(v=>Number.isInteger(v)&&v>=1&&v<=6)?dice:null;
  const instant=reduced||document.hidden||!rotor.animate;
- const turns=1080-route.angle;
+ const plan=flightMotion(route.angle,options.launch);
+ const {from,end,duration,progress}=plan;
+ const sectors=arcs(EXITS);
  rotor.style.transform=rotate(-route.angle);
  const marks=wheel.querySelector('.landing-marks');
  marks.style.transform=rotate(route.angle);
  marks.innerHTML=landingMarks(route.angle);
- const casts=pair||!instant?createCasts(wheel,pair):[];
+ const casts=pair||!instant?createCasts(wheel,pair,end<from):[];
+ const pointer=wheel.querySelector('.flight-pointer');
  let motion,timeout,frame,settling=false;
  const stop=()=>motion?.cancel();
  try {
   if(instant)return;
-  motion=rotor.animate([
-   {transform:rotate(0)},{transform:rotate(turns)}
-  ],{duration,easing:'cubic-bezier(.15,.16,.29,1)'});
+  const frames=Array.from({length:61},(_,i)=>({transform:rotate(from+(end-from)*progress(i/60))}));
+  motion=rotor.animate(frames,{duration,easing:'linear'});
+  options.onStart?.(plan);
+  let passing=0;
   const tick=()=>{
    const t=Math.min(1,(motion.currentTime||0)/duration);
-   if(t>=.83&&!settling){
+   const rotation=from+(end-from)*progress(t);
+   const underNose=sectorAt(rotation,sectors);
+   // The small pawl rides over a tooth and springs back. The aircraft
+   // remains perfectly still. Only the slower clicks need visible travel.
+   if(pointer&&t>.5){
+    const phase=Math.abs(rotation/14.4-Math.round(rotation/14.4))*2;
+    pointer.style.transform=rotate(Math.sign(from-end)*7*phase**3);
+   }
+   if(passing!==underNose){
+    passing=underNose;
+    showPassingRoute(wheel,passing);
+   }
+   if(t>=.60&&!settling){
     settling=true;
     wheel.classList.add('wheel-landing','wheel-landed');
    }
@@ -199,10 +232,11 @@ export async function spinAirportWheel(wheel,value,dice=null,reduced=false){
   clearTimeout(timeout);
   document.removeEventListener('visibilitychange',stop);
   stop();
+  if(pointer)pointer.style.transform='';
   for(const cast of casts)cast(1);
   if(settling)wheel.classList.remove('wheel-landing');
   wheel.classList.add('wheel-landed');
-  showPace(wheel,pair);
+  showPace(wheel,pair,value);
  }
 }
 
@@ -210,6 +244,26 @@ export async function spinAirportWheel(wheel,value,dice=null,reduced=false){
 const wing=`<svg viewBox="0 0 96 48" fill="currentColor" aria-hidden="true"><path d="M1 12H30l2 5H8zm10 9h22l2 5H17zm10 9h15l4 5H27zM95 12H66l-2 5h24zm-10 9H63l-2 5h18zM75 30H60l-4 5h13z"/><path d="M48 2l5 16 11 6-11 4-5 18-5-18-11-4 11-6zM48 9v15l-9-1 7-3Z" fill-rule="evenodd"/><circle cx="48" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
 const aircraft='<svg viewBox="-7 -7 50 50" fill="currentColor" aria-hidden="true"><circle cx="18" cy="18" r="20" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M18 -6v8M-6 18h8m32 0h8M18 34v8" stroke="currentColor" stroke-width="1.6"/><path transform="rotate(32 18 18)" d="M17 3Q18 0 19 3l1.5 10 12 8.5v2l-12-4-.8 10 4 3v1.5L18 33l-5.7 1v-1.5l4-3-.8-10-12 4v-2l12-8.5z"/></svg>';
 
+// A purely visual repeater of the sector under the nose. Keep the letters
+// out of the live region so a screen reader announces only a confirmed route.
+const serviceCodes={5:'ПРЕЗИДЕНТ',6:'СЛЕДСТВИЕ',7:'ОСТАНОВКА',8:'ВЫБОР'};
+function showPassingRoute(wheel,value){
+ const drum=wheel.closest('.airport-navigation')?.querySelector('.flight-drum');
+ if(!drum?.children||drum.dataset.passing===String(value))return;
+ const code=EXITS[value-1]?.district||serviceCodes[value];
+ if(!code)return;
+ drum.dataset.passing=String(value);
+ const offset=Math.floor((drum.children.length-code.length)/2);
+ for(let i=0;i<drum.children.length;i++){
+  const tile=drum.children[i],letter=code[i-offset]||'';
+  if(tile.textContent!==letter){
+   tile.textContent=letter;
+   tile.classList.toggle('tock');
+  }
+ }
+}
+
+const runway='<span class="flight-runway" aria-hidden="true"><i><svg viewBox="0 0 42 42" fill="currentColor"><path d="M37 19q7 2 0 4l-12 1-12 16h-3l6-16-10-1-4 5H1l1-7-1-7h1l4 5 10-1-6-16h3l12 16Z"/></svg></i></span>';
 export function airportDirection(exits,primary,lenin=false,round=1){
  return `<div class="airport-navigation">
   <div class="flight-scenery"><img id="route-landscape-image" src="${AIRPORT_ART}flight-apron.webp" alt="" width="1672" height="941" draggable="false"></div>
@@ -219,10 +273,15 @@ export function airportDirection(exits,primary,lenin=false,round=1){
    <div class="flight-title" aria-hidden="true"><span>АЭРОПОРТ</span></div>
    <div class="flight-controls">
     <section class="flight-manifest airport-route-note" aria-label="Табло вылетов и вероятности маршрутов">${departureHeader()}${keyRows(exits,lenin,true)}</section>
-    <div class="flight-result" role="status" aria-live="polite">
-     <div class="flight-emblem" aria-hidden="true">${[5,6,7,8].map(flightIcon).join('')}</div>
+    <div class="flight-result" role="status" aria-live="polite" aria-atomic="true">
+     <div class="flight-strip">
+      <span class="flight-code" aria-hidden="true"></span>
+      ${runway}
+      <div class="flight-emblem" aria-hidden="true">${[5,6,7,8].map(flightIcon).join('')}</div>
+      <div class="flight-pace" hidden></div>
+     </div>
+     <div class="flight-drum" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
      <strong class="wheel-outcome" id="wheel-outcome"></strong>
-     <div class="flight-pace" hidden></div>
      <p class="wheel-description" id="wheel-description"></p>
     </div>
     <div id="wheel-action">${primary(aircraft+'<span>Определить маршрут</span>','spin')}</div>

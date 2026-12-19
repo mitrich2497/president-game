@@ -207,6 +207,8 @@
 .flight-brand span{margin-left:.5cqw;font:550 .87cqw/1 var(--body);letter-spacing:.17em;padding:.2em 0 .2em 1.55cqw;border-left:1px solid #d5b6797a;color:#d9ddcf}
 
 /* Fixed bezel enclosing the direction rotor. */
+.wheel-wrap.can-spin{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.wheel-wrap.in-hand{cursor:grabbing}
 #dialog .airport-direction .wheel-wrap{
  position:absolute;left:4.55cqw;top:54%;width:42.6cqw;max-width:none;height:auto;aspect-ratio:1;
  transform:translateY(-50%);margin:0;isolation:isolate;border:0;background:none;filter:none;box-shadow:none;overflow:visible;
@@ -218,9 +220,6 @@
 .flight-radar{position:absolute;inset:-5%;width:110%;height:110%;opacity:.94;pointer-events:none}
 .instrument-plate{position:absolute;inset:0;width:100%;height:100%}
 .air-inscription{font:700 49px/1 var(--display);letter-spacing:1px;fill:#fff6dc;stroke:#150b07;stroke-width:6px;paint-order:stroke fill}
-.instrument-sector.selected-sector{fill:#ffdf8345;stroke:#ffe09f;stroke-width:5px}
-.instrument-sector[data-sector="6"].selected-sector{fill:#fc312934;stroke:#ffada1}
-.instrument-sector[data-sector="7"].selected-sector{fill:#00d78d30;stroke:#8bffcc}
 #dialog .airport-direction .wheel-hub{visibility:hidden}
 #dialog .airport-direction .wheel-needle,
 #dialog .airport-direction .wheel-needle i{
@@ -252,57 +251,80 @@
  content:"";position:absolute;inset:0;clip-path:polygon(55.70% 37.96%,58.65% 35.41%,60.51% 33.67%,59.46% 35.99%,57.88% 39.55%);
  background:linear-gradient(126deg,#946b32 49.6%,#ffebae 50.54%,#764219 50.74%,#efc471 51.5%);
 }
+/* Pointer and reflection stay on the machined bezel, clear of the rotor. */
+.flight-pointer{
+ position:absolute;z-index:5;left:44.896%;top:.8%;width:8.61%;height:auto;transform-origin:50% 27%;
+ filter:drop-shadow(0 2px 2px #100703cb);pointer-events:none;
+}
+.route-revealed .beacon{filter:drop-shadow(0 0 11px #ffd65a) brightness(1.3)}
+.bezel-glint{
+ position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;
+ background:conic-gradient(transparent 8%,#ffdd8996 11%,#fffde5 11.6%,transparent 14%,transparent 61%,#fff6b8bf 63%,transparent 67%);
+ mask-image:radial-gradient(circle,#0000 56%,#000 59%,#000 66%,#0000 68.5%);
+}
 .landing-marks{
- position:absolute;inset:0;transform-origin:49.20255% 49.2823%;container-type:inline-size;visibility:hidden;pointer-events:none;
+ position:absolute;inset:0;transform-origin:49.20255% 49.2823%;container-type:inline-size;opacity:0;z-index:2;pointer-events:none;
 }
-.wheel-landed .flight-rotor{background:#121c18}
-.wheel-landed .flight-rotor::before{
+.flight-rotor{background:#121c18}
+.flight-rotor::before{
  content:"";position:absolute;inset:0;background:url('./assets/collection-airport/panel-leather.webp') center/27%;
- z-index:1;filter:grayscale(1) brightness(290%) contrast(480%);mix-blend-mode:overlay;opacity:.48;
+ z-index:1;filter:grayscale(1) brightness(290%) contrast(480%);mix-blend-mode:overlay;opacity:0;
 }
-.wheel-landed .instrument-plate image{opacity:.63;filter:contrast(1.2) saturate(.88) brightness(.68)}
-.flight-seam{display:none}
-.wheel-landed .flight-seam{display:block;stroke:#ebc07573;stroke-width:1.9;stroke-dasharray:6 5}
-.wheel-landed .instrument-plate{
+.flight-seam{stroke:#fcd4859e;stroke-width:1.75;stroke-dasharray:6 5;opacity:0}
+.instrument-plate{
  background:radial-gradient(circle at 49.2% 49.28%,#02070b 12%,transparent 29%,#100700 41%);
 }
-.wheel-landed .air-inscription,.wheel-landed .flight-rotor::after{display:none}
-.wheel-landed .landing-marks{visibility:visible;z-index:2}
-.wheel-landed .landing-mark.landed-here{
- border-radius:50%;box-shadow:0 0 .45cqw #fff6d988,0 0 2cqw #ffdb768c,0 0 5cqw #ffd45a66;
+.instrument-plate [data-sector="1"]{--plate:#822f09;--light:#ffc760}
+.instrument-plate [data-sector="2"]{--plate:#005970;--light:#7df2ff}
+.instrument-plate [data-sector="3"]{--plate:#831817;--light:#ffb773}
+.instrument-plate [data-sector="4"]{--plate:#395419;--light:#c0f77e}
+.instrument-plate [data-sector="5"]{--plate:#093777;--light:#94dafe}
+.instrument-plate [data-sector="6"]{--plate:#af0d24;--light:#ffac98}
+.instrument-plate [data-sector="7"]{--plate:#007446;--light:#8bffcc}
+.instrument-plate [data-sector="8"]{--plate:#582875;--light:#f6afff}
+.instrument-plate .instrument-sector{
+ fill:var(--plate);fill-opacity:0;stroke:url(#route-rim);stroke-width:5;stroke-opacity:0
 }
-@media (prefers-reduced-motion:no-preference) {
- .wheel-landing .landing-mark{animation:landed-stamp .36s cubic-bezier(.27,.38,.16,1) both}
- @keyframes landed-stamp{from{opacity:0;scale:.84}to{opacity:1;scale:1}}
-}
-.wheel-landed [data-sector="1"]{--plate:#8a3409;--light:#ffc760}
-.wheel-landed [data-sector="2"]{--plate:#00687b;--light:#7df2ff}
-.wheel-landed [data-sector="3"]{--plate:#941614;--light:#ffb773}
-.wheel-landed [data-sector="4"]{--plate:#426216;--light:#c0f77e}
-.wheel-landed [data-sector="5"]{--plate:#06438b;--light:#94dafe}
-.wheel-landed [data-sector="6"]{--plate:#ba0924;--light:#ffac98}
-.wheel-landed [data-sector="7"]{--plate:#00874c;--light:#8bffcc}
-.wheel-landed [data-sector="8"]{--plate:#733588;--light:#f6afff}
-.wheel-landed .instrument-sector{
- fill:var(--plate);fill-opacity:.52;stroke:#e7ad66;stroke-width:5;transition:none;
-}
+.wheel-landed .flight-rotor::before{opacity:.42}
+.wheel-landed .air-inscription,.wheel-landed .flight-rotor::after{opacity:0}
+.wheel-landed .landing-marks,.wheel-landed .flight-seam{opacity:1}
+.wheel-landed .instrument-plate image{opacity:.54}
+.wheel-landed .instrument-sector{fill-opacity:.82;stroke-opacity:1}
 .wheel-landed .instrument-sector.selected-sector{
- fill:var(--plate);fill-opacity:.55;stroke:var(--light);stroke-width:7;filter:brightness(1.56) drop-shadow(0 0 7px var(--light));
+ fill:var(--plate);fill-opacity:.82;stroke:var(--light);stroke-width:7;filter:brightness(1.64) drop-shadow(0 0 8px var(--light));
 }
 .landing-mark{position:absolute;transform:translate(-50%,-50%);width:7.55%;aspect-ratio:1}
 .landing-mark[data-mark="5"]{width:13.6%}
 .landing-mark .flight-badge{width:100%;height:100%}
-.district-mark{width:20%;filter:drop-shadow(0 .55cqw .65cqw #000a)}
+.landed-here:not(.district-mark){
+ border-radius:50%;box-shadow:0 0 .45cqw #fff6d988,0 0 2cqw #ffdb768c,0 0 5cqw #ffd45a66;
+}
+.district-mark{width:0}
 .district-mark i{
- display:block;width:100%;height:100%;border-radius:50%;
+ position:absolute;left:0;top:-1.6cqw;height:19.7cqw;transform:translate(-50%,-50%);
  background-image:url('./assets/collection-airport/flight-dial.webp?v=kremlin');
- box-shadow:inset 0 0 0 .25cqw #f7ce87,inset 0 0 0 .57cqw #301b09,inset 0 0 0 .67cqw #c99856,inset 0 0 2cqw .6cqw #100700;
+ mask-image:radial-gradient(ellipse closest-side,#000 63%,#000e 75%,transparent);
 }
 .district-mark b{
- position:absolute;top:79%;left:50%;transform:translateX(-50%);padding:0 .29em;
- font:700 4.12cqw/1.1 var(--display);color:#fff3cb;text-shadow:0 1px 2px #000;
- background:linear-gradient(170deg,#263a30,#05120e 67%);border:.16cqw solid #f3c574;border-radius:.32em;
- box-shadow:inset 0 .2cqw .15cqw #fff7c825,0 .18cqw .32cqw #090703;
+ position:absolute;top:7.25cqw;left:0;transform:translate(-50%,-50%);padding:.02em .36em;
+ font:700 4.12cqw/1.1 var(--display);letter-spacing:.03em;color:#fff3cb;text-shadow:0 1px 2px #000;
+ background:linear-gradient(170deg,#263a30,#05120e 67%);border:.2cqw solid #f3c574;border-radius:.32em;
+ box-shadow:inset 0 .2cqw .15cqw #fff7c825,0 .28cqw .65cqw #090703;
+}
+.district-mark.landed-here b{
+ color:#26190d;text-shadow:0 1px 1px #fff3b1;
+ background:linear-gradient(#fff6c2,#efbd63 62%,#d69744);border-color:#ffed9f;
+ box-shadow:0 0 0 .34cqw #5f390b,0 0 2.4cqw #ffe37ccc;
+}
+.district-mark.landed-here i{filter:brightness(1.19) saturate(1.08)}
+@media (prefers-reduced-motion:no-preference) {
+ .wheel-landing :is(.landing-marks,.flight-seam,.air-inscription,.instrument-plate image),.wheel-landing .flight-rotor::after,
+ .wheel-landing .flight-rotor::before{transition:opacity .42s ease-in-out}
+ .wheel-landing .instrument-sector{transition:fill-opacity .42s,stroke-opacity .42s}
+ .is-routing .bezel-glint{animation:flight-glint 2950ms cubic-bezier(.18,.22,.11,1) both}
+ @keyframes flight-glint{0%{opacity:0;transform:rotate(-30deg)}21%,72%{opacity:.92}100%{opacity:0;transform:rotate(680deg)}}
+ .route-revealed .landed-here{animation:flight-lock .38s ease-out both}
+ @keyframes flight-lock{0%{scale:1}34%{scale:1.07}100%{scale:1}}
 }
 .flight-cast{
  position:absolute;z-index:4;width:8.692%;height:8.692%;left:44.8565%;top:44.9363%;pointer-events:none;
@@ -312,16 +334,6 @@
  position:absolute;top:-95%;left:-130%;display:block;width:360%;height:290%;max-width:none;pointer-events:none;
 }
 .flight-cast:not(:has(canvas)){background:#ffeac3;box-shadow:0 2px 3px #0009;border-radius:20%}
-.flight-pace:not([hidden]){
- display:flex;align-items:center;gap:.45em;color:#d4be8e;font:600 clamp(14px,calc(var(--row)*.51),36px)/1.1 var(--body);
-}
-.flight-pace b{
- display:grid;place-items:center;width:1.55em;aspect-ratio:1;font-weight:680;line-height:1;color:#ffefc4;
- background:linear-gradient(#334649,#253338 48%,#112227 49%,#1c3033);border:1px solid #f8d39275;
- border-radius:.17em;box-shadow:0 2px 3px #0007;
-}
-.flight-pace em{font-style:normal;font-weight:650;color:#ffdc90}
-#dialog .airport-direction .wheel-description{min-height:0}
 #dialog .airport-direction #wheel-action:empty{height:var(--cta)}
 #dialog .airport-direction #wheel-action:empty::after{display:none}
 .flight-deck{position:absolute;right:4.2cqw;width:43.2cqw;bottom:var(--foot)}
@@ -341,18 +353,6 @@
 }
 .flight-title::after{transform:scaleX(-1)}
 .flight-controls{--cut:9px}
-.flight-result{
- position:relative;isolation:isolate;text-align:left;
- border-block:1px solid #efcc8299;
- background:linear-gradient(110deg,#172e2e8a,#021215ab 45%,#10292e96),#04181bd1;
- box-shadow:inset 0 0 0 1px #bea57425,inset 0 1px 1px #ffdb9644,0 4px 16px #0005;
- clip-path:polygon(0 var(--cut),var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
-}
-.flight-result::before{
- content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
- background:repeating-radial-gradient(ellipse 42% 140% at 108% -24%,transparent 0 7px,#f6dab313 7.5px 8px,transparent 8.5px 12px);
- mask-image:linear-gradient(90deg,transparent 49%,#000)
-}
 .flight-row{
  position:relative;display:grid;grid-template-columns:2.55cqw 43fr 41fr 16fr;align-items:center;
  column-gap:.78cqw;height:var(--row);padding:0 3.2% 0 2.25%;
@@ -381,7 +381,7 @@
 /* The board occupies the original five-row footprint. Keep both the rotor
    and the primary action fixed when the flight is announced. */
 .flight-controls{--flap:calc(var(--row) * .81)}
-.flight-manifest{
+.flight-manifest,.flight-result{
  display:grid;grid-template-rows:1.04fr repeat(5,1fr);height:calc(var(--row)*5 + 2px);
  position:relative;text-align:left;
  padding:2px;box-sizing:border-box;clip-path:none;isolation:isolate;
@@ -390,7 +390,7 @@
   linear-gradient(155deg,#82561e,#f9df9f 12%,#85623c 32%,#5f5746 54%,#b49866 69%,#56472f 87%,#f2d89e) border-box;
  box-shadow:inset 0 0 0 2px #030607,0 3px 4px #000b,0 7px 22px #0004,0 1px 0 #f4dda04f;
 }
-.flight-manifest::before{
+.flight-manifest::before,.flight-result::before{
  content:"";position:absolute;inset:3px;z-index:2;pointer-events:none;
  background:linear-gradient(112deg,transparent 11%,#f5f8ff04 25%,#fbf8dc09 28%,transparent 34%,transparent 86%,#fffcf805);
 }
@@ -474,21 +474,115 @@
 .airport-navigation:has(.flight-manifest .flight-6:hover) [data-sector="6"],
 .airport-navigation:has(.flight-manifest .flight-7:hover) [data-sector="7"],
 .airport-navigation:has(.flight-manifest .flight-8:hover) [data-sector="8"]{fill:#fff0a422;stroke:#ffe09f;stroke-width:4}
-.flight-result,.flight-emblem,.flight-emblem>.flight-badge{display:none}
-.airport-navigation:is([data-route="5"],[data-route="6"],[data-route="7"],[data-route="8"]) .flight-emblem{display:block}
+/* The readout reuses the departures cabinet. All sizes inside it follow its
+   own glass panel, including short landscape and inset WebView windows. */
+.flight-result,.flight-drum,.flight-emblem,.flight-emblem>.flight-badge{display:none}
+:is(.route-in-motion,.route-result) .flight-manifest{display:none}
+:is(.route-in-motion,.route-result) .flight-result{
+ container-type:size;display:grid;grid-template-columns:100%;grid-template-rows:33% 1fr 29%;
+ color:#fff1cf;text-align:center;text-shadow:0 1px 3px #000;--signal:#ffda90;
+}
+.airport-navigation[data-route="2"] .flight-result,.flight-drum[data-passing="2"]{--signal:#80e7ef}
+.airport-navigation[data-route="3"] .flight-result,.flight-drum[data-passing="3"]{--signal:#ffa48c}
+.airport-navigation[data-route="4"] .flight-result,.flight-drum[data-passing="4"]{--signal:#bde586}
+.airport-navigation[data-route="5"] .flight-result,.flight-drum[data-passing="5"]{--signal:#9cd0ff}
+.airport-navigation[data-route="6"] .flight-result,.flight-drum[data-passing="6"]{--signal:#ff9883}
+.airport-navigation[data-route="7"] .flight-result,.flight-drum[data-passing="7"]{--signal:#79efba}
+.airport-navigation[data-route="8"] .flight-result,.flight-drum[data-passing="8"]{--signal:#d3afff}
+.flight-strip,.route-in-motion .flight-result .wheel-outcome{
+ display:flex;align-items:center;justify-content:center;gap:3%;padding-inline:3.5%;
+ border-radius:2cqh 2cqh 0 0;
+ background:linear-gradient(112deg,#34434d,#182328 64%,#243038);
+ box-shadow:inset 0 1px #fffae227,inset 0 -1px #f3cb756e,0 1px 2px #020508;
+}
+#dialog .airport-direction .wheel-outcome{
+ display:grid;place-items:center;min-height:0;margin:0;padding:0 2.5%;
+ font:650 min(6.7cqw,15.1cqh)/1.12 var(--display);text-wrap:balance;color:#fff4d9;
+}
+#dialog .route-result .flight-result:has(.flight-pace[hidden]) .wheel-outcome{font-size:min(8.35cqw,19cqh)}
+#dialog .airport-direction .wheel-description{
+ display:grid;place-items:center;min-height:0;margin:0!important;padding:0 3%;
+ font:500 min(max(10px,4.4cqw),10.2cqh)/1.18 var(--body)!important;color:#e0e9ed!important;text-wrap:balance;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--signal) 11%,transparent),transparent 30% 70%,color-mix(in srgb,var(--signal) 8%,transparent)),linear-gradient(#1b272e,#10191f);
+ box-shadow:inset 0 1px #f9deb035,0 -1px #050708;
+}
+#dialog .airport-direction .wheel-description:empty{display:none}
+.flight-code,.flight-pace:not([hidden]){
+ display:flex;align-items:center;gap:.14em;color:var(--signal);
+ font:670 min(5.5cqw,14.4cqh)/1 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.flight-pace:not([hidden]){gap:.36em;font-size:min(4.85cqw,12.2cqh);color:#ccdae0}
+.flight-pace em{font-weight:650;font-style:normal;color:#ffdb90}
+.flight-code i,.flight-pace b,.flight-drum i{
+ display:grid;place-items:center;position:relative;width:1.04em;height:1.48em;
+ font:inherit;font-style:normal;
+ background:linear-gradient(#3a4850,#233139 49%,#101920 50%,#1d292f);
+ border-radius:.11em;box-shadow:inset 0 1px #fff3,0 0 0 1px #06090a,0 2px 2px #0009;
+}
+.flight-pace b{color:#fff3dd;font-size:1.16em}
+.flight-code i::after,.flight-pace b::after,.flight-drum i::after{
+ content:"";position:absolute;top:50%;height:1px;left:0;right:0;background:#03090c70;box-shadow:0 1px #fff1;
+}
+.flight-runway{
+ display:grid;align-items:center;justify-items:center;flex:1;position:relative;min-width:0;color:var(--signal);
+}
+.flight-runway::before{
+ content:"";position:absolute;inset:auto 0;height:2px;
+ background:radial-gradient(circle closest-side,currentColor 70%,transparent) center/8px 100% repeat-x;
+ opacity:.7;
+}
+.flight-runway i{width:min(7cqw,16cqh);position:relative;filter:drop-shadow(0 1px 2px #000)}
+.flight-runway svg{display:block;width:100%}
+.airport-navigation:is([data-route="5"],[data-route="6"],[data-route="7"],[data-route="8"]) .flight-emblem{
+ display:block;position:relative;border-radius:50%;box-shadow:0 0 0 1cqh #182429;
+}
 .airport-navigation[data-route="5"] .flight-emblem>.flight-5,
 .airport-navigation[data-route="6"] .flight-emblem>.flight-6,
 .airport-navigation[data-route="7"] .flight-emblem>.flight-7,
 .airport-navigation[data-route="8"] .flight-emblem>.flight-8{
- display:grid;width:min(7.5cqh,calc(var(--row)*1.44));box-shadow:0 0 12px #020b0e,0 0 25px color-mix(in srgb,var(--wash) 40%,transparent)
+ display:grid;width:29cqh;box-shadow:0 0 3px #020b0e,0 0 20px color-mix(in srgb,var(--wash) 55%,transparent);
 }
-:is(.route-in-motion,.route-result) .flight-manifest{display:none}
-:is(.route-in-motion,.route-result) .flight-result{
- height:calc(var(--row)*5 + 2px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.6cqh;
+.route-result .flight-strip:has(.flight-pace[hidden]){
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--signal) 17%,transparent),transparent 75%),linear-gradient(#213039,#101b20);
 }
-#dialog .airport-direction .wheel-outcome{font:650 2.7cqw/1.05 var(--display);margin:0;min-height:0;color:#ffdc95;text-wrap:balance}
-#dialog .airport-direction .wheel-description{font:400 1.24cqw/1.43 var(--body)!important;margin:0!important;color:#e0e7e4!important;text-wrap:balance;max-width:95%}
-#dialog .airport-direction .wheel-description:empty{display:none}
+.route-result .flight-strip:has(.flight-pace[hidden])::before,
+.route-result .flight-strip:has(.flight-pace[hidden])::after{
+ content:"";height:4cqh;flex:1;
+ background:repeating-linear-gradient(90deg,var(--signal) 0 2px,transparent 2px 6px);
+ mask-image:linear-gradient(90deg,transparent 0%,#0003 55%,#000a 99%);
+}
+.route-result .flight-strip:has(.flight-pace[hidden])::after{transform:scaleX(-1)}
+.route-result .flight-strip:has(.flight-pace[hidden]) :is(.flight-code,.flight-runway){display:none}
+.route-in-motion .flight-result{grid-template-rows:26% 1fr 28%}
+#dialog .airport-direction .route-in-motion .wheel-outcome{
+ display:flex;grid-row:1;font:650 min(4.4cqw,9.3cqh)/1 var(--body);
+ letter-spacing:.075em;text-transform:uppercase;color:#ffd27b;
+}
+.route-in-motion .flight-drum{
+ grid-row:2;display:flex;align-items:center;justify-content:center;gap:.12em;
+ color:var(--signal);font:690 min(8.35cqw,24cqh)/1 var(--body);
+}
+.flight-drum i:empty{color:transparent;opacity:.65}
+.route-in-motion .flight-result .flight-strip{
+ grid-row:3;position:relative;display:grid;place-items:center;padding:0;border-radius:0 0 2cqh 2cqh;
+ background:linear-gradient(#1d282e,#10191e);box-shadow:inset 0 1px #fff2,0 -1px #000b;
+}
+.route-in-motion .flight-result .flight-strip .flight-runway{display:grid;width:88cqw;justify-items:start}
+.route-in-motion .flight-runway::before{
+ height:3px;background-size:3.4cqw 100%;box-shadow:0 -1.3cqh #ffdc9140,0 1.3cqh #ffdc9140;
+}
+.route-in-motion .flight-runway i{width:8cqw;max-height:21cqh;transform:translateX(500%)}
+.route-in-motion .flight-runway svg{height:21cqh}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .route-in-motion .flight-runway i{animation:runway-pass var(--flight-duration,2950ms) cubic-bezier(.36,.1,.64,.9) both}
+ body:not(.reduce-motion) .flight-drum{transition:color .18s linear}
+ body:not(.reduce-motion) .flight-drum i{animation:drum-tick 110ms ease-out}
+ body:not(.reduce-motion) .flight-drum i.tock{animation-name:drum-tock}
+}
+@keyframes runway-pass{from{transform:translateX(0)}to{transform:translateX(1000%)}}
+@keyframes drum-tick{from{transform:perspective(3em) rotateX(-52deg)}to{transform:perspective(3em) rotateX(0)}}
+@keyframes drum-tock{from{transform:perspective(3em) rotateX(-52deg)}to{transform:perspective(3em) rotateX(0)}}
+
 /* The button has a fixed hit box. Only its brass face moves on press. */
 #dialog .airport-direction #wheel-action{
  position:relative;margin-top:var(--gap);filter:drop-shadow(0 5px 5px #000b) drop-shadow(0 0 11px #efb15f33)
@@ -573,8 +667,6 @@
  .flight-row{font-size:1.37cqw;grid-template-columns:3.35cqw 43fr 41fr 16fr}
  .flight-row strong{font-size:1.39cqw}
  .flight-row small{font-size:max(11px,1.12cqw)}
- #dialog .airport-direction .wheel-outcome{font-size:3cqw}
- #dialog .airport-direction .wheel-description{font-size:1.65cqw!important}
  #dialog .airport-direction #wheel-action .primary{font-size:1.76cqw}
  .flight-scenery img{height:80%}
 }
@@ -590,15 +682,12 @@
  .flight-row{font-size:clamp(11px,2.1cqw,17px);grid-template-columns:3.6cqw 1fr auto;column-gap:1cqw}
  .flight-row small{display:none}
  .flight-row strong{font-size:1.11em}
- #dialog .airport-direction .wheel-outcome{font-size:clamp(16px,3.25cqw,29px)}
- #dialog .flight-result{gap:1cqh}
- #dialog .airport-direction .wheel-description{font-size:clamp(12px,2.08cqw,17px)!important;line-height:1.25!important}
  #dialog .airport-direction #wheel-action .primary{font-size:clamp(12px,2.35cqw,18px);--c:1cqw}
 }
 @media (orientation:portrait){
  #dialog[open]:has(>.airport-direction){width:100vw;height:100dvh}
  #dialog .airport-direction.modal-body{
-  --sw:min(90cqw,41.2cqh);--row:clamp(35px,4.87cqh,65px);--cta:clamp(46px,6.65cqh,80px);
+  --sw:min(92cqw,44cqh);--row:clamp(35px,4.87cqh,65px);--cta:clamp(46px,6.65cqh,80px);
   --foot:max(2.6cqh,env(safe-area-inset-bottom));--gap:2cqh;
   --top:max(2.2cqh,env(safe-area-inset-top));--tool:clamp(36px,4.65cqh,52px);--hpad:5.2cqw;
  }
@@ -620,8 +709,6 @@
  .flight-row span{grid-column:2;align-self:end}
  .flight-row small{font-size:max(11px,.82em);align-self:start;grid-column:2}
  .flight-row strong{font-size:1.23em;grid-row:1/3;grid-column:3}
- #dialog .airport-direction .wheel-outcome{font-size:clamp(24px,min(7.7cqw,3.9cqh),46px)}
- #dialog .airport-direction .wheel-description{font-size:clamp(14px,min(4.03cqw,2cqh),23px)!important}
  #dialog .airport-direction #wheel-action .primary{font-size:clamp(14px,min(4.17cqw,2cqh),24px);--c:2.2cqw}
 }
 @media (orientation:portrait) and (min-aspect-ratio:3/5){
@@ -630,7 +717,7 @@
 }
 @media (orientation:portrait) and (max-height:690px){
  #dialog .air-inscription{font-size:60px}
- #dialog .airport-direction.modal-body{--sw:min(82cqw,38.5cqh);--row:clamp(30px,5.42cqh,38px);--foot:2cqh;--cta:clamp(40px,7cqh,50px);--top:max(1.2cqh,env(safe-area-inset-top))}
+ #dialog .airport-direction.modal-body{--sw:min(87cqw,42cqh);--row:clamp(30px,5.42cqh,38px);--foot:2cqh;--cta:clamp(40px,7cqh,50px);--top:max(1.2cqh,env(safe-area-inset-top))}
  .flight-title{top:calc(var(--top) + var(--tool) + .4cqh);font-size:min(8.7cqw,4.6cqh)}
  .flight-controls{width:89.6cqw;left:var(--hpad)}
  .flight-row{font-size:13px}
@@ -642,9 +729,6 @@
  .flight-row span{align-self:center}
  .flight-row small{display:none}
  .flight-row strong{grid-row:1;font-size:1.08em}
- #dialog .airport-direction .wheel-outcome{font-size:clamp(18px,4.5cqh,24px)}
- #dialog .flight-result{gap:1cqh}
- #dialog .airport-direction .wheel-description{font-size:13px!important;line-height:1.25!important}
 }
 
 @media (orientation:portrait),(orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:450px){
@@ -663,4 +747,10 @@
  .departures-head{font-size:clamp(10px,calc(var(--row)*.43),14px)}
  .flight-manifest .flight-row span{font-size:.94em}
  .flight-manifest .flight-row strong{font-size:clamp(12px,calc(var(--row)*.46),19px)}
+}
+
+/* Global 0.01ms transitions can keep the previous route's transform and
+   layout for an extra frame in a backgrounded WebView. Land immediately. */
+@media (prefers-reduced-motion:reduce){
+ #dialog .airport-direction,#dialog .airport-direction *{transition-property:none!important}
 }
