@@ -20,7 +20,8 @@ export async function buildArt(dir,game,css){
    const img=sharp(path.join(dir,input));
    if(options.extract)img.extract(options.extract);
    if(options.width)img.resize({width:options.width,withoutEnlargement:true});
-   await img.webp({quality:options.quality??90,alphaQuality:96,smartSubsample:true}).toFile(out);
+   if(destination.endsWith('.avif'))await img.avif({quality:options.quality,effort:5}).toFile(out);
+   else await img.webp({quality:options.quality??90,alphaQuality:96,smartSubsample:true}).toFile(out);
   });
  }
  for(const src of images){
@@ -32,7 +33,16 @@ export async function buildArt(dir,game,css){
  }
  const mobileMenu=compact(webp(menu));
  add(menu,mobileMenu,{width:1152,quality:83});
+ const avif=webp(menu).replace('.webp','.avif');
+ add(menu,avif,{quality:70});
+ add(menu,compact(avif),{width:1152,quality:65});
  css+='\n@media '+narrowMenu+'{:root{--menu-background:url("'+mobileMenu+'")}}';
+ // Reuse the painting selected by <picture> on the following screens.
+ const imageSet=(first,fallback)=>`image-set(url("${first}") type("image/avif"),url("${fallback}") type("image/webp"))`;
+ css+=`\n@supports (background-image:image-set(url("a") type("image/avif"))){
+   :root{--menu-background:${imageSet(avif,webp(menu))}}
+   @media ${narrowMenu}{:root{--menu-background:${imageSet(compact(avif),mobileMenu)}}}
+ }`;
  // Differentiate the small painted cells from the detailed atlas views.
  for(const name of await fs.readdir(path.join(dir,'assets/board-tiles'))){
   if(!/^(city|tile)-[\w-]+\.webp$/.test(name))continue;
@@ -45,5 +55,5 @@ export async function buildArt(dir,game,css){
  // Limit peak memory on small CI machines.
  const worker=async()=>{while(queue.length)await queue.pop()();};
  await Promise.all([worker(),worker(),worker()]);
- return {game:game.replace(png,webp),css:css.replace(png,webp),menu:webp(menu),mobileMenu,narrowMenu,crest:webp(crest)};
+ return {game:game.replace(png,webp),css:css.replace(png,webp),avif,mobileAvif:compact(avif),narrowMenu,crest:webp(crest)};
 }

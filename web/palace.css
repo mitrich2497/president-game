@@ -1,6 +1,9 @@
 /* President — illustrated interface, v14. Local Cyrillic fonts; live UI over artwork. */
 @font-face{font-family:'Cormorant';src:url('./assets/fonts/CormorantGaramond.woff2') format('woff2'),url('./assets/fonts/CormorantGaramond.ttf') format('truetype');font-weight:300 700;font-display:swap}
 @font-face{font-family:'Golos';src:url('./assets/fonts/GolosText.woff2') format('woff2'),url('./assets/fonts/GolosText.ttf') format('truetype');font-weight:400 900;font-display:swap}
+/* Common game text uses compact subsets. Other alphabets fall back to the full faces above. */
+@font-face{font-family:Cormorant;src:url("./assets/fonts/CormorantGaramond-core.woff2") format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+20-7E,U+A0,U+AB,U+B0,U+B7,U+BB,U+D7,U+401,U+410-44F,U+451,U+2009,U+2011,U+2013-2014,U+2018-2019,U+201C-201E,U+2022,U+2026,U+202F,U+20BD,U+2116,U+2190-2199,U+2212}
+@font-face{font-family:Golos;src:url("./assets/fonts/GolosText-core.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+20-7E,U+A0,U+AB,U+B0,U+B7,U+BB,U+D7,U+401,U+410-44F,U+451,U+2009,U+2011,U+2013-2014,U+2018-2019,U+201C-201E,U+2022,U+2026,U+202F,U+20BD,U+2116,U+2190-2199,U+2212}
 :root{--display:'Cormorant',Georgia,serif;--body:'Golos',Arial,sans-serif;--palace-gold:#e6c480;--palace-light:#fff0c8;--palace-muted:#b5beaa;--palace-panel:radial-gradient(ellipse at 20% 0,#205a4c50,transparent 66%),linear-gradient(125deg,#103b34,#042321 75%);font-family:var(--body)}
 body{background:#041e1e}h1,h2,h3{font-family:var(--display)}button{font-family:var(--body)}button:focus-visible{outline:2px solid #9bffdd;outline-offset:4px}
 .palace-painting{display:block;width:100%;height:100%;overflow:hidden}.palace-flourish{display:block;width:min(270px,85%);height:24px;margin:10px auto;color:var(--palace-gold);opacity:.8}

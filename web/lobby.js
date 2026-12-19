@@ -1,4 +1,4 @@
-import {menuImage,narrowMenu,compactArt} from './asset-variants.js';
+import {menuImage,narrowMenu,compactArt,builtArt} from './asset-variants.js';
 import {characterSelectionScreen} from './character-selection.js';
 import {presentationPlayerId} from './campaign-ui.js';
 import {palacePainting} from './palace-art.js';
@@ -30,9 +30,12 @@ function menuIcon(name){
  return engravings[name]?`<svg class="ui-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${engravings[name]}</svg>`:icon(name);
 }
 function morningLight(){
+ const avif=menuImage.replace(/\.[^.]+$/,'.avif');
  const dust=Array.from({length:16},(_,i)=>`<i style="--x:${(i*37+11)%97}%;--y:${(i*19+7)%90}%;--delay:${-i*1.7}s"></i>`).join('');
  return `<div class="palace-menu-scene" aria-hidden="true">
    <picture class="panorama-source">
+    ${builtArt?`<source media="${narrowMenu}" type="image/avif" srcset="${compactArt(avif)}">
+    <source type="image/avif" srcset="${avif}">`:''}
     <source media="${narrowMenu}" srcset="${compactArt(menuImage)}">
     <img class="reference-menu-panorama" src="${menuImage}" alt="" fetchpriority="high" draggable="false">
    </picture>

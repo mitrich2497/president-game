@@ -1,11 +1,9 @@
+import {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build,transform} from 'esbuild';
 import {buildArt} from './build-art.mjs';
 
-// One atomic response for the VK frame. In particular a cold browser must
-// not fetch the game module graph, CSS or even the SDK to notify its parent.
-// Source files stay separate for local development and the test harness.
 export async function buildClient(dir){
  const index=path.join(dir,'index.html');
  const html=await fs.readFile(index,'utf8');
@@ -18,26 +16,37 @@ export async function buildClient(dir){
  };
  const [styles,boot,script]=await Promise.all([Promise.all(sheets),bundle('vk-start.js','iife'),bundle('app.js','esm')]);
  if(!styles.length||!html.includes('<script type="module" src="./app.js"></script>'))throw Error('Missing client entry');
- const {game,css:sourceCss,menu,mobileMenu,narrowMenu,crest}=await buildArt(dir,script,styles.join('\n'));
+ const {game,css:sourceCss,avif,mobileAvif,narrowMenu,crest}=await buildArt(dir,script,styles.join('\n'));
  const {code:css}=await transform(sourceCss,{loader:'css',minifyWhitespace:true,charset:'utf8',legalComments:'inline'});
- if(/<\/script/i.test(game+boot)||/<\/style/i.test(css))throw Error('Embedded source contains an unsafe end tag');
+ if(/<\/script/i.test(boot))throw Error('Unsafe end tag in VK bootstrap');
+ // VK changes its launch parameters between visits. Give each payload
+ // its own cache key, independent of vk_ts, signatures and seats.
+ const output=async(name,source)=>{
+  const version=createHash('sha256').update(source).digest('hex').slice(0,16);
+  await fs.writeFile(path.join(dir,name),source);
+  // Keep the module in the same directory as the page for import.meta.url,
+  // relative artwork, and older VK tabs reloading after a release.
+  return './'+name+'?v='+version;
+ };
+ const [scriptUrl,styleUrl]=await Promise.all([output('campaign.js',game),output('campaign.css',css)]);
  const early=`<meta name="referrer" content="no-referrer">
 <script>
 if(!Object.hasOwn)Object.defineProperty(Object,'hasOwn',{value:(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key),configurable:true,writable:true});
 ${boot}
-</script>`;
- // The frame can initialise immediately. Discover the artwork after styles,
- // keeping the HTML and controls ahead of the panorama on slow connections.
- const hints=`<link rel="preload" as="image" href="${mobileMenu}" media="${narrowMenu}" fetchpriority="low">
-<link rel="preload" as="image" href="${menu}" media="not all and ${narrowMenu}" fetchpriority="low">
+</script>
+<link id="campaign-code" rel="modulepreload" href="${scriptUrl}">
+<link rel="preload" as="style" href="${styleUrl}">
+<style>body{margin:0;background:#031916}body:not([data-screen]) #fullscreen-toggle{visibility:hidden}</style>`;
+ const hints=`<link rel="preload" as="image" type="image/avif" href="${mobileAvif}" media="${narrowMenu}">
+<link rel="preload" as="image" type="image/avif" href="${avif}" media="not all and ${narrowMenu}">
 <link rel="preload" as="image" href="${crest}">
-<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/CormorantGaramond.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/GolosText.woff2" crossorigin>`;
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/CormorantGaramond-core.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/GolosText-core.woff2">`;
+ const start=launcher(styleUrl,scriptUrl,hints);
  const page=html.replace(styleLink,'')
   .replace('<meta charset="utf-8">',tag=>tag+early)
-  .replace('</head>',()=>'<style>'+css+'</style>'+hints+'</head>')
   .replace('<div id="app"></div>',()=>'<div id="app">'+loading+'</div>')
-  .replace('<script type="module" src="./app.js"></script>',()=>'<script type="module">'+game+'</script>');
+  .replace('<script type="module" src="./app.js"></script>',()=>start);
  await fs.writeFile(index,page);
  return page;
 }
@@ -47,18 +56,57 @@ const loading=`<div id="launch-status" role="status" style="position:fixed;inset
 <strong style="font:600 clamp(26px,6vw,48px) Georgia,serif;letter-spacing:.06em">ПРЕЗИДЕНТ</strong>
 <span id="launch-message" style="color:#fff3d4">Открываем игру…</span>
 <button hidden id="launch-retry" type="button" style="color:inherit;background:#0a4739;padding:12px 26px;border:1px solid #deb76d;border-radius:8px">Попробовать снова</button>
-<script>
+</div>`;
+
+// WebKit can execute inline modules before a body stylesheet is ready.
+// Attach both handlers before inserting the link and only start once styled.
+function launcher(styleUrl,scriptUrl,hints){
+ return `<script>
 (()=>{
- const retry=()=>{const btn=document.getElementById('launch-retry');if(!btn)return;
-  document.getElementById('launch-message').textContent='Не удалось открыть игру. Проверьте соединение и повторите попытку.';
-  btn.hidden=false;btn.onclick=()=>location.reload();
- };
- const timeout=setTimeout(retry,12000);
- window.addEventListener('error',retry);
- window.addEventListener('load',()=>{
-  clearTimeout(timeout);
-  window.removeEventListener('error',retry);
-  if(document.getElementById('launch-status'))retry();
- },{once:true});
+ const status=document.getElementById('launch-status');
+ const message=document.getElementById('launch-message');
+ const button=document.getElementById('launch-retry');
+ let timer;
+ function wait(){
+  button.hidden=true;
+  message.textContent='Открываем игру…';
+  timer=setTimeout(()=>failed(()=>location.reload()),12000);
+ }
+ function failed(again){
+  clearTimeout(timer);
+  if(!status.isConnected)return;
+  message.textContent='Не удалось открыть игру. Проверьте соединение и повторите попытку.';
+  button.hidden=false;
+  button.onclick=()=>{wait();again()};
+ }
+ // Reload just the failed resource under a fresh URL. WebKit can remember
+ // failed preloads, and a module that failed to fetch stays in the module map.
+ const retryUrl=url=>url+'&retry='+Date.now();
+ function start(url){
+  import(url).then(()=>{
+   clearTimeout(timer);
+   if(status.isConnected)failed(()=>location.reload());
+  },()=>failed(()=>start(retryUrl('${scriptUrl}'))));
+ }
+ function styles(url){
+  const link=document.createElement('link');
+  link.rel='stylesheet';
+  link.href=url;
+  link.onerror=()=>{
+   link.remove();
+   failed(()=>styles(retryUrl('${styleUrl}')));
+  };
+  link.onload=()=>{
+   code.onload=null;
+   start('${scriptUrl}');
+  };
+  document.head.append(link);
+ }
+ // Artwork starts only after the code arrives while CSS is still in flight.
+ const code=document.getElementById('campaign-code');
+ code.onload=()=>document.head.insertAdjacentHTML('beforeend',${JSON.stringify(hints)});
+ wait();
+ styles('${styleUrl}');
 })();
-</script></div>`;
+</script>`;
+}
