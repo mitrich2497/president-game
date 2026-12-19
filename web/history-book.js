@@ -22,10 +22,11 @@ return '<svg class="rosette" viewBox="-101 -101 202 202" stroke="currentColor" f
 
 // These files are deliberately outside the launch bundle. A failed request can
 // be retried on the next visit without reloading or abandoning a network room.
+const edition='2';
 let bookFiles;
 async function loadBook(){
  const read=async(file)=>{
-  const response=await fetch('./history-'+file+'?v=1',{signal:globalThis.AbortSignal?.timeout?.(10000)});
+  const response=await fetch('./history-'+file+'?v='+edition,{signal:globalThis.AbortSignal?.timeout?.(10000)});
   if(!response.ok)throw new Error('History unavailable');
   return file.endsWith('json')?response.json():response.text();
  };
@@ -42,7 +43,7 @@ const effects={
  milyukov:'Передайте «Чёрного лебедя» сопернику. Вкладывать ли деньги, решает он.',
  witte:'Уберите чужой объект у себя, затем можете бесплатно поставить свой у соперника.'
 };
-const art=id=>'./assets/history/'+id+'.webp';
+const art=(id,chapter)=>'./assets/history/'+id+(chapter==null?'.webp':'-'+chapter+'.webp?v='+edition);
 const num=n=>String(n).padStart(2,'0');
 const years=(profile,index)=>profile.entries.map(({year,caption},i)=>
  `<button class="date${i===index?' active':''}" data-date="${i}" aria-pressed="${i===index}" aria-controls="episode"><strong>${year}</strong><span class="pin"></span><span class="what">${safe(caption)}</span></button>`
@@ -52,7 +53,7 @@ function leaf(id,profile,index,online){
  return `<div class="paper"></div><div class="contents">
   <nav aria-label="Главы истории">${years(profile,index)}</nav>
   <h3 id="episode" aria-live="polite">${safe(item.headline)}</h3>
-  <div class="etch"><img src="${art(id+'-'+index)}" alt=""></div>
+  <div class="etch"><img src="${art(id,index)}" alt=""></div>
   <p class="paragraph">${safe(item.story)}</p>
   <div class="skill">${rosette(['kolchak','nicholas','trotsky','kirov'].includes(id))}
     <div class="circle"><i style="background-position:${(n%4)*100/3}% ${Math.floor(n/4)*100/3}%"></i></div>
