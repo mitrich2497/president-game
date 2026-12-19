@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,airportChoiceDecision,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
+import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,airportNotice,airportChoiceDecision,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -185,7 +185,16 @@ export function parseCampaign(raw){
   }
   if(typeof s.notice==='string'&&s.notice.length<1000)result.notice=s.notice;
   if(s.lastExit){const exit=EXITS.find(x=>x.value===s.lastExit.value);if(exit)result.lastExit={...exit};}
-  if(result.phase==='ready'&&result.notice&&result.lastExit?.district&&p.position===result.lastExit.position)result.notice='Идите через '+result.lastExit.name+'. Бросьте кубики.';
+  const atExit=result.phase==='ready'&&result.lastExit?.district&&p.position===result.lastExit.position;
+  if(s.airportDice!==undefined){
+   valid(atExit&&!s.extraRoll&&!s.lastRoll&&!s.cardRoll&&!cardChain);
+   valid(Array.isArray(s.airportDice)&&s.airportDice.length===2&&s.airportDice.every((die,i)=>die===s.lastDice[i]));
+   result.airportDice=[...s.airportDice];
+   result.notice=airportNotice(result.lastExit,result.airportDice);
+  }else if(atExit&&result.notice){
+   // Saves from the two-stage wheel and the «Гибкость» card still need a roll.
+   result.notice='Идите через '+result.lastExit.name+'. Бросьте кубики.';
+  }
   result.news=validCampaignNews(s.news,result);
   // Missing or damaged optional statistics must not invalidate a playable save.
   const count=result.players.length;

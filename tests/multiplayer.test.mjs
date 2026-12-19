@@ -74,6 +74,30 @@ test('network jail exits and airport randomness follow the shared rules',()=>{
  for(const type of ['JAIL_PAY','JAIL_TRY','JAIL_WAIT']){const {s,clients,code}=setup(2,{die:()=>3}),room=s.get(code);room.game.players[0].jail=3;room.game.players[0].position=12;room.game.phase='jailed';const out=act(s,clients,{type,dice:[1,2]});assert.equal(out.game.players[0].jail,type==='JAIL_WAIT'?2:0);assert.equal(out.game.players[0].cash,type==='JAIL_PAY'?1750:2000);}
  const {s,clients,code}=setup(2,{die:()=>1,airportTicket:()=>65});s.get(code).game.phase='airport';s.get(code).game.players[0].airportPending=true;const out=act(s,clients,{type:'AIRPORT',value:1});assert.equal(out.event.action.value,4);assert.equal(out.game.players[0].position,42);
 });
+test('a restart between the airport draw and the move preserves both dice for every seat',()=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'president-airport-'));
+ try{
+  const dice=[3,4];
+  const {s,clients,code}=setup(2,{directory,airportTicket:()=>20,die:()=>dice.shift()});
+  const game=s.get(code).game;
+  game.phase='airport';game.players[0].position=6;game.players[0].airportPending=true;
+  act(s,clients,{type:'AIRPORT'});
+  const noDraw=()=>assert.fail('The flight result was already sampled');
+  const resumed=new RoomService({directory,airportTicket:noDraw,die:noDraw});
+  for(const seat of clients){
+   const snapshot=resumed.poll(code,seat.token);
+   assert.deepEqual(snapshot.game.airportDice,[3,4]);
+   assert.deepEqual(snapshot.event.action,{type:'AIRPORT',value:2,dice:[3,4]});
+  }
+  act(resumed,clients,{type:'AIRPORT_MOVE'});
+  for(const seat of clients){
+   const {game}=resumed.poll(code,seat.token);
+   assert.equal(game.players[0].position,25);
+   assert.equal(game.airportDice,undefined);
+   assert.deepEqual(game.lastRoll.dice,[3,4]);
+  }
+ }finally{fs.rmSync(directory,{recursive:true,force:true});}
+});
 test('server restart restores rooms without storing bearer tokens as plaintext',()=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'president-rooms-'));try{let now=1000000000;const {s,clients,code}=setup(2,{directory,now:()=>now,die:()=>2});act(s,clients,{type:'ROLL'});assert(!fs.readFileSync(path.join(directory,code+'.json'),'utf8').includes(clients[0].token));const restored=new RoomService({directory,now:()=>now});assert.deepEqual(restored.poll(code,clients[0].token,-1).game.lastDice,[2,2]);assert.equal(restored.poll(code,clients[0].token,-1).members[1].connected,false);now+=8*86400000;assert.throws(()=>restored.poll(code,clients[0].token,-1),/истёк/);}finally{fs.rmSync(directory,{recursive:true,force:true});}
 });

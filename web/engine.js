@@ -25,6 +25,22 @@ export function airportForTicket(ticket){
  throw new Error('Неверная сумма вероятностей аэропорта.');
 }
 export function randomAirport(random=Math.random){return airportForTicket(Math.floor(random()*100));}
+// One authoritative draw. Only district flights consume dice, even when the
+// presentation shows dice tumbling for every sector.
+export function airportAction(value,die){
+ const action={type:'AIRPORT',value};
+ if(EXITS.find(exit=>exit.value===value)?.district)action.dice=[die(),die()];
+ return action;
+}
+export function randomAirportAction(random=Math.random){
+ return airportAction(randomAirport(random),()=>1+Math.floor(random()*6));
+}
+export function airportNotice(exit,dice){
+ return exit.name+' · '+dice.join(' + ')+' = '+(dice[0]+dice[1])+'.';
+}
+function isDicePair(dice){
+ return Array.isArray(dice)&&dice.length===2&&[...dice].every(x=>Number.isInteger(x)&&x>=1&&x<=6);
+}
 export function airportChoiceDecision(){
  return {kind:'airportChoice',title:'Свободный выбор',text:'Выберите любую клетку, кроме аэропорта. Её действие сработает сразу, без броска кубиков и выплаты за проход «Старта».'};
 }
@@ -85,7 +101,7 @@ export function campaignHistory(s){
   round:row[0],votes:row.slice(1,split),cash:row.slice(split)
  }));
 }
-export function canSettleSwan(s,index){const p=s.players[s.current],c=SWAN.find(c=>c.id===p.swanDebts?.[index]);return (s.phase==='ready'||s.phase==='decision'&&s.decision?.kind==='end')&&Number.isInteger(index)&&!!c?.penalty&&p.cash>=c.penalty.cash*2;}
+export function canSettleSwan(s,index){const p=s.players[s.current],c=SWAN.find(c=>c.id===p.swanDebts?.[index]);return (s.phase==='ready'&&!s.airportDice||s.phase==='decision'&&s.decision?.kind==='end')&&Number.isInteger(index)&&!!c?.penalty&&p.cash>=c.penalty.cash*2;}
 const LEGACY_CARDS={
  swan:['treasury','recognition','growth','debates','work','meeting','celebration','success','blizzard','leak'],
  travel:['industry','luck','humility','practical','resolve']
@@ -198,7 +214,7 @@ function waitInvestigation(s,dice=null){
 function arrive(s){
  if(s.phase==='finished')return;
  const p=current(s),pos=p.position;
- if(AIRPORTS.includes(pos)){p.airportPending=true;s.extraRoll=false;done(s,'Пересадка в аэропорту','В начале следующего хода колесо определит направление. Если выпадет округ, бросьте кубики.');log(s,p.name+' останавливается в аэропорту.');return;}
+ if(AIRPORTS.includes(pos)){p.airportPending=true;s.extraRoll=false;done(s,'Пересадка в аэропорту','В начале следующего хода колесо определит направление. Если выпадет округ, кубики сразу покажут число шагов.');log(s,p.name+' останавливается в аэропорту.');return;}
  const t=TILE_BY_ID[pos];s.phase='decision';
  if(t.kind==='city'){
   const city=CITY_BY_ID[pos],r=s.regions[pos];
@@ -704,10 +720,15 @@ export function reduce(state,a){
  assert(s.phase!=='finished','Партия уже завершена.');
  adoptFullDecks(s);
  switch(a.type){
+ case 'AIRPORT_MOVE':
  case 'ROLL':{
-  assert(s.phase==='ready','Сначала завершите текущее действие.');assert(Array.isArray(a.dice)&&a.dice.length===2&&a.dice.every(x=>Number.isInteger(x)&&x>=1&&x<=6),'Неверные кубики.');
-  s.notice=null;s.lastDice=a.dice;s.lastRoll={player:p.id,round:s.round,dice:[...a.dice],purpose:'move'};s.extraRoll=a.dice[0]===a.dice[1];log(s,p.name+': '+a.dice.join(' + ')+' = '+(a.dice[0]+a.dice[1])+'.');
-  const steps=a.dice[0]+a.dice[1];
+  assert(s.phase==='ready','Сначала завершите текущее действие.');
+  assert((a.type==='AIRPORT_MOVE')===!!s.airportDice,'Подтвердите результат аэропорта один раз.');
+  const dice=s.airportDice??a.dice;
+  assert(isDicePair(dice),'Неверные кубики.');
+  delete s.airportDice;
+  const steps=dice[0]+dice[1];
+  s.notice=null;s.lastDice=[...dice];s.lastRoll={player:p.id,round:s.round,dice:[...dice],purpose:'move'};s.extraRoll=dice[0]===dice[1];log(s,p.name+': '+dice.join(' + ')+' = '+steps+'.');
   if(p.persona==='kolchak'&&steps<6){s.phase='decision';s.decision={kind:'moveChoice',title:'Решительный манёвр',text:'Удвоить число шагов или оставить обычный ход?',steps};}
   else{move(s,steps);arrive(s);}break;
  }
@@ -722,7 +743,11 @@ export function reduce(state,a){
   const exit=EXITS.find(e=>e.value===a.value);assert(exit,'Неверный сектор.');
   p.airportPending=false;s.extraRoll=false;s.lastRoll=null;s.lastExit=exit;s.notice=null;
   log(s,p.name+': аэропорт → '+exit.name+'.');
-  if(exit.district){p.position=exit.position;s.phase='ready';s.decision=null;s.notice='Идите через '+exit.name+'. Бросьте кубики.';}
+  if(exit.district){
+   assert(isDicePair(a.dice),'Неверные кубики.');
+   p.position=exit.position;s.phase='ready';s.decision=null;
+   s.airportDice=[...a.dice];s.lastDice=[...a.dice];s.notice=airportNotice(exit,s.airportDice);
+  }
   else if(exit.value===5){teleport(s,p.id,exit.position);arrive(s);}
   else if(exit.value===6){
    sendJail(s,p.id);
@@ -863,7 +888,7 @@ export function reduce(state,a){
  case 'LENIN_CONTINUE':assert(s.phase==='jailed'&&p.persona==='lenin','Эта способность сейчас недоступна.');s.lastRoll=null;releaseInvestigation(s,'Выход из-под следствия бесплатно — способность Ленина.');break;
  case 'JAIL_PAY':assert(s.phase==='jailed','Кандидат не под следствием.');assert(p.cash>=250,'Недостаточно средств для выхода.');p.cash-=250;s.lastRoll=null;releaseInvestigation(s,'Уплачено в казну 250 млн ₽. Следствие завершено.');break;
  case 'JAIL_TRY':{
-  assert(s.phase==='jailed','Кандидат не под следствием.');assert(Array.isArray(a.dice)&&a.dice.length===2&&[...a.dice].every(x=>Number.isInteger(x)&&x>=1&&x<=6),'Неверные кубики.');s.lastDice=[...a.dice];s.lastRoll={player:p.id,round:s.round,dice:[...a.dice],purpose:'jail'};
+  assert(s.phase==='jailed','Кандидат не под следствием.');assert(isDicePair(a.dice),'Неверные кубики.');s.lastDice=[...a.dice];s.lastRoll={player:p.id,round:s.round,dice:[...a.dice],purpose:'jail'};
   if(a.dice[0]===a.dice[1])releaseInvestigation(s,'Дубль '+a.dice.join(' + ')+': выход из-под следствия без оплаты.');
   else waitInvestigation(s,a.dice);break;
  }

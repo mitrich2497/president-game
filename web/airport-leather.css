@@ -206,7 +206,7 @@
 .flight-brand svg{width:3.86cqw;color:#ffdf9a;filter:drop-shadow(0 1px 5px #fcc47338)}
 .flight-brand span{margin-left:.5cqw;font:550 .87cqw/1 var(--body);letter-spacing:.17em;padding:.2em 0 .2em 1.55cqw;border-left:1px solid #d5b6797a;color:#d9ddcf}
 
-/* Fixed, proportionally divided relief. Only the small rotor is animated. */
+/* Fixed bezel enclosing the direction rotor. */
 #dialog .airport-direction .wheel-wrap{
  position:absolute;left:4.55cqw;top:54%;width:42.6cqw;max-width:none;height:auto;aspect-ratio:1;
  transform:translateY(-50%);margin:0;isolation:isolate;border:0;background:none;filter:none;box-shadow:none;overflow:visible;
@@ -227,17 +227,103 @@
  position:absolute;display:block;inset:29.57% auto auto 29.44%;width:39.5%;height:39.5%;
  transform-origin:center;pointer-events:none;background:none;filter:none;clip-path:none;box-shadow:none;transition:none;
 }
-#dialog .airport-direction .wheel-needle i{inset:0;width:100%;height:100%;transform:rotate(-36deg)}
+#dialog .airport-direction .wheel-needle i{inset:0;width:100%;height:100%;transform:rotate(-32.8deg)}
 #dialog .airport-direction .wheel-needle::before,#dialog .airport-direction .wheel-needle::after{display:none}
 #dialog .airport-direction .wheel-needle i::before,#dialog .airport-direction .wheel-needle i::after{
  content:"";position:absolute;inset:0;background:url('./assets/collection-airport/flight-dial.webp?v=kremlin') 48.66% 48.88% / 253.165% no-repeat;
  clip-path:circle(33.24%);
 }
 #dialog .airport-direction .wheel-needle i::after{clip-path:polygon(64.71% 26.4%,69.14% 19.01%,71.97% 16.15%,75.42% 15.14%,74.68% 18.1%,69.95% 27.16%,64.71% 33.9%)}
-#dialog .airport-direction .wheel-wrap::after{
+/* The metal bezel and aircraft sit above the moving leather. Art coordinates
+   are registered to the stamped hub (617,618) on a 1254 px square. */
+#dialog .airport-direction .wheel-wrap::before{
+ inset:0;background:url('./assets/collection-airport/flight-dial.webp?v=kremlin') center/100% no-repeat;
+ clip-path:circle(48.95% at 49.65% 49.75%);
+}
+.flight-rotor{
+ position:absolute;inset:0;transform-origin:49.20255% 49.2823%;
+ clip-path:circle(40.08% at 49.20255% 49.2823%);pointer-events:none;
+}
+/* Composite only while the instrument is on screen. Avoid repainting
+   the filtered engraving on every frame as the medallions settle. */
+.flight-rotor,.flight-cast{will-change:transform;backface-visibility:hidden}
+.flight-cast canvas{transform:translateZ(0)}
+.flight-rotor::after{
  content:"";position:absolute;inset:0;clip-path:polygon(55.70% 37.96%,58.65% 35.41%,60.51% 33.67%,59.46% 35.99%,57.88% 39.55%);
  background:linear-gradient(126deg,#946b32 49.6%,#ffebae 50.54%,#764219 50.74%,#efc471 51.5%);
 }
+.landing-marks{
+ position:absolute;inset:0;transform-origin:49.20255% 49.2823%;container-type:inline-size;visibility:hidden;pointer-events:none;
+}
+.wheel-landed .flight-rotor{background:#121c18}
+.wheel-landed .flight-rotor::before{
+ content:"";position:absolute;inset:0;background:url('./assets/collection-airport/panel-leather.webp') center/27%;
+ z-index:1;filter:grayscale(1) brightness(290%) contrast(480%);mix-blend-mode:overlay;opacity:.48;
+}
+.wheel-landed .instrument-plate image{opacity:.63;filter:contrast(1.2) saturate(.88) brightness(.68)}
+.flight-seam{display:none}
+.wheel-landed .flight-seam{display:block;stroke:#ebc07573;stroke-width:1.9;stroke-dasharray:6 5}
+.wheel-landed .instrument-plate{
+ background:radial-gradient(circle at 49.2% 49.28%,#02070b 12%,transparent 29%,#100700 41%);
+}
+.wheel-landed .air-inscription,.wheel-landed .flight-rotor::after{display:none}
+.wheel-landed .landing-marks{visibility:visible;z-index:2}
+.wheel-landed .landing-mark.landed-here{
+ border-radius:50%;box-shadow:0 0 .45cqw #fff6d988,0 0 2cqw #ffdb768c,0 0 5cqw #ffd45a66;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .wheel-landing .landing-mark{animation:landed-stamp .36s cubic-bezier(.27,.38,.16,1) both}
+ @keyframes landed-stamp{from{opacity:0;scale:.84}to{opacity:1;scale:1}}
+}
+.wheel-landed [data-sector="1"]{--plate:#8a3409;--light:#ffc760}
+.wheel-landed [data-sector="2"]{--plate:#00687b;--light:#7df2ff}
+.wheel-landed [data-sector="3"]{--plate:#941614;--light:#ffb773}
+.wheel-landed [data-sector="4"]{--plate:#426216;--light:#c0f77e}
+.wheel-landed [data-sector="5"]{--plate:#06438b;--light:#94dafe}
+.wheel-landed [data-sector="6"]{--plate:#ba0924;--light:#ffac98}
+.wheel-landed [data-sector="7"]{--plate:#00874c;--light:#8bffcc}
+.wheel-landed [data-sector="8"]{--plate:#733588;--light:#f6afff}
+.wheel-landed .instrument-sector{
+ fill:var(--plate);fill-opacity:.52;stroke:#e7ad66;stroke-width:5;transition:none;
+}
+.wheel-landed .instrument-sector.selected-sector{
+ fill:var(--plate);fill-opacity:.55;stroke:var(--light);stroke-width:7;filter:brightness(1.56) drop-shadow(0 0 7px var(--light));
+}
+.landing-mark{position:absolute;transform:translate(-50%,-50%);width:7.55%;aspect-ratio:1}
+.landing-mark[data-mark="5"]{width:13.6%}
+.landing-mark .flight-badge{width:100%;height:100%}
+.district-mark{width:20%;filter:drop-shadow(0 .55cqw .65cqw #000a)}
+.district-mark i{
+ display:block;width:100%;height:100%;border-radius:50%;
+ background-image:url('./assets/collection-airport/flight-dial.webp?v=kremlin');
+ box-shadow:inset 0 0 0 .25cqw #f7ce87,inset 0 0 0 .57cqw #301b09,inset 0 0 0 .67cqw #c99856,inset 0 0 2cqw .6cqw #100700;
+}
+.district-mark b{
+ position:absolute;top:79%;left:50%;transform:translateX(-50%);padding:0 .29em;
+ font:700 4.12cqw/1.1 var(--display);color:#fff3cb;text-shadow:0 1px 2px #000;
+ background:linear-gradient(170deg,#263a30,#05120e 67%);border:.16cqw solid #f3c574;border-radius:.32em;
+ box-shadow:inset 0 .2cqw .15cqw #fff7c825,0 .18cqw .32cqw #090703;
+}
+.flight-cast{
+ position:absolute;z-index:4;width:8.692%;height:8.692%;left:44.8565%;top:44.9363%;pointer-events:none;
+ display:grid;place-items:center;line-height:1;font-weight:700;color:#162727;
+}
+.flight-cast canvas{
+ position:absolute;top:-95%;left:-130%;display:block;width:360%;height:290%;max-width:none;pointer-events:none;
+}
+.flight-cast:not(:has(canvas)){background:#ffeac3;box-shadow:0 2px 3px #0009;border-radius:20%}
+.flight-pace:not([hidden]){
+ display:flex;align-items:center;gap:.45em;color:#d4be8e;font:600 clamp(14px,calc(var(--row)*.51),36px)/1.1 var(--body);
+}
+.flight-pace b{
+ display:grid;place-items:center;width:1.55em;aspect-ratio:1;font-weight:680;line-height:1;color:#ffefc4;
+ background:linear-gradient(#334649,#253338 48%,#112227 49%,#1c3033);border:1px solid #f8d39275;
+ border-radius:.17em;box-shadow:0 2px 3px #0007;
+}
+.flight-pace em{font-style:normal;font-weight:650;color:#ffdc90}
+#dialog .airport-direction .wheel-description{min-height:0}
+#dialog .airport-direction #wheel-action:empty{height:var(--cta)}
+#dialog .airport-direction #wheel-action:empty::after{display:none}
 .flight-deck{position:absolute;right:4.2cqw;width:43.2cqw;bottom:var(--foot)}
 .flight-title{
  display:flex;align-items:center;justify-content:center;gap:.32em;

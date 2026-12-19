@@ -1,7 +1,8 @@
 import {EXITS,TILE_BY_ID} from './engine.js';
+import {movementPainter} from './card-cube.js';
 export const AIRPORT_ART = './assets/collection-airport/';
 
-// The artwork is a stationary inlay. Only the small rotor in the middle moves.
+// The fixed aircraft points north. The painted ring turns around its hub.
 // All angular positions are clockwise from north, including the neutral divider.
 const neutralAngle=EXITS[0].chance*1.8;
 function arcs(exits){
@@ -16,7 +17,12 @@ const point=(radius,degrees)=>{
  const a=degrees*Math.PI/180;
  return [617+Math.sin(a)*radius,618-Math.cos(a)*radius].map(v=>+v.toFixed(2));
 };
-const wedge=({start,end})=>'M'+point(166,start)+'L'+point(503,start)+'A503 503 0 0 1 '+point(503,end)+'L'+point(166,end)+'A166 166 0 0 0 '+point(166,start)+'Z';
+function wedge({start,end},inset=0){
+ const inner=166+inset,outer=503-inset;
+ const edge=(radius,angle,side)=>point(radius,angle+side*inset*180/(Math.PI*radius));
+ return 'M'+edge(inner,start,1)+'L'+edge(outer,start,1)+'A'+outer+' '+outer+' 0 0 1 '+edge(outer,end,-1)+
+  'L'+edge(inner,end,-1)+'A'+inner+' '+inner+' 0 0 0 '+edge(inner,start,1)+'Z';
+}
 
 // The legend, outcome, and airport rules share the same minted artwork.
 export function flightIcon(id){
@@ -44,7 +50,7 @@ function departureHeader(){
 const splitFlaps=value=>[...String(value)].map(digit=>`<i>${digit}</i>`).join('');
 function keyRows(exits,lenin,full){
  const rows=[
-  [1,'Федеральный округ','Бросьте кубики'],
+  [1,'Федеральный округ','Сумма кубиков'],
   [5,'Президент',lenin?'Без пропуска':'Пропуск хода'],
   [7,'Остановка у суда','Без обвинения'],
   [6,'Под следствием',lenin?'Выход за 0 ₽':'До трёх ходов'],
@@ -64,11 +70,12 @@ export function dialPlate(exits,guide=false){
  const slices=arcs(exits);
  const title=exits.map(e=>e.name+' '+e.chance+'%').join(', ');
  const awards=slices.map(arc=>`<path class="instrument-sector" data-sector="${arc.value}" d="${wedge(arc)}" fill="transparent"/>`).join('');
+ const seam=guide?'':'<path class="flight-seam" fill="none" d="'+slices.map(arc=>wedge(arc,11)).join('')+'"/>';
  const anchors=[[627,163],[951,634],[773,1033],[474,1034]];
  const labels=anchors.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><text class="air-inscription" y="16" text-anchor="middle">${exits[i].district}</text></g>`).join('');
  return `<svg class="${guide?'rb-compass':'instrument-plate'}" viewBox="0 0 1254 1254" role="img" aria-label="${title}">
   <image width="1254" height="1254" href="${AIRPORT_ART}flight-dial.webp?v=kremlin" style="clip-path:circle(48.95% at 49.65% 49.75%)"/>
-  ${awards}${labels}</svg>`;
+  ${awards}${seam}${labels}</svg>`;
 }
 
 export function airportInstrument(exits){
@@ -77,9 +84,9 @@ export function airportInstrument(exits){
   <svg class="flight-radar" viewBox="-570 -570 1140 1140" fill="none" stroke="#f8d59b" aria-hidden="true">
    <circle r="513" stroke-opacity=".44"/><circle r="539" stroke-opacity=".46" stroke-dasharray="1 9.02" stroke-width="6"/><path d="M0-534V-557M-534 0h-23M0 534v23M534 0h23" stroke-width="1.4"/>${markers}
   </svg>
-  ${dialPlate(exits)}
+  <div class="flight-rotor">${dialPlate(exits)}<div class="landing-marks" aria-hidden="true"></div></div>
   <span class="wheel-hub" aria-hidden="true"></span>
-  <span class="wheel-needle" style="transform:rotate(${neutralAngle}deg)" aria-hidden="true"><i></i></span>
+  <span class="wheel-needle" aria-hidden="true"><i></i></span>
  </div>`;
 }
 
@@ -90,28 +97,112 @@ export function airportPlane(className = '') {
 }
 
 
-// Rest on a divider. Set the resolved angle before starting the animation
-// so an interrupted WebView still shows the correct destination.
-export async function spinAirportNeedle(needle,value,reduced=false){
- const degrees=arcs(EXITS).find(a=>a.value===value).angle;
- needle.style.transform='rotate('+degrees+'deg)';
- if(reduced||document.hidden||!needle.animate)return;
- let motion,timeout;
+const duration=2450;
+const rotate=angle=>'rotate('+angle+'deg)';
+// The stamped figures turn with the leather. On settling, repeat each as a
+// level coin so the names and both scales can be read from any orientation.
+function landingMarks(angle){
+ const crops=[[632,281,347],[918,439,279],[854,867,306],[417,851,300]];
+ return arcs(EXITS).map(({value,angle:center},i)=>{
+  const district=EXITS[i].district;
+  const [x,y]=point(district?(center===angle?361:350):404,center-angle);
+  const position='left:'+x/12.54+'%;top:'+y/12.54+'%';
+  const active=center===angle?' landed-here':'';
+  if(!district)return '<div class="landing-mark'+active+'" data-mark="'+value+'" style="'+position+'">'+flightIcon(value)+'</div>';
+  const [cx,cy,w]=crops[i];
+  const crop='background-position:'+(cx-w/2)/(1254-w)*100+'% '+(cy-w/2)/(1254-w)*100+'%;background-size:'+125400/w+'%';
+  return '<div class="landing-mark district-mark'+active+'" data-mark="'+value+'" style="'+position+'"><i style="'+crop+'"></i><b>'+district+'</b></div>';
+ }).join('');
+}
+function createCasts(wheel,dice){
+ const size=Math.min(180,Math.max(80,Math.round(wheel.clientWidth*.087*Math.max(1.5,globalThis.devicePixelRatio||1))));
+ // Special routes use only the airborne frames. They never roll game dice.
+ return (dice||[1,6]).map((value,index)=>{
+  const element=document.createElement('span');
+  element.className='flight-cast';
+  element.setAttribute('aria-hidden','true');
+  const canvas=document.createElement('canvas');
+  const paint=movementPainter(canvas,size,value,index?1:-1,true);
+  if(paint)element.append(canvas);
+  else element.textContent=value;
+  wheel.append(element);
+  return t=>{
+   if(!dice&&t>=.82){element.remove();return;}
+   const p=Math.min(1,Math.max(0,(t-index*.035)/(.96+index*.005)));
+   const [x,y]=castPosition(p,index);
+   element.style.transform='translate('+((x-617)/1.09)+'%,'+((y-618)/1.09)+'%)';
+   element.style.opacity=Math.min(1,p*12,dice?1:(.82-t)*7);
+   paint?.(p);
+  };
+ });
+}
+
+// Distances in dial coordinates. Keep the two casts on opposite sides during
+// the fast lap. Each reflection loses energy before they roll in to the hub.
+export function castPosition(t,index){
+ const bounces=[[0,278],[.18,397],[.39,244],[.55,398],[.70,255],[.82,334],[.91,272],[1,162]];
+ const next=bounces.findIndex(([time])=>time>=t);
+ const [end,outer]=bounces[next], [start,inner]=bounces[next-1]||[0,outer];
+ const radius=inner+(outer-inner)*(t-start)/(end-start||1);
+ const angle=(index?130:230)-(index?675:562)*(1-t)**1.85;
+ return point(radius,angle);
+}
+
+function showPace(wheel,dice){
+ const pace=wheel.closest('.airport-navigation')?.querySelector('.flight-pace');
+ if(!pace)return;
+ pace.hidden=!dice;
+ if(!dice){pace.textContent='';return;}
+ const [a,b]=dice,n=a+b;
+ const steps=n>=2&&n<=4?'шага':'шагов';
+ pace.innerHTML='<b>'+a+'</b> + <b>'+b+'</b> <span>=</span> <em>'+n+' '+steps+'</em>';
+}
+
+// The resolved state is independent of the animation timeline. A restored
+// session, backgrounded WebView or skipped animation displays it immediately.
+export async function spinAirportWheel(wheel,value,dice=null,reduced=false){
+ const route=arcs(EXITS).find(a=>a.value===value);
+ const rotor=wheel.querySelector('.flight-rotor');
+ if(!route||!rotor)return;
+ const pair=EXITS[value-1].district&&Array.isArray(dice)&&dice.length===2&&dice.every(v=>Number.isInteger(v)&&v>=1&&v<=6)?dice:null;
+ const instant=reduced||document.hidden||!rotor.animate;
+ const turns=1080-route.angle;
+ rotor.style.transform=rotate(-route.angle);
+ const marks=wheel.querySelector('.landing-marks');
+ marks.style.transform=rotate(route.angle);
+ marks.innerHTML=landingMarks(route.angle);
+ const casts=pair||!instant?createCasts(wheel,pair):[];
+ let motion,timeout,frame,settling=false;
  const stop=()=>motion?.cancel();
  try {
-  motion=needle.animate([
-   {transform:'rotate('+neutralAngle+'deg)'},
-   {transform:'rotate('+(720+degrees)+'deg)'}
-  ],{duration:2450,easing:'cubic-bezier(.16,.18,.28,1)'});
+  if(instant)return;
+  motion=rotor.animate([
+   {transform:rotate(0)},{transform:rotate(turns)}
+  ],{duration,easing:'cubic-bezier(.15,.16,.29,1)'});
+  const tick=()=>{
+   const t=Math.min(1,(motion.currentTime||0)/duration);
+   if(t>=.83&&!settling){
+    settling=true;
+    wheel.classList.add('wheel-landing','wheel-landed');
+   }
+   for(const cast of casts)cast(t);
+   if(t<1&&wheel.isConnected)frame=requestAnimationFrame(tick);
+  };
+  tick();
   document.addEventListener('visibilitychange',stop,{once:true});
-  // An embedded browser may suspend the animation timeline without firing finish.
-  await Promise.race([motion.finished,new Promise(done=>{timeout=setTimeout(done,2800);})]);
+  // Some embedded browsers pause the animation timeline without firing finish.
+  await Promise.race([motion.finished,new Promise(done=>{timeout=setTimeout(done,duration+350);})]);
  } catch {
-  // Cancellation or unavailable Web Animations support leaves the final angle.
+  // Any cancellation falls through to the same static landing as reduced motion.
  } finally {
+  if(frame)cancelAnimationFrame(frame);
   clearTimeout(timeout);
   document.removeEventListener('visibilitychange',stop);
   stop();
+  for(const cast of casts)cast(1);
+  if(settling)wheel.classList.remove('wheel-landing');
+  wheel.classList.add('wheel-landed');
+  showPace(wheel,pair);
  }
 }
 
@@ -131,6 +222,7 @@ export function airportDirection(exits,primary,lenin=false,round=1){
     <div class="flight-result" role="status" aria-live="polite">
      <div class="flight-emblem" aria-hidden="true">${[5,6,7,8].map(flightIcon).join('')}</div>
      <strong class="wheel-outcome" id="wheel-outcome"></strong>
+     <div class="flight-pace" hidden></div>
      <p class="wheel-description" id="wheel-description"></p>
     </div>
     <div id="wheel-action">${primary(aircraft+'<span>Определить маршрут</span>','spin')}</div>

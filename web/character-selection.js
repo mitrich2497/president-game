@@ -1,4 +1,5 @@
-import './nomination-flyer.js';
+import {candidateEmblem} from './nomination-flyer.js';
+import {CANDIDATE_ORDER,NOMINATION_COPY} from './nomination-copy.js';
 import {PERSONAS,PLAYER_COLORS,money,SWAN,CITY_BY_ID} from './engine.js';
 import {FACTIONS,factionOf} from './factions.js';
 import {PORTRAIT_ASSETS,AVATAR_ASSETS} from './design-assets.js';
@@ -17,7 +18,7 @@ const loreEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 export function heroChoiceState(roster,seat,{faction=null,preview=null}={}){
  const assigned=roster[seat]?.persona||roster[0]?.persona||'catherine';
  const activeFaction=Object.hasOwn(FACTIONS,faction)?faction:factionOf(PERSONAS[assigned]);
- const ids=Object.keys(PERSONAS).filter(id=>factionOf(PERSONAS[id])===activeFaction);
+ const ids=CANDIDATE_ORDER.filter(id=>factionOf(PERSONAS[id])===activeFaction);
  const persona=ids.includes(preview)?preview:ids.includes(assigned)?assigned:ids.find(id=>!roster.some(p=>p.persona===id))||ids[0];
  return {assigned,faction:activeFaction,ids,persona,pending:persona!==assigned};
 }
@@ -78,8 +79,14 @@ const approve=`<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="c
 const turn=id=>`<svg viewBox="0 0 60 64" aria-hidden="true" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">${FACTIONS[id].symbol}</svg>`;
 export function characterSelectionScreen(roster,seat,options={}){
  const choice=heroChoiceState(roster,seat,options),h=PERSONAS[choice.persona],owner=roster.findIndex(p=>p.persona===choice.persona);
- const factions=Object.keys(FACTIONS),fi=factions.indexOf(choice.faction),ids=choice.ids,hi=ids.indexOf(choice.persona);
- const factionAt=i=>factions[(fi+i+factions.length)%factions.length],heroAt=i=>ids[(hi+i+ids.length)%ids.length];
+ const factions=Object.keys(FACTIONS),fi=factions.indexOf(choice.faction),ids=choice.ids;
+ const hi=CANDIDATE_ORDER.indexOf(choice.persona),count=CANDIDATE_ORDER.length;
+ const factionAt=i=>factions[(fi+i+factions.length)%factions.length],heroAt=i=>CANDIDATE_ORDER[(hi+i+count)%count];
+ const stepButton=(delta,side,label)=>{
+  const id=heroAt(delta);
+  return `<button class="nom-${side}" data-action="stepHero" data-persona="${id}" data-faction="${factionOf(PERSONAS[id])}" aria-label="${label} · ${PERSONAS[id].name}">${point}</button>`;
+ };
+ const counter=`<span class="nom-count" aria-label="Кандидат ${hi+1} из ${count}"><b>${String(hi+1).padStart(2,'0')}</b> / ${count}</span>`;
  const {online=false,sheet=false,connected=true}=options;
  const occupied=online && owner>=0 && owner!==seat;
  const action=online?(choice.pending?'electRoomHero':'roomBallotBack'):choice.pending?'chooseHero':'startGame';
@@ -89,11 +96,13 @@ export function characterSelectionScreen(roster,seat,options={}){
    <div class="nom-topline">
     <button class="nom-exit" data-action="${online?'roomBallotBack':'launch'}">${point}Назад</button>
     <button class="nom-list" data-back-sheet data-action="backSheet">${point}Бюллетень</button>
+    ${counter}
+    <button class="nom-sheet-history" data-action="heroHistory" data-persona="${choice.persona}" aria-label="История кандидата · ${h.name}">${icon('book')} История</button>
     <div class="nom-title"><div>${feather}<h1>Выдвижение</h1>${feather}</div><span>Кого вы поведёте к победе?</span></div>
     <button class="nom-players" data-action="${online?'roomBallotBack':'setupRoster'}" aria-label="${online?'В комнату':'Участники'} · Игрок ${seat+1} из ${roster.length}">${icon('people')}<span>Игрок ${seat+1} из ${roster.length}</span></button>
    </div>
-   <nav class="nom-tabs" aria-label="Исторические фракции">${factions.map(id=>`<button data-action="faction" data-faction="${id}" aria-pressed="${choice.faction===id}">${turn(id)}${FACTIONS[id].name}</button>`).join('')}</nav>
-   <nav class="nom-factions" aria-label="Исторические фракции">
+   <nav class="nom-tabs" aria-label="Исторические эпохи">${factions.map(id=>`<button data-action="faction" data-faction="${id}" aria-pressed="${choice.faction===id}">${turn(id)}${FACTIONS[id].name}</button>`).join('')}</nav>
+   <nav class="nom-factions" aria-label="Исторические эпохи">
     <button data-action="faction" data-faction="${factionAt(-1)}" aria-label="${FACTIONS[factionAt(-1)].name}">${point}</button>
     <strong>${turn(choice.faction)}${FACTIONS[choice.faction].name}</strong>
     <button class="nom-next-faction" data-action="faction" data-faction="${factionAt(1)}" aria-label="${FACTIONS[factionAt(1)].name}">${point}</button>
@@ -103,12 +112,15 @@ export function characterSelectionScreen(roster,seat,options={}){
   <section class="nom-paper" aria-label="Бюллетень">
    <div class="nom-print">
     <h2>Избирательный<br>бюллетень</h2>
-    <div class="nom-rule"><i></i></div>
+    <div class="nom-rule"><i></i>${counter}<i></i></div>
     <div class="nom-roll">${ids.map(id=>{
-     const p=PERSONAS[id],taken=roster.findIndex(r=>r.persona===id);
-     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Листовка · ${p.name}${taken>=0&&taken!==seat?', игрок '+(taken+1):''}">
+     const p=PERSONAS[id],taken=roster.findIndex(r=>r.persona===id),summary=NOMINATION_COPY[id].summary;
+     const reservation=taken>=0&&taken!==seat?'Игрок '+(taken+1):'';
+     return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Листовка · ${p.name} · ${p.style} · ${summary}${reservation?', '+reservation:''}">
        <span class="nom-avatar"><img src="${AVATAR_ASSETS[id]}" alt="" draggable="false"></span>
-       <span class="nom-name"><b>${p.name}</b><small>${taken>=0&&taken!==seat?'Игрок '+(taken+1)+' · ':''}${p.style}</small></span><i class="nom-box">${choice.persona===id?tick:''}</i>
+       <span class="nom-name"><b>${p.name}</b><small>${summary}</small></span>
+       <span class="nom-emblem">${candidateEmblem(id)}</span>
+       <i class="nom-box">${choice.persona===id?tick:''}${reservation?`<small>${reservation}</small>`:''}</i>
       </button>`;
     }).join('')}</div>
     <button class="nom-history" data-action="heroHistory" data-persona="${choice.persona}">${icon('book')} История кандидата ${point}</button>
@@ -118,9 +130,9 @@ export function characterSelectionScreen(roster,seat,options={}){
    <button class="nom-front" aria-label="${h.name} · Подробнее о способности · ${h.style}" data-action="heroMeaning" data-persona="${choice.persona}"><candidate-flyer hero="${choice.persona}"></candidate-flyer></button>
   </div>
   <div class="nom-confirm">
-    <button class="nom-prev" data-action="stepHero" data-persona="${heroAt(-1)}" aria-label="Предыдущий кандидат">${point}</button>
+    ${stepButton(-1,'prev','Предыдущий кандидат')}
     <button class="nom-final" data-action="${action}" data-persona="${choice.persona}" ${occupied||online&&choice.pending&&!connected?'disabled':''}><i></i>${approve}${label}<i></i></button>
-    <button class="nom-next" data-action="stepHero" data-persona="${heroAt(1)}" aria-label="Следующий кандидат">${point}</button>
+    ${stepButton(1,'next','Следующий кандидат')}
     <button class="nom-read" data-open-sheet data-action="openSheet"><i></i>${icon('book')}Открыть листовку<i></i></button>
   </div>
  </div>

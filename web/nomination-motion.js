@@ -28,19 +28,21 @@ function turnPaper(target,previous,direction,delay=0){
   surface.append(previous);
   surface.inert=true;
  }
- const backwards=direction<0;
+ // A left swipe advances the list, but the outgoing page edge follows
+ // the finger to the left. The previous page opens in the opposite direction.
+ const leftward=direction>0;
  const frames=[0,.16,.48,.8,1];
  const duration=previous?410:480;
  const options={duration,delay,easing:'cubic-bezier(.32,.08,.19,1)'};
  const crop=frames.map((t,i)=>{
   const lean=[0,5,8,4,0][i],top=100*t+lean,bottom=100*t-lean;
-  return {offset:t,clipPath:backwards?
+  return {offset:t,clipPath:leftward?
    `polygon(0 0,${100-top}% 0,${100-bottom}% 100%,0 100%)`:
    `polygon(${top}% 0,100% 0,100% 100%,${bottom}% 100%)`};
  });
  playVisual(surface,crop,options);
  const roll=frames.map((t,i)=>{
-  const side=backwards?-1:1;
+  const side=leftward?-1:1;
   const x=side*(t-.5)*100;
   const shear=side*[0,-.10,-.16,-.08,0][i];
   return {offset:t,opacity:[0,.95,1,.75,0][i],transform:`translateX(${x}%) matrix(1,0,${shear*target.clientWidth/target.clientHeight},1,0,0) scaleX(${side*[.12,.8,1,.65,.1][i]})`};
@@ -85,13 +87,14 @@ export function showNomination(before,scene,direction){
  }
  if(!before||faction||changedSeat||pageChanged){
   if(!sheet)turnPaper(ballot,null,pageChanged?-1:way);
-  if(!portrait||sheet)turnPaper(flyer,before&&!portrait?before.querySelector('candidate-flyer'):null,way,!portrait?65:0);
+  if(!portrait||sheet)turnPaper(flyer,before&&(!portrait||wasSheet)?before.querySelector('.nom-front candidate-flyer'):null,way,!portrait?65:0);
   const title=scene.querySelector(portrait?'.nom-factions strong':'.nom-tabs [aria-pressed=true]');
   if(faction&&title)playVisual(title,[{opacity:.42},{opacity:1}],{duration:285});
   ink(scene,245);
   gild(portrait&&!sheet?scene.querySelector('.nom-read'):cta,155);
  }else if(differentHero){
-  turnPaper(flyer,before.querySelector('candidate-flyer'),way);
+  if(portrait&&!sheet)turnPaper(ballot,null,way);
+  else turnPaper(flyer,before.querySelector('.nom-front candidate-flyer'),way);
   ink(scene,0);
  }else if(confirmed){
   ink(scene,0);
@@ -116,7 +119,7 @@ export function installNominationInput(app,dialog){
  });
  let start;
  app.addEventListener('touchstart',event=>{
-  const sheet=event.target.closest('.nom-sheet');
+  const sheet=event.target.closest('.nom-sheet,.nom-paper');
   start=sheet&&event.touches.length===1?{sheet,touch:event.touches[0]}:null;
  },{passive:true});
  app.addEventListener('touchcancel',()=>{start=null;},{passive:true});

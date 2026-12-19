@@ -1,4 +1,4 @@
-import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,TILE_BY_ID,AIRPORTS,randomAirport,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
+import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,TILE_BY_ID,AIRPORTS,randomAirportAction,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
 
 // Decisions use public board information and the bot's own cards only.
 // The same policy is used by the application and by complete-game tests.
@@ -23,13 +23,14 @@ export function botAbilityAction(s,random=Math.random){
 }
 export function botTurnAction(s,random=Math.random){
  if(s.phase==='finished')return null;
+ if(s.phase==='airport')return randomAirportAction(random);
+ if(s.phase==='ready'&&s.airportDice)return {type:'AIRPORT_MOVE'};
  const p=s.players[actionPlayerId(s)],d=s.decision,votes=getVotes(s,p.id),target=voteTarget(s),die=()=>1+Math.floor(random()*6);
  const ability=botAbilityAction(s,random);if(ability)return ability;
  if(s.phase==='ready'||s.phase==='decision'&&d.kind==='end'){
   const index=(p.swanDebts||[]).findIndex((_,i)=>canSettleSwan(s,i));if(index>=0)return {type:'SWAN_SETTLE',index};
  }
  if(s.phase==='ready')return {type:'ROLL',dice:[die(),die()]};
- if(s.phase==='airport')return {type:'AIRPORT',value:randomAirport(random)};
  if(s.phase==='jailed')return p.persona==='lenin'?{type:'LENIN_CONTINUE'}:p.cash>=500?{type:'JAIL_PAY'}:{type:'JAIL_TRY',dice:[die(),die()]};
  if(d.kind==='airportChoice'){
   // Compare only public, affordable gains. Infrastructure still allows a free move when funds are low.

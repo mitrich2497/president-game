@@ -1,5 +1,5 @@
 import {randomBytes,randomInt,createHash} from 'node:crypto';
-import {PERSONAS,newGame,reduce,actionPlayerId,RuleViolation,airportForTicket} from './web/engine.js';
+import {PERSONAS,newGame,reduce,actionPlayerId,RuleViolation,airportForTicket,airportAction} from './web/engine.js';
 import {withCampaignNews} from './web/campaign-news.js';
 import {courtResult} from './web/deck-ui.js';
 
@@ -15,7 +15,7 @@ function roomCode(token,attempt){
  const hash=createHash('sha256').update('room:'+token+':'+attempt).digest();
  return Array.from(hash.subarray(0,6),byte=>alphabet[byte%alphabet.length]).join('');
 }
-const fields={ROLL:[],AIRPORT:[],AIRPORT_CHOOSE:['position'],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['position'],INFRA_PLACE:['position'],INFRA_REMOVE:['position','target'],KOLCHAK_MOVE:['double'],SWAN:['accept'],SWAN_PASS:['target'],SWAN_SETTLE:['index'],TRAVEL:[],CARD_CHOICE:['value'],LAW_SWAP:['index'],LAW_SUE:['index','target'],COURT_RESPONSE:['accept','index'],KERENSKY_RESPONSE:['accept','index'],LENIN_CONTINUE:[],JAIL_PAY:[],JAIL_WAIT:[],END_TURN:[]};
+const fields={ROLL:[],AIRPORT:[],AIRPORT_MOVE:[],AIRPORT_CHOOSE:['position'],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['position'],INFRA_PLACE:['position'],INFRA_REMOVE:['position','target'],KOLCHAK_MOVE:['double'],SWAN:['accept'],SWAN_PASS:['target'],SWAN_SETTLE:['index'],TRAVEL:[],CARD_CHOICE:['value'],LAW_SWAP:['index'],LAW_SUE:['index','target'],COURT_RESPONSE:['accept','index'],KERENSKY_RESPONSE:['accept','index'],LENIN_CONTINUE:[],JAIL_PAY:[],JAIL_WAIT:[],END_TURN:[]};
 const cleanName=value=>String(value||'Игрок').replace(/[\p{C}<>]/gu,'').trim().slice(0,28)||'Игрок';
 const memberPublic=(m,now)=>({id:m.id,name:m.name,persona:m.persona,ready:m.ready,connected:now-m.seen<12000});
 
@@ -115,8 +115,10 @@ export class RoomCore {
    if(member.id!==actionPlayerId(room.game))fail('Сейчас решение принимает другой участник.',403);
    const source=input.action;if(!source||!Object.hasOwn(fields,source.type))fail('Неизвестное игровое действие.');
    const action={type:source.type};for(const key of fields[source.type])if(Object.hasOwn(source,key))action[key]=source[key];
-   if(['ROLL','JAIL_TRY'].includes(action.type))action.dice=[this.die(),this.die()];
-   if(action.type==='AIRPORT'&&room.game.phase==='airport')action.value=airportForTicket(this.airportTicket());
+   // Old clients confirm with ROLL. Never sample a second pair for that flight.
+   if(action.type==='ROLL'&&room.game.airportDice)action.type='AIRPORT_MOVE';
+   if(action.type==='ROLL'&&room.game.phase==='ready'||action.type==='JAIL_TRY'&&room.game.phase==='jailed')action.dice=[this.die(),this.die()];
+   if(action.type==='AIRPORT'&&room.game.phase==='airport')Object.assign(action,airportAction(airportForTicket(this.airportTicket()),()=>this.die()));
    if(action.type==='CARD_CHOICE'&&action.value==='roll')action.die=this.die();
    const before=room.game;
    try{room.game=withCampaignNews(before,reduce(before,action),action);}

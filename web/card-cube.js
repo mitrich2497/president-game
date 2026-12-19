@@ -2,11 +2,11 @@
 // Angles and heights are cosmetic only. At rest +Z is the saved face.
 const rad=Math.PI/180;
 const arc=t=>4*t*(1-t);
-export function cardDiePose(t,side=-1){
+export function cardDiePose(t,side=-1,turns=1){
  const height=t<.39 ? .52*(1-t/.39)+.22*arc(t/.39)
   :t<.70 ? .29*arc((t-.39)/.31)
   :t<.87 ? .087*arc((t-.70)/.17) : 0;
- const spin=Math.pow(Math.max(0,1-t/.96),1.85);
+ const spin=Math.pow(Math.max(0,1-t/.96),1.85)*turns;
  const rock=t>.87?Math.sin((t-.87)/.13*Math.PI)*-5:0;
  const a=(15+484*spin+rock)*rad,b=side*(13+334*spin)*rad,c=side*(9-125*spin)*rad;
  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cc=Math.cos(c),sc=Math.sin(c);
@@ -55,8 +55,8 @@ function face(ctx,[u,v,n],pips){
  ctx.restore();
 }
 
-function draw(ctx,marks,t,side=-1){
- const {x,y,z,height,travel}=cardDiePose(t,side);
+function draw(ctx,marks,t,side=-1,pose=cardDiePose(t,side)){
+ const {x,y,z,height,travel}=pose;
  const neg=a=>a.map(v=>-v);
  const faces=[[x,y,z],[neg(z),y,x],[z,y,neg(x)],[x,z,neg(y)],[x,neg(z),y],[neg(x),y,neg(z)]];
  const {width:w,height:h}=ctx.canvas;
@@ -107,18 +107,31 @@ export function movementFaces(front){
  const [right,top]=[null,[2,3],[3,1],[1,2],[2,1],[1,3],[3,2]][front];
  return [front,right,7-right,top,7-top,7-front];
 }
+const inks=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+const pips=inks.map(side=>side.map(n=>[((n-1)%3-1)*.255,(Math.floor((n-1)/3)-1)*.255]));
+
+// The airport supplies its own path around the wheel, but uses the same
+// projection, bevels, contact shadow and opposite faces as a board roll.
+export function movementPainter(canvas,edge,value,side,orbit=false){
+ const ctx=canvas.getContext('2d');
+ if(!ctx?.roundRect)return null;
+ canvas.width=Math.round(edge*3.6);canvas.height=Math.round(edge*2.9);
+ const marks=movementFaces(value).map(n=>pips[n]);
+ return t=>{
+  const pose=cardDiePose(t,side,orbit ? 2 : 1);
+  if(orbit)pose.travel=0;
+  draw(ctx,marks,t,side,pose);
+ };
+}
 export function paintMovementPair(stage,dice,values){
  if(!stage||dice.length!==2||!stage.offsetWidth)return null;
- const inks=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
- const pips=inks.map(side=>side.map(n=>[((n-1)%3-1)*.255,(Math.floor((n-1)/3)-1)*.255]));
  const casts=dice.map((die,i)=>{
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  if(!ctx?.roundRect||!die.offsetWidth)return null;
+  if(!die.offsetWidth)return null;
+  const canvas=document.createElement('canvas');
   const edge=Math.min(210,Math.round(die.offsetWidth*Math.max(1.5,devicePixelRatio)));
-  canvas.width=Math.round(edge*3.6);canvas.height=Math.round(edge*2.9);
   canvas.className='movement-model';canvas.setAttribute('aria-hidden','true');
-  const marks=movementFaces(values[i]).map(n=>pips[n]);
-  return {canvas,paint:t=>draw(ctx,marks,t,i?1:-1)};
+  const paint=movementPainter(canvas,edge,values[i],i?1:-1);
+  return paint?{canvas,paint}:null;
  });
  if(casts.some(cast=>!cast))return null;
  stage.classList.add('sculpted');

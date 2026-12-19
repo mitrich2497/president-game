@@ -121,14 +121,31 @@ function forecastBoard(s,sum=7){
  for(const pos of chosen.path){if(AIRPORTS.includes(pos))stops.push(GATES[pos]);else if(AIRPORTS.includes(previous)&&EXIT_GATES[pos])stops.push(GATES[EXIT_GATES[pos]]);stops.push(point(pos,p.id));previous=pos;}
  return `<g class="forecast-board" aria-hidden="true" pointer-events="none"><path class="forecast-path" d="${stops.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(' ')}"/><g>${all.map(f=>{const airport=AIRPORTS.includes(f.position),r=airport?{x:492,y:603,w:98,h:80}:tileRect(TILE_BY_ID[f.position]),selected=f.sum===sum;return `<g class="forecast-marker ${f.tone} ${selected?'chosen':''}"><rect x="${r.x+4}" y="${r.y+4}" width="${r.w-8}" height="${r.h-8}" rx="14"/><circle cx="${r.x+r.w-19}" cy="${r.y+47}" r="12"/><text x="${r.x+r.w-19}" y="${r.y+51}" text-anchor="middle">${f.sum}</text></g>`;}).join('')}</g></g>`;
 }
+export function flightPlan(exit,dice,persona){
+ const steps=dice[0]+dice[1];
+ const destination=n=>{
+  const to=planMove(exit.position,n).to;
+  const name=tileName(to);
+  return CITY_BY_ID[to]?.city??(name[0]+name.slice(1).toLowerCase());
+ };
+ if(persona==='kolchak'&&steps<6)return {
+  label:'Выбрать манёвр',route:destination(steps)+' или '+destination(steps*2)+' при удвоении'
+ };
+ return {label:'Пройти '+steps+(steps<5?' шага':' шагов'),route:CITY_BY_ID[exit.city].city+' → '+destination(steps)};
+}
 function command(s,busy,rolling=false){
  const primary=actionButton;
  const secondary=(text,a,extra,disabled)=>actionButton(text,a,disabled,true,extra);
  const p=s.players[actionPlayerId(s)],disabled=busy||!canControl(s),d=s.decision;let actions='',context='';
  const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
  if(s.phase==='finished'){context=`<strong>${esc(s.players[s.winner].name)} побеждает</strong><span>${getVotes(s,s.winner)}% поддержки · ${resultBudget(s.players[s.winner].cash)}</span>`;actions=primary('Итоги партии','results');}
+ else if(s.phase==='ready'&&s.airportDice){
+  const flight=flightPlan(s.lastExit,s.airportDice,p.persona);
+  context='<strong>'+s.lastExit.district+' · '+s.airportDice.join(' + ')+' = '+(s.airportDice[0]+s.airportDice[1])+'</strong><span>'+flight.route+'</span>';
+  actions=primary(busy?'Фишка движется…':p.bot?'Ход соперника':flight.label,'airportMove',disabled);
+ }
  else if(s.phase==='ready'){actions=primary(busy?(rolling?'Бросок кубиков…':'Фишка движется…'):p.bot?'Ход соперника':'Бросить кубики','roll',disabled);if(!busy&&s.notice)context=`<span>${esc(s.notice)}</span>`;}
- else if(s.phase==='airport'){context='<span>Крутите колесо. Если выпадет округ, бросьте кубики.</span>';actions=primary('Выбрать направление','airport',disabled);}
+ else if(s.phase==='airport'){context='<span>Крутите колесо. Если выпадет округ, кубики покажут число шагов.</span>';actions=primary('Выбрать направление','airport',disabled);}
  else if(s.phase==='jailed'){context=`<strong>Судебное следствие · ${3-p.jail}/3</strong><span>Ещё ${p.jail} ${p.jail===1?'ваш ход':'ваших хода'} ожидания. Дубль: одна попытка за ход.</span>`;actions=(p.persona==='lenin'?primary('Продолжить · способность','leninContinue',disabled):primary('Выйти · 250 млн ₽','jailPay',disabled||p.cash<250))+`<div class="turn-pair">${secondary('Выбросить дубль','jailTry','',disabled)}${secondary('Подождать ход','jailWait','',disabled)}</div>`;}
  else if(d.kind==='moveChoice'){
   const normal=planMove(p.position,d.steps).to,doubled=planMove(p.position,d.steps*2).to;
@@ -272,9 +289,9 @@ function standardBrief(s,busy,rolling,ui,completed){
  const cost=player?cardDieCost(player,completed):0;
  const detail=completed?`data-action="reviewSwan" data-card="${completed.id}"`:hasCard?'data-action="eventCard"':'data-action="cityDetails" data-position="'+pos+'"';
  const summary=completed?`${player&&player.id!==s.current?'<strong>'+esc(player.name)+'</strong>':''}<span>${esc(d.text)}</span>${cost?'<small>Расходы на карту · −'+money(cost)+'</small>':''}`:context;
- const extra=s.phase==='ready'&&!busy?actionButton(ui.forecast?'Скрыть маршруты':'Маршруты броска','forecast',false,true,`aria-pressed="${!!ui.forecast}"`):'';
+ const extra=s.phase==='ready'&&!s.airportDice&&!busy?actionButton(ui.forecast?'Скрыть маршруты':'Маршруты броска','forecast',false,true,`aria-pressed="${!!ui.forecast}"`):'';
  const intro=summary||`<strong>${s.phase==='ready'?(busy?'Ход в процессе':'Бросок кубиков'):'Ваша кампания'}</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
- return `<div class="brief standard-brief${s.phase==='ready'&&!busy?' turn-ready':''}">
+ return `<div class="brief standard-brief${s.phase==='ready'&&!s.airportDice&&!busy?' turn-ready':''}">
   <button class="picture" style="--art:url(${art})" ${detail} aria-label="Подробнее — ${esc(title)}" ${busy?'disabled':''}>
    ${turnTrim}<span class="credit">${esc(caption)}</span><span class="place-name">${esc(title)}</span><span class="brief-info">${icon('info')}</span>
   </button>
@@ -358,7 +375,7 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
   if(guide)return guide;
   const [chapter,page,text]={
    start:['turn',0,'За проход этой клетки кампания получает из казны 1 млрд ₽.'],
-   airport:['airport',0,'При точной остановке ход завершается. В начале следующего хода стрелка определит маршрут. Если выпадет округ, бросьте кубики.']
+   airport:['airport',0,'При точной остановке ход завершается. В начале следующего хода крутите колесо. Для округа шаги покажут кубики на колесе. В других секторах они не учитываются.']
   }[kind]||['turn',0,''];
   return `<div class="special-detail ${kind}">${kind!=='start'?designImage(kind,'',tileName(position)):icon('crown')}<span>ОСОБАЯ КЛЕТКА</span></div><p>${text}</p>${secondary('Открыть правила','ruleChapter',`data-chapter="${chapter}" data-rule-page="${page}"`)}`;
  }

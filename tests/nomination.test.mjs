@@ -6,7 +6,7 @@ import {FACTIONS,factionOf} from '../web/factions.js';
 import {heroChoiceState,heroHistoryDetails,heroMeaningDetails} from '../web/character-selection.js';
 import {defaultRoster,chooseHero,resizeRoster,setupScreen} from '../web/lobby.js';
 import {flyerMarkup} from '../web/nomination-flyer.js';
-import {NOMINATION_COPY} from '../web/nomination-copy.js';
+import {CANDIDATE_ORDER,NOMINATION_COPY} from '../web/nomination-copy.js';
 import {roomScreen} from '../web/multiplayer-ui.js';
 
 test('each of the sixteen ballot entries opens its own print, reason and history',async()=>{
@@ -52,6 +52,31 @@ test('browsing prints is provisional, local swaps preserve each player and their
  assert.deepEqual(next[2],{persona:'catherine',bot:true});
  assert.match(setupScreen(next,0,options),/data-action="startGame"/);
  assert.equal(new Set(next.map(p=>p.persona)).size,6);
+});
+test('both arrows cycle through every candidate and keep ballot, flyer, era and history aligned',()=>{
+ const roster=resizeRoster(defaultRoster(),6),snapshot=structuredClone(roster);
+ const order=Object.keys(FACTIONS).flatMap(faction=>Object.keys(PERSONAS).filter(id=>factionOf(PERSONAS[id])===faction));
+ assert.deepEqual(CANDIDATE_ORDER,order);
+ assert.equal(new Set(order.map(id=>NOMINATION_COPY[id].symbol)).size,order.length);
+ for(const online of [false,true])for(const direction of [1,-1]){
+  let choice={preview:order[0],faction:factionOf(PERSONAS[order[0]])};
+  for(let n=0;n<order.length;n++){
+   const index=(n*direction+order.length)%order.length;
+   const id=order[index],side=direction===1?'next':'prev';
+   const html=setupScreen(roster,0,{...choice,sheet:true,online});
+   assert.ok(html.includes('data-preview-persona="'+id+'" data-faction="'+choice.faction+'"'));
+   assert.ok(html.includes('candidate-flyer hero="'+id+'"'));
+   assert.ok(html.includes('class="nom-sheet-history" data-action="heroHistory" data-persona="'+id+'"'));
+   assert.ok(html.includes('aria-label="Кандидат '+(index+1)+' из '+order.length+'"'));
+   assert.ok(html.includes('<small>'+NOMINATION_COPY[id].summary+'</small>'));
+   const step=html.match(new RegExp('class="nom-'+side+'" data-action="stepHero" data-persona="([^"]+)" data-faction="([^"]+)"'));
+   assert.ok(step);
+   choice={preview:step[1],faction:step[2]};
+   assert.equal(choice.faction,factionOf(PERSONAS[choice.preview]));
+  }
+  assert.equal(choice.preview,order[0]);
+ }
+ assert.deepEqual(roster,snapshot);
 });
 test('online ballot can inspect occupied cards without taking them or offering local controls',()=>{
  const members=defaultRoster().map((p,id)=>({...p,id,name:'Игрок '+(id+1)}));

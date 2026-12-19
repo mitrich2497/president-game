@@ -44,29 +44,38 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
  height:var(--height);grid-template-areas:"ballot sheet" "confirm sheet";justify-content:center;
 }
 #app .nomination .nom-paper,#app .nomination .nom-sheet{position:relative;z-index:1;align-self:center;isolation:isolate;box-shadow:0 1px 3px #000d,3px 6px 12px #0008,10px 24px 23px #0009}
-#app .nomination .nom-paper{grid-area:ballot;aspect-ratio:1086/1448;width:97.8%;transform:rotate(-1.18deg);justify-self:center}
+#app .nomination .nom-paper{grid-area:ballot;aspect-ratio:1086/1448;width:97.8%;transform:rotate(-1.18deg);justify-self:center;touch-action:pan-y}
 #app .nomination .nom-sheet{grid-area:sheet;aspect-ratio:100/177;width:100%;transform:rotate(1.42deg);touch-action:pan-y}
 #app .nomination .nom-paper:before,#app .nomination .nom-paper:after,#app .nomination .nom-sheet:before,#app .nomination .nom-sheet:after{position:absolute;inset:0;content:'';z-index:-1;background:linear-gradient(130deg,#d9bc89,#b79763);transform:rotate(2.33deg) translate(.32%,.24%);box-shadow:1px 2px 4px #130b04aa, inset 0 0 0 1px #fff3, inset 0 0 0 5px #432a113b}
 #app .nomination .nom-paper:after{transform:rotate(-.47deg) translate(-.5%,.26%);background:#ecd3ac}
 #app .nomination .nom-sheet:before{transform:rotate(-3.2deg) translate(-.1%,.3%);background:linear-gradient(130deg,#e1c797,#897058)}
 #app .nomination .nom-sheet:after{transform:rotate(-.9deg) translate(-.68%,.25%);background:#eee0bc}
 #app .nomination .nom-print{width:100%;height:100%;container-type:inline-size;position:relative;isolation:isolate;background:linear-gradient(138deg,#fff3b722,transparent 55%,#6e380010),url('./assets/nomination/ballot.jpg') center/100% 100% no-repeat,#f0ddba;color:var(--ink);box-shadow:0 1px 5px #241002ac}
-#app .nomination .nom-print h2{position:absolute;text-align:center;inset:19.1% 5% auto;font-weight:700;font-size:7.85cqw;line-height:.91;letter-spacing:-.03em}
-#app .nomination .nom-rule{position:absolute;top:31.3%;left:23%;width:54%;height:1.7%;display:flex;align-items:center;justify-content:center;gap:3.3cqw;color:#906537}
+#app .nomination .nom-print h2{position:absolute;text-align:center;inset:18.9% 5% auto;font-weight:700;font-size:7.35cqw;line-height:.91;letter-spacing:-.03em}
+#app .nomination .nom-rule{position:absolute;top:30.3%;left:16%;width:68%;height:2.5%;display:flex;align-items:center;justify-content:center;gap:2.2cqw;color:#906537}
 #app .nomination .nom-rule:before,#app .nomination .nom-rule:after{content:'';flex:auto;background:linear-gradient(90deg,transparent,currentColor);height:1px}
 #app .nomination .nom-rule:after{transform:scaleX(-1)}
-#app .nomination .nom-rule i{width:1.72cqw;aspect-ratio:1;border:1px solid;transform:rotate(45deg);box-shadow:-1.3cqw 1.3cqw 0 -.36cqw,1.3cqw -1.3cqw 0 -.36cqw}
+#app .nomination .nom-rule i{width:1.17cqw;aspect-ratio:1;transform:rotate(45deg);background:currentColor}
+#app .nomination .nom-count{font:500 3.2cqw/1 Golos,sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:#6b492d}
+#app .nomination .nom-count b{font-weight:750;color:#054433}
+#app .nomination .nom-topline :is(.nom-count,.nom-sheet-history){display:none}
 #app .nomination .nom-roll{position:absolute;inset:33.7% 7.8% 18.9%;display:grid;grid-template-rows:repeat(4,minmax(0,1fr))}
-#app .nomination .nom-roll button{display:grid;grid-template-columns:16% 1fr 10%;grid-template-rows:100%;align-items:center;justify-items:center;gap:4.7%;border-bottom:1px solid #64421f55;padding:0 3%;isolation:isolate}
+#app .nomination .nom-roll button{display:grid;grid-template-columns:15% 1fr 11% 11%;grid-template-rows:100%;align-items:center;justify-items:center;gap:2.8%;border-bottom:1px solid #64421f55;padding:0 1.35%;isolation:isolate}
 #app .nomination .nom-avatar{height:85%;aspect-ratio:.86;border-radius:50%;border:1px solid #714a29;outline:1px solid #886d42a0;outline-offset:2px;overflow:hidden;background:#cda777;mix-blend-mode:multiply}
 #app .nomination .nom-avatar img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(100%) sepia(.65) brightness(1.13) contrast(.96);opacity:.95}
 #app .nomination .nom-name{justify-self:stretch;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:.8cqw}
-#app .nomination .nom-name b{font-weight:700;font-size:5.52cqw;white-space:nowrap;line-height:1;letter-spacing:-.025em}
-#app .nomination .nom-name small{font:500 2.96cqw/1.09 Golos,sans-serif;letter-spacing:-.015em;color:#71533a}
+#app .nomination .nom-name b{font-weight:700;font-size:5.45cqw;white-space:nowrap;line-height:1;letter-spacing:-.025em}
+#app .nomination .nom-name small{font:500 3.16cqw/1.09 Golos,sans-serif;letter-spacing:-.015em;color:#634226}
+#app .nomination .nom-emblem{--bg:#edcf98;display:grid;place-items:center;aspect-ratio:1;width:8.25cqw;border:1px solid #976527c4;outline:1px solid #78522280;outline-offset:.42cqw;border-radius:50%;background:radial-gradient(ellipse at 38% 30%,#fff3cf,#e6bf78 72%,#cc9f5a);box-shadow:0 .32cqw .38cqw #63340036,inset 0 .24cqw .23cqw #fff6cf; color:#68401d}
+#app .nomination .nom-emblem svg{width:76%;height:auto;stroke-width:3.4;filter:drop-shadow(0 .2cqw #fffae980)}
+#app .nomination .nom-roll button[aria-pressed=true] .nom-emblem{--bg:#064437;color:#ffdf91;background:radial-gradient(circle at 34% 26%,#256657,#053a2a 74%);border-color:#e1b662;outline-color:#326351;box-shadow:0 .36cqw .42cqw #47371360,inset 0 .36cqw .49cqw #00150f8c}
+#app .nomination .nom-roll button[aria-pressed=true] .nom-emblem svg{filter:drop-shadow(0 .2cqw #00170ae6)}
 #app .nomination .nom-roll button[aria-pressed=true]{color:#04392c}
 #app .nomination .nom-roll button[aria-pressed=true]:before{display:block;content:'';position:absolute;inset:1% 0;background:linear-gradient(90deg,transparent,#17553314 9%,#19633c1c 85%,transparent),repeating-linear-gradient(45deg,transparent 0 2px,#0b4e3213 2px 2.6px),repeating-linear-gradient(-45deg,transparent 0 2px,#0b4e3212 2px 2.6px);mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent);z-index:-1}
 #app .nomination .nom-roll button[aria-pressed=true] small{color:#184131}
-#app .nomination .nom-box{width:7.2cqw;aspect-ratio:1;border:solid max(1.5px,.37cqw) currentColor;position:relative}
+#app .nomination .nom-box{width:6.6cqw;aspect-ratio:1;border:solid max(1.5px,.37cqw) currentColor;position:relative}
+#app .nomination .nom-box:has(small){margin-bottom:3.4cqw}
+#app .nomination .nom-box small{position:absolute;top:calc(100% + .81cqw);left:50%;transform:translateX(-50%);white-space:nowrap;font:650 2.65cqw/1.15 Golos,sans-serif;color:#7c2d20}
 #app .nomination .nom-box svg{width:131%;height:auto;position:absolute;left:5%;bottom:3%;color:#0a4336;filter:drop-shadow(0 0 1px #ffedc8);transform:rotate(3deg)}
 #app .nomination .nom-history{position:absolute;inset:81.9% 12% 10.1% 18.6%;gap:2.1cqw;font-size:4.56cqw;font-weight:700;letter-spacing:-.01em;color:#60381b}
 #app .nomination .nom-history svg{stroke-width:1.32}
@@ -79,6 +88,14 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
 #app .nomination :is(.nom-final,.nom-read) i{width:1.75cqw;height:1.75cqw;position:absolute;transform:rotate(45deg);border:1px solid var(--edge);background:#e2af62;box-shadow:0 0 0 2px #ffeda37d;left:4%}
 #app .nomination :is(.nom-final,.nom-read) i:last-of-type{left:auto;right:4%}
 #app .nomination :is(.nom-read,.nom-prev,.nom-next,.nom-list,.nom-factions){display:none}
+#app .nomination .nom-next svg{transform:rotate(180deg)}
+@media (orientation:landscape) {
+ #app .nomination .nom-confirm{justify-content:space-between}
+ #app .nomination .nom-final{width:73.5%;font-size:5.84cqw;gap:.24em}
+ #app .nomination .nom-final i{display:none}
+ #app .nomination :is(.nom-prev,.nom-next){display:flex;height:72%;width:11%;border-radius:8%;color:var(--gold);font-size:5.6cqw;border:1px solid #d5aa62;box-shadow:inset 0 0 0 .6cqw #08271d,inset 0 0 0 .74cqw #d0a45f,0 .6cqw 1.1cqw #0009;background:linear-gradient(160deg,#154c3b,#031812)}
+ #app .nomination :is(.nom-prev,.nom-next):hover{background:#154c3b;color:#fff4bb}
+}
 @media (hover:hover){
  #app .nomination :is(.nom-players,.nom-exit,.nom-history,.nom-tabs button,.nom-roll button):hover{background-color:#b681291c}
  #app .nomination .nom-front:hover{outline:1px solid #ffe6ae;outline-offset:0}
@@ -110,8 +127,8 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
  #app .nomination :is(.nom-next,.nom-next-faction) svg{transform:rotate(180deg)}
  #app .nomination .nom-stage{height:100%;width:100%;margin:0;display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) calc(var(--bottom) + 5px);grid-template-areas:"ballot" "confirm";justify-items:center;align-items:center;gap:0;min-height:0}
  #app .nomination .nom-paper{width:var(--mobile-paper);transform:rotate(-.68deg)}
- #app .nomination .nom-name b{font-size:5.7cqw}
- #app .nomination .nom-name small{font-size:3.28cqw}
+ #app .nomination .nom-name b{font-size:5.6cqw}
+ #app .nomination .nom-name small{font-size:3.38cqw}
  #app .nomination .nom-history{font-size:4.85cqw}
  #app .nomination .nom-confirm{width:min(92vw,53dvh);align-items:center;align-self:start;height:calc(var(--bottom) - 10px);justify-content:space-between}
  #app .nomination .nom-confirm .nom-read{display:flex;width:94.5%;margin:auto;font-size:6.7cqw;height:85%;max-height:70px}
@@ -122,6 +139,9 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
  #app .nomination.sheet .nom-topline{height:var(--upper)}
  #app .nomination.sheet :is(.nom-paper,.nom-title,.nom-exit,.nom-factions,.nom-read){display:none}
  #app .nomination.sheet .nom-list{display:flex;min-height:44px;gap:.22em}
+ #app .nomination.sheet .nom-topline .nom-sheet-history{display:flex;gap:.32em;min-height:44px}
+ #app .nomination.sheet .nom-topline .nom-count{display:block;color:#ecd1a3;font-size:clamp(12px,3.55vw,18px);line-height:44px;letter-spacing:.015em}
+ #app .nomination.sheet .nom-count b{color:#fff3ca}
  #app .nomination.sheet .nom-list svg{width:.9em}
  #app .nomination.sheet .nom-confirm{width:min(96vw,60dvh);height:calc(var(--bottom) - 6px);padding-inline:0;gap:0}
  #app .nomination.sheet .nom-final{display:flex;width:71.5%;height:78%;font-size:min(5.67cqw,3.3dvh);gap:.31em}
@@ -131,9 +151,16 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
  #app .nomination.sheet :is(.nom-prev,.nom-next){display:flex;height:85%;width:13%;font-size:clamp(22px,6.4vw,36px);color:var(--gold);filter:drop-shadow(0 1px 3px #000)}
  #app .nomination.sheet:after{content:'';position:absolute;z-index:-1;inset:auto 0 0;height:var(--bottom);background:linear-gradient(180deg,transparent,#051812cc 16%,#00130ffc)}
 }
+@media (orientation:portrait) and (max-width:560px){
+ #app .nomination.sheet .nom-players{min-width:44px}
+ #app .nomination.sheet .nom-players span{display:none}
+}
+@media (orientation:portrait) and (max-width:349px){
+ #app .nomination.sheet .nom-sheet-history svg{display:none}
+}
 #app .nomination .nom-name b {max-width:100%}
-#app .nomination .nom-roll button[data-persona="kerensky"] b{font-size:5.18cqw}
-#app .nomination .nom-roll button[data-persona="kirov"] small{font-size:2.96cqw}
+#app .nomination .nom-roll button[data-persona="kerensky"] b{font-size:4.85cqw}
+#app .nomination .nom-roll button[data-persona="elizabeth"] b{font-size:5.26cqw}
 @media (orientation:portrait) and (max-height:740px){
  #app .nomination{--bar:calc(var(--upper) + min(9dvh,17.5vw));--mobile-flyer:min(94vw,(100dvh - var(--upper) - var(--bottom) - 16px) * .63)}
  #app .nomination .nom-title h1{font-size:min(9vw,5.6dvh)}
@@ -153,7 +180,6 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
  #app .nomination .nom-title{display:none}
  #app .nomination .nom-name b {font-size:5.82cqw}
  #app .nomination .nom-name small {font-size:3.52cqw}
- #app .nomination .nom-roll button[data-persona="kirov"] small{font-size:3.12cqw}
 }
 
 /* Paper edge, lamplight and reflected gold are decorative and never hit targets. */

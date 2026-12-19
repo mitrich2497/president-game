@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cardDiePose} from '../web/card-cube.js';
 import {animateDice,settleDice,skipDice} from '../web/dice-motion.js';
-import {airportDirection,airportInstrument,dialPlate,flightIcon,routeKey,spinAirportNeedle} from '../web/airport-instrument.js';
+import {airportDirection,airportInstrument,dialPlate,flightIcon,routeKey,spinAirportWheel,castPosition} from '../web/airport-instrument.js';
 import {EXITS} from '../web/engine.js';
 
 test('airport leather stays upright and registered to the eight routes on both dials',()=>{
@@ -81,32 +81,55 @@ test('show result reveals the saved card roll once, continue closes it',async()=
  }finally{settleDice();delete globalThis.document;}
 });
 
-test('airport points to each resolved sector and keeps it through cancel and reduced motion',async()=>{
- globalThis.document=new EventTarget();
+test('the two airport dice rebound in the ring without crossing each other',()=>{
+ for(let step=0;step<=100;step++){
+  const [a,b]=[0,1].map(i=>castPosition(step/100,i));
+  for(const [x,y] of [a,b])assert.ok(Math.hypot(x-617,y-618)<=400);
+  assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>160);
+ }
+});
+
+test('the rotor brings each sector to north through interruption or reduced motion',async()=>{
+ globalThis.document=Object.assign(new EventTarget(),{createElement(){
+  return {style:{},setAttribute(){},getContext(){return null;},remove(){this.removed=true;}};
+ }});
  try{
+  const dial=airportInstrument(EXITS);
+  assert.match(dial,/class="wheel-needle" aria-hidden/);
+  assert.match(dial,/class="flight-rotor"/);
   const centers=[0,72,144,216,266.4,288,302.4,316.8];
-  const pointsTo=(transform,degrees)=>{
-   const match=/^rotate\(([\d.]+)deg\)$/.exec(transform);
-   assert.ok(match&&Math.abs(Number(match[1])-degrees)<1e-7,`${transform} should rotate to ${degrees}°`);
-  };
   for(let i=1;i<=centers.length;i++){
    let frames,abort;
-   const needle={style:{},animate(keyframes){
-    frames=keyframes;
-    const finished=new Promise((_,reject)=>{abort=reject;});
-    return {finished,cancel:()=>abort(new Error('interrupted'))};
-   }};
-   const done=spinAirportNeedle(needle,i);
-   pointsTo(frames[0].transform,36);
-   pointsTo(needle.style.transform,centers[i-1]);
-   pointsTo(frames.at(-1).transform,720+centers[i-1]);
-   document.dispatchEvent(new Event('visibilitychange'));
-   await done;
-   frames=null;
-   const still={...needle,style:{}};
-   await spinAirportNeedle(still,i,true);
-   assert.equal(still.style.transform,needle.style.transform);
-   assert.equal(frames,null);
+   function mock(){
+    const rotor={style:{},animate(keyframes){
+     frames=keyframes;
+     const finished=new Promise((_,reject)=>{abort=reject;});
+     return {finished,cancel:()=>abort(new Error('interrupted'))};
+    }};
+    const casts=[],marks={style:{}},pace={};
+    const wheel={classList:{add(){}},clientWidth:320,
+     querySelector:key=>key==='.flight-rotor'?rotor:marks,
+     closest:()=>({querySelector:()=>pace}),append:cast=>casts.push(cast)};
+    return {wheel,rotor,casts,marks,pace};
+   }
+   for(const reduced of [false,true]){
+    const {wheel,rotor,casts,marks,pace}=mock();
+    frames=null;
+    const done=spinAirportWheel(wheel,i,[1,3],reduced);
+    assert.equal(rotor.style.transform,'rotate('+(-centers[i-1])+'deg)');
+    if(reduced)assert.equal(frames,null);
+    else{
+     assert.equal(frames[0].transform,'rotate(0deg)');
+     assert.equal(frames.at(-1).transform,'rotate('+(1080-centers[i-1])+'deg)');
+     assert.equal(casts.length,2);
+     document.dispatchEvent(new Event('visibilitychange'));
+    }
+    await done;
+    assert.equal((marks.innerHTML.match(/data-mark=/g)||[]).length,8);
+    assert.deepEqual(casts.filter(c=>!c.removed).map(c=>c.textContent),i<=4?[1,3]:[]);
+    assert.equal(pace.hidden,i>4);
+    if(i<=4)assert.match(pace.innerHTML,/4 шага/);
+   }
   }
  }finally{delete globalThis.document;}
 });

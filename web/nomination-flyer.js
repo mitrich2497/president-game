@@ -1,5 +1,5 @@
 import {PERSONAS} from './engine.js';
-import {NOMINATION_COPY} from './nomination-copy.js';
+import {CANDIDATE_ORDER,NOMINATION_COPY} from './nomination-copy.js';
 
 // The paper, ink and surfaces are isolated from the game's global button styles.
 const flyerCSS=`
@@ -102,7 +102,7 @@ scales:'<path d="M32 7v43M10 17h44M6 56h52M22 50h20M6 36l8-19 8 19m20 0 8-19 8 1
 waves:'<g stroke-width="4"><circle cx="32" cy="32" r="5" fill="currentColor"/><path d="M22 21q-10 11 0 22m20-22q10 11 0 22M16 14Q0 32 16 50m32-36q16 18 0 36M10 8q-19 24 0 48M54 8q19 24 0 48"/></g>',
 span:'<path fill="currentColor" stroke="none" d="M4 39V28l20-12 2 4Zm56 0V28L40 16l-2 4Z"/><path d="M5 43h54M11 49h42m-35 6h28"/><circle cx="32" cy="32" r="7" stroke="none" fill="currentColor"/>'
 };
-function icon(id){return '<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25">'+emblems[id]+'</svg>'}
+export function candidateEmblem(hero){return '<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25">'+emblems[NOMINATION_COPY[hero].symbol]+'</svg>'}
 
 const NB='\u00a0';
 function nice(s){
@@ -113,7 +113,7 @@ export function flyerMarkup(id,lazy=false){
  if(!Object.hasOwn(NOMINATION_COPY,id))return '';
  const flyer=NOMINATION_COPY[id],hero=PERSONAS[id];
  const ink=['bg','ink','paper','text','accent'].map(key=>'--'+key+':'+flyer[key]).join(';');
- const issue=String(Object.keys(NOMINATION_COPY).indexOf(id)+1).padStart(2,'0');
+ const issue=String(CANDIDATE_ORDER.indexOf(id)+1).padStart(2,'0');
  return `<article style="${ink}" class="poster ${flyer.theme}" data-id="${id}" aria-label="${hero.name}">
   <div class="picture" data-issue="№ ${issue}">
    <img class="visual" alt="${hero.name}" loading="${lazy?'lazy':'eager'}" decoding="async" draggable="false" src="./assets/nomination/portraits/${id}.webp">
@@ -122,7 +122,7 @@ export function flyerMarkup(id,lazy=false){
    <div class="band"></div>
    <div class="info">
     <header>
-     <div class="mark">${icon(flyer.symbol)}</div>
+     <div class="mark">${candidateEmblem(id)}</div>
      <div class="headtype"><small>Способность</small><h2>${hero.style}</h2></div>
     </header>
     <p class="rule">${nice(flyer.rule)}</p>
