@@ -133,3 +133,38 @@ test('the rotor brings each sector to north through interruption or reduced moti
   }
  }finally{delete globalThis.document;}
 });
+
+test('the wheel accelerates alone, then the dice fall in sequence and the saved outcome survives interruption',async t=>{
+ let onFrame,finish;
+ const original=new Map(['document','requestAnimationFrame','cancelAnimationFrame'].map(k=>[k,globalThis[k]]));
+ t.after(()=>{for(const [k,v] of original)if(v===undefined)delete globalThis[k];else globalThis[k]=v;});
+ globalThis.document=Object.assign(new EventTarget(),{createElement(){
+  return {style:{},setAttribute(){},getContext(){return null;},remove(){this.removed=true;}};
+ }});
+ globalThis.requestAnimationFrame=fn=>{onFrame=fn;return 1;};
+ globalThis.cancelAnimationFrame=()=>{};
+ for(const value of [2,7]){
+  const bodies=[],marks={style:{}},pace={},title={};
+  const motion={currentTime:0,finished:new Promise(done=>{finish=done;}),cancel:()=>finish()};
+  const rotor={style:{},animate:()=>motion};
+  const panel={querySelector:s=>({'.flight-pace':pace,'.flight-title span':title}[s])};
+  const wheel={isConnected:true,clientWidth:320,classList:{add(){},remove(){}},
+   querySelector:s=>({'.flight-rotor':rotor,'.landing-marks':marks}[s]),
+   closest:()=>panel,append:el=>bodies.push(el)};
+  const done=spinAirportWheel(wheel,value,[6,3]);
+  const visibleAt=ms=>{
+   motion.currentTime=ms;onFrame();
+   return bodies.filter(el=>!el.removed&&Number(el.style.opacity)>0).length;
+  };
+  assert.equal(visibleAt(600),0);
+  assert.equal(visibleAt(800),0);
+  assert.equal(visibleAt(880),1);
+  assert.equal(visibleAt(1070),2);
+  document.dispatchEvent(new Event('visibilitychange'));
+  await done;
+  assert.equal(title.textContent,'МАРШРУТ');
+  assert.match(marks.innerHTML,new RegExp('data-mark="'+value+'" class="landing-mark landed-here"'));
+  assert.deepEqual(bodies.filter(el=>!el.removed).map(el=>el.textContent),value===2?[6,3]:[]);
+  assert.equal(pace.hidden,value!==2);
+ }
+});

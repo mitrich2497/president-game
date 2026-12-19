@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
-import {narrowMenu,menuImage as menu} from './web/asset-variants.js';
+import {narrowMenu,menuImage as menu,arrivalScenes} from './web/asset-variants.js';
 
 // Only process illustrations used by the bundled client. The original masters
 // remain available to the development server and previously cached clients.
@@ -49,6 +49,8 @@ export async function buildArt(dir,game,css){
   const src='./assets/board-tiles/'+name;
   add(src,compact(src),{width:256,quality:87});
  }
+ // Each spin fetches just the selected panorama, at a size suited to the dial.
+ for(const src of new Set(arrivalScenes))add(src,compact(src),{width:1152,quality:82});
  // The prologue only samples this swatch from a full-size illustration.
  add('./assets/interface-v14/main-menu.png','./assets/compact/texture.webp',
      {extract:{left:200,top:845,width:240,height:65},quality:95});

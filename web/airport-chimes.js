@@ -6,7 +6,7 @@ export function toothTimes({duration,turns,progress,firstTick=7.2}){
  for(let tooth=0;firstTick+pitch*tooth<turns-1e-6;tooth++){
   const angle=firstTick+pitch*tooth;
   let low=0,high=1;
-  for(let i=0;i<14;i++){
+  for(let i=0;i<16;i++){
    const mid=(low+high)/2;
    if(progress(mid)*turns<angle)low=mid;
    else high=mid;
@@ -52,6 +52,7 @@ export function wheelBuffer(ctx,plan){
   mix(tooth,ms,level);
   mix(tooth,ms+5.5,level*.22);
  });
- plan.impacts?.forEach((time,i)=>mix(ivory,time*plan.duration,.205*.79**i));
+ // The two dice land in alternation. Reduce the level by ~21% per pair.
+ plan.impacts?.forEach((time,i)=>mix(ivory,time*plan.duration,.205*.89**i));
  return buffer;
 }

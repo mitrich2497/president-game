@@ -67,19 +67,13 @@ function draw(ctx,marks,t,side=-1,pose=cardDiePose(t,side),orbit=false){
  const size=w/(orbit?2.4:3.6);
  ctx.resetTransform();ctx.clearRect(0,0,w,h);
  ctx.setTransform(size,0,0,size,w/2+travel*size,h/2);
- // Contact shadow tightens as the die returns to the table.
- ctx.save();
- if(orbit){
-  // The wheel is viewed almost straight down. A rising die casts a broader,
-  // lighter shadow away from the top-left light, then seats on the leather.
-  ctx.translate(.05+.22*height,.18+.38*height);
-  ctx.scale(.82+.18*height,.73+.14*height);
- }else{
-  ctx.translate(.08,.51);ctx.scale(.93+.22*height,.34+.14*height);
+ // The much higher airport throw has a separate shadow on the wheel.
+ if(!orbit){
+  ctx.save();ctx.translate(.08,.51);ctx.scale(.93+.22*height,.34+.14*height);
+  const shadow=ctx.createRadialGradient(0,0,.05,0,0,1);
+  shadow.addColorStop(0,'#000e');shadow.addColorStop(.55,'#0007');shadow.addColorStop(1,'#0000');
+  ctx.globalAlpha=1-.96*height;ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
  }
- const shadow=ctx.createRadialGradient(0,0,.05,0,0,1);
- shadow.addColorStop(0,'#000e');shadow.addColorStop(.55,'#0007');shadow.addColorStop(1,'#0000');
- ctx.globalAlpha=1-.96*height;ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
  // Support height varies as a face turns onto an edge or a corner.
  const radius=.1+.4*(Math.abs(x[1])+Math.abs(y[1])+Math.abs(z[1]));
  ctx.translate(0,orbit ? .14-radius*.21-height*.34 : .64-radius*.9-height*.62);

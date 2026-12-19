@@ -1,9 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {castPosition,castFrame,createCasts} from '../web/airport-casts.js';
+import {castImpacts,secondDieDelay} from '../web/airport-drive.js';
 
 const offset=([x,y])=>[x-617,y-618];
 const distance=(t,i)=>Math.hypot(...offset(castPosition(t,i)));
+
+test('the dice descend from above the rim, land with the sound and rebound without overlapping',()=>{
+ for(let i=0;i<2;i++){
+  const delay=i*secondDieDelay;
+  const impact=castImpacts[i][0];
+  const frames=[0,.25,.5,.75,1].map(f=>castFrame(delay+impact*f,i));
+  const y=frames.map(f=>f.position[1]-f.lift);
+  assert.ok(y[0]<100&&y[4]>300);
+  for(let n=1;n<5;n++){
+   assert.ok(y[n]>y[n-1]&&frames[n].scale<frames[n-1].scale);
+  }
+  assert.ok(y[4]-y[3]>y[1]-y[0]);
+  assert.ok(frames[0].scale>1.3);
+  assert.equal(frames[4].scale,1);
+  for(const time of castImpacts[i]){
+   assert.ok(castFrame(delay+time,i).lift<1e-10);
+   assert.ok(castFrame(delay+time+.025,i).lift>0);
+  }
+ }
+ for(let step=0;step<=300;step++){
+  const [a,b]=[0,1].map(i=>castFrame(step/300,i));
+  const separation=Math.hypot(a.position[0]-b.position[0],a.position[1]-a.lift-b.position[1]+b.lift);
+  const radius=f=>87*f.scale*(1+f.pose.height*.18);
+  assert.ok(separation>radius(a)+radius(b));
+ }
+});
 
 test('casts turn against the wheel, deflect from the padded rim and hub and finish on opposite sides',()=>{
  for(let i=0;i<2;i++){
@@ -54,6 +81,16 @@ test('a late first paint or skipped reveal cannot change the dice or leave a spe
   for(const pair of [[6,1],[3,3],null]){
    wheel.children=[];
    const casts=createCasts(wheel,pair);
+   const opacity=()=>wheel.children.map(el=>Number(el.style.opacity));
+   assert.deepEqual(opacity(),[0,0]);
+   for(const t of [-.27,-.01,0]){
+    for(const paint of casts)paint(t);
+    assert.deepEqual(opacity(),[0,0]);
+   }
+   for(const paint of casts)paint(1/90);
+   assert.ok(opacity()[0]>0&&opacity()[0]<.25&&opacity()[1]===0);
+   for(const paint of casts)paint(.08);
+   assert.deepEqual(opacity(),[1,1]);
    for(const t of [.43,.86,1])for(const paint of casts)paint(t);
    const visible=wheel.children.filter(el=>!el.removed);
    assert.deepEqual(visible.map(el=>el.textContent),pair||[]);

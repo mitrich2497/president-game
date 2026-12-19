@@ -3,6 +3,10 @@
 const pitch=360/25;
 const mod=(a,n)=>((a%n)+n)%n;
 
+// Contact times in each die's own flight, shared by its path and the audio.
+export const secondDieDelay=.038;
+export const castImpacts=[[.16,.365,.58,.74],[.16,.365,.58,.73]];
+
 export function flightMotion(center,launch){
  const from=launch?.angle||0;
  const direction=from<0?-1:1;
@@ -10,14 +14,20 @@ export function flightMotion(center,launch){
  const turns=launch?1080-mod(direction*(from+center),360):1080-center;
  const end=from+direction*turns;
  const firstTick=mod(pitch/2-direction*from,pitch)||pitch;
- const ramp=.145,drag=2.85,carried=launch?.speed||0;
+ // Release the dice at peak rotor speed. Keep their 2.95 s flight separate
+ // from the initial acceleration so neither the bounces nor the clicks drift.
+ const castDelay=800,flight=2950,duration=castDelay+flight;
+ const ramp=castDelay/duration,drag=2.45,carried=launch?.speed||0;
  const entry=ramp*(1+carried)*.5,travel=entry+(1-ramp)/drag;
  // Integrate the smooth clutch pickup, then coast under decreasing friction.
  // Sample the very same curve for animation, departure board and sound.
  const progress=t=>t<=ramp?
   ((1+carried)*t-(1-carried)*ramp/Math.PI*Math.sin(Math.PI*t/ramp))/(2*travel):
   1-(1-ramp)/(drag*travel)*Math.pow((1-t)/(1-ramp),drag);
- return {duration:2950,from,end,turns,firstTick,progress,impacts:[.16,.365,.58,.74]};
+ const impacts=castImpacts.flatMap((contacts,die)=>
+  contacts.map(t=>(castDelay+flight*(t+die*secondDieDelay))/duration)
+ ).sort((a,b)=>a-b);
+ return {duration,castDelay,from,end,turns,firstTick,progress,impacts};
 }
 
 export function sectorAt(rotation,sectors){
