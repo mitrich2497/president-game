@@ -1,3 +1,4 @@
+import {showHistory} from './history-book.js';
 import {fitTablePanel} from './mobile-table.js';
 import {emblem} from './emblems.js';
 import {showResults,electionResult} from './finale.js';
@@ -258,7 +259,24 @@ function visualFeedback(before,after,action){
  if(before.current!==after.current) $('.score .candidate.current')?.classList.add('new-turn');
 }
 function openCity(){if(screen!=='game'&&CITY_BY_ID[selected]){openCities(selected);return;}soundscape.play('page');modal(CITY_BY_ID[selected]?.city||tileName(selected),cityDetails(state,selected,{interactive:screen==='game'&&!busy&&!botRunning&&canControl(state),atlas:screen!=='game'}),'Регионы кампании',CITY_BY_ID[selected]?'city-dialog palace-city-dialog':'special-city-dialog');}
+function openHistoryBook(initial){
+ if(busy||dialog.open)return;
+ const online=!!roomBallot;
+ showHistory(dialog,initial,{
+  online,fullscreen,play:()=>soundscape.play('page'),
+  dossier:id=>{openWorld(id);worldView.fromHistory=true;},
+  preview:id=>{
+   const faction=worldChoice(null,id).faction;
+   if(roomBallot)Object.assign(roomBallot,{faction,preview:id});
+   else if(screen==='setup'){selectedFaction=faction;previewPersona=id;}
+   else return;
+   render({sheet:true});
+  },
+  fallback:()=>modal('История персонажа',heroHistoryDetails(initial,online),'История и игровая интерпретация','hero-history-dialog')
+ });
+}
 function closePanel(){
+ if(dialog.querySelector('.history-volume')){dialog.close();return;}
  if(dialog.querySelector('.atlas-guide')){
   openCities();
   dialog.querySelector('[data-action="atlasGuide"]')?.focus({preventScroll:true});
@@ -435,7 +453,8 @@ function openWorld(persona=null,tab='premise'){
 }
 function returnFromWorld(){
  if(worldOnboarding){screen='prologue';render();return;}
- screen=['game','setup'].includes(worldView.origin)?worldView.origin:'menu';render();
+ screen=['game','setup'].includes(worldView.origin)?worldView.origin:'menu';
+ render({sheet:screen==='setup'&&!!worldView.fromHistory});
  if(screen==='game'){showPendingEvent();setTimeout(runBot,250);}
 }
 function beginFromWorld(persona=null){
@@ -793,7 +812,7 @@ async function handleClick(event){
  if(a==='worldDetail'&&screen==='world'){if(['history','character','ability'].includes(b.dataset.detail))worldView.detail=b.dataset.detail;render();return;}
  if(a==='worldPage'&&screen==='world'){worldView.page=Number(b.dataset.page);render();return;}
  if(a==='setupRoster'&&screen==='setup'){openSetupRoster();return;}
- if(a==='heroHistory'&&PERSONAS[b.dataset.persona]){modal('История персонажа',heroHistoryDetails(b.dataset.persona,!!roomBallot),'История и игровая интерпретация','hero-history-dialog');return;}
+ if(a==='heroHistory'&&Object.hasOwn(PERSONAS,b.dataset.persona)){openHistoryBook(b.dataset.persona);return;}
  if(a==='heroMeaning'&&PERSONAS[b.dataset.persona]){
   modal('Почему такая способность?',heroMeaningDetails(b.dataset.persona),'Замысел авторов','hero-meaning-dialog');
   return;
@@ -1139,6 +1158,7 @@ if(leaflet&&Object.hasOwn(PERSONAS,leaflet)){
  selectedFaction=worldChoice(null,leaflet).faction;
  previewPersona=leaflet;
  render({sheet:true});
+ if(launchUrl.searchParams.get("history")==="1")openHistoryBook(leaflet);
 }else render();
 showPendingEvent();
 if(isolatedTest&&new URLSearchParams(location.search).get('news')==='demo'){
