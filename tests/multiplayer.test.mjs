@@ -28,6 +28,41 @@ test('rooms require ready players, unique heroes and the host to start',()=>{
  assert.throws(()=>command(s,b,'start'),/создатель/);assert.throws(()=>command(s,a,'start'),/готовых/);assert.throws(()=>command(s,b,'hero',{persona:'catherine'}),/уже выбран/);
  for(let i=2;i<6;i++)s.join(a.code,'Друг');assert.throws(()=>s.join(a.code,'Седьмой'),/шесть/);
 });
+test('airport choice belongs to the room, survives restarts and follows a host handoff',t=>{
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'president-airport-'));
+ t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+ const s=new RoomService({directory}),host=s.create('A'),guest=s.join(host.code,'B');
+ assert.equal(host.airportMode,'classic');
+ assert.throws(()=>command(s,guest,'airportMode',{airportMode:'political'}),{status:403});
+ for(const airportMode of [undefined,null,'broken',true])assert.throws(()=>command(s,host,'airportMode',{airportMode}),{status:400});
+ const changed=command(s,host,'airportMode',{airportMode:'political'});
+ assert.equal(changed.airportMode,'political');
+ assert.equal(s.poll(host.code,guest.token,changed.revision).airportMode,'political');
+ const restored=new RoomService({directory});
+ assert.equal(restored.poll(host.code,host.token).airportMode,'political');
+ const third=restored.join(host.code,'C');
+ assert.equal(third.airportMode,'political');
+ command(restored,host,'leave');
+ assert.equal(restored.poll(host.code,guest.token).airportMode,'political');
+ assert.equal(restored.create('D').airportMode,'classic');
+ command(restored,guest,'ready',{ready:true});
+ command(restored,third,'ready',{ready:true});
+ const start=command(restored,guest,'start');
+ assert.equal(start.game.airportMode,'political');
+ assert.throws(()=>command(restored,guest,'airportMode',{airportMode:'classic'}),/уже началась/);
+ assert.equal(restored.poll(host.code,third.token).game.airportMode,'political');
+});
+test('old room records default to classic and explicit start settings are still supported',()=>{
+ for(const airportMode of ['classic','political']){
+  const s=new RoomService(),host=s.create('A'),guest=s.join(host.code,'B');
+  delete s.get(host.code).airportMode;
+  assert.equal(s.poll(host.code,guest.token).airportMode,'classic');
+  for(const seat of [host,guest])command(s,seat,'ready',{ready:true});
+  const start=command(s,host,'start',airportMode==='classic'?{}:{airportMode});
+  assert.equal(start.game.airportMode,airportMode);
+  assert.equal(s.poll(host.code,guest.token).airportMode,airportMode);
+ }
+});
 test('hero selection clears readiness and lobby departure transfers host',()=>{
  const s=new RoomService(),a=s.create('A'),b=s.join(a.code,'B');command(s,b,'ready',{ready:true});command(s,b,'hero',{persona:'lenin'});assert.equal(s.get(a.code).members[1].ready,false);
  command(s,a,'leave');assert.equal(s.get(a.code).host,b.you);command(s,b,'ready',{ready:true});const c=s.join(a.code,'C');assert(s.get(a.code).members.every(m=>!m.ready));

@@ -1,8 +1,8 @@
-// The spring passes a tooth between each pair of 4% markers. Locate those
+// The spring passes a tooth between each pair of markers. Locate those
 // crossings on the same easing curve as the rotor, independent of frame rate.
-export function toothTimes({duration,turns,progress,firstTick=7.2}){
- const pitch=360/25,times=[];
- if(!Number.isFinite(turns)||!Number.isFinite(firstTick))return times;
+export function toothTimes({duration,turns,progress,pitch=360/25,firstTick=pitch/2}){
+ const times=[];
+ if(!Number.isFinite(turns)||!Number.isFinite(firstTick)||!Number.isFinite(pitch)||pitch<=0)return times;
  for(let tooth=0;firstTick+pitch*tooth<turns-1e-6;tooth++){
   const angle=firstTick+pitch*tooth;
   let low=0,high=1;

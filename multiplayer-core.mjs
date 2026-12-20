@@ -15,9 +15,15 @@ function roomCode(token,attempt){
  const hash=createHash('sha256').update('room:'+token+':'+attempt).digest();
  return Array.from(hash.subarray(0,6),byte=>alphabet[byte%alphabet.length]).join('');
 }
-const fields={ROLL:[],AIRPORT:[],AIRPORT_MOVE:[],AIRPORT_CHOOSE:['position'],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['position'],INFRA_PLACE:['position'],INFRA_REMOVE:['position','target'],KOLCHAK_MOVE:['double'],SWAN:['accept'],SWAN_PASS:['target'],SWAN_SETTLE:['index'],TRAVEL:[],CARD_CHOICE:['value'],LAW_SWAP:['index'],LAW_SUE:['index','target'],COURT_RESPONSE:['accept','index'],KERENSKY_RESPONSE:['accept','index'],LENIN_CONTINUE:[],JAIL_PAY:[],JAIL_WAIT:[],END_TURN:[]};
+const fields={
+ DEBATE_TARGET:['target'],DEBATE_PICK:['strategy'],DEBATE_ROLL:[],DEBATE_CONTINUE:[],POLITICAL_SWAP:['index'],
+ ROLL:[],AIRPORT:[],AIRPORT_MOVE:[],AIRPORT_CHOOSE:['position'],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['position'],INFRA_PLACE:['position'],INFRA_REMOVE:['position','target'],KOLCHAK_MOVE:['double'],SWAN:['accept'],SWAN_PASS:['target'],SWAN_SETTLE:['index'],TRAVEL:[],CARD_CHOICE:['value'],LAW_SWAP:['index'],LAW_SUE:['index','target'],COURT_RESPONSE:['accept','index'],KERENSKY_RESPONSE:['accept','index'],LENIN_CONTINUE:[],JAIL_PAY:[],JAIL_WAIT:[],END_TURN:[]};
 const cleanName=value=>String(value||'Игрок').replace(/[\p{C}<>]/gu,'').trim().slice(0,28)||'Игрок';
 const memberPublic=(m,now)=>({id:m.id,name:m.name,persona:m.persona,ready:m.ready,connected:now-m.seen<12000});
+function checkedAirportMode(value){
+ if(value!=='classic'&&value!=='political')fail('Неизвестный режим аэропорта.');
+ return value;
+}
 
 // A verdict reveals the spent card only. Do not copy the two hands from the
 // pre-verdict snapshot into the saved event, even for the clients involved.
@@ -32,7 +38,7 @@ function eventForViewer(room,viewer){
  const visible=structuredClone(action);
  // Old rooms have no swapOwner. Both forms of exchange require the current
  // player, even when Kerensky becomes the next actor immediately afterwards.
- const isSwap=swapOwner!==undefined||action.type==='LAW_SWAP'||
+ const isSwap=swapOwner!==undefined||action.type==='LAW_SWAP'||action.type==='POLITICAL_SWAP'||
   (action.type==='CARD_CHOICE'&&['0','1'].includes(action.value)&&room.game.cardChain?.used?.travel?.includes('justice'));
  if(isSwap&&viewer!==(swapOwner??room.game.current)){
   delete visible.index;
@@ -59,7 +65,7 @@ export class RoomCore {
   if(this.rooms.has(code))return {...this.poll(code,token),token};
   if(this.rooms.size>=100)fail('Сервер заполнен. Попробуйте позже.',503);
   const member={id:0,name:cleanName(name),persona:'catherine',ready:false,key,seen:this.now()};
-  const room={schema:1,code,host:0,revision:1,rosterRevision:1,updated:this.now(),members:[member],game:null,event:null,receipts:[]};this.save(room);return {...this.snapshot(room,member),token};
+  const room={schema:1,code,host:0,airportMode:'classic',revision:1,rosterRevision:1,updated:this.now(),members:[member],game:null,event:null,receipts:[]};this.save(room);return {...this.snapshot(room,member),token};
  }
  join(code,name,seat){
   const original=this.get(code),token=entryToken(seat),key=digest(token);
@@ -72,10 +78,14 @@ export class RoomCore {
  }
  snapshot(room,member,after=-1){
   const members=room.members.map(m=>memberPublic(m,this.now())),result={code:room.code,revision:room.revision,rosterRevision:room.rosterRevision??room.revision,host:room.host,you:member.id,members,started:!!room.game};
+  result.airportMode=room.game?.airportMode??room.airportMode??'classic';
   if(after===room.revision)return result;
   if(room.game){
    const s=structuredClone(room.game);delete s.decks;
    s.players.forEach(p=>{if(p.id!==member.id)p.hand=p.hand.map(()=>null);});
+   // The next player and observers never receive a pending strategy, even on reconnect.
+   const d=s.decision;
+   if(d?.kind==='debate'&&d.stage==='pick'&&member.id!==s.current)d.choices={};
    // LAW_SWAP's private receipt names the new card. Other players see the action only.
    if(s.current!==member.id&&s.decision?.title==='Карта заменена'&&room.event?.action.type!=='KERENSKY_RESPONSE')s.decision.text='Кандидат заменил одну закрытую карту «Юрист».';
    s.network={code:room.code,viewer:member.id,connected:true,members};result.game=s;
@@ -104,11 +114,17 @@ export class RoomCore {
   }else if(!room.game){
    if(kind==='hero'){if(!Object.hasOwn(PERSONAS,input.persona))fail('Неизвестный персонаж.');if(room.members.some(m=>m.id!==member.id&&m.persona===input.persona))fail('Этот персонаж уже выбран другим участником.',409);member.persona=input.persona;member.ready=false;}
    else if(kind==='ready'){if(typeof input.ready!=='boolean')fail('Укажите готовность.');member.ready=input.ready;member.readyRevision=room.revision+1;}
+   else if(kind==='airportMode'){
+    if(member.id!==room.host)fail('Рулетку выбирает создатель комнаты.',403);
+    room.airportMode=checkedAirportMode(input.airportMode);
+   }
    else if(kind==='start'){
     if(member.id!==room.host)fail('Кампанию запускает создатель комнаты.',403);
     if(room.members.length<2||!room.members.every(m=>m.ready&&this.now()-m.seen<12000))fail('Нужно от двух до шести подключённых и готовых участников.');
     room.members.forEach((m,id)=>m.id=id);room.host=room.members.find(m=>m.key===member.key).id;
-    room.game=newGame({players:room.members.map(m=>({persona:m.persona,bot:false}))});room.event=null;
+    // Older clients send their selection with start. New clients use the shared lobby choice.
+    if(input.airportMode!==undefined)room.airportMode=checkedAirportMode(input.airportMode);
+    room.game=newGame({airportMode:room.airportMode,players:room.members.map(m=>({persona:m.persona,bot:false}))});room.event=null;
    }else fail('Это действие недоступно в комнате.');
   }else{
    if(kind!=='action')fail('Партия уже началась.');
@@ -118,14 +134,17 @@ export class RoomCore {
    // Old clients confirm with ROLL. Never sample a second pair for that flight.
    if(action.type==='ROLL'&&room.game.airportDice)action.type='AIRPORT_MOVE';
    if(action.type==='ROLL'&&room.game.phase==='ready'||action.type==='JAIL_TRY'&&room.game.phase==='jailed')action.dice=[this.die(),this.die()];
-   if(action.type==='AIRPORT'&&room.game.phase==='airport')Object.assign(action,airportAction(airportForTicket(this.airportTicket()),()=>this.die()));
+   if(action.type==='AIRPORT'&&room.game.phase==='airport')Object.assign(action,airportAction(airportForTicket(this.airportTicket(),room.game.airportMode),()=>this.die()));
+   if(action.type==='DEBATE_ROLL'&&room.game.decision?.kind==='debate'&&['reveal','tie'].includes(room.game.decision.stage))action.dice=[this.die(),this.die()];
    if(action.type==='CARD_CHOICE'&&action.value==='roll')action.die=this.die();
    const before=room.game;
    try{room.game=withCampaignNews(before,reduce(before,action),action);}
    catch(error){if(error instanceof RuleViolation)fail(error.message,422);throw error;}
    const court=publicVerdict(courtResult(before,room.game,action));
+   // Revealed choices come exclusively from the sanitized game snapshot.
+   if(action.type==='DEBATE_PICK')delete action.strategy;
    room.event={action,court,previousRevision:original.revision};
-   if(action.type==='LAW_SWAP'||(action.type==='CARD_CHOICE'&&before.decision?.purpose==='swap'&&action.value!=='continue'))room.event.swapOwner=member.id;
+   if(action.type==='LAW_SWAP'||action.type==='POLITICAL_SWAP'||(action.type==='CARD_CHOICE'&&before.decision?.purpose==='swap'&&action.value!=='continue'))room.event.swapOwner=member.id;
   }
   room.revision++;room.updated=this.now();room.receipts.push(receipt);room.receipts=room.receipts.slice(-256);this.save(room);
   return kind==='leave'?{left:true}:this.snapshot(room,room.members.find(m=>m.key===member.key));

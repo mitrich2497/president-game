@@ -1,3 +1,4 @@
+import {airportModeButton} from './airport-mode.js';
 import {candidateEmblem} from './nomination-flyer.js';
 import {CANDIDATE_ORDER,NOMINATION_COPY} from './nomination-copy.js';
 import {PERSONAS,PLAYER_COLORS,money,SWAN,CITY_BY_ID} from './engine.js';
@@ -96,6 +97,7 @@ export function characterSelectionScreen(roster,seat,options={}){
  <div class="nom-top">
    <div class="nom-topline">
     <button class="nom-exit" data-action="${online?'roomBallotBack':'launch'}">${point}Назад</button>
+    ${online?'':airportModeButton(options.airportMode)}
     <button class="nom-list" data-back-sheet data-action="backSheet">${point}Бюллетень</button>
     ${counter}
     <button class="nom-sheet-history" data-action="heroHistory" data-persona="${choice.persona}" aria-label="История кандидата · ${h.name}">${icon('book')} История</button>

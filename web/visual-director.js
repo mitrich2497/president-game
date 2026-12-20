@@ -144,7 +144,7 @@ export function revealMovementPhase(){
 export function revealAirportRoute(value){
  const wheel=document.querySelector('.wheel-wrap');if(!wheel)return;
  wheel.classList.remove('is-routing');wheel.classList.add('route-revealed');
- wheel.querySelectorAll('.instrument-sector').forEach((sector,i)=>sector.classList.toggle('selected-sector',i===value-1));
+ wheel.querySelectorAll('.instrument-sector').forEach(sector=>sector.classList.toggle('selected-sector',Number(sector.dataset.sector)===value));
 
  visualSparks(wheel.querySelector('.wheel-hub'),10);
  visualReveal(document,'#wheel-outcome,#wheel-description,#wheel-action',60);

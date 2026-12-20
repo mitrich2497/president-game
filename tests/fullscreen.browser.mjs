@@ -51,7 +51,7 @@ try{
    await button.click({force:true});
    await p.waitForFunction(full);
    await p.clock.runFor(630);
-   const inJail=()=>p.evaluate(()=>/Выбросить дубль/i.test(document.getElementById('app').innerText));
+   const inJail=()=>p.locator('#app .court-choice [data-action="jailTry"]').isVisible();
    assert(await inJail());
    const handle=await button.elementHandle();
    const {x,y,width,height}=await button.boundingBox();

@@ -1,13 +1,13 @@
 // The gesture and motion are strictly visual. Gameplay (or the room) picks
 // exactly one result, irrespective of how hard the wheel was spun.
-const pitch=360/25;
 const mod=(a,n)=>((a%n)+n)%n;
 
 // Contact times in each die's own flight, shared by its path and the audio.
 export const secondDieDelay=.038;
 export const castImpacts=[[.16,.365,.58,.74],[.16,.365,.58,.73]];
 
-export function flightMotion(center,launch){
+export function flightMotion(center,launch,{teeth=25,casts=true}={}){
+ const pitch=360/teeth;
  const from=launch?.angle||0;
  const direction=from<0?-1:1;
  // Centre the assigned destination under the fixed aircraft after 2–3 laps.
@@ -24,10 +24,10 @@ export function flightMotion(center,launch){
  const progress=t=>t<=ramp?
   ((1+carried)*t-(1-carried)*ramp/Math.PI*Math.sin(Math.PI*t/ramp))/(2*travel):
   1-(1-ramp)/(drag*travel)*Math.pow((1-t)/(1-ramp),drag);
- const impacts=castImpacts.flatMap((contacts,die)=>
+ const impacts=casts?castImpacts.flatMap((contacts,die)=>
   contacts.map(t=>(castDelay+flight*(t+die*secondDieDelay))/duration)
- ).sort((a,b)=>a-b);
- return {duration,castDelay,from,end,turns,firstTick,progress,impacts};
+ ).sort((a,b)=>a-b):[];
+ return {duration,castDelay,from,end,turns,firstTick,pitch,progress,impacts};
 }
 
 export function sectorAt(rotation,sectors){

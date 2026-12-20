@@ -25,6 +25,22 @@ test('cloud rooms survive a new Worker instance and hide keys and cards',async()
  assert.equal((await poll(b,{...host,token:'a'.repeat(48)})).status,401);
  db.raw.close();
 });
+test('hosted guests and a reconnected host see the saved lobby wheel before the campaign starts',async t=>{
+ const db=database(),a=api(db),host=await create(a),guest=await join(a,host);
+ t.after(()=>db.raw.close());
+ const revision=guest.revision,request='airport-mode-retry';
+ const choice={airportMode:'political'};
+ assert.equal((await cmd(a,guest,'airportMode',choice)).status,403);
+ const selected=await cmd(a,host,'airportMode',choice,revision,request);
+ assert.equal(selected.status,200);
+ const b=api(db);
+ assert.equal((await poll(b,guest)).data.airportMode,'political');
+ assert.equal((await poll(b,host)).data.airportMode,'political');
+ assert.equal((await cmd(b,host,'airportMode',choice,revision,request)).data.revision,selected.data.revision);
+ for(const c of [host,guest])await cmd(b,c,'ready',{ready:true});
+ assert.equal((await cmd(b,host,'start')).data.game.airportMode,'political');
+ assert.equal((await poll(b,guest)).data.game.airportMode,'political');
+});
 test('simultaneous room joins preserve both participants',async()=>{
  const db=database(),a=api(db),host=await create(a);
  const results=await Promise.all(['Один','Два','Три','Четыре','Пять'].map(name=>a.request('/api/rooms/'+host.code+'/join',{body:{name}})));

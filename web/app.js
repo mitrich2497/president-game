@@ -42,7 +42,9 @@ import {CITY_ICON_ASSETS} from './design-assets.js';
 import {newAtlasView,atlasCities,selectAtlasCity,stepAtlasDistrict,atlasNavigation,atlasCity,atlasContent} from './city-atlas.js';
 import {districtGuide} from './district-guide.js';
 import {CITIES,TILES} from './data.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,randomAirportAction,canChooseAirportTile,PERSONAS,SWAN,LAWYERS,newGame,reduce,scenario,getVotes,money,canHQ,canOffice,tileName,viewerId,cityVotes,actionPlayerId,canControl,lawsuitTargets,infrastructureTurn,canSettleSwan} from './engine.js';
+import {debateScreen} from './debate-ui.js';
+import {airportModeContent} from './airport-mode.js';
+import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,airportExits,randomAirportAction,canChooseAirportTile,PERSONAS,SWAN,LAWYERS,newGame,reduce,scenario,getVotes,money,canHQ,canOffice,tileName,viewerId,cityVotes,actionPlayerId,canControl,lawsuitTargets,infrastructureTurn,canSettleSwan} from './engine.js';
 import {flightPlan,choosingDestination,updateDestinationPreview,renderGameInto,portrait,primary,secondary,icon,frame,point,tileRect,GATES,EXIT_GATES,cityDetails,overviewContent,candidateContent} from './view.js';
 const $=s=>document.querySelector(s),app=$('#app'),dialog=$('#dialog');
 const fullscreen=installFullscreen(document,{notify:message=>toast(message)});
@@ -78,6 +80,71 @@ let forecast=false,forecastSum=7;
 const swapPreview=new WeakMap();
 // Previewing a destination never mutates a save or broadcasts a move.
 const airportPreview=new WeakMap();
+let setupAirport='classic';
+let debateTrial=null;
+// The practice duel is transient. Leave the user's current game, backup and
+// roster untouched, even when the browser is closed in the middle of a pick.
+function tryDebate(){
+ debateTrial={state,sheet:!!app.querySelector('.nomination.sheet')};
+ campaignEpoch++;
+ state=scenario('debate');
+ screen='game';
+ dialog.close();
+ render();
+}
+function leaveDebateTrial(){
+ const {state:campaign,sheet}=debateTrial;
+ debateTrial=null;
+ // A reload after returning to setup must not reopen the practice duel.
+ const url=new URL(location.href);
+ if(url.searchParams.get('trial')==='debate'){
+  url.searchParams.delete('trial');
+  history.replaceState(history.state,'',url);
+ }
+ campaignEpoch++;
+ state=campaign;
+ selected=state.players[state.current].position;
+ screen='setup';
+ render({sheet});
+ app.querySelector('[data-action="airportMode"]')?.focus({preventScroll:true});
+}
+// A tentative strategy belongs to one participant in one decision.
+// Do not persist it, send it on hover, or pass it to the next seat.
+const debateViews=new WeakMap();
+function debateView(){
+ const d=state.decision;
+ if(!debateViews.has(d))debateViews.set(d,{
+  choice:'defense',help:false,
+  handoff:!state.network&&d.stage==='pick'&&d.actor!==state.current&&
+   !state.players[d.actor].bot&&!state.players[state.current].bot
+ });
+ return debateViews.get(d);
+}
+// Several consecutive steps put a new action under the same fingertip.
+// Retain the deadline across re-renders, including opening and closing help.
+function guardDebateAction(view){
+ const button=app.querySelector('.db-accept');
+ if(!button||button.disabled)return;
+ const {stage}=state.decision;
+ if(view.enableAt==null){
+  const toss=stage==='result'||stage==='tie';
+  const animation=quietWheel()?0:toss?940:stage==='reveal'?550:0;
+  // Give other seats time to receive the scores on their next room refresh.
+  const delay=state.network&&toss?1800:Math.max(animation,320);
+  view.enableAt=performance.now()+delay;
+ }
+ const remaining=view.enableAt-performance.now();
+ if(remaining<=0)return;
+ button.disabled=true;
+ setTimeout(()=>{if(button.isConnected)button.disabled=false;},Math.ceil(remaining));
+}
+function toggleDebateHelp(){
+ const view=debateView();
+ view.help=!view.help;
+ render();
+ app.querySelector(view.help?'.db-confirm':'.db-help')?.focus({preventScroll:true});
+ if(!view.help)runBot();
+}
 function syncFullscreenControls(){
  if(dialog.open)addDialogFullscreen(dialog);
  fullscreen.sync();
@@ -136,6 +203,7 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
  if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();if(state.phase!=='airport'||!canControl(state))soundscape.play('campaign');showPendingEvent();return;}
  if(changed){
   const onBoard=screen==='game';
+  if(next.decision?.kind==='debate'||state.decision?.kind==='debate'){boardExpanded=false;zoom=1;}
   if(next.phase==='finished'){
    if(dialog.open)dialog.close();
    if(screen==='world'&&worldView.origin==='game')screen='game';
@@ -185,7 +253,7 @@ function roomControls(){
  const label=app.querySelector('.arrival-goal');if(label)label.innerHTML=roomBadge(state);else app.insertAdjacentHTML('beforeend',roomBadge(state));
  if(!canControl(state))for(const button of app.querySelectorAll('[data-action]'))if(ROOM_ACTIONS.has(button.dataset.action))button.disabled=true;
 }
-function syncNews(){newsOverlay.sync(state,newsSettings,{visible:screen==='game',suspended:document.hidden||dialog.open||campaignEntrance.active});}
+function syncNews(){newsOverlay.sync(state,newsSettings,{visible:screen==='game'&&state.decision?.kind!=='debate',suspended:document.hidden||dialog.open||campaignEntrance.active});}
 function render({sheet,direction}={}){
  queueMicrotask(syncNews);
  if(screen!=='game'&&boardExpanded){boardExpanded=false;zoom=1;}
@@ -201,7 +269,7 @@ function render({sheet,direction}={}){
   const members=roomBallot?room.members:roster;
   const seat=roomBallot?members.findIndex(m=>m.id===room.you):activeSeat;
   const choice=roomBallot||{faction:selectedFaction,preview:previewPersona};
-  app.innerHTML=setupScreen(members,seat,{...choice,sheet:sheet??before?.classList.contains('sheet'),online:!!roomBallot,connected:network.connected});
+  app.innerHTML=setupScreen(members,seat,{...choice,airportMode:setupAirport,sheet:sheet??before?.classList.contains('sheet'),online:!!roomBallot,connected:network.connected});
   restoreLobbyFocus();
   visualDirector.rendered(screen);
   arrivalDirector.rendered(screen);
@@ -221,6 +289,15 @@ function render({sheet,direction}={}){
  if(screen==='menu'){app.innerHTML=launchScreen(offlineCampaign?.state||state,{saved:offlineCampaign?.hasSaved??hasSaved,sound:soundscape.enabled,online:network.active,previous:!!parseCampaign(storage.read(PREVIOUS))});restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;}
  if(screen==='world'||screen==='prologue'){app.innerHTML=screen==='prologue'?worldPrologue({onboarding:true}):worldScreen(state,{...worldView,onboarding:worldOnboarding,pageSize:worldReadingCount(window.innerWidth,window.innerHeight)});restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;}
 
+ if(state.decision?.kind==='debate'&&!boardExpanded){
+  document.body.dataset.screen='debate';
+  const view=debateView();
+  app.innerHTML=debateScreen(state,{...view,busy,trial:!!debateTrial});
+  guardDebateAction(view);
+  view.seen=true;
+  syncFullscreenControls();
+  return;
+ }
  const focus=document.activeElement,focusData=focus&&app.contains(focus)?{...focus.dataset}:null;
  const scroll=$('.board-window'),sx=scroll?.scrollLeft||0,sy=scroll?.scrollTop||0,forecastScroll=$('.forecast-sums')?.scrollLeft||0;
  const highlighted=choosingDestination(state)&&canControl(state)?airportPreview.get(state.decision):selected;
@@ -366,7 +443,7 @@ function refreshAtlas({focus=null,nav=true,detail=true}={}){
 
 function openOverview(){modal('Обзор кампании',overviewContent(state).replace('Партия автоматически сохраняется в этом браузере.',storageAvailable?'Партия автоматически сохраняется в этом браузере.':'Сохранение в браузере недоступно. Партия и возврат из сценариев доступны до закрытия вкладки.'),'Президент','overview-dialog');}
 function openCandidate(id){modal(state.players[id].name,candidateContent(state,id)+secondary('История и досье кандидата','world','data-persona="'+state.players[id].persona+'"'),'Историческая личность','candidate-dialog');}
-function persist(value=state){if(value.network)return;hasSaved=true;const previous=storage.read(KEY);if(parseCampaign(previous))storage.write(KEY+'.previous',previous);storage.write(KEY,JSON.stringify(value));}
+function persist(value=state){if(value.network||debateTrial)return;hasSaved=true;const previous=storage.read(KEY);if(parseCampaign(previous))storage.write(KEY+'.previous',previous);storage.write(KEY,JSON.stringify(value));}
 function archiveCampaign(){
  const campaign=campaignForArchive(state,storage.read(BACKUP));
  return campaign&&storage.write(PREVIOUS,JSON.stringify(campaign));
@@ -410,6 +487,10 @@ function showPendingEvent(){
  }
  if(dialog.open)return;
  if(showPendingAirport())return;
+ if(state.decision?.kind==='politicalSwap'&&canControl(state)&&state.decision!==lastDeckEvent){
+  lastDeckEvent=state.decision;
+  openHand('swap');return;
+ }
  if(infrastructureTurn(state)&&(state.cardChain?.used?.travel?.length||state.decision.followup||state.lastExit?.value===8&&!state.lastRoll)){
   if(canControl(state)&&lastInfrastructureDecision!==state.decision)openInfrastructure();
   return;
@@ -473,7 +554,7 @@ function openMenu(){worldOnboarding=false;campaignPaused=false;if(busy){toast('�
 async function enterCampaign(fresh=false){
  shownResult=null;
  if(campaignEntrance.active||busy)return;
- fullscreen.enterForGame();
+ const fullscreenReady=fullscreen.enterForGame();
  if(fresh)lastAnnouncement=null;
  lastCourtOffer=null;
  campaignPaused=false;const epoch=++campaignEpoch;
@@ -481,10 +562,13 @@ async function enterCampaign(fresh=false){
  const player=fresh?PERSONAS[roster[0].persona].name:state.players[presentationPlayerId(state)].name;
  try{
   await campaignEntrance.play(()=>{
-   if(fresh){forecast=false;if(!hasSaved||archiveCampaign())storage.remove(BACKUP);state=newGame({players:roster});newsOverlay.reset();selected=0;persist();}
+   if(fresh){forecast=false;if(!hasSaved||archiveCampaign())storage.remove(BACKUP);state=newGame({players:roster,airportMode:setupAirport});newsOverlay.reset();selected=0;persist();}
    screen='game';render();window.scrollTo(0,0);
    if(state.phase!=='airport'||!canControl(state))soundscape.play('campaign');
   },{fresh,player,round:fresh?1:state.round});
+  // With reduced motion a restored modal can otherwise end up underneath
+  // the document as it enters the browser's fullscreen layer.
+  await fullscreenReady;
  }catch(error){console.warn('Campaign entrance unavailable.',error);toast('Не удалось открыть экран кампании. Вернитесь в меню и повторите.');return;}
  if(epoch!==campaignEpoch||screen!=='game')return;
  showPendingEvent();setTimeout(runBot,250);
@@ -492,7 +576,7 @@ async function enterCampaign(fresh=false){
 function openSetupRoster(){modal('Участники кампании',setupRosterContent(roster,activeSeat),'Подготовка партии','setup-roster-dialog');}
 function refreshSetupRoster(){if(dialog.open&&dialog.querySelector('.setup-roster-dialog'))openSetupRoster();}
 function openHeroes(){modal('Личности кампании',heroesContent(),'История и характер','hero-library-dialog');}
-function openDemo(){modal('Проверить механику',(isolatedTest?'<div class="demo-list">'+['court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','kolchak','milyukov','khrushchev','kerensky'].map(id=>'<button class="demo-button" data-action="scenario" data-scenario="'+id+'">'+(PERSONAS[id]?'Способность: '+PERSONAS[id].name:({'court-visit':'Судебная клетка: предложение обвинить','lawyer-deck':'Карты: Юрист','swan-deck':'Карты: Чёрный лебедь','swan-blizzard':'Карты: Метель','travel-deck':'Карты: Командировка'})[id])+'</button>').join('')+'</div>':'')+'<p>Эти короткие сценарии помогут проверить правила. Текущая партия сохранится, к ней можно будет вернуться.</p><div class="demo-list"><button class="demo-button" data-action="scenario" data-scenario="infrastructure"><strong>Инфраструктура и перехват</strong><p>Шесть кандидатов, флаги штабов и отделения. Завершите кампанию в Ярославле третьим объектом или защитите свой город.</p></button><button class="demo-button" data-action="scenario" data-scenario="multiplayer"><strong>Партия на четверых</strong><p>Четыре кандидата на поле. Постройте штаб в Ярославле и передайте ход следующему игроку.</p></button><button class="demo-button" data-action="scenario" data-scenario="airport"><strong>Пересадка в аэропорту</strong><p>Фишка уже в аэропорту. Крутите колесо и следуйте подсказке.</p></button><button class="demo-button" data-action="scenario" data-scenario="yaroslavl"><strong>Штаб в Ярославле</strong><p>Город ваш. Проверьте, как 250 млн ₽ превращают 1% поддержки в 2% всего.</p></button><button class="demo-button" data-action="scenario" data-scenario="rent"><strong>Платёж сопернику</strong><p>Вы остановились в Ярославле со штабом другого кандидата: 500 млн ₽ переводятся напрямую.</p></button></div>','Сценарии','scenarios-dialog');}
+function openDemo(){modal('Проверить механику',(isolatedTest?'<div class="demo-list">'+['court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','kolchak','milyukov','khrushchev','kerensky'].map(id=>'<button class="demo-button" data-action="scenario" data-scenario="'+id+'">'+(PERSONAS[id]?'Способность: '+PERSONAS[id].name:({'court-visit':'Судебная клетка: предложение обвинить','lawyer-deck':'Карты: Юрист','swan-deck':'Карты: Чёрный лебедь','swan-blizzard':'Карты: Метель','travel-deck':'Карты: Командировка'})[id])+'</button>').join('')+'</div>':'')+'<p>Эти короткие сценарии помогут проверить правила. Текущая партия сохранится, к ней можно будет вернуться.</p><div class="demo-list"><button class="demo-button" data-action="scenario" data-scenario="debate"><strong>Дебаты</strong><p>Колчак и Николай II. Выберите тайные стратегии и разыграйте 2% голосов.</p></button><button class="demo-button" data-action="scenario" data-scenario="infrastructure"><strong>Инфраструктура и перехват</strong><p>Шесть кандидатов, флаги штабов и отделения. Завершите кампанию в Ярославле третьим объектом или защитите свой город.</p></button><button class="demo-button" data-action="scenario" data-scenario="multiplayer"><strong>Партия на четверых</strong><p>Четыре кандидата на поле. Постройте штаб в Ярославле и передайте ход следующему игроку.</p></button><button class="demo-button" data-action="scenario" data-scenario="airport"><strong>Пересадка в аэропорту</strong><p>Фишка уже в аэропорту. Крутите колесо и следуйте подсказке.</p></button><button class="demo-button" data-action="scenario" data-scenario="yaroslavl"><strong>Штаб в Ярославле</strong><p>Город ваш. Проверьте, как 250 млн ₽ превращают 1% поддержки в 2% всего.</p></button><button class="demo-button" data-action="scenario" data-scenario="rent"><strong>Платёж сопернику</strong><p>Вы остановились в Ярославле со штабом другого кандидата: 500 млн ₽ переводятся напрямую.</p></button></div>','Сценарии','scenarios-dialog');}
 function openHand(kind='view',target=null){
  soundscape.play('card');
  if(kind==='view')return openCampaignHand(state,dialog,modal,()=>soundscape.play('card'));
@@ -517,7 +601,7 @@ function showPendingAirport(){
  lastAirportPrompt=identity;
  if(arrived){
   soundscape.airport.prepare();
-  modal('Пересадка',airportArrival(primary),'Аэропорт','airport-reference airport-arrival');
+  modal('Пересадка',airportArrival(primary,state.airportMode),'Аэропорт','airport-reference airport-arrival');
  }
  else openAirport();
  focusAirportHeading();
@@ -535,8 +619,9 @@ function openAirport(infoOnly=false){
   return;
  }
  if(infoOnly||state.phase!=='airport'||!canControl(state)){
-  const routes=EXITS.filter(e=>e.district).map(e=>'<div><b>'+e.chance+'%</b>'+emblem(e.district)+'<span>'+e.district+'</span><small>'+CITY_BY_ID[e.city].city+'</small></div>').join('');
-  modal('Аэропорт','<div class="airport-intro"></div><p>Клетки 06, 18, 30 и 42 — один аэропорт. Если остались шаги, идите дальше по номерам.</p><div class="air-odds"><div class="route-grid">'+routes+'</div>'+routeKey(EXITS,state.players[state.current].persona==='lenin')+'</div><p>В начале следующего хода крутите колесо. Если выпадет округ, пройдите столько шагов, сколько покажут кубики. В остальных секторах кубики не учитываются.</p>','Маршруты кампании','airport-info-dialog');return;
+  const exits=airportExits(state.airportMode);
+  const routes=exits.filter(e=>e.district).map(e=>'<div><b>'+e.chance+'%</b>'+emblem(e.district)+'<span>'+e.district+'</span><small>'+CITY_BY_ID[e.city].city+'</small></div>').join('');
+  modal('Аэропорт','<div class="airport-intro"></div><p>Клетки 06, 18, 30 и 42 — один аэропорт. Если остались шаги, идите дальше по номерам.</p><div class="air-odds">'+(routes?'<div class="route-grid">'+routes+'</div>':'')+routeKey(exits,state.players[state.current].persona==='lenin')+'</div><p>'+(state.airportMode==='political'?'В начале хода крутите колесо. После дебатов, выборов или замены карты бросьте кубики и продолжайте путь от своего выхода.':'В начале следующего хода крутите колесо. Если выпадет округ, пройдите столько шагов, сколько покажут кубики. В остальных секторах кубики не учитываются.')+'</p>','Маршруты кампании','airport-info-dialog');return;
  }
  showAirportWheel();
 }
@@ -555,7 +640,7 @@ const quietWheel=()=>document.body.classList.contains('reduce-motion')||matchMed
 function showAirportWheel(announce=true){
  wheelValue=null;
  wheelBusy=false;
- modal('Аэропорт',airportDirection(EXITS,primary,state.players[state.current].persona==='lenin',state.round),'Выбор направления','airport-dialog airport-reference airport-direction');
+ modal('Аэропорт',airportDirection(airportExits(state.airportMode),primary,state.players[state.current].persona==='lenin',state.round),state.airportMode==='political'?'Политическая рулетка':'Выбор направления','airport-dialog airport-reference airport-direction');
  const dial=dialog.querySelector('.wheel-wrap');
  if(state.phase==='airport'&&canControl(state)){
   dial.classList.add('can-spin');
@@ -604,13 +689,13 @@ async function spin(replay=null,restore=false,launch=null){
    if(event?.previousRevision===revision&&event.action?.type==='AIRPORT')action=event.action;
    else if(state.airportDice)action={type:'AIRPORT',value:state.lastExit.value,dice:state.airportDice};
   }else if(!action){
-   action=randomAirportAction();
+   action=randomAirportAction(Math.random,state.airportMode);
    state=withCampaignNews(state,reduce(state,action),action);
    persist();
   }
   const result=action?.value;
   if(epoch!==campaignEpoch||!dialog.open||!wheel.isConnected)return;
-  const exit=EXITS[result-1];
+  const exit=airportExits(state.airportMode).find(e=>e.value===result);
   if(!exit){dialog.close();render();return;}
   const dice=exit.district?(state.airportDice||action.dice):null;
   const watching=!!replay&&(!restore||!canControl(state));
@@ -618,7 +703,7 @@ async function spin(replay=null,restore=false,launch=null){
   wheelValue=result;
   wheel.closest('.airport-navigation').classList.add('route-in-motion');
   wheel.classList.add('is-routing');
-  output.textContent='Выбираем направление…';
+  output.textContent=state.airportMode==='political'?'Определяем событие…':'Выбираем направление…';
   const reduced=restore||quietWheel();
   clearTimeout(airportClock);
   if(!restore)soundscape.airport.play('takeoff');
@@ -636,9 +721,13 @@ async function spin(replay=null,restore=false,launch=null){
    5:lenin?'Клетка 24 · Ленин не пропускает ход.':'Клетка 24 · Пропуск следующего хода.',
    6:lenin?'Клетка 12 · В следующий ход выход бесплатный.':'Клетка 12 · Выкуп 250 млн ₽, дубль или 3 хода ожидания.',
    7:'Клетка 12 · Без обвинения и пропуска хода.',
-   8:!watching?'Выберите клетку на поле. Её действие сработает сразу.':state.players[state.current].name+' выбирает клетку на поле.'
+   8:!watching?'Выберите клетку на поле. Её действие сработает сразу.':state.players[state.current].name+' выбирает клетку на поле.',
+   9:'Тайный выбор стратегии. На кону до 2% голосов.',
+   10:'Поддержка выросла на 1%.',
+   11:lenin?'Клетка 24 · Ленин не пропускает ход.':'Клетка 24 · Пропуск следующего хода.',
+   12:'Можно заменить одну свою карту «Юрист».'
   }[result];
-  const label=watching?'К полю':flight?.label||(result===8?'Выбрать клетку':'Продолжить');
+  const label=result===9?'К дебатам':watching?'К полю':flight?.label||({8:'Выбрать клетку',12:'К картам'}[result]||'Продолжить');
   dialog.querySelector('#wheel-action').innerHTML=primary(label,'confirmRoute');
   revealAirportRoute(result);
   dialog.querySelector('[data-action="confirmRoute"]')?.focus({preventScroll:true});
@@ -667,6 +756,9 @@ async function commit(action,{remote=null}={}){
  await presentTurn(next,{
   save:persist,
   animate:async()=>{
+   // Debate dice are shown on the two strategy cards. Keep the current
+   // stage intact until the atomic reveal and skip the board's dice overlay.
+   if(action.type.startsWith('DEBATE_'))return;
    stagedDice=dice;
    stagedDicePurpose=dice?.length===1?'card':action.type==='JAIL_TRY'?'jail':'move';
    render();
@@ -679,7 +771,13 @@ async function commit(action,{remote=null}={}){
   finish:value=>{if(remote&&remoteEpoch!==campaignEpoch)return;state=value;if(remote)state.network.connected=network.connected;busy=false;stagedDice=null;selected=state.players[state.current].position;render();}
  });
  if(remote&&remoteEpoch!==campaignEpoch)return false;
- try{visualFeedback(before,state,action);if(next.transition&&action.type!=='AIRPORT')celebrateArrival(next.transition.to,point(next.transition.to,next.transition.player));}catch(error){console.warn('Feedback effect unavailable.',error);}
+ if(boardExpanded&&before.decision?.kind==='debate'){boardExpanded=false;zoom=1;render();}
+ if(action.type==='DEBATE_ROLL'){
+  const reduced=quietWheel();
+  if(!reduced)soundscape.play('roll');
+  soundscape.play('diceLand',{delay:reduced?0:.45});
+ }else if(action.type==='DEBATE_PICK')soundscape.play(state.decision.stage==='reveal'?'cardFlip':'card');
+ try{if(state.decision?.kind!=='debate')visualFeedback(before,state,action);if(next.transition&&action.type!=='AIRPORT')celebrateArrival(next.transition.to,point(next.transition.to,next.transition.player));}catch(error){console.warn('Feedback effect unavailable.',error);}
  const court=state.phase!=='finished'?(remote?remote.event?.court:courtResult(before,state,action)):null;
  const newLawyer=state.phase==='finished'?null:receivedLawyerCard(before,state,action);
  if(court&&(state.network?[court.plaintiff.id,court.defendant.id].includes(viewerId(state)):(!court.plaintiff.bot||!court.defendant.bot)))modal('Решение суда',deckVerdictContent(state,court),'','deck-dialog deck-event-dialog folio-event-dialog');
@@ -694,12 +792,18 @@ async function commit(action,{remote=null}={}){
  if(state.phase==='finished'&&electionResult(state).won)soundscape.play('victory');
  return true;
 }
+function debatePaused(){return state.decision?.kind==='debate'&&debateView().help;}
 async function runBot(){
  if(state.network)return;
- if(screen!=='game'||campaignPaused||dialog.open||botRunning||busy||!state.players[actionPlayerId(state)].bot||state.phase==='finished')return;botRunning=true;const epoch=campaignEpoch;let failed=false;
+ if(screen!=='game'||campaignPaused||debatePaused()||dialog.open||botRunning||busy||!state.players[actionPlayerId(state)].bot||state.phase==='finished')return;botRunning=true;const epoch=campaignEpoch;let failed=false;
  try{
  for(let i=0;i<40&&state.players[actionPlayerId(state)].bot&&state.phase!=='finished';i++){
-  await delay(arrivalKind(state)?1150:650);if(screen!=='game'||campaignPaused||dialog.open||epoch!==campaignEpoch||!state.players[actionPlayerId(state)].bot||busy)break;
+  // Keep the result readable even for players who disable motion.
+  if(state.decision?.kind==='debate'){
+   const ms={reveal:2100,tie:2600,result:3600}[state.decision.stage]||800;
+   await new Promise(resolve=>setTimeout(resolve,ms));
+  }else await delay(arrivalKind(state)?1150:650);
+  if(screen!=='game'||campaignPaused||debatePaused()||dialog.open||epoch!==campaignEpoch||!state.players[actionPlayerId(state)].bot||busy)break;
   const a=botTurnAction(state);if(!a)break;
   if(isolatedTest&&a.type==='JAIL_TRY')a.dice=rollDice();
   if(isolatedTest&&a.type==='ROLL'&&new URLSearchParams(location.search).get('jail')?.startsWith('bot-'))a.dice=[1,2];
@@ -745,6 +849,27 @@ async function handleClick(event){
   const index=Number(b.dataset.index);
   if(index!==0&&index!==1)return;
   swapPreview.set(state.decision,index);soundscape.play('card');render();return;
+ }
+ if(a==='tryDebate'&&screen==='setup'&&!busy){tryDebate();return;}
+ if(debateTrial&&(a==='debateMenu'||a==='debateContinue')){leaveDebateTrial();return;}
+ if(a==='airportMode'||a==='chooseAirportMode'){
+  const local=screen==='setup',room=network.snapshot;
+  if(!local&&!(screen==='room'&&room&&!room.started&&room.you===room.host))return;
+  if(a==='airportMode'){
+   soundscape.play('page');
+   modal('Рулетка аэропорта',airportModeContent(local?setupAirport:room.airportMode||'classic',!local),'Правила партии','airport-mode-panel');
+  }else{
+   const mode=b.dataset.mode==='political'?'political':'classic';
+   if(local)setupAirport=mode;
+   else if(mode!==(room.airportMode||'classic')){
+    if(network.pending)return;
+    if(!await network.command('airportMode',{airportMode:mode}))return;
+    if(!b.isConnected||!dialog.open)return;
+   }
+   dialog.close();soundscape.play('click');render();
+   app.querySelector('[data-action="airportMode"]')?.focus({preventScroll:true});
+  }
+  return;
  }
  if(a==='multiplayer'){await openRoom();return;}
  if(a==='roomCreate'||a==='roomJoin'){
@@ -891,7 +1016,8 @@ async function handleClick(event){
  if(a==='forecast'){if(state.phase!=='ready'||state.airportDice||busy)return;forecast=!forecast;render();soundscape.play('click');return;}
  if(a==='forecastSum'){const sum=Number(b.dataset.sum);if(!forecast||!Number.isInteger(sum)||sum<2||sum>12)return;forecastSum=sum;render();soundscape.play('click');return;}
  if(!['roll','jailTry','spin'].includes(a))soundscape.play('click');
- if(a==='menu'){openPause();return;}
+ if(a==='menu'||a==='debateMenu'){if(state.decision?.kind!=='debate'||!debateView().handoff)openPause();return;}
+ if(a==='debateHelp'&&state.decision?.kind==='debate'){toggleDebateHelp();return;}
  if(a==='cities'){openCities();return;}
  if(a==='atlasGuide'&&dialog.querySelector('.collection-atlas-dialog')){
   openDistrict(atlasView.district,true);return;
@@ -1028,6 +1154,21 @@ async function handleClick(event){
  if(a==='sueTarget'){openHand('sue',Number(b.dataset.target));return;}
  if(a==='swap'){openHand('swap');return;}
  let action;
+ if(a.startsWith('debate')&&state.decision?.kind==='debate'){
+  const view=debateView();
+  if(view.help||network.pending)return;
+  if(a==='debateHandoff'){view.handoff=false;view.enableAt=null;render();return;}
+  if(view.handoff)return;
+  if(a==='debateSelect'){
+   view.choice=b.dataset.strategy;
+   for(const option of app.querySelectorAll('[data-action="debateSelect"]'))option.setAttribute('aria-pressed',String(option===b));
+   soundscape.play('card');return;
+  }
+  if(a==='debateTarget')action={type:'DEBATE_TARGET',target:Number(b.dataset.target)};
+  if(a==='debateConfirm')action={type:'DEBATE_PICK',strategy:view.choice};
+  if(a==='debateRoll')action=state.network?{type:'DEBATE_ROLL'}:{type:'DEBATE_ROLL',dice:rollDice()};
+  if(a==='debateContinue')action={type:'DEBATE_CONTINUE'};
+ }
  if(a==='airportChoose'){
   const position=airportPreview.get(state.decision);
   if(network.pending||!canChooseAirportTile(state,position)||position!==Number(b.dataset.position))return;
@@ -1049,7 +1190,8 @@ async function handleClick(event){
  if(a==='cardChoice')action={type:'CARD_CHOICE',value:b.dataset.value};
  if(a==='swanSettle')action={type:'SWAN_SETTLE',index:Number(b.dataset.index)};
  if(a==='swanYes'||a==='swanNo')action={type:'SWAN',accept:a==='swanYes'};
- if(a==='swapCard')action={type:'LAW_SWAP',index:Number(b.dataset.index)};
+ if(a==='swapCard')action={type:state.decision?.kind==='politicalSwap'?'POLITICAL_SWAP':'LAW_SWAP',index:Number(b.dataset.index)};
+ if(a==='politicalPass')action={type:'POLITICAL_SWAP',index:-1};
  if(a==='sueCard')action=state.decision?.kind==='courtAccusation'?{type:'COURT_RESPONSE',accept:true,index:Number(b.dataset.index)}:state.decision?.kind==='reaction'?{type:'KERENSKY_RESPONSE',accept:true,index:Number(b.dataset.index)}:{type:'LAW_SUE',index:Number(b.dataset.index),target:Number(b.dataset.target)};
  if(a==='leninContinue')action={type:'LENIN_CONTINUE'};
  if(a==='jailPay')action={type:'JAIL_PAY'};
@@ -1063,6 +1205,11 @@ async function handleClick(event){
  runBot();
  showPendingEvent();
 }
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!dialog.open&&screen==='game'&&state.decision?.kind==='debate'&&debateView().help){
+  event.preventDefault();toggleDebateHelp();
+ }
+});
 installNominationInput(app,dialog);
 app.addEventListener('click',handleClick);dialog.addEventListener('click',handleClick);newsOverlay.host.addEventListener('click',handleClick);
 app.addEventListener('input',event=>{
@@ -1136,7 +1283,8 @@ if(isolatedTest){
   start.decks.swan=[...start.decks.swan.filter(id=>id!=='hotline'),'hotline'];
   state=reduce(start,{type:'ROLL',dice:[4,1]});screen='game';selected=40;
  }
- if(['court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','milyukov','kerensky','khrushchev','kolchak','airport','multiplayer','infrastructure'].includes(demo)){state=scenario(demo);screen='game';selected=state.players[0].position;}
+ if(demo==='debate')storage.write(BACKUP,JSON.stringify(state));
+ if(['debate','court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','milyukov','kerensky','khrushchev','kolchak','airport','multiplayer','infrastructure'].includes(demo)){state=scenario(demo);screen='game';selected=state.players[0].position;}
 }
 if(isolatedTest){const wp=new URLSearchParams(location.search).get('world');if(wp==='prologue'){screen='prologue';worldOnboarding=true;worldView.origin='setup';}else if(wp&&PERSONAS[wp]){screen='world';Object.assign(worldView,worldChoice(null,wp),{tab:'dossiers'});}}
 if(isolatedTest){
@@ -1166,6 +1314,8 @@ if(leaflet&&Object.hasOwn(PERSONAS,leaflet)){
  previewPersona=leaflet;
  render({sheet:true});
  if(launchUrl.searchParams.get("history")==="1")openHistoryBook(leaflet);
+}else if(launchUrl.searchParams.get('trial')==='debate'&&!network.active&&!invitationCode&&!launchUrl.searchParams.has('multiplayer')){
+ tryDebate();
 }else render();
 showPendingEvent();
 if(isolatedTest&&new URLSearchParams(location.search).get('news')==='demo'){

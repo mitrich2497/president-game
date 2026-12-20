@@ -1,0 +1,85 @@
+#app .nomination .airport-mode, #app .room-launch .airport-mode{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:42px;padding:3px .75em;cursor:pointer;
+  background:linear-gradient(180deg,#73998922,#08261f44);border:1px solid #efcb7d66;border-radius:6px;color:#ffe1a3;
+  font:600 clamp(15px,min(2.4dvh,1.5vw),24px)/1 Corm,Georgia,serif;white-space:nowrap;
+}
+#app .nomination .airport-mode{margin-right:auto;margin-left:2vw}
+#app :is(.nomination,.room-launch) .airport-mode svg{width:1.04em;height:1.04em;transform:rotate(35deg);stroke:none}
+#app :is(.nomination,.room-launch) .airport-mode i{display:block;width:.38em;height:.38em;transform:translateY(-.1em) rotate(45deg);border:solid currentColor;border-width:0 1px 1px 0}
+#app :is(.nomination,.room-launch) .airport-mode:is(:hover,[data-mode=political]){border-color:#f8cc6f;background-color:#2060446b}
+#app .room-launch .mode-host{flex:1;display:flex;align-items:center;gap:12px}
+#app .room-launch .mode-host .room-error{flex:1}
+#app .room-launch span.airport-mode{cursor:default;border:0;background:none;color:#f8d699}
+@media (orientation:portrait){
+ #app .nomination .airport-mode{font-size:clamp(14px,4.2vw,20px);padding-inline:.5em;min-height:40px;margin:2px 0 0}
+ #app .nomination.sheet .airport-mode{order:1;min-width:40px;border:0;background:none;margin:0 47px 0 0;height:44px;font-size:21px;padding:0}
+ #app .nomination.sheet .airport-mode :is(i,span),#app .nomination.sheet:has(.airport-mode) .nom-topline .nom-count{display:none}
+ #app .nomination.sheet:has(.airport-mode) .nom-players{margin:0;min-width:40px}
+ #app .nomination.sheet:has(.airport-mode) .nom-players span{display:none}
+ #app .nomination.sheet .airport-mode[data-mode=political]{color:#87f5cf}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #app .room-launch .mode-host{grid-column:1/-1;gap:8px;justify-content:center}
+ #app .room-launch .mode-host .airport-mode{min-height:35px;font-size:16px}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #app .nomination:not(.sheet) .airport-mode{font-size:14px;gap:4px;padding-inline:5px}
+ #app .nomination:not(.sheet):has(.airport-mode) .nom-players{font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #app .nomination .nom-topline :is(.nom-players,.nom-exit){min-height:var(--bar)}
+ #app .nomination .airport-mode{margin-left:1.5vw;padding-inline:6px;font-size:13px;min-height:min(32px,var(--bar))}
+ #app .room-launch .mode-host .room-error:empty{display:none}
+ #app .room-launch .mode-host .airport-mode{min-height:32px;font-size:15px}
+}
+body dialog:has(.airport-mode-panel){
+ width:min(580px,95vw);max-width:95vw;max-height:96dvh;padding:0;border:1px solid #ddbd77;
+ background:radial-gradient(ellipse at 12% 0,#154c42d1,#021714f2),url('./assets/reference-v45/emerald-grain.jpg') center/460px;
+}
+body dialog .airport-mode-panel{padding:clamp(16px,4.2vw,32px);color:#ffebbe}
+body dialog .airport-mode-panel .modal-top{padding:0 0 12px;margin:0 0 12px}
+body dialog .airport-mode-panel .modal-top h2{font:650 clamp(25px,6.6vw,36px)/1.1 Corm,Georgia,serif;margin:3px 0 0}
+body dialog .mode-picker{display:grid;gap:clamp(9px,1.7dvh,16px)}
+body dialog .mode-picker button{
+ display:grid;grid-template-columns:clamp(62px,19vw,108px) 1fr auto;align-items:center;gap:clamp(8px,2.4vw,16px);min-height:0;
+ background:linear-gradient(115deg,#61442222,#030b0aba);border:1px solid #cfa35769;border-radius:9px;
+ padding:clamp(10px,2.1dvh,20px) clamp(9px,2vw,17px);color:inherit;text-align:left;cursor:pointer;text-shadow:0 1px 2px #000;
+ font:500 clamp(13px,3.55vw,16px)/1.32 var(--body);hyphens:none;word-break:normal;overflow-wrap:normal;
+}
+body dialog .mode-picker button:is(:hover,[aria-pressed=true]){background:linear-gradient(110deg,#246d57ba,#04392b66);border-color:#f7d488;box-shadow:inset 0 0 0 3px #011b18, inset 0 0 0 4px #c6994c85}
+.mode-picker .mode-wheel{display:block;aspect-ratio:1;border-radius:50%;background:#000 url('./assets/collection-airport/flight-dial.webp') center/cover;box-shadow:0 0 0 1px #e8bd6b,0 4px 8px #0009}
+.mode-picker [data-mode=political] .mode-wheel{background-image:url('./assets/collection-airport/political-dial.webp')}
+.mode-picker button small{display:block;font:700 .73em/1.2 var(--body);color:#e0bb71;letter-spacing:.13em;text-transform:uppercase}
+.mode-picker button strong{display:block;font:700 clamp(21px,5.7vw,32px)/1.1 Corm,Georgia,serif;margin:3px 0}
+.mode-picker button span span,.mode-picker p{color:#d8e6de}
+.mode-picker p{text-align:center;margin:4px;font:500 14px/1.3 var(--body)}
+.mode-picker button i{border:1px solid #dcb2629e;display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;font-style:normal}
+.mode-picker [aria-pressed=true] i{background:#ffde94;color:#0c2e25;text-shadow:none}
+body dialog .mode-picker .mode-trial{display:flex;justify-content:center;font:700 clamp(18px,4.9vw,23px)/1.1 Corm,Georgia,serif;min-height:44px;padding:10px;background:#1a54464f}
+@media(max-height:510px) and (orientation:landscape){
+ body dialog:has(.airport-mode-panel){width:min(780px,95vw)}
+ body dialog .airport-mode-panel{padding:12px 16px}
+ body dialog .mode-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body dialog .mode-picker :is(.mode-trial,p){grid-column:1/-1}
+ body dialog .mode-picker button[aria-pressed]{grid-template-columns:1fr auto;font-size:13px;padding:12px;gap:4px}
+ body dialog .mode-picker .mode-wheel{display:none}
+ body dialog .mode-picker button strong{font-size:23px}
+ body dialog .airport-mode-panel .modal-top{padding:0 0 6px;margin:0 0 8px}
+}
+#dialog .rb-crafted .rb-airport.rb-page-4 .rb-panel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(4px,1.3dvh,15px)}
+#dialog .rb-crafted .rb-airport.rb-page-4 p{font:500 clamp(14px,min(2.1dvh,1.67vw),21px)/1.28 var(--body);margin:0;max-width:62ch}
+.rb-political{display:grid;grid-template-columns:repeat(4,1fr);align-self:stretch;gap:1vw}
+.rb-political>div{display:grid;justify-items:center;place-content:start center;gap:.22em;text-align:center;color:#fff4d4;font:500 clamp(13px,min(1.7dvh,1.45vw),18px)/1.16 var(--body)}
+.rb-political .flight-badge{width:clamp(37px,7dvh,82px);height:auto;aspect-ratio:1}
+.rb-political strong{font:650 clamp(20px,min(3dvh,2.4vw),34px)/1 var(--display);color:#ffe0a2}
+@media (orientation:portrait){
+ .rb-political{grid-template-columns:1fr 1fr;gap:1dvh}
+ .rb-political .flight-badge{width:clamp(33px,5.3dvh,60px)}
+ #dialog .rb-crafted .rb-airport.rb-page-4 .rb-panel{flex:auto}
+ #dialog .rb-crafted .rb-airport.rb-page-4 p{font-size:clamp(13px,3.55vw,19px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .rb-political .flight-badge{width:31px}
+ .rb-political strong{font-size:18px}
+ #dialog .rb-crafted .rb-airport.rb-page-4 p{font-size:13px}
+}

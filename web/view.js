@@ -148,7 +148,11 @@ function command(s,busy,rolling=false){
   actions=primary(busy?'Фишка движется…':p.bot?'Ход соперника':flight.label,'airportMove',disabled);
  }
  else if(s.phase==='ready'){actions=primary(busy?(rolling?'Бросок кубиков…':'Фишка движется…'):p.bot?'Ход соперника':'Бросить кубики','roll',disabled);if(!busy&&s.notice)context=`<span>${esc(s.notice)}</span>`;}
- else if(s.phase==='airport'){context='<span>Крутите колесо. Если выпадет округ, кубики покажут число шагов.</span>';actions=primary('Выбрать направление','airport',disabled);}
+ else if(s.phase==='airport'){const political=s.airportMode==='political';context=political?'<span>Дебаты, выборы, Президент или Юрист. По 25% на каждый сектор.</span>':'<span>Крутите колесо. Если выпадет округ, кубики покажут число шагов.</span>';actions=primary(political?'Крутить колесо':'Выбрать направление','airport',disabled);}
+ else if(d?.kind==='politicalSwap'){
+  context='<strong>Юрист</strong><span>Можно заменить одну карту перед броском.</span>';
+  actions=primary('Выбрать карту','swap',disabled)+secondary('Оставить обе','politicalPass','',disabled);
+ }
  else if(canSwapAfterCourt(s)){
   if(viewerId(s)===s.current&&!p.bot){
    context='<strong>Вы выиграли дело</strong><span>Можно заменить одну свою карту «Юрист».</span>';
@@ -285,7 +289,7 @@ function standardBrief(s,busy,rolling,ui,completed){
  const {actions,context}=command(s,busy,rolling);
  const player=completed&&s.cardRoll?s.players[s.cardRoll.player]:null;
  const cost=player?cardDieCost(player,completed):0;
- const detail=completed?`data-action="reviewSwan" data-card="${completed.id}"`:hasCard?'data-action="eventCard"':'data-action="cityDetails" data-position="'+pos+'"';
+ const detail=kind==='airport'?'data-action="airportInfo"':completed?`data-action="reviewSwan" data-card="${completed.id}"`:hasCard?'data-action="eventCard"':'data-action="cityDetails" data-position="'+pos+'"';
  const summary=completed?`${player&&player.id!==s.current?'<strong>'+esc(player.name)+'</strong>':''}<span>${esc(d.text)}</span>${cost?'<small>Расходы на карту · −'+money(cost)+'</small>':''}`:context;
  const extra=s.phase==='ready'&&!s.airportDice&&!busy?actionButton(ui.forecast?'Скрыть маршруты':'Маршруты броска','forecast',false,true,`aria-pressed="${!!ui.forecast}"`):'';
  const intro=summary||`<strong>${s.phase==='ready'?(busy?'Ход в процессе':'Бросок кубиков'):'Ваша кампания'}</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
@@ -334,7 +338,7 @@ function decisionNav(s){
 }
 
 function turnBody(s,selected,zoom,busy,stagedDice,ui){
- const training=s.scenario?`<div class="scenario-ribbon"><span>Сценарий: ${{catherine_i:'поворот судьбы Екатерины I',anna:'защита Анны',witte:'ответное развитие Витте',stolypin:'два проекта Столыпина',kirov:'защита Кирова',trotsky:'перехват Троцкого','court-visit':'остановка на судебной клетке','lawyer-deck':'карты «Юрист»','swan-deck':'карты «Чёрный лебедь»','swan-blizzard':'Метель','travel-deck':'карты «Командировка»',kolchak:'манёвр Колчака',milyukov:'событие Милюкова',khrushchev:'иски Хрущёва',kerensky:'ответ Керенского',airport:'аэропорт',yaroslavl:'штаб в Ярославле',rent:'платёж сопернику',infrastructure:'инфраструктура и перехват',multiplayer:'партия на четверых'}[s.scenario]}</span><button data-action="restore">Вернуться к партии ↗</button></div>`:'';
+ const training=s.scenario?`<div class="scenario-ribbon"><span>Сценарий: ${{debate:'дебаты',catherine_i:'поворот судьбы Екатерины I',anna:'защита Анны',witte:'ответное развитие Витте',stolypin:'два проекта Столыпина',kirov:'защита Кирова',trotsky:'перехват Троцкого','court-visit':'остановка на судебной клетке','lawyer-deck':'карты «Юрист»','swan-deck':'карты «Чёрный лебедь»','swan-blizzard':'Метель','travel-deck':'карты «Командировка»',kolchak:'манёвр Колчака',milyukov:'событие Милюкова',khrushchev:'иски Хрущёва',kerensky:'ответ Керенского',airport:'аэропорт',yaroslavl:'штаб в Ярославле',rent:'платёж сопернику',infrastructure:'инфраструктура и перехват',multiplayer:'партия на четверых'}[s.scenario]}</span><button data-action="restore">Вернуться к партии ↗</button></div>`:'';
  const scene=decisionScene(s,busy,ui);
  return `${training}
    ${s.network?'<div class="arrival-goal"></div>':''}
@@ -392,7 +396,7 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
   if(guide)return guide;
   const [chapter,page,text]={
    start:['turn',0,'За проход этой клетки кампания получает из казны 1 млрд ₽.'],
-   airport:['airport',0,'При точной остановке ход завершается. В начале следующего хода крутите колесо. Для округа шаги покажут кубики на колесе. В других секторах они не учитываются.']
+   airport:['airport',0,s.airportMode==='political'?'При точной остановке ход завершается. В начале следующего хода вас ждут дебаты, выборы, Президент или Юрист.':'При точной остановке ход завершается. В начале следующего хода крутите колесо. Для округа шаги покажут кубики на колесе. В других секторах они не учитываются.']
   }[kind]||['turn',0,''];
   return `<div class="special-detail ${kind}">${kind!=='start'?designImage(kind,'',tileName(position)):icon('crown')}<span>ОСОБАЯ КЛЕТКА</span></div><p>${text}</p>${secondary('Открыть правила','ruleChapter',`data-chapter="${chapter}" data-rule-page="${page}"`)}`;
  }

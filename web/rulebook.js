@@ -2,7 +2,7 @@ import {icon,portrait} from './view.js';
 import {referenceCorners,referenceTexture} from './reference-art.js';
 import {palaceFlourish} from './palace-art.js';
 import {AIRPORT_ART,dialPlate,flightIcon} from './airport-instrument.js';
-import {EXITS,CITY_BY_ID,PERSONAS,SWAN,money} from './engine.js';
+import {EXITS,POLITICAL_EXITS,CITY_BY_ID,PERSONAS,SWAN,money} from './engine.js';
 import {CITY_ICON_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {FACTIONS,factionEmblem,factionOf} from './factions.js';
 
@@ -22,7 +22,7 @@ function rbCityOverview(){
  '<aside class="rb-overview-payment"><h4 class="rb-ribbon">Только при остановке соперника</h4><div class="rb-payment-flow"><div>'+portrait('stalin')+'<span>Посетитель</span></div>'+rbArrow()+rbIcon('coins')+rbArrow()+'<div>'+portrait('nicholas')+'<span>Владелец</span></div></div><strong class="rb-ribbon">500 млн ₽</strong><p>Деньги получает владелец города.</p></aside>'+
  '<section class="rb-overview-office"><h4 class="rb-ribbon">Региональное отделение</h4><div class="rb-office-showcase"><div class="rb-office-required"><div class="rb-three-cities">'+[1,3,5].map(pos=>rbCity(pos,{level:'headquarters',stats:false})).join('')+'</div><p>✓ Штабы во всех трёх городах<br>+ остановка в своей столице</p></div>'+rbArrow()+'<div class="rb-office-result">'+rbCity(1,{level:'regional_office'})+'<span class="rb-ribbon">Постройка: '+money(m.regional_office_cost_million_rub)+'</span></div><aside class="rb-office-exception">'+portrait('nicholas')+'<strong>Николай II: можно раньше, цена сохраняется</strong><p>В Ярославле отделение недоступно.</p></aside></div></section></div>';
 }
-const RB_PAGE_TITLES={preparation:['От первого выбора — к кампании','Герой и цель кампании'],turn:['Один ход — четыре шага','Особые клетки'],cities:['Города: влияние, штаб, отделение','Региональное отделение','Кому поступают деньги'],infrastructure:['Ваш ход — ваш выбор','Как перехватить город','Защитите своё влияние'],airport:['Один аэропорт — четыре входа','Куда продолжится путь?','Особые исходы','Как считать шаги'],cards:['Судебный вердикт','Неожиданный поворот','Пора в дорогу'],abilities:['Императрицы','Российская империя','Революция','СССР'],victory:['Два пути к победе','Как считается результат']};
+const RB_PAGE_TITLES={preparation:['От первого выбора — к кампании','Герой и цель кампании'],turn:['Один ход — четыре шага','Особые клетки'],cities:['Города: влияние, штаб, отделение','Региональное отделение','Кому поступают деньги'],infrastructure:['Ваш ход — ваш выбор','Как перехватить город','Защитите своё влияние'],airport:['Один аэропорт — четыре входа','Классика · Округа','Классика · Особые исходы','Как считать шаги','Политическая рулетка'],cards:['Судебный вердикт','Неожиданный поворот','Пора в дорогу'],abilities:['Императрицы','Российская империя','Революция','СССР'],victory:['Два пути к победе','Как считается результат']};
 let ruleSearchIndex;
 export function ruleSearchResults(query=''){
  const q=String(query).trim().toLocaleLowerCase('ru').replaceAll('ё','е');
@@ -44,7 +44,7 @@ export const RULE_CHAPTERS=[
  {id:'turn',title:'Ход игрока',icon:'dice',pages:['Четыре шага','Особые клетки']},
  {id:'cities',title:'Города и развитие',icon:'flag',pages:['Штаб','Отделение','Платежи']},
  {id:'infrastructure',title:'Инфраструктура',icon:'hq',pages:['Действия','Перехват','Защита']},
- {id:'airport',title:'Аэропорт',icon:'airport',pages:['Пересадка','Маршруты','Особые','Примеры']},
+ {id:'airport',title:'Аэропорт',icon:'airport',pages:['Вход','Округа','Особые','Шаги','Дебаты']},
  {id:'cards',title:'Карты',icon:'cards',pages:['Юрист','Чёрный лебедь','Командировка']},
  {id:'abilities',title:'Способности',icon:'crown',pages:['Императрицы','Империя','Революция','СССР']},
  {id:'victory',title:'Победа',icon:'crown',pages:['Две цели','Подсчёт']}
@@ -98,6 +98,13 @@ function rbInfrastructure(page){
 function rbCompass(){return dialPlate(EXITS,true);}
 
 function rbAirport(page){
+ if(page===4){
+  const events=['До 2% голосов соперника','+1% голосов','Пропуск хода, кроме Ленина','Обмен одной карты по желанию'];
+  const sectors=POLITICAL_EXITS.map((exit,i)=>`<div>${flightIcon(exit.value)}<strong>${exit.name}</strong><span>${events[i]}</span></div>`).join('');
+  return rbPanel('Четыре события по 25%',`<div class="rb-political">${sectors}</div>`)+
+   rbPanel('Тайный выбор','<p>Нападение сильнее убеждения, убеждение сильнее защиты, а защита сильнее нападения.</p><p>Бросьте по кубику. Сильная стратегия даёт +2. Ничья? Повторите бросок без смены стратегий.</p>')+
+   rbNote('После дебатов, выборов или Юриста бросьте кубики и идите от своего выхода.','airport');
+ }
  if(page===0)return '<div class="rb-airport-hero">'+rbArt(DESIGN_ASSETS.airport)+'<div><span class="rb-eyebrow">ОДНА ОБЩАЯ КЛЕТКА</span><strong>06 = 18 = 30 = 42</strong></div></div><div class="rb-sequence"><span>'+rbIcon('flag')+'Точная остановка</span>'+rbArrow()+'<span>'+rbIcon('reset')+'Следующий ход</span>'+rbArrow()+'<span>'+rbIcon('compass')+'Колесо</span></div><div class="rb-route-sides">'+rbPanel('Вход в аэропорт','<p>ЦФО · СЗФО · ДФО · ЮФО</p><span class="rb-gold">→ АЭРОПОРТ</span>')+rbPanel('Выход к городам','<p>УФО · СФО · СКФО · ПФО</p><span class="rb-teal">АЭРОПОРТ →</span>')+'</div>'+rbNote('Если шаги остались, проходите аэропорт по нумерации без остановки.','airport');
  if(page===1)return '<div class="rb-airport-directions-layout">'+rbCompass()+'<div class="rb-directions">'+[['Уральский федеральный округ','Тюмень','ufo'],['Сибирский федеральный округ','Омск','sfo'],['Северо-Кавказский федеральный округ','Махачкалу','skfo'],['Приволжский федеральный округ','Самару','pfo']].map(([name,city,art],i)=>'<div class="rb-route">'+rbArt(DESIGN_ASSETS[art])+'<b>'+EXITS[i].chance+'%</b><span><strong><span class="route-name">'+name+'</span><span class="route-code">'+EXITS[i].district+'</span></strong><small>Через '+city+'</small></span>'+rbIcon('airport')+'</div>').join('')+'</div></div><div class="rb-route-roll">'+rbIcon('dice')+'<b>Кубики на колесе покажут шаги</b><span>Первый шаг — первый город.</span></div>'+rbNote('В особых секторах кубики не учитываются.','compass');
  if(page===2){

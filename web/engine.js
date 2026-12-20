@@ -14,17 +14,27 @@ export const EXITS=[
  {value:7,chance:4,position:12,name:'Остановка у суда',color:'#419992'},
  {value:8,chance:4,name:'Свободный выбор',color:'#dfac52'}
 ];
+export const POLITICAL_EXITS=[
+ {value:9,chance:25,name:'Дебаты',color:'#7ec9be'},
+ {value:10,chance:25,name:'Выборы',color:'#dfac52'},
+ {value:11,chance:25,name:'Президент',position:24,color:'#beab77'},
+ {value:12,chance:25,name:'Юрист',color:'#a58ac9'}
+];
+export function airportExits(mode='classic'){
+ assert(mode==='classic'||mode==='political','Неизвестный режим аэропорта.');
+ return mode==='political'?POLITICAL_EXITS:EXITS;
+}
 // The wheel and all random draws use the same whole percentages. The two
 // court sectors share a destination, but have different effects.
-export function airportForTicket(ticket){
+export function airportForTicket(ticket,mode){
  if(!Number.isInteger(ticket)||ticket<0||ticket>=100)throw new RangeError('Неверный номер жеребьёвки.');
- for(const exit of EXITS){
+ for(const exit of airportExits(mode)){
   if(ticket<exit.chance)return exit.value;
   ticket-=exit.chance;
  }
  throw new Error('Неверная сумма вероятностей аэропорта.');
 }
-export function randomAirport(random=Math.random){return airportForTicket(Math.floor(random()*100));}
+export function randomAirport(random=Math.random,mode){return airportForTicket(Math.floor(random()*100),mode);}
 // One authoritative draw. Only district flights consume dice, even when the
 // presentation shows dice tumbling for every sector.
 export function airportAction(value,die){
@@ -32,8 +42,8 @@ export function airportAction(value,die){
  if(EXITS.find(exit=>exit.value===value)?.district)action.dice=[die(),die()];
  return action;
 }
-export function randomAirportAction(random=Math.random){
- return airportAction(randomAirport(random),()=>1+Math.floor(random()*6));
+export function randomAirportAction(random=Math.random,mode){
+ return airportAction(randomAirport(random,mode),()=>1+Math.floor(random()*6));
 }
 export function airportNotice(exit,dice){
  return exit.name+' · '+dice.join(' + ')+' = '+(dice[0]+dice[1])+'.';
@@ -81,7 +91,10 @@ const assert=(v,m)=>{if(!v)throw new RuleViolation(m);};
 const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
 export function money(n){return Math.abs(n)>=1000?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n/1000)+' млрд ₽':new Intl.NumberFormat('ru-RU').format(n)+' млн ₽';}
 export function tileName(n){return AIRPORTS.includes(n)?'Аэропорт':TILE_BY_ID[n]?.name||'Старт';}
-export function getVotes(s,id){return Math.max(0,s.players[id].bonusVotes-(s.players[id].swanDebts||[]).reduce((sum,key)=>sum+(SWAN.find(c=>c.id===key)?.penalty?.votes||0),0)+Object.entries(s.regions).reduce((sum,[pos,r])=>sum+(r.owner===id?cityVotes(s,+pos,id,r.level):0),0));}
+function rawVotes(s,id){return s.players[id].bonusVotes-(s.players[id].swanDebts||[]).reduce((sum,key)=>sum+(SWAN.find(c=>c.id===key)?.penalty?.votes||0),0)+Object.entries(s.regions).reduce((sum,[pos,r])=>sum+(r.owner===id?cityVotes(s,+pos,id,r.level):0),0);}
+export function getVotes(s,id){return Math.max(0,rawVotes(s,id));}
+// A winner at the zero floor must receive the displayed gain even with unresolved debts.
+function gainSupport(s,id,amount){if(amount>0)s.players[id].bonusVotes+=amount-Math.min(0,rawVotes(s,id));}
 
 // Persist only completed rounds, in seat order: [round, ...votes, ...cash].
 // The current (possibly winning) round always comes from the live public totals.
@@ -108,7 +121,8 @@ const LEGACY_CARDS={
 };
 const DECKS={lawyer:LAWYERS,swan:SWAN,travel:TRAVEL};
 export function catalogueCard(deck,id){return DECKS[deck]?.find(card=>card.id===id);}
-export function newGame({human='catherine',mode='bot',players:roster}={}){
+export function newGame({human='catherine',mode='bot',players:roster,airportMode='classic'}={}){
+ airportExits(airportMode);
  const other=human==='catherine'?'nicholas':'catherine';
  const seats=roster||[human,other].map((persona,i)=>({persona,bot:mode==='bot'&&i===1}));
  assert(Array.isArray(seats)&&seats.length>=2&&seats.length<=6,'Выберите от 2 до 6 участников.');
@@ -116,7 +130,7 @@ export function newGame({human='catherine',mode='bot',players:roster}={}){
  assert(seats.some(p=>!p.bot),'Нужен хотя бы один игрок-человек.');
  mode=seats.some(p=>p.bot)?'bot':'manual';
  const lawyer=shuffle(LAWYERS.map(card=>card.id));
- const s={version:1,current:0,round:1,phase:'ready',decision:null,lastDice:[1,1],lastRoll:null,extraRoll:false,regions:{},log:[],serial:0,winner:null,mode,scenario:null,
+ const s={version:1,current:0,round:1,phase:'ready',decision:null,lastDice:[1,1],lastRoll:null,extraRoll:false,regions:{},log:[],serial:0,winner:null,mode,airportMode,scenario:null,
  players:seats.map(({persona,bot},i)=>({id:i,persona,name:PERSONAS[persona].name,cash:2000,bonusVotes:0,position:0,airportPending:false,jail:0,skip:0,hand:lawyer.splice(-2),bot})),
  decks:{edition:2,lawyer,swan:shuffle(SWAN.map(x=>x.id)),travel:shuffle(TRAVEL.map(x=>x.id))}};
  s.history=[historyRow(s,0)];
@@ -214,7 +228,7 @@ function waitInvestigation(s,dice=null){
 function arrive(s){
  if(s.phase==='finished')return;
  const p=current(s),pos=p.position;
- if(AIRPORTS.includes(pos)){p.airportPending=true;s.extraRoll=false;done(s,'Пересадка в аэропорту','В начале следующего хода колесо определит направление. Если выпадет округ, кубики сразу покажут число шагов.');log(s,p.name+' останавливается в аэропорту.');return;}
+ if(AIRPORTS.includes(pos)){p.airportPending=true;s.extraRoll=false;done(s,'Пересадка в аэропорту',s.airportMode==='political'?'В начале следующего хода колесо определит событие. После него бросьте кубики, если не выпал Президент.':'В начале следующего хода колесо определит направление. Если выпадет округ, кубики сразу покажут число шагов.');log(s,p.name+' останавливается в аэропорту.');return;}
  const t=TILE_BY_ID[pos];s.phase='decision';
  if(t.kind==='city'){
   const city=CITY_BY_ID[pos],r=s.regions[pos];
@@ -713,6 +727,91 @@ function resolveLawsuit(s,plaintiffId,target,index,{waiveCosts=false}={}){
  log(s,'«'+c.name+'»: '+text);
  return {title:c.name,text,verdict,paid,cardId:c.id,plaintiff:plaintiffId,defendant:target,jail:[...jail]};
 }
+export const DEBATE_BEATS=Object.freeze({attack:'persuasion',defense:'attack',persuasion:'defense'});
+function debateDecision(s,target=null){
+ const decision={kind:'debate',stage:'target',target,actor:s.current,choices:{}};
+ if(target!==null){
+  assert(s.players.some(x=>x.id===target&&target!==s.current),'Выберите другого кандидата.');
+  decision.stage='pick';
+  decision.before=[getVotes(s,s.current),getVotes(s,target)];
+ }
+ return decision;
+}
+function debatePick(d,challenger,strategy){
+ assert(typeof strategy==='string'&&Object.hasOwn(DEBATE_BEATS,strategy),'Выберите стратегию дебатов.');
+ d.choices[d.actor]=strategy;
+ if(d.actor===challenger)d.actor=d.target;
+ else{d.actor=challenger;d.stage='reveal';}
+}
+function debateOutcome(d,dice){
+ assert(isDicePair(dice),'Неверные кубики.');
+ const ids=[d.actor,d.target],picks=ids.map(id=>d.choices[id]);
+ const scores=dice.map((die,i)=>die+(DEBATE_BEATS[picks[i]]===picks[1-i]?2:0));
+ const outcome={stage:'tie',dice:[...dice],scores,winner:null,transfer:0};
+ if(scores[0]===scores[1])return outcome;
+ const win=scores[0]>scores[1]?0:1;
+ return {...outcome,stage:'result',winner:ids[win],transfer:Math.min(2,d.before[1-win])};
+}
+function debateAction(s,a){
+ const d=s.decision;
+ assert(s.phase==='decision'&&d?.kind==='debate','Сейчас нет дебатов.');
+ if(a.type==='DEBATE_TARGET'){
+  assert(d.stage==='target'&&a.target!=null,'Сначала выберите соперника.');
+  s.decision=debateDecision(s,a.target);
+ }else if(a.type==='DEBATE_PICK'){
+  assert(d.stage==='pick','Сейчас нельзя выбрать стратегию.');
+  debatePick(d,s.current,a.strategy);
+ }else if(a.type==='DEBATE_ROLL'){
+  assert(['reveal','tie'].includes(d.stage),'Бросок в дебатах сейчас недоступен.');
+  Object.assign(d,debateOutcome(d,a.dice));
+  if(d.stage==='tie'){log(s,'Дебаты · ничья '+d.scores.join(' ∶ ')+'. Повторный бросок.');return;}
+  const loser=d.winner===s.current?d.target:s.current;
+  s.players[loser].bonusVotes-=d.transfer;
+  gainSupport(s,d.winner,d.transfer);
+  log(s,'Дебаты · '+current(s).name+' '+d.scores.join(' ∶ ')+' '+s.players[d.target].name+'. Победитель — '+s.players[d.winner].name+(d.transfer?' (+'+d.transfer+'% голосов).':'. Поддержка не изменилась.'));
+ }else{
+  assert(d.stage==='result','Сначала завершите дебаты.');
+  s.notice='Дебаты завершены. Бросьте кубики для движения.';
+  s.phase='ready';s.decision=null;
+ }
+}
+function politicalSwapDecision(){
+ return {kind:'politicalSwap',title:'Юрист',text:'Замените одну свою карту «Юрист» или оставьте обе. Затем бросьте кубики для движения.'};
+}
+// Rebuild the public result from the actual choices and dice. Never replay a
+// transfer when resuming a saved campaign, even on a victory screen.
+export function restorePoliticalDecision(s){
+ const d=s.decision,p=current(s);
+ const requireValid=ok=>assert(ok,'Повреждён ход в аэропорту.');
+ requireValid(s.airportMode==='political'&&s.phase==='decision'&&AIRPORTS.includes(p.position));
+ requireValid(!p.airportPending&&!p.skip&&!p.jail&&!s.extraRoll&&!s.cardChain&&!s.lastRoll&&!s.cardRoll&&s.airportDice===undefined&&d.recipient===undefined);
+ if(d.kind==='politicalSwap'){
+  requireValid(s.lastExit?.value===12&&d.actor===undefined);
+  return politicalSwapDecision();
+ }
+ requireValid(s.lastExit?.value===9&&d.kind==='debate'&&d.target!==undefined);
+ const expected=debateDecision(s,d.target);
+ requireValid(d.choices&&typeof d.choices==='object'&&!Array.isArray(d.choices));
+ if(d.target===null)requireValid(s.players.length>2&&d.dice===undefined);
+ else{
+  if(Object.hasOwn(d.choices,s.current))debatePick(expected,s.current,d.choices[s.current]);
+  if(Object.hasOwn(d.choices,d.target)){
+   requireValid(expected.actor===d.target);
+   debatePick(expected,s.current,d.choices[d.target]);
+  }
+  if(d.dice!==undefined){
+   requireValid(expected.stage==='reveal'&&Array.isArray(d.before)&&d.before.length===2&&d.before.every(v=>Number.isSafeInteger(v)&&v>=0&&v<voteTarget(s)));
+   const live=expected.before;
+   expected.before=[...d.before];
+   Object.assign(expected,debateOutcome(expected,d.dice));
+   requireValid([s.current,d.target].every((id,i)=>live[i]===expected.before[i]+(id===expected.winner?1:-1)*expected.transfer));
+  }
+ }
+ requireValid(Object.keys(d.choices).length===Object.keys(expected.choices).length);
+ for(const key of ['actor','stage','transfer','winner'])requireValid(d[key]===expected[key]);
+ for(const key of ['before','scores'])requireValid(JSON.stringify(d[key])===JSON.stringify(expected[key]));
+ return expected;
+}
 export function reduce(state,a){
  assert(state&&state.version===1,'Сохранение несовместимо.');const s=clone(state);s.transition=null;const p=current(s);
  delete s.cardRoll;
@@ -740,7 +839,7 @@ export function reduce(state,a){
  }
  case 'AIRPORT':{
   assert(s.phase==='airport','Выбор направления сейчас недоступен.');
-  const exit=EXITS.find(e=>e.value===a.value);assert(exit,'Неверный сектор.');
+  const exit=airportExits(s.airportMode).find(e=>e.value===a.value);assert(exit,'Неверный сектор.');
   p.airportPending=false;s.extraRoll=false;s.lastRoll=null;s.lastExit=exit;s.notice=null;
   log(s,p.name+': аэропорт → '+exit.name+'.');
   if(exit.district){
@@ -748,7 +847,7 @@ export function reduce(state,a){
    p.position=exit.position;s.phase='ready';s.decision=null;
    s.airportDice=[...a.dice];s.lastDice=[...a.dice];s.notice=airportNotice(exit,s.airportDice);
   }
-  else if(exit.value===5){teleport(s,p.id,exit.position);arrive(s);}
+  else if(exit.value===5||exit.value===11){teleport(s,p.id,exit.position);arrive(s);}
   else if(exit.value===6){
    sendJail(s,p.id);
    done(s,'Судебное следствие',p.persona==='lenin'?'Вы под следствием. В следующий ход Ленин может бесплатно выйти и бросить кубики.':'Вы отправлены под следствие. В следующий ход можно заплатить 250 млн ₽, попытаться выбросить дубль или ждать три хода.');
@@ -758,9 +857,33 @@ export function reduce(state,a){
    teleport(s,p.id,exit.position);
    done(s,exit.name,'Без обвинения и следствия. В следующий ход бросьте кубики как обычно.');
   }
-  else {s.phase='decision';s.decision=airportChoiceDecision();}
+  else if(exit.value===8){s.phase='decision';s.decision=airportChoiceDecision();}
+  else if(exit.value===9){
+   s.phase='decision';s.decision=debateDecision(s,s.players.length===2?1-s.current:null);
+  }
+  else if(exit.value===10){
+   gainSupport(s,s.current,1);
+   s.phase='ready';s.decision=null;s.notice='Выборы · +1% поддержки. Бросьте кубики для движения.';
+   log(s,p.name+': +1% поддержки на выборах.');
+  }
+  else if(exit.value===12){s.phase='decision';s.decision=politicalSwapDecision();}
   break;
  }
+ case 'POLITICAL_SWAP':{
+  assert(s.phase==='decision'&&s.decision?.kind==='politicalSwap','Сейчас нельзя заменить карту.');
+  assert([-1,0,1].includes(a.index),'Выберите одну карту или откажитесь от замены.');
+  const swap=a.index!==-1;
+  if(swap)assert(replaceLawyer(s,p,a.index),'Нет карты для замены.');
+  log(s,p.name+(swap?' заменяет одну карту «Юрист».':' оставляет свои карты «Юрист».'));
+  s.notice=(swap?'Карта заменена.':'Карты сохранены.')+' Бросьте кубики для движения.';
+  s.phase='ready';s.decision=null;
+  break;
+ }
+ case 'DEBATE_TARGET':case 'DEBATE_PICK':case 'DEBATE_ROLL':case 'DEBATE_CONTINUE':
+  debateAction(s,a);
+  // Keep the winning toss visible to both players until the challenger acknowledges it.
+  if(s.decision?.kind==='debate')return s;
+  break;
  case 'AIRPORT_CHOOSE':{
   assert(canChooseAirportTile(s,a.position),'Выберите доступную клетку для перелёта.');
   teleport(s,p.id,a.position);
@@ -895,13 +1018,20 @@ export function reduce(state,a){
  case 'JAIL_WAIT':assert(s.phase==='jailed','Ожидание сейчас недоступно.');s.lastRoll=null;waitInvestigation(s);break;
  case 'END_TURN':
   assert(s.decision?.kind!=='airportChoice','Сначала выберите клетку для перелёта.');
-  assert(s.phase==='decision'&&!['swan','travel','moveChoice','reaction','courtAccusation','cardChoice'].includes(s.decision?.kind),'Сначала выполните карту.');
+  assert(s.phase==='decision'&&!['swan','travel','moveChoice','reaction','courtAccusation','cardChoice','debate','politicalSwap'].includes(s.decision?.kind),'Сначала выполните карту.');
   advanceTurn(s);break;
  default:throw new Error('Неизвестное действие.');
  }
  checkVictory(s);return s;
 }
 export function scenario(kind,options={}){
+ if(kind==='debate'){
+  const s=newGame({airportMode:'political',players:['kolchak','nicholas'].map(persona=>({persona,bot:false}))});
+  s.scenario=kind;s.round=13;s.phase='airport';
+  Object.assign(s.players[0],{position:6,airportPending:true,bonusVotes:6,cash:2300});
+  s.players[1].bonusVotes=5;
+  return reduce(s,{type:'AIRPORT',value:9});
+ }
  if(kind==='court-visit'){
   const s=newGame({players:['nicholas','catherine','lenin','stalin'].map(persona=>({persona,bot:false}))});
   s.scenario=kind;s.round=4;s.players[0].position=7;s.players[0].hand=['clean','false-votes'];

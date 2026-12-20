@@ -239,6 +239,19 @@
  inset:0;background:url('./assets/collection-airport/flight-dial.webp?v=kremlin') center/100% no-repeat;
  clip-path:circle(48.95% at 49.65% 49.75%);
 }
+/* The political instrument uses one painting for the bezel, aircraft and
+   four symbols. Its 1228px diameter shares the classic (617,618) pivot. */
+#dialog .airport-direction .political-flight .wheel-wrap::before{
+ inset:.319% 1.834% 1.754% .239%;
+ background-image:url('./assets/collection-airport/political-dial.webp');clip-path:circle(49.5%);
+}
+#dialog .airport-direction .political-flight .wheel-needle i{transform:none}
+#dialog .airport-direction .political-flight .wheel-needle i::before{
+ background:url('./assets/collection-airport/political-dial.webp') center / 247.92% no-repeat;
+ clip-path:circle(33.55%);
+}
+#dialog .airport-direction .political-flight .wheel-needle i::after,
+.political-flight .flight-rotor::after{display:none}
 .flight-rotor{
  position:absolute;inset:0;transform-origin:49.20255% 49.2823%;
  clip-path:circle(40.08% at 49.20255% 49.2823%);pointer-events:none;
@@ -336,6 +349,10 @@
 .flight-7{--ink:#79efba;--wash:#009770;--stamp:50%}
 .flight-6{--ink:#ff9883;--wash:#ce4d42;--stamp:25%}
 .flight-8{--ink:#ffdb90;--wash:#ac618f;--stamp:75%}
+.flight-9{--ink:#b1ceff;--wash:#377ace}
+.flight-10{--ink:#ffb886;--wash:#ce4d42;--slot:.05s}
+.flight-11{--ink:#96edba;--wash:#009770;--slot:.1s}
+.flight-12{--ink:#d9b7ff;--wash:#aa65ca;--slot:.15s}
 .flight-row span{letter-spacing:-.013em;text-shadow:0 1px 2px #0009}
 .flight-row small{font:400 1cqw/1.12 var(--body);color:#bfceca}
 .flight-row strong{
@@ -350,6 +367,10 @@
  background:url('./assets/collection-airport/flight-coins.webp?v=kremlin') var(--stamp) center / 500% 100% no-repeat padding-box,
    var(--rim,linear-gradient(130deg,#ffde97,#986630,#ffe2a0)) border-box;
  box-shadow:0 1px 3px #000c,0 0 0 1px #0009,inset 0 0 0 1px #07141be6,inset 0 1px 2px 1px #e6debd4f;
+}
+.flight-badge:is(.flight-9,.flight-10,.flight-11,.flight-12){
+ background:url('./assets/collection-airport/political-dial.webp') var(--stamp) no-repeat padding-box,
+   var(--rim,linear-gradient(130deg,#ffde97,#986630,#ffe2a0)) border-box;
 }
 /* The board occupies the original five-row footprint. Keep both the rotor
    and the primary action fixed when the flight is announced. */
@@ -446,6 +467,10 @@
 .airport-navigation:has(.flight-manifest .flight-5:hover) [data-sector="5"],
 .airport-navigation:has(.flight-manifest .flight-6:hover) [data-sector="6"],
 .airport-navigation:has(.flight-manifest .flight-7:hover) [data-sector="7"],
+.airport-navigation:has(.flight-manifest .flight-9:hover) [data-sector="9"],
+.airport-navigation:has(.flight-manifest .flight-10:hover) [data-sector="10"],
+.airport-navigation:has(.flight-manifest .flight-11:hover) [data-sector="11"],
+.airport-navigation:has(.flight-manifest .flight-12:hover) [data-sector="12"],
 .airport-navigation:has(.flight-manifest .flight-8:hover) [data-sector="8"]{fill:#fff0a422;stroke:#ffe09f;stroke-width:4}
 /* The readout reuses the departures cabinet. All sizes inside it follow its
    own glass panel, including short landscape and inset WebView windows. */
@@ -462,6 +487,10 @@
 .airport-navigation[data-route="6"] .flight-result,.flight-drum[data-passing="6"]{--signal:#ff9883}
 .airport-navigation[data-route="7"] .flight-result,.flight-drum[data-passing="7"]{--signal:#79efba}
 .airport-navigation[data-route="8"] .flight-result,.flight-drum[data-passing="8"]{--signal:#d3afff}
+.airport-navigation[data-route="9"] .flight-result,.flight-drum[data-passing="9"]{--signal:#b1ceff}
+.airport-navigation[data-route="10"] .flight-result,.flight-drum[data-passing="10"]{--signal:#ffb886}
+.airport-navigation[data-route="11"] .flight-result,.flight-drum[data-passing="11"]{--signal:#96edba}
+.airport-navigation[data-route="12"] .flight-result,.flight-drum[data-passing="12"]{--signal:#d9b7ff}
 .flight-strip,.route-in-motion .flight-result .wheel-outcome{
  display:flex;align-items:center;justify-content:center;gap:3%;padding-inline:3.5%;
  border-radius:2cqh 2cqh 0 0;
@@ -506,12 +535,16 @@
 }
 .flight-runway i{width:min(7cqw,16cqh);position:relative;filter:drop-shadow(0 1px 2px #000)}
 .flight-runway svg{display:block;width:100%}
-.airport-navigation:is([data-route="5"],[data-route="6"],[data-route="7"],[data-route="8"]) .flight-emblem{
+.airport-navigation:is([data-route="5"],[data-route="6"],[data-route="7"],[data-route="8"],.political-flight[data-route]) .flight-emblem{
  display:block;position:relative;border-radius:50%;box-shadow:0 0 0 1cqh #182429;
 }
 .airport-navigation[data-route="5"] .flight-emblem>.flight-5,
 .airport-navigation[data-route="6"] .flight-emblem>.flight-6,
 .airport-navigation[data-route="7"] .flight-emblem>.flight-7,
+.airport-navigation[data-route="9"] .flight-emblem>.flight-9,
+.airport-navigation[data-route="10"] .flight-emblem>.flight-10,
+.airport-navigation[data-route="11"] .flight-emblem>.flight-11,
+.airport-navigation[data-route="12"] .flight-emblem>.flight-12,
 .airport-navigation[data-route="8"] .flight-emblem>.flight-8{
  display:grid;width:29cqh;box-shadow:0 0 3px #020b0e,0 0 20px color-mix(in srgb,var(--wash) 55%,transparent);
 }
@@ -720,6 +753,22 @@
  .departures-head{font-size:clamp(10px,calc(var(--row)*.43),14px)}
  .flight-manifest .flight-row span{font-size:.94em}
  .flight-manifest .flight-row strong{font-size:clamp(12px,calc(var(--row)*.46),19px)}
+}
+
+.political-flight{overflow:clip}
+.political-flight .landing-mark:not(.landed-here){opacity:1}
+.political-flight .flight-manifest{grid-template-rows:1.04fr repeat(4,1fr)}
+.political-flight .departures-head{letter-spacing:.045em;gap:.45em;white-space:nowrap}
+.political-flight .flight-manifest .flight-badge{width:calc(var(--flap)*.94)}
+@media (orientation:landscape) and (max-width:900px),(orientation:landscape) and (max-height:450px){
+ .political-flight .departures-head{font-size:min(1.63cqw,calc(var(--row)*.41));letter-spacing:.04em}
+ .political-flight .flight-manifest .flight-row{
+  grid-template-columns:var(--flap) minmax(0,.82fr) minmax(0,1.3fr) auto;column-gap:.45em;
+ }
+ .political-flight .flight-manifest .flight-row small{display:block;font-size:min(1.58cqw,calc(var(--row)*.41))}
+}
+@media (orientation:portrait) {
+ .political-flight .departures-head{font-size:min(3.12cqw,calc(var(--row)*.34))}
 }
 
 /* Global 0.01ms transitions can keep the previous route's transform and

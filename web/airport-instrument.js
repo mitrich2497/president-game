@@ -1,19 +1,32 @@
-import {EXITS,TILE_BY_ID} from './engine.js';
+import {EXITS,POLITICAL_EXITS,TILE_BY_ID} from './engine.js';
 import {createCasts} from './airport-casts.js';
 import {arrivalScenes,compactArt} from './asset-variants.js';
 export {castPosition} from './airport-casts.js';
 import {flightMotion,sectorAt} from './airport-drive.js';
 export const AIRPORT_ART = './assets/collection-airport/';
 
+// The four emblems, their leather and the hub come from the same 404px dial.
+// Each [x,y,size] is the centre and diameter of one badge in that painting.
+const politicalDial=AIRPORT_ART+'political-dial.webp';
+const politicalArt={
+ 9:{stamp:[126,124,109],leather:'#10264c',light:'#b1ceff',scene:'./assets/debate/hall.webp'},
+ 10:{stamp:[277,125,104],leather:'#541613',light:'#ffb886',scene:'./assets/finale/win.webp'},
+ 11:{stamp:[282,275,108],leather:'#123314',light:'#96edba',scene:compactArt(arrivalScenes[4])},
+ 12:{stamp:[122,275,103],leather:'#39103a',light:'#d9b7ff',scene:'./assets/edition/lawyer.webp'}
+};
+const isPolitical=exits=>exits[0].value===POLITICAL_EXITS[0].value;
+const teeth=exits=>isPolitical(exits)?24:25;
+
 // The fixed aircraft points north. The painted ring turns around its hub.
 // All angular positions are clockwise from north, including the neutral divider.
-const neutralAngle=EXITS[0].chance*1.8;
 function arcs(exits){
- let edge=-neutralAngle;
+ // The debate lecterns fill the upper left quadrant, the ballot the upper right.
+ let edge=isPolitical(exits)?-90:-exits[0].chance*1.8;
  return exits.map(({chance,value})=>{
   const start=edge;
   edge=+(edge+chance*3.6).toFixed(3);
-  return {value,start,end:edge,angle:+((start+edge)/2).toFixed(3)};
+  const center=+((start+edge)/2).toFixed(3);
+  return {value,start,end:edge,angle:center<0?center+360:center};
  });
 }
 const point=(radius,degrees)=>{
@@ -29,14 +42,20 @@ function wedge({start,end},inset=0,rim=503){
 
 // The legend, outcome, and airport rules share the same minted artwork.
 export function flightIcon(id){
- return `<i class="flight-badge flight-${id}" aria-hidden="true"></i>`;
+ let style='';
+ if(politicalArt[id]){
+  const [x,y,size]=politicalArt[id].stamp;
+  const at=v=>(v-size/2)*100/(404-size)+'%';
+  style=` style="--stamp:${at(x)} ${at(y)} / ${40400/size}%"`;
+ }
+ return `<i class="flight-badge flight-${id}"${style} aria-hidden="true"></i>`;
 }
-function departureHeader(){
+function departureHeader(political){
  return `<div class="departures-head">
   <svg class="takeoff-sign" viewBox="0 0 32 32" aria-hidden="true">
    <path fill="currentColor" d="M3 25h26v2H3zm2-6L2 12l2-1 5 4 5-2-7-8 3-1 10 7 6-2c4-1 5 2 2 4l-19 7z"/>
   </svg>
-  <span>Вылеты</span>
+  <span>${political?'Политическая рулетка':'Вылеты'}</span>
   <i class="departures-rail"></i>
   <time class="departures-clock" title="Местное время"></time>
   <button type="button" class="departures-pa" data-action="airportSignal" aria-label="Послушать сигнал аэропорта" title="Послушать сигнал аэропорта">
@@ -52,14 +71,16 @@ function departureHeader(){
 // Keep real, contiguous text for screen readers. Split only the numeric tiles.
 const splitFlaps=value=>[...String(value)].map(digit=>`<i>${digit}</i>`).join('');
 function keyRows(exits,lenin,full){
- const rows=[
+ const political=isPolitical(exits);
+ const effects={9:'На кону до 2%',10:'+1% голосов',11:lenin?'Без пропуска':'Пропуск хода',12:'Замена одной карты'};
+ const rows=political?exits.map(e=>[e.value,e.name,effects[e.value]]):[
   [1,'Федеральный округ','Сумма кубиков'],
   [5,'Президент',lenin?'Без пропуска':'Пропуск хода'],
   [7,'Остановка у суда','Без обвинения'],
   [6,'Под следствием',lenin?'Выход за 0 ₽':'До трёх ходов'],
   [8,'Свободный выбор','Любая из '+Object.keys(TILE_BY_ID).length+' клеток']
  ];
- return rows.slice(full?0:1).map(([id,name,note])=>{
+ return rows.slice(full||political?0:1).map(([id,name,note])=>{
   const exit=exits.find(x=>x.value===id);
   const chance=(id===1?'<b>4 × </b>':'')+(full?splitFlaps(exit.chance):exit.chance)+'<em>%</em>';
   return `<div class="flight-row flight-${id}">${flightIcon(id)}<span>${name}</span><small>${note}</small><strong>${chance}</strong></div>`;
@@ -69,14 +90,15 @@ export function routeKey(exits,lenin=false){
  return '<div class="airport-key">'+keyRows(exits,lenin,false)+'</div>';
 }
 
-// A brass escapement with one recess for every four percentage points.
+// One recess per 4% in classic mode, six per quadrant in political mode.
 // Its teeth cross the fixed tip at the same angles as the sound detents.
-function detents(){
- const seats=Array.from({length:25},(_,i)=>`<g transform="rotate(${i*14.4})">
+function detents(count){
+ const pitch=360/count;
+ const seats=Array.from({length:count},(_,i)=>`<g transform="rotate(${i*pitch})">
   <path d="M-55-486Q0-493 55-486" stroke="#38200b" stroke-width="15"/>
   <path d="M-55-486Q0-493 55-486" stroke="url(#slot-rim)" stroke-width="10"/>
   <path d="M-5-489l5-6 5 6-5 5z" fill="#fff2b0"/>
-  <g transform="rotate(7.2)"><path d="M-5-504h10l-3 24h-4z" fill="#efcb83"/></g>
+  <g transform="rotate(${pitch/2})"><path d="M-5-504h10l-3 24h-4z" fill="#efcb83"/></g>
  </g>`).join('');
  return `<defs>
   <linearGradient id="slot-rim" x1="0" x2="1"><stop stop-color="#846339"/><stop offset=".46" stop-color="#d6ad70"/><stop offset=".53" stop-color="#fff5c3"/><stop offset="1" stop-color="#825224"/></linearGradient>
@@ -112,13 +134,16 @@ function flightPointer(){
 
 export function dialPlate(exits,guide=false){
  const slices=arcs(exits);
+ const political=isPolitical(exits);
  const title=exits.map(e=>e.name+' '+e.chance+'%').join(', ');
  const awards=slices.map(arc=>`<path class="instrument-sector" data-sector="${arc.value}" d="${wedge(arc)}" fill="transparent"/>`).join('');
  const anchors=[[618,189],[951,634],[773,1033],[474,1034]];
- const labels=anchors.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><text class="air-inscription" y="16" text-anchor="middle">${exits[i].district}</text></g>`).join('');
+ const labels=political?'':anchors.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><text class="air-inscription" y="16" text-anchor="middle">${exits[i].district}</text></g>`).join('');
+ const plate=political?
+  `<image x="3" y="4" width="1228" height="1228" href="${politicalDial}" style="clip-path:circle(48.45% at 49.20255% 49.2823%)"/>`:
+  `<image width="1254" height="1254" href="${AIRPORT_ART}flight-dial.webp?v=kremlin" style="clip-path:circle(48.95% at 49.65% 49.75%)"/>`;
  return `<svg class="${guide?'rb-compass':'instrument-plate'}" viewBox="0 0 1254 1254" role="img" aria-label="${title}">
-  <image width="1254" height="1254" href="${AIRPORT_ART}flight-dial.webp?v=kremlin" style="clip-path:circle(48.95% at 49.65% 49.75%)"/>
-  ${awards}${labels}${guide?'':detents()}</svg>`;
+  ${plate}${awards}${labels}${guide?'':detents(teeth(exits))}</svg>`;
 }
 
 export function airportInstrument(exits){
@@ -127,7 +152,7 @@ export function airportInstrument(exits){
   <svg class="flight-radar" viewBox="-570 -570 1140 1140" fill="none" stroke="#f8d59b" aria-hidden="true">
    <circle r="513" stroke-opacity=".44"/><circle r="539" stroke-opacity=".46" stroke-dasharray="1 9.02" stroke-width="6"/><path d="M0-534V-557M-534 0h-23M0 534v23M534 0h23" stroke-width="1.4"/>${markers}
   </svg>
-  <img class="relief-source" hidden alt="" src="${landArt}" decoding="async" draggable="false">
+  <img class="relief-source" hidden alt="" src="${isPolitical(exits)?politicalDial:landArt}" decoding="async" draggable="false">
   <div class="flight-rotor">${dialPlate(exits)}<div class="landing-marks" aria-hidden="true"></div></div>
   <span class="bezel-glint" aria-hidden="true"></span>${flightPointer()}
   <span class="wheel-hub" aria-hidden="true"></span>
@@ -168,8 +193,50 @@ function arrivalView(panel,value){
  image.decoding='async';
  image.onload=()=>image.classList.add('loaded');
  image.onerror=()=>image.remove();
- image.src=compactArt(arrivalScenes[value-1]);
+ image.src=politicalArt[value]?.scene??compactArt(arrivalScenes[value-1]);
  frame.append(image);
+}
+
+// On landing the four seals stand upright under the aircraft. Crop the same
+// symbols as on the departures board, without rotating their illustrations.
+function politicalMarks(sectors,angle){
+ const emblems=sectors.map(({value,start,end,angle:center})=>{
+  const {stamp:[sx,sy,size],leather,light}=politicalArt[value];
+  const chosen=angle===center;
+  const sector={start:start-angle,end:end-angle},outline=wedge(sector,0,478);
+  const [x,y]=point(322,center-angle);
+  const radius=chosen?138:118;
+  return `<g data-mark="${value}" class="landing-mark${chosen?' landed-here':''}" style="--enamel:${light}">
+   <clipPath id="medal-${value}"><circle cx="${x}" cy="${y}" r="${radius}"/></clipPath>
+   <path d="${outline}" fill="${leather}" stroke="url(#route-rim)" stroke-width="5"/>
+   <path d="${outline}" fill="url(#medal-grain)" style="mix-blend-mode:overlay"/>
+   <path d="${outline}" fill="url(#medal-shade)"/>
+   <g transform="translate(617 618) rotate(${center-angle})" fill="url(#route-rim)">
+    <path d="M-166 -322l-28 9-12-9 12-9ZM166 -322l28 9 12-9-12-9Z"/>
+    <path d="M-167 -319l-14 5-7-5 7-5ZM167 -319l14 5 7-5-7-5Z" fill="#ffefb5"/>
+   </g>
+   <circle cx="${x}" cy="${y+4}" r="${radius+11}" fill="#090508" stroke="url(#route-rim)" stroke-width="3"/>
+   <g clip-path="url(#medal-${value})">
+    <svg x="${x-radius}" y="${y-radius}" width="${radius*2}" height="${radius*2}" viewBox="${sx-size/2} ${sy-size/2} ${size} ${size}">
+     <use href="#medal-plate"/>
+    </svg>
+   </g>
+   <circle cx="${x}" cy="${y}" r="${radius}" fill="none" stroke="url(#route-rim)" stroke-width="${chosen?8:5}"/>
+   ${chosen?`<path class="relief-edge" d="${wedge(sector,13,478)}" fill="none" stroke="${light}" stroke-width="13"/>
+   <path class="relief-highlight" d="${wedge(sector,8,478)}"/>`:''}
+  </g>`;
+ }).join('');
+ return `<svg viewBox="0 0 1254 1254" class="engraved-ring">
+  <defs>
+   <image id="medal-plate" href="${politicalDial}" width="404" height="404"/>
+   <pattern id="medal-grain" width="270" height="270" patternUnits="userSpaceOnUse">
+    <image href="${AIRPORT_ART}panel-leather.webp" width="270" height="270" style="filter:grayscale(1) brightness(5)"/>
+   </pattern>
+   <radialGradient id="medal-shade" gradientUnits="userSpaceOnUse" cx="617" cy="618" r="480">
+    <stop offset=".34" stop-color="#080508" stop-opacity=".85"/><stop offset=".64" stop-color="#ffdc8d" stop-opacity=".05"/>
+    <stop offset="1" stop-color="#060307" stop-opacity=".7"/>
+   </radialGradient>
+  </defs>${emblems}</svg>`;
 }
 
 function landingMarks(angle,withDice){
@@ -235,7 +302,7 @@ function landingMarks(angle,withDice){
 function showPace(wheel,dice,value){
  const panel=wheel.closest('.airport-navigation');
  const title=panel?.querySelector('.flight-title span');
- if(title)title.textContent='МАРШРУТ';
+ if(title)title.textContent=politicalArt[value]?'СОБЫТИЕ':'МАРШРУТ';
  const pace=panel?.querySelector('.flight-pace');
  if(!pace)return;
  const district=EXITS[value-1]?.district;
@@ -251,17 +318,19 @@ function showPace(wheel,dice,value){
 // The resolved state is independent of the animation timeline. A restored
 // session, backgrounded WebView or skipped animation displays it immediately.
 export async function spinAirportWheel(wheel,value,dice=null,reduced=false,options={}){
- const route=arcs(EXITS).find(a=>a.value===value);
+ const political=!!politicalArt[value];
+ const exits=political?POLITICAL_EXITS:EXITS;
+ const sectors=arcs(exits);
+ const route=sectors.find(a=>a.value===value);
  const rotor=wheel.querySelector('.flight-rotor');
  if(!route||!rotor)return;
- const pair=EXITS[value-1].district&&Array.isArray(dice)&&dice.length===2&&dice.every(v=>Number.isInteger(v)&&v>=1&&v<=6)?dice:null;
+ const pair=EXITS[value-1]?.district&&Array.isArray(dice)&&dice.length===2&&dice.every(v=>Number.isInteger(v)&&v>=1&&v<=6)?dice:null;
  const instant=reduced||document.hidden||!rotor.animate;
- const plan=flightMotion(route.angle,options.launch);
+ const plan=flightMotion(route.angle,options.launch,{teeth:teeth(exits),casts:!political});
  const {from,end,duration,castDelay,progress}=plan;
  const panel=wheel.closest('.airport-navigation');
  panel?.style?.setProperty('--flight-duration',duration+'ms');
  arrivalView(panel,value);
- const sectors=arcs(EXITS);
  rotor.style.transform=rotate(-route.angle);
  // Keep the original painted wheel if a slow connection delays the reliefs.
  const source=wheel.querySelector('.relief-source');
@@ -271,8 +340,8 @@ export async function spinAirportWheel(wheel,value,dice=null,reduced=false,optio
  }
  const marks=wheel.querySelector('.landing-marks');
  marks.style.transform=rotate(route.angle);
- marks.innerHTML=landingMarks(route.angle,!!pair);
- const casts=pair||!instant?createCasts(wheel,pair,end<from):[];
+ marks.innerHTML=political?politicalMarks(sectors,route.angle):landingMarks(route.angle,!!pair);
+ const casts=!political&&(pair||!instant)?createCasts(wheel,pair,end<from):[];
  const pointer=wheel.querySelector('.flight-pointer');
  let motion,timeout,frame,settling=false;
  const stop=()=>motion?.cancel();
@@ -289,7 +358,7 @@ export async function spinAirportWheel(wheel,value,dice=null,reduced=false,optio
    // The small pawl rides over a tooth and springs back. The aircraft
    // remains perfectly still. Only the slower clicks need visible travel.
    if(pointer&&t>.5){
-    const phase=Math.abs(rotation/14.4-Math.round(rotation/14.4))*2;
+    const phase=Math.abs(rotation/plan.pitch-Math.round(rotation/plan.pitch))*2;
     pointer.style.transform=rotate(Math.sign(from-end)*7*phase**3);
    }
    if(passing!==underNose){
@@ -329,7 +398,8 @@ const aircraft='<svg viewBox="-7 -7 50 50" fill="currentColor" aria-hidden="true
 
 // A purely visual repeater of the sector under the nose. Keep the letters
 // out of the live region so a screen reader announces only a confirmed route.
-const serviceCodes={5:'ПРЕЗИДЕНТ',6:'СЛЕДСТВИЕ',7:'ОСТАНОВКА',8:'ВЫБОР'};
+const serviceCodes={5:'ПРЕЗИДЕНТ',6:'СЛЕДСТВИЕ',7:'ОСТАНОВКА',8:'ВЫБОР',
+ ...Object.fromEntries(POLITICAL_EXITS.map(e=>[e.value,e.name.toUpperCase()]))};
 function showPassingRoute(wheel,value){
  const drum=wheel.closest('.airport-navigation')?.querySelector('.flight-drum');
  if(!drum?.children||drum.dataset.passing===String(value))return;
@@ -348,32 +418,34 @@ function showPassingRoute(wheel,value){
 
 const runway='<span class="flight-runway" aria-hidden="true"><i><svg viewBox="0 0 42 42" fill="currentColor"><path d="M37 19q7 2 0 4l-12 1-12 16h-3l6-16-10-1-4 5H1l1-7-1-7h1l4 5 10-1-6-16h3l12 16Z"/></svg></i></span>';
 export function airportDirection(exits,primary,lenin=false,round=1){
- return `<div class="airport-navigation">
+ const political=isPolitical(exits);
+ const emblems=exits.filter(e=>!e.district).map(e=>flightIcon(e.value)).join('');
+ return `<div class="airport-navigation${political?' political-flight':''}">
   <div class="flight-scenery"><img id="route-landscape-image" src="${AIRPORT_ART}flight-apron.webp" alt="" width="1672" height="941" draggable="false"></div>
   <div class="flight-brand">${wing}ПРЕЗИДЕНТ<span>РАУНД ${round}</span></div>
   ${airportInstrument(exits)}
   <section class="flight-deck" aria-label="Маршрут кампании">
    <div class="flight-title" aria-hidden="true"><span>АЭРОПОРТ</span></div>
    <div class="flight-controls">
-    <section class="flight-manifest airport-route-note" aria-label="Табло вылетов и вероятности маршрутов">${departureHeader()}${keyRows(exits,lenin,true)}</section>
+    <section class="flight-manifest airport-route-note" aria-label="Табло вылетов и вероятности маршрутов">${departureHeader(political)}${keyRows(exits,lenin,true)}</section>
     <div class="flight-result" role="status" aria-live="polite" aria-atomic="true">
      <div class="flight-strip">
       <span class="flight-code" aria-hidden="true"></span>
       ${runway}
-      <div class="flight-emblem" aria-hidden="true">${[5,6,7,8].map(flightIcon).join('')}</div>
+      <div class="flight-emblem" aria-hidden="true">${emblems}</div>
       <div class="flight-pace" hidden></div>
      </div>
      <div class="flight-drum" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
      <strong class="wheel-outcome" id="wheel-outcome"></strong>
      <p class="wheel-description" id="wheel-description"></p>
     </div>
-    <div id="wheel-action">${primary(aircraft+'<span>Определить маршрут</span>','spin')}</div>
+    <div id="wheel-action">${primary(aircraft+'<span>'+(political?'Крутить рулетку':'Определить маршрут')+'</span>','spin')}</div>
    </div>
   </section>
  </div>`;
 }
 
-export function airportArrival(primary) {
+export function airportArrival(primary,mode='classic') {
  return `<div class="airport-arrival-card">
   <picture class="airport-arrival-art">
    <source media="(max-width:700px) and (orientation:portrait)" srcset="${AIRPORT_ART}transfer-portrait.webp">
@@ -383,7 +455,7 @@ export function airportArrival(primary) {
    <span class="airport-arrival-crest" aria-hidden="true">${airportPlane('airport-arrival-plane')}</span>
    <span class="airport-arrival-kicker">Аэропорт</span>
    <h2>Пересадка</h2>
-   <p>В начале следующего хода колесо определит направление.</p>
+   <p>В начале следующего хода колесо определит ${mode==='political'?'событие':'направление'}.</p>
    ${primary('Завершить ход','end')}
   </div>
  </div>`;

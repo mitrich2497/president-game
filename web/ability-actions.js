@@ -1,4 +1,4 @@
-import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,TILE_BY_ID,AIRPORTS,randomAirportAction,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome} from './engine.js';
+import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,TILE_BY_ID,AIRPORTS,randomAirportAction,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome,DEBATE_BEATS} from './engine.js';
 
 // Decisions use public board information and the bot's own cards only.
 // The same policy is used by the application and by complete-game tests.
@@ -23,7 +23,7 @@ export function botAbilityAction(s,random=Math.random){
 }
 export function botTurnAction(s,random=Math.random){
  if(s.phase==='finished')return null;
- if(s.phase==='airport')return randomAirportAction(random);
+ if(s.phase==='airport')return randomAirportAction(random,s.airportMode);
  if(s.phase==='ready'&&s.airportDice)return {type:'AIRPORT_MOVE'};
  const p=s.players[actionPlayerId(s)],d=s.decision,votes=getVotes(s,p.id),target=voteTarget(s),die=()=>1+Math.floor(random()*6);
  const ability=botAbilityAction(s,random);if(ability)return ability;
@@ -32,6 +32,19 @@ export function botTurnAction(s,random=Math.random){
  }
  if(s.phase==='ready')return {type:'ROLL',dice:[die(),die()]};
  if(s.phase==='jailed')return p.persona==='lenin'?{type:'LENIN_CONTINUE'}:p.cash>=500?{type:'JAIL_PAY'}:{type:'JAIL_TRY',dice:[die(),die()]};
+ if(d.kind==='debate'){
+  if(d.stage==='target'){
+   const rivals=s.players.filter(r=>r.id!==p.id).sort((a,b)=>getVotes(s,b.id)-getVotes(s,a.id));
+   return {type:'DEBATE_TARGET',target:rivals[0].id};
+  }
+  if(d.stage==='pick'){
+   // The authoritative local state includes the rival's choice. Do not inspect it.
+   const strategies=Object.keys(DEBATE_BEATS);
+   return {type:'DEBATE_PICK',strategy:strategies[Math.floor(random()*strategies.length)]};
+  }
+  if(d.stage==='result')return {type:'DEBATE_CONTINUE'};
+  return {type:'DEBATE_ROLL',dice:[die(),die()]};
+ }
  if(d.kind==='airportChoice'){
   // Compare only public, affordable gains. Infrastructure still allows a free move when funds are low.
   const cities=Object.values(CITY_BY_ID).filter(c=>!s.regions[c.position]&&c.acquisition_cost_million_rub<=p.cash);
@@ -69,11 +82,12 @@ export function botTurnAction(s,random=Math.random){
   }
   return choice?{type:'CARD_CHOICE',value:choice.value}:null;
  }
- if(canSwapAfterCourt(s)){
+ if(d.kind==='politicalSwap'||canSwapAfterCourt(s)){
   const index=p.hand.findIndex(id=>{
    const card=LAWYERS.find(c=>c.id===id);
-   return card&&(card.payer==='defendant'||card.jail==='both'||card.bothLevy);
+   return card&&(card.payer==='defendant'||card.jail==='both'||card.bothLevy||d.kind==='politicalSwap'&&card.effect==='legal-infra');
   });
+  if(d.kind==='politicalSwap')return {type:'POLITICAL_SWAP',index};
   return index<0?{type:'END_TURN'}:{type:'LAW_SWAP',index};
  }
  if(d.kind==='lawyer'){

@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,airportNotice,airportChoiceDecision,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
+import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,airportExits,restorePoliticalDecision,airportNotice,airportChoiceDecision,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -10,11 +10,12 @@ export function parseCampaign(raw){
   const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
   const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
   valid(record(s)&&s.version===1&&['bot','manual'].includes(s.mode));
+  const exits=airportExits(s.airportMode);
   valid(Array.isArray(s.players)&&integer(s.players.length,2,6)&&integer(s.current,0,s.players.length-1));
   const last=s.players.length-1;valid(new Set(s.players.map(p=>p?.persona)).size===s.players.length);
   valid(integer(s.round,1)&&integer(s.serial,0)&&typeof s.extraRoll==='boolean');
   valid(['ready','airport','jailed','decision','finished'].includes(s.phase));
-  valid(s.scenario===null||['airport','yaroslavl','rent','multiplayer','infrastructure','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','kolchak','milyukov','khrushchev','kerensky','court-visit'].includes(s.scenario));
+  valid(s.scenario===null||['airport','debate','yaroslavl','rent','multiplayer','infrastructure','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','kolchak','milyukov','khrushchev','kerensky','court-visit'].includes(s.scenario));
   valid(Array.isArray(s.lastDice)&&s.lastDice.length===2&&s.lastDice.every(n=>integer(n,1,6)));
   s.players=s.players.map((p,id)=>{
    valid(record(p)&&p.id===id&&Object.hasOwn(PERSONAS,p.persona)&&typeof p.bot==='boolean');
@@ -108,8 +109,11 @@ export function parseCampaign(raw){
   s.log=s.log.map(l=>{valid(record(l)&&integer(l.id,0,s.serial)&&integer(l.turn,1,s.round)&&integer(l.player,0,last)&&typeof l.text==='string'&&l.text.length<3000);return {id:l.id,turn:l.turn,player:l.player,text:l.text};});
   const p=s.players[s.current],d=s.decision;
   if(s.phase==='decision'){
-   valid(record(d)&&['city','owncity','swan','travel','lawyer','hq','infrastructure','president','end','moveChoice','lawyerSecond','reaction','courtAccusation','cardChoice','airportChoice'].includes(d.kind));
-   if(d.kind==='airportChoice'){
+   valid(record(d)&&['city','owncity','swan','travel','lawyer','hq','infrastructure','president','end','moveChoice','lawyerSecond','reaction','courtAccusation','cardChoice','airportChoice','debate','politicalSwap'].includes(d.kind));
+   if(['debate','politicalSwap'].includes(d.kind)){
+    s.decision=restorePoliticalDecision(s);
+   }else if(d.kind==='airportChoice'){
+    valid(s.airportMode!=='political');
     valid(s.lastExit?.value===8&&AIRPORTS.includes(p.position)&&!p.airportPending&&!p.jail&&!p.skip);
     valid(!s.extraRoll&&!s.lastRoll&&!s.cardRoll&&!cardChain&&d.actor===undefined&&d.recipient===undefined);
     s.decision=airportChoiceDecision();
@@ -173,6 +177,7 @@ export function parseCampaign(raw){
   if(s.phase==='finished')valid(integer(s.winner,0,last)&&(s.players[s.winner].cash>=15000||getVotes(s,s.winner)>=voteTarget(s)));
   else valid(s.winner===null);
   const result={version:1,players:s.players,current:s.current,round:s.round,phase:s.phase,decision:s.decision,lastDice:s.lastDice,extraRoll:s.extraRoll,regions:s.regions,log:s.log,serial:s.serial,winner:s.winner,mode:s.mode,scenario:s.scenario,decks:{swan:s.decks.swan,travel:s.decks.travel,...(s.decks.edition===2?{edition:2,lawyer:s.decks.lawyer}:{})},...(cardChain?{cardChain}:{}),transition:null};
+  result.airportMode=s.airportMode??'classic';
   result.lastRoll=null;
   const check=s.cardRoll;
   if(record(check)&&integer(check.player,0,last)&&integer(check.value,1,6)&&isDieCard(catalogueCard('swan',check.cardId))){
@@ -184,10 +189,14 @@ export function parseCampaign(raw){
    valid(r?.purpose==='move'&&s.players[r.player].persona==='kolchak'&&total<6&&(n===total||n===2*total));result.lastRoll.steps=n;
   }
   if(typeof s.notice==='string'&&s.notice.length<1000)result.notice=s.notice;
-  if(s.lastExit){const exit=EXITS.find(x=>x.value===s.lastExit.value);if(exit)result.lastExit={...exit};}
+  if(s.lastExit){
+   // The travel card «Гибкость» can select a district with either wheel.
+   const exit=exits.find(x=>x.value===s.lastExit.value)??EXITS.find(x=>x.district&&x.value===s.lastExit.value);
+   if(exit)result.lastExit={...exit};
+  }
   const atExit=result.phase==='ready'&&result.lastExit?.district&&p.position===result.lastExit.position;
   if(s.airportDice!==undefined){
-   valid(atExit&&!s.extraRoll&&!s.lastRoll&&!s.cardRoll&&!cardChain);
+   valid(result.airportMode==='classic'&&atExit&&!s.extraRoll&&!s.lastRoll&&!s.cardRoll&&!cardChain);
    valid(Array.isArray(s.airportDice)&&s.airportDice.length===2&&s.airportDice.every((die,i)=>die===s.lastDice[i]));
    result.airportDice=[...s.airportDice];
    result.notice=airportNotice(result.lastExit,result.airportDice);

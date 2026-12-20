@@ -52,6 +52,7 @@ function lawyerSwapFace(card,button=''){
 export function lawyerSwapContent(s){
  const decision=s.decision;
  const reward=canSwapAfterCourt(s);
+ const political=decision?.kind==='politicalSwap';
  const travel=decision?.kind==='cardChoice'&&decision.deck==='travel'&&decision.purpose==='swap';
  const player=s.players[actionPlayerId(s)];
  const own=!player.bot&&viewerId(s)===player.id;
@@ -64,10 +65,10 @@ export function lawyerSwapContent(s){
   const attrs=(travel?'data-value':'data-index')+'="'+index+'" aria-label="Заменить карту «'+deckEscape(card.name)+'»"';
   return lawyerSwapFace(card,deckButton('Заменить',travel?'cardChoice':'swapCard',{disabled,attrs}));
  }).join(''):'';
- const stay=reward?deckButton(s.extraRoll?'Оставить обе и бросить ещё раз':'Оставить обе и завершить ход','end',{secondary:true,disabled:!canControl(s)}):travel?deckButton('Оставить обе карты','cardChoice',{secondary:true,disabled:!canControl(s),attrs:'data-value="continue"'}):deckButton('Отмена','close',{secondary:true});
+ const stay=political?deckButton('Оставить обе карты','politicalPass',{secondary:true,disabled:!canControl(s)}):reward?deckButton(s.extraRoll?'Оставить обе и бросить ещё раз':'Оставить обе и завершить ход','end',{secondary:true,disabled:!canControl(s)}):travel?deckButton('Оставить обе карты','cardChoice',{secondary:true,disabled:!canControl(s),attrs:'data-value="continue"'}):deckButton('Отмена','close',{secondary:true});
  return lawyerSwapPanel({
   heading:'Замена карты «Юрист»',
-  source:reward?'Дело выиграно · Клетка 12':travel?'Командировка «Справедливость» · Клетка 12':'Судебная практика',
+  source:political?'Аэропорт · Политическая рулетка':reward?'Дело выиграно · Клетка 12':travel?'Командировка «Справедливость» · Клетка 12':'Судебная практика',
   description:!cards?'Карты видит только их владелец.':reward?'Обменяйте одну карту на случайную из колоды или оставьте обе.':travel
    ?'Вы не задержаны. Можно обменять одну карту «Юрист» на случайную.'
    :'Выберите карту для обмена на случайную из колоды «Юрист».',
@@ -77,7 +78,7 @@ export function lawyerSwapContent(s){
 export function receivedLawyerCard(before,after,action){
  const travel=action.type==='CARD_CHOICE'&&before.decision?.kind==='cardChoice'
   &&before.decision.deck==='travel'&&before.decision.purpose==='swap';
- if(!travel&&action.type!=='LAW_SWAP')return null;
+ if(!travel&&action.type!=='LAW_SWAP'&&action.type!=='POLITICAL_SWAP')return null;
  const index=travel?action.value==='0'?0:action.value==='1'?1:-1:action.index;
  if(index!==0&&index!==1)return null;
  const actor=actionPlayerId(before),player=before.players[actor];
