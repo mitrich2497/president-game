@@ -122,7 +122,12 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
      }
     }
     if(epoch===generation&&credential&&!stopped)await deliver(await request('/api/rooms/'+credential.code+'?after='+(snapshot?.revision??-1)),epoch);
-   }catch(error){if(epoch===generation){status(false);terminal(error);}}
+   }catch(error){
+    // A GET sent before leave may see a removed seat (401) or lobby (404)
+    // before the POST response arrives. Let the departure finish the session.
+    if(epoch!==generation||pending&&credential?.command?.kind==='leave')return;
+    status(false);terminal(error);
+   }
   })();
   polling=run;
   try{await run;}finally{if(polling===run)polling=null;if(epoch===generation)schedule();}

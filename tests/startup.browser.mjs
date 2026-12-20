@@ -6,7 +6,7 @@ const url=new URL(process.argv[2]||'http://127.0.0.1:4175/vk.html');
 assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
 const browser=await (process.argv[3]==='webkit'?webkit:chromium).launch();
 
-async function visit(ts,fail=''){
+async function visit(ts,fail='',delay='.css'){
  // Isolated contexts let both engines exercise real failures, even with a warm memory cache.
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  page.setDefaultTimeout(12000);
@@ -18,7 +18,7 @@ async function visit(ts,fail=''){
    u.searchParams.delete('retry');
    calls.add(u.href);
    if(fail&&u.pathname.endsWith(fail))return route.abort();
-   if(u.pathname.endsWith('.css'))await new Promise(resolve=>setTimeout(resolve,450));
+   if(u.pathname.endsWith(delay))await new Promise(resolve=>setTimeout(resolve,450));
   }
   return route.continue();
  });
@@ -34,6 +34,8 @@ async function visit(ts,fail=''){
  }
  await menu.waitFor();
  assert.equal(await retry.count(),0);
+ assert.equal(await page.locator('link[rel=preload][as=font]').count(),2);
+ assert.equal(await page.locator('link[rel=preconnect]').count(),0);
  const keys=[...calls].sort();
  assert.equal(keys.length,2);
  for(const key of keys)assert.match(key,/\/campaign\.(css|js)\?v=[a-f0-9]+$/);
@@ -59,5 +61,16 @@ try{
  const first=await visit('1');
  assert.deepEqual(await visit('2','.css'),first);
  assert.deepEqual(await visit('3','.js'),first);
+ assert.deepEqual(await visit('4','','.js'),first);
+ const invite=await browser.newPage();
+ await invite.route('**/*',route=>new URL(route.request().url()).origin===url.origin?route.continue():route.abort());
+ url.hash='/room/ABC234';
+ await invite.goto(url.href,{waitUntil:'domcontentloaded'});
+ const backend=await invite.locator('meta[name=president-room-server]').getAttribute('content',{timeout:1000}).catch(()=>null);
+ const connections=await invite.locator('link[rel=preconnect]').evaluateAll(links=>links.map(l=>[l.href,l.crossOrigin]));
+ assert.deepEqual(connections,backend?[[backend,'anonymous']]:[]);
+ await invite.locator('#room-code').waitFor({timeout:12000});
+ assert.equal(await invite.locator('#room-code').inputValue(),'ABC234');
+ await invite.close();
  console.log('PASS stable launch keys, delayed CSS, mobile artwork, recovery and first action');
 }finally{await browser.close()}

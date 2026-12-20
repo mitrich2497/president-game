@@ -64,7 +64,7 @@ export class RoomCore {
   do{code=roomCode(token,attempt++);}while(this.rooms.has(code)&&!this.rooms.get(code).members.some(m=>m.key===key));
   if(this.rooms.has(code))return {...this.poll(code,token),token};
   if(this.rooms.size>=100)fail('Сервер заполнен. Попробуйте позже.',503);
-  const member={id:0,name:cleanName(name),persona:'catherine',ready:false,key,seen:this.now()};
+  const member={id:0,name:cleanName(name),persona:'catherine',ready:false,key,seen:this.now(),joinedRevision:1};
   const room={schema:1,code,host:0,airportMode:'classic',revision:1,rosterRevision:1,updated:this.now(),members:[member],game:null,event:null,receipts:[]};this.save(room);return {...this.snapshot(room,member),token};
  }
  join(code,name,seat){
@@ -74,7 +74,8 @@ export class RoomCore {
   if(original.game)fail('Партия уже началась. Вернитесь по ссылке комнаты в том браузере, где вы уже играли.',409);
   if(original.members.length>=6)fail('В комнате уже шесть участников.',409);
   const room=structuredClone(original),member={id:Math.max(...room.members.map(m=>m.id))+1,name:cleanName(name),persona:Object.keys(PERSONAS).find(id=>!room.members.some(m=>m.persona===id)),ready:false,key,seen:this.now()};
-  room.members.push(member);room.members.forEach(m=>m.ready=false);room.rosterRevision=++room.revision;room.updated=this.now();this.save(room);return {...this.snapshot(room,member),token};
+  member.joinedRevision=++room.revision;room.rosterRevision=room.revision;
+  room.members.push(member);room.members.forEach(m=>m.ready=false);room.updated=this.now();this.save(room);return {...this.snapshot(room,member),token};
  }
  snapshot(room,member,after=-1){
   const members=room.members.map(m=>memberPublic(m,this.now())),result={code:room.code,revision:room.revision,rosterRevision:room.rosterRevision??room.revision,host:room.host,you:member.id,members,started:!!room.game};
@@ -102,7 +103,11 @@ export class RoomCore {
   const rosterRevision=original.rosterRevision??original.revision;
   const parallelReady=!original.game&&input.kind==='ready'&&Number.isInteger(input.revision)&&input.revision<original.revision
    &&input.rosterRevision===rosterRevision&&(identity.readyRevision??0)<=input.revision;
-  if(input.revision!==original.revision&&!parallelReady)fail('Партия обновилась. Проверьте текущий ход и повторите действие.',409);
+  // Leaving affects only the authenticated seat. Retry on the latest lobby,
+  // but never remove a rejoined seat or a player in a started game.
+  const parallelLeave=!original.game&&input.kind==='leave'&&Number.isInteger(input.revision)
+   &&input.revision>=(identity.joinedRevision??1)&&input.revision<original.revision;
+  if(input.revision!==original.revision&&!parallelReady&&!parallelLeave)fail('Партия обновилась. Проверьте текущий ход и повторите действие.',409);
   const room=structuredClone(original),member=room.members.find(m=>m.id===identity.id),kind=input.kind;
   room.rosterRevision=['hero','leave'].includes(kind)?room.revision+1:rosterRevision;
   if(kind==='leave'){

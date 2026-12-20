@@ -97,14 +97,20 @@ function launcher(styleUrl,scriptUrl,hints){
    failed(()=>styles(retryUrl('${styleUrl}')));
   };
   link.onload=()=>{
-   code.onload=null;
+   preloadMenu();
    start('${scriptUrl}');
   };
   document.head.append(link);
  }
- // Artwork starts only after the code arrives while CSS is still in flight.
+ // Keep the first requests for the game and its styles. Either can finish
+ // first, including on a release with a cached stylesheet and a new script.
  const code=document.getElementById('campaign-code');
- code.onload=()=>document.head.insertAdjacentHTML('beforeend',${JSON.stringify(hints)});
+ function preloadMenu(){
+  if(!code.onload)return;
+  code.onload=null;
+  document.head.insertAdjacentHTML('beforeend',${JSON.stringify(hints)});
+ }
+ code.onload=preloadMenu;
  wait();
  styles('${styleUrl}');
 })();

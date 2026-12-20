@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RoomService} from '../multiplayer.mjs';
-import {createRoomClient} from '../web/multiplayer-client.js';
+import {createRoomClient,createRoomStorage} from '../web/multiplayer-client.js';
 import {scenario} from '../web/engine.js';
 import {roomBadge,roomScreen} from '../web/multiplayer-ui.js';
 
@@ -138,6 +138,57 @@ test('a lost departure confirmation still returns to the menu and releases the s
  await client.create('Хозяин');const code=client.code;api.drop=1;
  assert.equal(await client.leave(),true);assert.equal(left,1);
  assert.equal(client.active,false);assert.equal(storage.getItem(key+'.'+code),null);
+});
+test('a late poll cannot expire a seat while its departure confirmation is in flight',async t=>{
+ for(const keepHost of [false,true]){
+  const service=new RoomService(),storage=memory(),api=bridge(service),events=[];
+  const host=keepHost&&service.create('Хозяин');
+  const pollSent=Promise.withResolvers(),confirmLeave=Promise.withResolvers(),removed=Promise.withResolvers();
+  const fetcher=async(url,options)=>{
+   if(options.method==='GET'){
+    pollSent.resolve();
+    await removed.promise;
+   }
+   const response=await api.fetcher(url,options);
+   if(url.endsWith('/command')){
+    removed.resolve();
+    await confirmLeave.promise;
+   }
+   return response;
+  };
+  const client=createRoomClient({storage,fetcher,onLeft:()=>events.push('left'),onExpired:()=>events.push('expired'),onError:e=>events.push(e)});
+  t.after(()=>client.stop());
+  if(keepHost)await client.join(host.code,'Друг');else await client.create('Хозяин');
+  const poll=client.reconnect();
+  await pollSent.promise;
+  const leaving=client.leave();
+  await poll;
+  confirmLeave.resolve();
+  const accepted=await leaving;
+  assert.deepEqual(events,['left']);
+  assert.equal(accepted,true);
+  assert.equal(storage.records.size,0);
+ }
+});
+test('two VK seats can leave the same lobby revision and clear both shortcuts independently',async t=>{
+ const service=new RoomService(),browser=memory(),session=memory(),api=bridge(service),errors=[],exits=[];
+ const clients=['101','202'].map(id=>{
+  const client=createRoomClient({storage:createRoomStorage(()=>browser,id),legacyStorage:createRoomStorage(()=>session,id),
+   fetcher:api.fetcher,onError:e=>errors.push(e),onLeft:()=>exits.push(id)});
+  t.after(()=>client.stop());
+  return client;
+ });
+ const [host,guest]=clients;
+ await host.create('Ведущий');
+ await guest.join(host.code,'Друг');
+ await host.reconnect();
+ assert.equal(host.snapshot.revision,guest.snapshot.revision);
+ assert.deepEqual(await Promise.all(clients.map(c=>c.leave())),[true,true]);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(exits.sort(),['101','202']);
+ assert.equal(service.rooms.size,0);
+ assert.equal(browser.records.size,0);
+ assert.equal(session.records.size,0);
 });
 test('an action rejected by the rules clears the queue and keeps the valid turn playable',async t=>{
  const {client,errors}=await game(t);

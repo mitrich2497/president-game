@@ -68,6 +68,20 @@ test('hero selection clears readiness and lobby departure transfers host',()=>{
  command(s,a,'leave');assert.equal(s.get(a.code).host,b.you);command(s,b,'ready',{ready:true});const c=s.join(a.code,'C');assert(s.get(a.code).members.every(m=>!m.ready));
  command(s,b,'ready',{ready:true});command(s,c,'ready',{ready:true});const result=command(s,b,'start');assert.equal(result.you,0);assert.equal(result.host,0);assert.equal(result.game.players.length,2);
 });
+test('a stale departure is valid only for the authenticated seat and its current lobby membership',()=>{
+ const s=new RoomService(),host=s.create('Хозяин'),guest=s.join(host.code,'Друг');
+ for(const revision of [undefined,null,0,1.5,'2',host.revision,guest.revision+1]){
+  assert.throws(()=>command(s,guest,'leave',{revision}),{status:409});
+ }
+ command(s,host,'ready',{ready:true});
+ assert.throws(()=>command(s,{...guest,token:'z'.repeat(48)},'leave',{revision:guest.revision}),{status:401});
+ assert.deepEqual(command(s,guest,'leave',{revision:guest.revision,id:host.you}),{left:true});
+ assert.deepEqual(s.poll(host.code,host.token).members.map(m=>[m.id,m.ready]),[[host.you,false]]);
+ assert.throws(()=>command(s,guest,'leave',{revision:guest.revision}),{status:401});
+ const returned=s.join(host.code,'Друг',guest.token);
+ assert.throws(()=>command(s,guest,'leave',{revision:guest.revision}),{status:409});
+ assert.equal(s.poll(host.code,returned.token).members.length,2);
+});
 test('the last lobby departure frees capacity and removes its persisted room',t=>{
  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'president-empty-rooms-'));
  t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));

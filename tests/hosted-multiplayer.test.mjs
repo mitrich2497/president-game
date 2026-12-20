@@ -174,14 +174,49 @@ test('a room left by its final member cannot be rejoined without a host',async t
  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM rooms').get().n,0);
  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM room_presence').get().n,0);
 });
-test('a final departure cannot delete a concurrently joined guest',async t=>{
+test('simultaneous departures at the same revision remove all seats and presence records',async t=>{
+ const db=database();t.after(()=>db.raw.close());const a=api(db);
+ for(const count of [2,6]){
+  const host=await create(a),seats=[host];
+  while(seats.length<count)seats.push(await join(a,host));
+  const revision=seats.at(-1).revision;
+  const results=await Promise.all(seats.map(seat=>cmd(a,seat,'leave',{},revision)));
+  for(const result of results)assert.deepEqual(result,{status:200,data:{left:true}});
+  assert.equal((await poll(a,host)).status,404);
+  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM rooms').get().n,0);
+  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM room_presence').get().n,0);
+ }
+});
+test('simultaneous host and guest departures preserve remaining players and invalidate both keys',async t=>{
+ const db=database();t.after(()=>db.raw.close());const a=api(db),host=await create(a),first=await join(a,host),next=await join(a,host),last=await join(a,host);
+ await cmd(a,next,'ready',{ready:true});
+ const {revision}=(await poll(a,host)).data;
+ const results=await Promise.all([host,first].map(seat=>cmd(a,seat,'leave',{},revision)));
+ assert(results.every(r=>r.status===200&&r.data.left));
+ const room=(await poll(a,next)).data;
+ assert.equal(room.host,next.you);
+ assert.equal(room.revision,revision+2);
+ assert.deepEqual(room.members.map(m=>[m.id,m.ready]),[[next.you,false],[last.you,false]]);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM room_presence').get().n,2);
+ for(const seat of [host,first])assert.equal((await cmd(a,seat,'leave',{},revision)).status,401);
+ for(const seat of [next,last])await cmd(a,seat,'ready',{ready:true});
+ const start=await cmd(a,next,'start');
+ assert.equal(start.status,200);
+ for(const seat of [host,first])assert.equal((await poll(a,seat)).status,401);
+ assert.equal((await cmd(a,last,'leave',{},revision)).status,409);
+ assert.equal((await cmd(a,last,'leave',{},start.data.revision)).status,400);
+ assert.equal((await poll(a,last)).data.game.players.length,2);
+});
+test('a final departure transfers ownership to a concurrently joined guest',async t=>{
  const db=database();t.after(()=>db.raw.close());const a=api(db),host=await create(a);
  const batch=db.batch.bind(db);let guest;
  db.batch=async statements=>{db.batch=batch;guest=await join(a,host);return batch(statements);};
- assert.equal((await cmd(a,host,'leave')).status,409);
+ assert.deepEqual(await cmd(a,host,'leave'),{status:200,data:{left:true}});
  const room=(await poll(a,guest)).data;
- assert.equal(room.members.length,2);
- assert.equal(room.host,host.you);
+ assert.deepEqual(room.members.map(m=>m.id),[guest.you]);
+ assert.equal(room.host,guest.you);
+ assert.equal((await poll(a,host)).status,401);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM room_presence').get().n,1);
 });
 test('cloud capacity excludes abandoned lobbies retained by older versions',async t=>{
  const db=database();t.after(()=>db.raw.close());const a=api(db),active=await create(a);
