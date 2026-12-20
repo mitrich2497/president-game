@@ -5,6 +5,9 @@ import {GATES,EXIT_GATES} from './airport-hub.js';
 import {canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
 import {turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
+import {courtChoicePanel} from './court-choice.js';
+import {maneuverPanel,maneuverOverlay} from './maneuver.js';
+import {cityOffer} from './city-offer.js';
 import {turnBrief} from './turn-brief.js';
 import {deckAsset} from './deck-folio.js';
 import {regionMarkers,infrastructureSummary,campaignFlag,heroMonogram} from './infrastructure-ui.js';
@@ -113,7 +116,7 @@ function boardHTML(s,selected,ui={}){
   return `<g class="tile-hotspot ${selected===t.n?'selected':''}" data-tile="${t.n}"${cityState} tabindex="0" role="button" aria-label="${esc(t.name)}${ownership?', '+ownership:''}${owned&&infrastructureEntries(s,t.n).length?', инфраструктура: '+infrastructureEntries(s,t.n).map(x=>s.players[x.player].name+' '+x.count+'/'+infrastructureLimit(s,x.player)).join(', '):''}"><title>${esc(t.name)}${ownership?' · '+ownership:''}</title><rect class="tile-hit" x="${r.x+3}" y="${r.y+3}" width="${r.w-6}" height="${r.h-6}" rx="7"/>${isCity?cityLight(r):''}${regionMarkers(s,t.n,r)}</g>`;
  }).join('');
  const pawns=s.players.map(p=>{const at=point(p.position,p.id),color=CAMPAIGN_COLORS[p.id],active=presentationPlayerId(s)===p.id;return `<g id="pawn-${p.id}" class="pawn ${active?'active':''}" data-action="candidate" data-player="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name)}: ${tileName(p.position)}${active?', '+(s.phase==='finished'?'победитель':actionPlayerId(s)!==s.current?'принимает решение':'сейчас ходит'):''}" style="transform:translate(${at.x}px,${at.y}px);--pawn-color:${color}"><g class="pawn-jewel" style="scale:${s.players.length>4?.7:.85}"><circle class="pawn-aura" r="28" fill="none" stroke="${color}" stroke-width="2"/><circle class="pawn-orbit" r="25" fill="none" stroke="#ffe7a4" stroke-width="1" stroke-dasharray="1 3"/><circle r="22" fill="#032c2d" stroke="#f2ce84" stroke-width="2"/><circle r="18.7" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="1.6"/><image class="pawn-portrait" href="${AVATAR_ASSETS[p.persona]}" x="-19" y="-21" width="38" height="44" preserveAspectRatio="xMidYMin slice" clip-path="url(#pawn-clip)"/><path d="M-21 8Q0 3 21 8v14q-21 10-42 0Z" fill="${color}" stroke="#e6c17a" stroke-width="1.3"/><text x="0" y="21" text-anchor="middle" fill="#fff1c9" font-family="Georgia,serif" font-size="13" font-weight="700">${heroMonogram(p.persona)}</text><circle cx="15" cy="15" r="9" fill="#082c30" stroke="${color}" stroke-width="1.7"/><text x="15" y="19" text-anchor="middle" fill="#ffecbf" font-family="Georgia" font-size="12" font-weight="700">${p.id+1}</text></g></g>`;}).join('');
- return `<svg class="board-svg" viewBox="25 117 1037 1047" role="group" aria-label="Игровое поле: 24 города и общий аэропорт"><defs><clipPath id="pawn-clip"><circle r="19"/></clipPath></defs>${premiumBoard(Object.fromEntries(TILES.map(t=>[t.n,tileRect(t)])),s.phase==='airport'?-1:s.players[s.current].position,s.regions)}${tiles}<g class="tile-hotspot" data-airport="true" tabindex="0" role="button" aria-label="Аэропорт — правила пересадки"><circle class="tile-hit" cx="541" cy="642" r="112"/></g>${ui.forecast?forecastBoard(s,ui.forecastSum):''}${pawns}</svg>`;
+ return `<svg class="board-svg" viewBox="25 117 1037 1047" role="group" aria-label="Игровое поле: 24 города и общий аэропорт"><defs><clipPath id="pawn-clip"><circle r="19"/></clipPath></defs>${premiumBoard(Object.fromEntries(TILES.map(t=>[t.n,tileRect(t)])),s.phase==='airport'?-1:s.players[s.current].position,s.regions)}${tiles}<g class="tile-hotspot" data-airport="true" tabindex="0" role="button" aria-label="Аэропорт — правила пересадки"><circle class="tile-hit" cx="541" cy="642" r="112"/></g>${ui.forecast?forecastBoard(s,ui.forecastSum):!ui.moving?maneuverOverlay(s,{tileRect,point}):''}${pawns}</svg>`;
 }
 function forecastBoard(s,sum=7){
  const all=rollForecast(s),chosen=all.find(f=>f.sum===sum);if(!chosen)return '';
@@ -146,12 +149,7 @@ function command(s,busy,rolling=false){
  }
  else if(s.phase==='ready'){actions=primary(busy?(rolling?'Бросок кубиков…':'Фишка движется…'):p.bot?'Ход соперника':'Бросить кубики','roll',disabled);if(!busy&&s.notice)context=`<span>${esc(s.notice)}</span>`;}
  else if(s.phase==='airport'){context='<span>Крутите колесо. Если выпадет округ, кубики покажут число шагов.</span>';actions=primary('Выбрать направление','airport',disabled);}
- else if(s.phase==='jailed'){context=`<strong>Судебное следствие · ${3-p.jail}/3</strong><span>Ещё ${p.jail} ${p.jail===1?'ваш ход':'ваших хода'} ожидания. Дубль: одна попытка за ход.</span>`;actions=(p.persona==='lenin'?primary('Продолжить · способность','leninContinue',disabled):primary('Выйти · 250 млн ₽','jailPay',disabled||p.cash<250))+`<div class="turn-pair">${secondary('Выбросить дубль','jailTry','',disabled)}${secondary('Подождать ход','jailWait','',disabled)}</div>`;}
- else if(d.kind==='moveChoice'){
-  const normal=planMove(p.position,d.steps).to,doubled=planMove(p.position,d.steps*2).to;
-  context=`<strong>Решительный манёвр</strong><span>На кубиках ${d.steps}. Выберите длину маршрута — кубики не перебрасываются.</span>`;
-  actions=primary(`${d.steps*2} шагов · ${esc(deckTileLabel(doubled))}`,'kolchakDouble',disabled)+secondary(`${d.steps} ${d.steps===5?'шагов':'шага'} · ${esc(deckTileLabel(normal))}`,'kolchakNormal','',disabled);
- }else if(canSwapAfterCourt(s)){
+ else if(canSwapAfterCourt(s)){
   if(viewerId(s)===s.current&&!p.bot){
    context='<strong>Вы выиграли дело</strong><span>Можно заменить одну свою карту «Юрист».</span>';
    actions=primary('Выбрать карту','swap',disabled)+secondary(endLabel,'end','',disabled);
@@ -317,14 +315,33 @@ function turnOrder(s,busy,stagedDice,ui,selected){
  </aside>`;
 }
 
+function decisionScene(s,busy,ui){
+ if(ui.boardExpanded)return null;
+ const court=courtChoicePanel(s,{disabled:busy});
+ if(court)return {name:'court',panel:court};
+ const maneuver=maneuverPanel(s,busy||!canControl(s));
+ if(maneuver)return {name:'maneuver',panel:maneuver};
+ const offer=cityOffer(s,{icon,busy});
+ return offer?{name:'purchase',panel:offer}:null;
+}
+
+function decisionNav(s){
+ return `<nav class="scene-nav" aria-label="Моя кампания">
+  <button data-action="log">${icon('list')}Журнал</button>
+  <button data-action="cards">${icon('cards')}<span>Карты · ${campaignCardCount(s.players[viewerId(s)])}</span></button>
+  <button data-action="holdings">${icon('flag')}Регионы</button>
+ </nav>`;
+}
+
 function turnBody(s,selected,zoom,busy,stagedDice,ui){
  const training=s.scenario?`<div class="scenario-ribbon"><span>Сценарий: ${{catherine_i:'поворот судьбы Екатерины I',anna:'защита Анны',witte:'ответное развитие Витте',stolypin:'два проекта Столыпина',kirov:'защита Кирова',trotsky:'перехват Троцкого','court-visit':'остановка на судебной клетке','lawyer-deck':'карты «Юрист»','swan-deck':'карты «Чёрный лебедь»','swan-blizzard':'Метель','travel-deck':'карты «Командировка»',kolchak:'манёвр Колчака',milyukov:'событие Милюкова',khrushchev:'иски Хрущёва',kerensky:'ответ Керенского',airport:'аэропорт',yaroslavl:'штаб в Ярославле',rent:'платёж сопернику',infrastructure:'инфраструктура и перехват',multiplayer:'партия на четверых'}[s.scenario]}</span><button data-action="restore">Вернуться к партии ↗</button></div>`:'';
+ const scene=decisionScene(s,busy,ui);
  return `${training}
    ${s.network?'<div class="arrival-goal"></div>':''}
-   <div class="playarea${choosingDestination(s)&&canControl(s)&&!busy?' airport-choosing':''}">
-    ${turnRoster(s,{icon})}
-    ${playMap(s,selected,zoom,busy,stagedDice?.length===2?stagedDice:null,ui)}
-    ${turnOrder(s,busy,stagedDice,ui,selected)}
+   <div class="playarea${scene?' focus-turn focus-'+scene.name:''}${choosingDestination(s)&&canControl(s)&&!busy?' airport-choosing':''}">
+    ${turnRoster(s,{icon,focus:scene?.name})}
+    ${playMap(s,selected,zoom,busy,stagedDice?.length===2?stagedDice:null,{...ui,moving:busy})}
+    ${ui.boardExpanded?'':scene?scene.panel+decisionNav(s):turnOrder(s,busy,stagedDice,ui,selected)}
    </div>
    ${stagedDice?.length===1?cardToss(s,stagedDice[0]):''}`;
 }

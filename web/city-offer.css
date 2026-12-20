@@ -1,0 +1,437 @@
+.city-offer {
+ --offer-ivory:#fff3d4;
+ --offer-gold:#e5bd75;
+ --offer-mint:#81efda;
+ --offer-ink:#33271c;
+ --offer-rule:#b18a4a78;
+ container:city-offer / size;
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) min(33.55%, 453px);
+ grid-template-rows:minmax(0,1fr);
+ gap:clamp(20px,3.2vw,58px);
+ width:100%;
+ height:100%;
+ min-height:0;
+ min-width:0;
+ padding-inline:clamp(19px,3.2vw,58px) clamp(18px,3vw,54px);
+ background:#061b1e;
+ color:var(--offer-ivory);
+ border:1px solid #ac925b50;
+}
+.city-offer .ui-icon {color:inherit;width:1.28em;height:1.28em}
+.offer-region {
+ display:grid;
+ grid-template-rows:minmax(0,1fr) auto;
+ min-width:0;
+ min-height:0;
+ padding-bottom:clamp(12px,4cqh,39px);
+}
+.offer-vista {display:flex;align-items:flex-end;min-height:0;min-width:0}
+.offer-panorama {
+ position:absolute;
+ z-index:-2;
+ inset:0 auto auto 0;
+ width:88%;
+ height:91%;
+ object-fit:cover;
+ object-position:50% 49%;
+}
+.offer-panorama.is-kaliningrad {left:-9%;width:91%;object-position:49% 53%}
+.offer-vista::after {
+ content:'';
+ pointer-events:none;
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ background:linear-gradient(0deg,#021619 1%,#061f20 17%,#031717d9 35%,transparent 61%),
+ linear-gradient(90deg,#02171939,transparent 30%,transparent 47%,#021c1a8c 63%,#03191b 82%),
+ linear-gradient(180deg,#071d2654,transparent 19%);
+}
+.study .offer-back {
+ position:absolute;
+ top:clamp(11px,3.75cqh,34px);
+ left:clamp(18px,3.1vw,56px);
+ z-index:1;
+ display:flex;
+ align-items:center;
+ gap:.62em;
+ height:clamp(34px,5.55cqh,48px);
+ padding-inline:clamp(11px,1.35vw,23px);
+ border:1px solid #e4bf79c4;
+ border-radius:8px 3px;
+ background:linear-gradient(160deg,#102e31e3,#03111cef);
+ box-shadow:0 3px 14px #0005,inset 0 0 0 3px #13433a56;
+ color:var(--offer-ivory);
+ font:530 clamp(13px,1.1vw,17px)/1 var(--type);
+}
+.offer-back .ui-icon {color:var(--offer-gold)}
+.offer-place {
+ display:flex;
+ align-items:center;
+ gap:clamp(3px,.75vw,16px);
+ padding:0 0 clamp(7px,1.8cqh,16px);
+ text-shadow:0 2px 6px #000d,0 6px 24px #000b;
+}
+.offer-shield {
+ flex:none;
+ width:clamp(62px,min(10vw,18cqh),151px);
+ aspect-ratio:1;
+ margin-left:clamp(-12px,-.7vw,-4px);
+ background:url(./assets/federal/crests.webp) no-repeat var(--shield-x) var(--shield-y) / 400% 200%;
+ filter:drop-shadow(0 6px 13px #00181ef2);
+}
+.offer-label {
+ display:flex;
+ align-items:center;
+ gap:.75em;
+ color:#ffdc95;
+ font:690 clamp(10px,1.11vw,14px)/1.2 var(--type);
+ letter-spacing:.15em;
+ text-transform:uppercase;
+}
+.offer-place .offer-label::after {
+ content:'';
+ width:min(8vw,120px);
+ height:1px;
+ background:linear-gradient(90deg,#efbe76aa,transparent);
+}
+.offer-place-copy {min-width:0}
+.offer-place h1 {
+ margin:0 0 .11em;
+ color:var(--offer-ivory);
+ font:700 clamp(38px,min(6.32vw,11cqh),94px)/1.01 var(--font);
+ letter-spacing:-.03em;
+}
+.offer-place h1.offer-long-name {font-size:clamp(26px,min(4.5vw,9.3cqh),75px)}
+.offer-place p {margin:0;color:#fff4da;font:470 clamp(12px,1.45vw,22px)/1.15 var(--type)}
+.offer-district h2 {margin:0 0 .8em;letter-spacing:.22em}
+.offer-district h2::after {content:'◆';color:#dfb46c;font-size:.57em}
+.offer-mapline {
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:5px;
+}
+.offer-mapline::before {
+ content:'';
+ position:absolute;
+ z-index:-1;
+ inset:48% 0 auto;
+ height:1px;
+ background:linear-gradient(90deg,transparent 3%,#d1a15366 15% 85%,transparent 97%);
+}
+.study .offer-town {
+ position:relative;
+ display:grid;
+ place-items:center;
+ align-content:start;
+ gap:clamp(2px,.66cqh,6px);
+ min-width:0;
+ padding:0 2px clamp(4px,1.1cqh,10px);
+ text-align:center;
+}
+.offer-town img {
+ width:min(100%,185px);
+ height:clamp(55px,16.7cqh,139px);
+ object-fit:contain;
+ filter:drop-shadow(0 8px 10px #0009);
+}
+.offer-town strong {
+ font:700 clamp(15px,2.1vw,29px)/.99 var(--font);
+ letter-spacing:-.03em;
+ text-wrap:balance;
+}
+.offer-town span {
+ display:flex;
+ align-items:center;
+ gap:.4em;
+ min-height:1.25em;
+ color:#bfd6ce;
+ font:480 clamp(10px,1.05vw,15px)/1 var(--type);
+}
+.offer-town-owned span {color:var(--offer-owner)}
+.offer-town-owned i {width:.46em;height:.46em;background:currentColor;box-shadow:0 0 8px currentColor;transform:rotate(45deg)}
+.offer-town-current span {color:var(--offer-mint)}
+.offer-town-current::before,.offer-town-current::after {content:'';position:absolute;pointer-events:none}
+.offer-town-current::before {
+ z-index:-1;
+ inset:0;
+ background:radial-gradient(ellipse at 50% 41%,#ffc2594d,transparent 65%),linear-gradient(0deg,#52e3bd15,transparent 86%);
+ border-bottom:1px solid #8affe7a6;
+}
+.offer-town-current::after {
+ bottom:-3px;
+ left:calc(50% - 3px);
+ width:6px;
+ height:6px;
+ background:var(--offer-mint);
+ box-shadow:0 0 9px var(--offer-mint);
+ transform:rotate(45deg);
+}
+.offer-contract {
+ position:relative;
+ isolation:isolate;
+ align-self:center;
+ min-width:0;
+ padding:7px;
+ border:1px solid #efd496;
+ border-radius:12px 4px;
+ background:linear-gradient(135deg,#123f32e0,#001615a1),url(./assets/collection-airport/panel-leather.webp) 50%/cover;
+ box-shadow:0 12px 33px #0009,inset 0 0 0 3px #61442a,inset 0 0 0 4px #dbb874,inset 0 0 0 6px #1c301f;
+}
+.offer-contract>.reference-corners {inset:5px}
+.offer-contract>.reference-corners .ref-corner:nth-child(-n+2) {display:none}
+.offer-contract .ref-corner {width:clamp(24px,4.7cqh,41px);height:auto}
+.offer-paper {
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ text-align:center;
+ padding:clamp(11px,5.5cqh,47px) clamp(12px,2.5vw,36px) clamp(10px,4.2cqh,36px);
+ border-radius:6px 2px;
+ background:linear-gradient(115deg,#c59b4f1f,transparent 35%,#d1a45915),url(./assets/history/paper.webp) center/100% 100% #f1dcb1;
+ box-shadow:inset 0 0 37px #a371394a,0 5px 13px #010f0b52;
+ color:var(--offer-ink);
+ text-shadow:none;
+}
+.offer-paper .reference-corners {inset:5px;color:#a87838}
+.offer-paper .ref-corner {filter:none;opacity:.72}
+.offer-paper .offer-label {
+ justify-content:center;
+ color:#875228;
+ font-size:clamp(9px,1.45cqh,12px);
+ letter-spacing:.14em;
+}
+.offer-paper .offer-label::before,.offer-paper .offer-label::after {
+ content:'';
+ flex:1 1 32px;
+ max-width:32px;
+ height:1px;
+ background:linear-gradient(90deg,transparent,#9e6d30b0);
+}
+.offer-paper .offer-label::after {transform:scaleX(-1)}
+.offer-paper h2 {
+ margin:clamp(2px,1.4cqh,12px) 0 clamp(6px,2.75cqh,24px);
+ font:700 clamp(23px,min(3vw,4.7cqh),39px)/1.03 var(--font);
+ letter-spacing:-.032em;
+}
+.offer-price {display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.65cqh,22px)}
+.offer-price div {display:grid;text-align:left}
+.offer-price div span {font:530 clamp(10px,1.68cqh,14px)/1.1 var(--type);color:#7e5932}
+.offer-price strong {color:#4b3321;font:700 clamp(23px,4.6cqh,38px)/1.06 var(--font);letter-spacing:-.035em}
+.offer-coin {
+ display:block;
+ width:clamp(34px,7.6cqh,63px);
+ aspect-ratio:1;
+ border:2px solid #dcb565;
+ border-radius:50%;
+ background:#092b22 url(./assets/collection-atlas/payment.jpg) no-repeat center/89% auto;
+ box-shadow:0 0 0 1px #684219,0 0 0 3px #ecc478,0 0 0 4px #a57934,0 4px 8px #62462066,inset 0 0 6px #05150e;
+}
+.offer-rule {
+ display:flex;
+ align-items:center;
+ gap:9px;
+ margin:clamp(4px,2.8cqh,24px) 0 clamp(2px,2.15cqh,18px);
+ color:#9e6d30;
+}
+.offer-rule svg {width:clamp(26px,5.1cqh,42px);height:auto}
+.offer-rule::before,.offer-rule::after {content:'';height:1px;flex:auto;background:linear-gradient(90deg,transparent,#ae8349)}
+.offer-rule::after {transform:rotate(180deg)}
+.offer-metric {
+ display:flex;
+ align-items:center;
+ gap:.55em;
+ min-height:clamp(30px,7.8cqh,65px);
+ font:530 clamp(13px,2.2cqh,18px)/1 var(--type);
+}
+.offer-metric+.offer-metric {border-top:1px solid #99764157}
+.offer-metric>.ui-icon {color:#886233}
+.offer-change {display:flex;align-items:center;gap:clamp(5px,.9vw,13px);margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.offer-change>span {color:#675d50;font-weight:480}
+.offer-change .ui-icon {color:#986d2c}
+.offer-change b {color:#35281b;font:750 clamp(19px,3.75cqh,31px)/1 var(--type);letter-spacing:-.05em}
+.offer-change b small {font-size:.62em;font-weight:570;letter-spacing:-.02em;white-space:pre}
+.offer-people .offer-change b {color:#096853}
+.offer-people .offer-change b small {font-size:.78em}
+.offer-payment {
+ display:flex;
+ align-items:center;
+ gap:clamp(6px,1.7cqh,14px);
+ margin-top:clamp(3px,2.25cqh,19px);
+ padding:clamp(5px,1.7cqh,15px) clamp(8px,2.1cqh,18px);
+ background:#1f795014;
+ border:1px solid #1b58334a;
+ border-radius:9px 3px;
+ color:#204237;
+ text-align:left;
+}
+.offer-payment .ui-icon {width:clamp(19px,3.5cqh,29px);height:auto}
+.offer-payment div {display:grid;min-width:0;gap:2px}
+.offer-payment strong {font:740 clamp(14px,2.4cqh,20px)/1.05 var(--type);letter-spacing:-.04em}
+.offer-payment span {font:470 clamp(10px,1.69cqh,14px)/1.15 var(--type)}
+.offer-price div .offer-unavailable {color:#803d22;font-weight:650}
+.study .offer-actions {position:relative;display:grid;gap:clamp(2px,1.2cqh,10px);padding:clamp(6px,2.65cqh,22px) clamp(7px,1.3vw,18px) clamp(0px,1.4cqh,12px)}
+.study .offer-buy {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:.43em;
+ min-height:clamp(37px,8.65cqh,72px);
+ padding:.12em .26em;
+ border:1px solid #ffd076;
+ border-radius:10px 4px;
+ background:radial-gradient(ellipse at 50% 10%,#24c58860,transparent 80%),linear-gradient(180deg,#5fbc85 0%,#1d7456 10%,#054132 58%,#073326 88%,#0b533c);
+ box-shadow:inset 0 0 0 2px #805322,inset 0 0 0 3px #f4cf77,inset 0 0 8px #ffd97d9c,0 0 16px #12ad6973,0 3px 10px #000b;
+ color:#fff1c8;
+ font:700 clamp(19px,3.35cqh,28px)/1 var(--font);
+ letter-spacing:-.015em;
+ transition:filter .2s,box-shadow .2s;
+}
+.offer-buy .ui-icon {width:.95em;height:.95em}
+.study .offer-pass {
+ min-height:clamp(29px,4.8cqh,40px);
+ color:#e6cf9c;
+ font:550 clamp(11px,1.93cqh,16px)/1 var(--type);
+}
+.study :is(.offer-buy,.offer-pass):disabled {opacity:.55}
+.study .offer-buy:focus-visible {outline-offset:3px}
+
+@media (max-aspect-ratio:1/1) {
+ .city-offer {
+  grid-template: minmax(0,47%) minmax(0,1fr) / minmax(0,1fr);
+  gap:clamp(4px,.9dvh,8px);
+  padding:0 clamp(4px,1.45vw,12px) clamp(4px,.67dvh,8px);
+  border-inline:0;
+ }
+ .offer-region {padding:0}
+ .offer-vista {position:relative;isolation:isolate;margin-inline:calc(-1 * clamp(4px,1.45vw,12px))}
+ .offer-panorama,.offer-panorama.is-kaliningrad {left:0;width:100%;height:100%;object-position:center 55%}
+ .offer-vista::after {background:linear-gradient(0deg,#061f20 0%,#031717b2 26%,transparent 66%)}
+ .study .offer-back {
+  top:clamp(4px,1.05cqh,8px);
+  left:clamp(6px,2.4vw,16px);
+  height:clamp(29px,4.35cqh,36px);
+  gap:.45em;
+  padding-inline:clamp(7px,2.45vw,12px);
+  font-size:clamp(11px,3vw,14px);
+ }
+ .offer-place {gap:clamp(3px,1.4vw,8px);padding:0 clamp(5px,2.65vw,14px) clamp(3px,.97cqh,8px)}
+ .offer-shield {width:clamp(43px,min(17.2vw,9.5cqh),91px);margin-left:0}
+ .offer-place .offer-label {font-size:clamp(8px,2.21vw,11px);letter-spacing:.085em}
+ .offer-place .offer-label::after {width:clamp(10px,9vw,40px)}
+ .offer-place h1 {font-size:clamp(29px,min(10.4vw,6.45cqh),56px);white-space:nowrap;letter-spacing:-.035em}
+ .offer-place h1.offer-long-name {font-size:clamp(22px,min(7.5vw,5.75cqh),44px)}
+ .offer-place p {font-size:clamp(9px,2.9vw,15px)}
+ .offer-district h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .offer-mapline {gap:3px}
+ .study .offer-town {gap:2px;padding:0 1px clamp(4px,1cqh,7px)}
+ .offer-town img {width:min(100%,108px);height:clamp(41px,9.55cqh,89px)}
+ .offer-town strong {font-size:clamp(12px,min(3.9vw,2.19cqh),21px);line-height:1}
+ .offer-town span {font-size:clamp(8px,min(2.72vw,1.61cqh),12px)}
+ .offer-town-current::after {width:5px;height:5px;bottom:-2px}
+ .offer-contract {
+  display:flex;
+  flex-direction:column;
+  align-self:stretch;
+  min-height:0;
+  padding:5px;
+  border-radius:9px 3px;
+ }
+ .offer-contract>.reference-corners {inset:4px}
+ .offer-contract .ref-corner {width:clamp(20px,4.05cqh,31px)}
+ .offer-paper {
+  flex:auto;
+  min-height:0;
+  justify-content:center;
+  padding:clamp(5px,1.86cqh,16px) clamp(9px,7.5vw,38px) clamp(5px,1.66cqh,13px);
+ }
+ .offer-paper .offer-label {font-size:clamp(8px,1.25cqh,10px)}
+ .offer-paper h2 {font-size:clamp(21px,3.98cqh,32px);margin:clamp(1px,.35cqh,3px) 0 clamp(3px,.86cqh,7px)}
+ .offer-price {gap:clamp(8px,1.75cqh,14px)}
+ .offer-price div span {font-size:clamp(9px,1.48cqh,12px)}
+ .offer-price strong {font-size:clamp(20px,3.56cqh,28px)}
+ .offer-coin {width:clamp(27px,5.27cqh,42px);box-shadow:0 0 0 1px #684219,0 0 0 2px #ecc478,0 0 0 3px #a57934,0 4px 6px #62462050}
+ .offer-rule {gap:7px;margin:clamp(3px,.7cqh,6px) 0 1px}
+ .offer-rule svg {width:clamp(22px,3.8cqh,30px)}
+ .offer-metric {min-height:clamp(25px,5.36cqh,43px);font-size:clamp(12px,2.04cqh,16px)}
+ .offer-change {gap:clamp(5px,1.35cqh,10px)}
+ .offer-change b {font-size:clamp(17px,2.97cqh,23px)}
+ .offer-payment {margin-top:clamp(2px,.66cqh,6px);padding:clamp(3px,.85cqh,7px) clamp(6px,1.7cqh,12px);gap:clamp(6px,1.61cqh,12px)}
+ .offer-payment .ui-icon {width:clamp(17px,3.15cqh,25px)}
+ .offer-payment div {gap:0}
+ .offer-payment strong {font-size:clamp(13px,2.15cqh,17px)}
+ .offer-payment span {font-size:clamp(9px,1.63cqh,13px)}
+ .study .offer-actions {flex:none;gap:clamp(1px,.4cqh,4px);padding:clamp(4px,1.34cqh,11px) clamp(5px,2.9vw,14px) 0}
+ .study .offer-buy {min-height:clamp(34px,7cqh,58px);font-size:clamp(19px,3.17cqh,25px)}
+ .study .offer-pass {min-height:clamp(24px,4.38cqh,36px);font-size:clamp(11px,1.9cqh,15px)}
+}
+@media (max-aspect-ratio:1/1) and (max-height:640px) {
+ .city-offer {grid-template-rows:minmax(0,42%) minmax(0,1fr)}
+ .offer-paper .offer-label {font-size:8px}
+ .offer-paper h2 {margin-bottom:3px}
+ .offer-coin {width:clamp(25px,4.87cqh,29px)}
+ .offer-rule svg {height:7px}
+ .offer-metric {min-height:clamp(21px,4.65cqh,30px)}
+ .offer-payment {border-radius:5px 2px;padding-block:3px}
+}
+@media (orientation:landscape) {
+ .offer-coins .offer-change>span {font-size:.87em}
+ .offer-coins .offer-change {gap:clamp(4px,.6vw,11px)}
+}
+@media (orientation:landscape) and (max-width:1180px) {
+ .city-offer {grid-template-columns:minmax(0,1fr) min(36%,390px);gap:clamp(12px,2.7vw,32px)}
+ .offer-paper {padding-inline:clamp(10px,1.8vw,22px)}
+ .offer-metric {font-size:clamp(11px,1.45vw,16px);gap:.45em}
+ .offer-change {gap:clamp(4px,.65vw,9px)}
+ .offer-change .ui-icon {width:1.04em;height:1.04em}
+ .offer-change b {font-size:clamp(17px,2.4vw,27px)}
+}
+@media (orientation:landscape) and (max-height:520px) {
+ .city-offer {grid-template-columns:minmax(0,1fr) clamp(244px,40%,360px);gap:clamp(9px,2.1vw,24px);padding-inline:clamp(9px,2vw,24px)}
+ .study .offer-back {left:clamp(9px,2vw,24px);top:clamp(5px,2.6cqh,13px);height:clamp(27px,8.5cqh,38px);font-size:clamp(11px,1.6vw,14px)}
+ .offer-region {padding-bottom:clamp(6px,3.8cqh,18px)}
+ .offer-place {padding-bottom:clamp(4px,1.8cqh,10px);gap:clamp(3px,.75vw,9px)}
+ .offer-shield {width:clamp(41px,17cqh,79px)}
+ .offer-place .offer-label {font-size:clamp(8px,1.2vw,12px);letter-spacing:.1em}
+ .offer-place .offer-label::after {width:clamp(7px,5vw,47px)}
+ .offer-place h1 {font-size:clamp(26px,min(5.1vw,11.3cqh),56px)}
+ .offer-place h1.offer-long-name {font-size:clamp(21px,min(3.9vw,9.5cqh),46px)}
+ .offer-place p {font-size:clamp(10px,1.45vw,15px)}
+ .offer-district h2 {font-size:clamp(8px,1.2vw,12px);margin-bottom:.55em}
+ .offer-mapline {gap:3px}
+ .study .offer-town {gap:2px;padding:0 1px clamp(4px,1.35cqh,7px)}
+ .offer-town img {height:clamp(41px,15cqh,75px)}
+ .offer-town strong {font-size:clamp(12px,2vw,23px)}
+ .offer-town span {font-size:clamp(8px,1.2vw,13px)}
+ .offer-contract {padding:5px}
+ .offer-contract .ref-corner {width:clamp(19px,6.6cqh,32px)}
+ .offer-paper {padding:clamp(7px,3.2cqh,15px) clamp(9px,1.85vw,22px)}
+ .offer-paper .offer-label {font-size:clamp(8px,2.6cqh,11px)}
+ .offer-paper h2 {font-size:clamp(20px,6.75cqh,31px);margin:clamp(3px,1.1cqh,6px) 0 clamp(4px,1.55cqh,8px)}
+ .offer-price {gap:clamp(9px,3.5cqh,18px)}
+ .offer-price strong {font-size:clamp(20px,6.1cqh,31px)}
+ .offer-coin {width:clamp(28px,10.5cqh,49px)}
+ .offer-rule {margin:clamp(3px,1.4cqh,8px) 0 1px}
+ .offer-rule svg {height:clamp(7px,2.7cqh,11px)}
+ .offer-metric {min-height:clamp(22px,7.9cqh,39px)}
+ .offer-payment {margin-top:clamp(2px,1.2cqh,7px);padding:clamp(4px,1.65cqh,8px) clamp(6px,1.4vw,13px);gap:clamp(5px,2.1cqh,10px)}
+ .offer-payment div {gap:1px}
+ .offer-payment strong {font-size:clamp(12px,4.2cqh,17px)}
+ .offer-payment span {font-size:clamp(9px,3.2cqh,12px)}
+ .study .offer-actions {padding:clamp(5px,1.8cqh,10px) clamp(4px,1.05vw,12px) 0;gap:1px}
+ .study .offer-buy {min-height:clamp(31px,9.6cqh,48px);font-size:clamp(17px,5.25cqh,25px)}
+ .study .offer-pass {min-height:clamp(24px,6.8cqh,33px)}
+}
+@media (orientation:landscape) and (max-height:365px) {
+ .offer-paper .offer-label::before,.offer-paper .offer-label::after {max-width:19px}
+ .offer-paper h2 {margin-top:2px}
+ .offer-payment .ui-icon {width:16px}
+ .study .offer-town span {min-height:1.35em}
+}
+@media (prefers-reduced-motion:reduce) {
+ .study .offer-buy {transition:none}
+}

@@ -1,0 +1,455 @@
+.maneuver-panel {
+  --maneuver-serif: var(--display, "Cormorant", Georgia, serif);
+  --maneuver-sans: var(--body, "Golos", Arial, sans-serif);
+  --maneuver-cream: #fff1cc;
+  --maneuver-gold: #f0c77b;
+  --maneuver-mint: #83f0d8;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: 39% minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #d5ab73;
+  border-radius: 17px 5px;
+  background: linear-gradient(35deg,#042327ba,#052023a8), url("./assets/collection-airport/panel-leather.webp") center / cover;
+  box-shadow: inset 0 0 0 4px #081c21, inset 0 0 0 5px #b38a5566, 0 14px 35px #00101770;
+  color: var(--maneuver-cream);
+  font-family: var(--maneuver-sans);
+}
+
+.maneuver-panel > .reference-corners {
+  inset: 5px;
+  color: #e7c283;
+  z-index: 4;
+}
+
+.maneuver-panel > .reference-corners .ref-corner {
+  width: clamp(24px, 8cqw, 47px);
+  height: auto;
+  filter: drop-shadow(0 1px 3px #000b);
+}
+
+.maneuver-hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: clamp(16px,7cqw,40px) clamp(18px,6.6cqw,38px);
+  border-bottom: 1px solid #d5b17b7a;
+}
+
+.maneuver-hero > img,
+.maneuver-hero::before,
+.maneuver-card-art,
+.maneuver-card::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.maneuver-hero > img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 58% 49%;
+}
+
+.maneuver-hero::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #031721b8 0%, #04192267 41%, transparent 76%),
+              linear-gradient(0deg,#071d23e6,transparent 37%);
+}
+
+.maneuver-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f2ce90;
+  font-size: clamp(9px, 2.25cqw, 14px);
+  font-weight: 750;
+  letter-spacing: .13em;
+  line-height: 1.15;
+  text-shadow: 0 1px 4px #000;
+  text-transform: uppercase;
+}
+
+.maneuver-heading > span::after {
+  content: "";
+  width: clamp(24px, 14cqw, 85px);
+  height: 1px;
+  background: linear-gradient(90deg, #dbb878, #dbb87800);
+}
+
+.maneuver-heading > h2 {
+  width: min-content;
+  margin: clamp(5px,2.4cqw,14px) 0 0;
+  color: var(--maneuver-cream);
+  font: 700 clamp(24px,9.3cqw,56px)/.93 var(--maneuver-serif);
+  letter-spacing: -.025em;
+  text-shadow: 0 2px 12px #000c;
+}
+
+.maneuver-dice {
+  --die-size: clamp(31px,10.2cqw,58px);
+  display: flex;
+  align-items: center;
+  gap: clamp(10px,2.65cqw,16px);
+  margin: 0 0 2px 6px;
+  color: #ffe4ab;
+}
+
+.maneuver-dice-faces {
+  display: flex;
+  gap: clamp(9px,2.75cqw,17px);
+}
+
+.maneuver-die {
+  flex: none;
+  display: grid;
+  place-items: center;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: var(--die-size);
+  height: var(--die-size);
+  padding: calc(var(--die-size) * .1);
+  border-radius: 21%;
+  background: linear-gradient(145deg,#fffce6 8%,#f8eaca 59%,#ead19e 90%,#f6df9f);
+  box-shadow: inset 0 1px 2px #fffde8, inset -2px -2px 3px #9d774777,
+              0 2px 0 #c59c5b, 1px 4px 0 #7f582b, 0 6px 12px #0009;
+  transform: rotate(-11deg);
+}
+
+.maneuver-die + .maneuver-die {
+  transform: rotate(9deg) translateY(-2px);
+}
+
+.maneuver-die .pip {
+  width: 64%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 65% 80%, #233032, #101919 72%);
+  box-shadow: inset 0 1px 2px #000b, 0 1px #fff7db;
+}
+
+.maneuver-equals {
+  font-size: calc(var(--die-size) * .55);
+  font-weight: 650;
+}
+
+.maneuver-dice > strong {
+  margin: -.12em 0 -.03em;
+  font: 700 calc(var(--die-size) * 1.35)/.8 var(--maneuver-serif);
+  text-shadow: 0 1px 6px #000d, 0 0 15px #f7c15666;
+}
+
+.maneuver-body {
+  display: grid;
+  grid-template-rows: auto repeat(2, minmax(0,1fr));
+  min-height: 0;
+  gap: clamp(9px,2.5cqw,16px);
+  padding: clamp(11px,3.8cqw,25px) clamp(12px,4.7cqw,27px) clamp(12px,4.2cqw,28px);
+}
+
+.maneuver-body > p {
+  margin: 0;
+  padding-inline: 3px;
+  color: #e9ecdb;
+  font-size: clamp(12px,3cqw,17px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.maneuver-explanation-narrow { display: none; }
+
+.maneuver-card {
+  --maneuver-tone: var(--maneuver-gold);
+  --maneuver-shade: #0e2224;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px clamp(9px,3.75cqw,22px);
+  overflow: hidden;
+  border: 1px solid var(--maneuver-tone);
+  border-radius: 12px 4px;
+  background: var(--maneuver-shade);
+  box-shadow: 0 4px 13px #0004;
+  color: var(--maneuver-cream);
+  text-align: left;
+  text-shadow: 0 2px 6px #000b;
+  transition: box-shadow .22s ease, filter .22s ease;
+}
+
+.maneuver-card.maneuver-double {
+  --maneuver-tone: var(--maneuver-mint);
+  --maneuver-shade: #06302e;
+}
+
+.maneuver-card::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg,var(--maneuver-shade) 19%, transparent 82%),
+              linear-gradient(0deg,#021417c7,transparent 70%),
+              linear-gradient(270deg,#041c2762,transparent 20%);
+}
+
+.maneuver-card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--maneuver-tone);
+  border-radius: 8px 2px;
+  opacity: .38;
+  pointer-events: none;
+  transition: opacity .22s ease;
+}
+
+.maneuver-card-art {
+  z-index: -2;
+  left: auto;
+  right: 0;
+  width: 76%;
+  object-fit: cover;
+  object-position: 61% 49%;
+  transition: transform .42s ease;
+}
+
+.maneuver-card-copy {
+  display: grid;
+  min-width: 0;
+  gap: clamp(4px,1.65cqw,11px);
+}
+
+.maneuver-card-copy > strong {
+  color: inherit;
+  font: 700 clamp(22px,6.35cqw,40px)/.94 var(--maneuver-serif);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+
+.maneuver-distance,
+.maneuver-card-hint {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px,1.75cqw,10px);
+  color: var(--maneuver-tone);
+}
+
+.maneuver-distance {
+  font-size: clamp(9px,2.6cqw,14px);
+  font-weight: 750;
+  letter-spacing: .105em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.maneuver-distance > i {
+  position: relative;
+  flex: none;
+  width: clamp(23px,6.65cqw,38px);
+  border-top: 2px solid currentColor;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+.maneuver-double .maneuver-distance > i {
+  border-top-style: dashed;
+}
+
+.maneuver-distance > i::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -1px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--maneuver-shade);
+}
+
+.maneuver-card-hint {
+  color: #fffae7;
+  font-size: clamp(10px,2.8cqw,15px);
+  line-height: 1.18;
+}
+
+.maneuver-card svg {
+  display: block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--maneuver-tone);
+}
+
+.maneuver-card-arrow {
+  display: grid;
+  place-items: center;
+  width: clamp(24px,6.4cqw,38px);
+  height: clamp(24px,6.4cqw,38px);
+  flex: none;
+  border: 1px solid var(--maneuver-tone);
+  border-radius: 50%;
+  background: #041a1dcc;
+  transition: background .22s ease, transform .22s ease;
+}
+
+.maneuver-card:enabled:is(:hover,:focus-visible) {
+  box-shadow: 0 0 15px color-mix(in srgb,var(--maneuver-tone) 30%,transparent);
+  filter: brightness(1.09);
+}
+
+.maneuver-card:enabled:is(:hover,:focus-visible)::after { opacity: .76; }
+.maneuver-card:enabled:is(:hover,:focus-visible) .maneuver-card-art { transform: scale(1.035); }
+.maneuver-card:enabled:is(:hover,:focus-visible) .maneuver-card-arrow { transform: translateX(2px); }
+.maneuver-card:enabled:active { filter: brightness(.92); }
+
+.maneuver-card:focus-visible {
+  outline: 2px solid #fff4cd;
+  outline-offset: -6px;
+}
+
+.maneuver-card:disabled {
+  cursor: default;
+  filter: saturate(.73) brightness(.89);
+}
+
+/* This layer shares the board's SVG coordinates, including when zoomed. */
+.board-svg .maneuver-route-gold { --route-tone: #ffda84; }
+.board-svg .maneuver-route-teal { --route-tone: #78f7e5; }
+.board-svg .maneuver-route {
+  color: var(--route-tone);
+  opacity: .98;
+  transition: opacity .2s ease;
+}
+
+.board-svg :is(.maneuver-route-underlay,.maneuver-route-line) {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.board-svg .maneuver-route-underlay {
+  stroke: #041416;
+  stroke-width: 13;
+  opacity: .66;
+}
+
+.board-svg .maneuver-route-line {
+  stroke: currentColor;
+  stroke-width: 7.5;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.board-svg .maneuver-route-teal :is(.maneuver-route-line,.maneuver-route-underlay) {
+  stroke-dasharray: 11 12;
+}
+
+.board-svg .maneuver-route-arrow {
+  fill: currentColor;
+  stroke: #062224;
+  stroke-width: 1.8;
+  paint-order: stroke;
+}
+
+.board-svg :is(.maneuver-route-node,.maneuver-route-outline,.maneuver-tag) {
+  stroke: currentColor;
+}
+
+.board-svg .maneuver-route-node {
+  fill: #102525;
+  stroke-width: 4;
+}
+
+.board-svg .maneuver-route-outline {
+  fill: currentColor;
+  fill-opacity: .08;
+  stroke-width: 4.5;
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+.board-svg .maneuver-tag {
+  fill: #081e21;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 3px 4px #000b);
+}
+
+.board-svg :is(.maneuver-tag-tip,.maneuver-tag-medal,.maneuver-tag-title) {
+  fill: currentColor;
+}
+
+.board-svg :is(.maneuver-tag-title,.maneuver-tag-steps) {
+  font: 740 19px/1 var(--body, "Golos", Arial, sans-serif);
+}
+
+.board-svg .maneuver-tag-steps {
+  fill: #0a262a;
+  font-size: 21px;
+  font-weight: 850;
+}
+
+.playarea:has(.maneuver-normal:enabled:is(:hover,:focus-visible)) .maneuver-route-teal,
+.playarea:has(.maneuver-double:enabled:is(:hover,:focus-visible)) .maneuver-route-gold.maneuver-destination {
+  opacity: .65;
+}
+
+@media (orientation: portrait), (max-width: 740px) {
+  .maneuver-panel {
+    grid-template-rows: 33% minmax(0,1fr);
+    border-radius: 12px 4px;
+  }
+  .maneuver-hero { padding: clamp(7px,3.1cqw,16px) clamp(11px,4.5cqw,20px); }
+  .maneuver-hero > img { left: auto; right: 0; width: 68%; object-position: 97% 48%; }
+  .maneuver-hero::before {
+    background: linear-gradient(90deg,#0a2427 27%,#0a2427bc 45%,transparent 73%),
+                linear-gradient(0deg,#021314b3,transparent 55%);
+  }
+  .maneuver-heading > span { font-size: clamp(8px,2.3cqw,11px); gap: 8px; }
+  .maneuver-heading > h2 { width: auto; margin: 2px 0; font-size: clamp(21px,6.25cqw,32px); }
+  .maneuver-dice { --die-size: clamp(17px,7.2cqw,33px); margin: 2px 0 1px 5px; gap: 9px; }
+  .maneuver-dice-faces { gap: 9px; }
+  .maneuver-body { padding: 4px clamp(7px,2.6cqw,14px) clamp(6px,2.6cqw,14px); gap: 6px; }
+  .maneuver-body > p { font-size: clamp(10px,3.1cqw,13px); text-align: center; }
+  .maneuver-explanation-wide { display: none; }
+  .maneuver-explanation-narrow { display: inline; }
+  .maneuver-card { padding: 3px clamp(8px,3.7cqw,17px); border-radius: 8px 3px; }
+  .maneuver-card::after { inset: 3px; border-radius: 5px 2px; }
+  .maneuver-card-copy { gap: 4px; }
+  .maneuver-card-copy > strong { font-size: clamp(19px,6.4cqw,29px); }
+  .maneuver-card-hint { font-size: clamp(10px,2.85cqw,13px); }
+  .maneuver-distance { font-size: clamp(8px,2.4cqw,11px); }
+}
+
+@media (max-height: 735px) and (orientation: portrait), (max-height: 560px) {
+  .maneuver-panel { grid-template-rows: minmax(55px,32%) minmax(0,1fr); }
+  .maneuver-panel > .reference-corners .ref-corner { width: 18px; }
+  .maneuver-hero { padding-block: 4px 5px; }
+  .maneuver-heading > span { font-size: 8px; }
+  .maneuver-heading > h2 { font-size: clamp(19px,5.4cqw,25px); }
+  .maneuver-dice { --die-size: clamp(15px,5.7cqw,24px); }
+  .maneuver-body { gap: 4px; padding-block: 3px 5px; }
+  .maneuver-body > p { font-size: 10px; }
+  .maneuver-card-copy { gap: 2px; }
+  .maneuver-card-hint { font-size: clamp(9px,2.7cqw,11px); line-height: 1.1; }
+  .maneuver-card-copy > strong { font-size: clamp(17px,5.4cqw,24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maneuver-card,
+  .maneuver-card::after,
+  .maneuver-card-art,
+  .maneuver-card-arrow,
+  .board-svg .maneuver-route { transition: none; }
+  .maneuver-card:enabled:is(:hover,:focus-visible) :is(.maneuver-card-art,.maneuver-card-arrow) { transform: none; }
+}

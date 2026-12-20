@@ -1,0 +1,61 @@
+import {canControl, money} from './engine.js';
+import {deckEscape} from './deck-folio.js';
+import {referenceCorners} from './reference-art.js';
+
+const COURT_CELL=12;
+const RELEASE_COST=250;
+const WAIT_TURNS=3;
+const paths={
+ wallet:'M3 7H21V21H3ZM3 7V5L16 2V7M21 11H15Q12 11 12 14T15 17H21M16 14H16.1',
+ dice:'M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3ZM7.5 7.5H7.55M16.5 16.5H16.55M12 12H12.05M7.5 16.5H7.55M16.5 7.5H16.55',
+ hourglass:'M5 2H19M5 22H19M7 2V6Q7 9 12 12Q17 15 17 18V22M17 2V6Q17 9 12 12Q7 15 7 18V22M9 19L12 17L15 19Z',
+ scales:'M12 3V20M6 21H18M5 6H19M2 14L5 6L8 14Q5 18 2 14H8M16 14L19 6L22 14Q19 18 16 14H22',
+ right:'M8 5L15 12L8 19'
+};
+
+function glyph(name){
+ return `<svg class="court-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+}
+
+function option(action,icon,title,detail,disabled,style='gold'){
+ return `<button type="button" class="court-choice-option court-choice-option--${style}" data-action="${action}" ${disabled?'disabled':''}>
+  ${glyph(icon)}
+  <span><strong>${deckEscape(title)}</strong>${detail?`<small>${deckEscape(detail)}</small>`:''}</span>
+  ${style==='quiet'?'':glyph('right')}
+ </button>`;
+}
+
+function progress(remaining){
+ const served=WAIT_TURNS-remaining;
+ return `<div class="court-choice-progress">
+  <span>Ожидание</span>
+  <span class="court-choice-track" aria-hidden="true">${Array.from({length:WAIT_TURNS},(_,i)=>`<i class="${i<served?'filled':''}"></i>`).join('')}</span>
+  <strong>${served} из ${WAIT_TURNS} ходов</strong>
+ </div>`;
+}
+
+function detention(p,blocked,locked){
+ const free=p.persona==='lenin';
+ const canPay=p.cash>=RELEASE_COST;
+ const main=free
+  ?option('leninContinue','scales','Выйти бесплатно','Способность Ленина',blocked)
+  :option('jailPay','wallet',`Выйти за ${money(RELEASE_COST)}`,canPay?`Останется ${money(p.cash-RELEASE_COST)}`:'Недостаточно средств',blocked||!canPay);
+ return progress(p.jail)+
+  `<p class="court-choice-intro">${locked?`Под следствием · ${deckEscape(p.name)}`:'После выхода можно сразу бросить кубики и продолжить ход.'}</p>`+
+  main+option('jailTry','dice','Попробовать дубль','Бесплатно · шанс 1 из 6',blocked,'dark')+
+  '<p class="court-choice-hint">Без дубля пройдёт один ход ожидания.</p>'+
+  option('jailWait','hourglass','Пропустить ход',null,blocked,'quiet');
+}
+
+export function courtChoicePanel(s,{disabled=false}={}){
+ if(s.phase!=='jailed')return '';
+ const locked=!canControl(s);
+ return `<section class="court-choice" data-arrival-key="court-${s.round}-${s.current}-${s.players[s.current].jail}" aria-labelledby="court-choice-title">
+  ${referenceCorners()}
+  <div class="court-choice-scene">
+   <img src="./assets/turn-scenes/justice.webp" alt="" draggable="false">
+   <div class="court-choice-heading"><button type="button" class="court-choice-tile" data-action="cityDetails" data-position="${COURT_CELL}" aria-label="Правила клетки ${COURT_CELL}">Клетка ${COURT_CELL}</button><h2 id="court-choice-title">Судебное следствие</h2></div>
+  </div>
+  <div class="court-choice-body">${detention(s.players[s.current],disabled||locked,locked)}</div>
+ </section>`;
+}

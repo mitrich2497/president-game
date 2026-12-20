@@ -229,7 +229,12 @@ function render({sheet,direction}={}){
  if(!storageAvailable){const note=document.createElement('p');note.className='save-status';note.textContent='Партия сохранится только до закрытия этой вкладки';app.querySelector('.game-stage').append(note);}
  if(scroll){$('.board-window').scrollLeft=sx;$('.board-window').scrollTop=sy;}
  if($('.forecast-sums'))$('.forecast-sums').scrollLeft=forecastScroll;
- if(focusData){const candidates=[...app.querySelectorAll('[data-action],[data-tile],[data-district]')];const same=candidates.find(el=>Object.entries(focusData).every(([k,v])=>el.dataset[k]===v));(same&&!same.disabled?same:app.querySelector('.main-command button:not(:disabled)'))?.focus({preventScroll:true});}
+ if(focusData){
+  const candidates=[...app.querySelectorAll('[data-action],[data-tile],[data-district]')];
+  const same=candidates.find(el=>Object.entries(focusData).every(([k,v])=>el.dataset[k]===v));
+  const next=same&&!same.disabled&&same.getClientRects().length?same:app.querySelector(':is(.main-command,.maneuver-body,.court-choice-body) button:not(:disabled)');
+  next?.focus({preventScroll:true});
+ }
  visualDirector.rendered(screen,{skipEntrance:campaignEntrance.active});
  arrivalDirector.rendered(screen,{busy});
 }
@@ -245,7 +250,7 @@ function setBoardZoom(next){
 function setBoardExpanded(expanded){
  boardExpanded=expanded;
  setBoardZoom(1);
- app.querySelector('[data-action="expandBoard"]')?.focus({preventScroll:true});
+ (app.querySelector('.offer-back')||app.querySelector('[data-action="expandBoard"]'))?.focus({preventScroll:true});
 }
 function openMiniatures(){modal('Символы кампании',illustratedCollection(),'Иллюстрированная коллекция','collection-dialog');}
 function openDistrict(id,fromAtlas=false){
@@ -655,6 +660,8 @@ async function commit(action,{remote=null}={}){
  if(busy)return false;
  if(state.network&&!remote)return network.play(action);
  const before=state,remoteEpoch=campaignEpoch;let next;try{next=remote?remote.game:withCampaignNews(before,reduce(state,action),action);}catch(e){toast(e.message);return false;}
+ // A cost from the previous action must not cover the next set of choices.
+ document.querySelector('#effects-layer .vfx-resource')?.remove();
  const dice=turnDice(action,next);
  busy=true;forecast=false;clearMoments();if(dice)soundscape.play(document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches?'diceLand':'roll');
  await presentTurn(next,{

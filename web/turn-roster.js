@@ -1,5 +1,5 @@
 import {CITY_BY_ID,getVotes,money,PERSONAS,viewerId,voteTarget} from './engine.js';
-import {CAMPAIGN_COLORS,localSeatLabel,presentationPlayerId} from './campaign-ui.js';
+import {actorHeading,CAMPAIGN_COLORS,localSeatLabel,presentationPlayerId} from './campaign-ui.js';
 import {AVATAR_ASSETS} from './design-assets.js';
 import {heroMonogram} from './infrastructure-ui.js';
 import {newsCopy} from './news-ui.js';
@@ -22,6 +22,7 @@ const soundIcon=on=>on?'sound':'muted';
 
 export function updateTurnMast(mast,s,ui,{icon}){
  mast.querySelector('.round b').textContent=s.round;
+ mast.querySelector('.scene-actor').textContent=actorHeading(s);
  const sound=mast.querySelector('.mast-sound'),on=ui.sound!==false;
  if(sound.getAttribute('aria-pressed')!==String(on)){
   sound.setAttribute('aria-pressed',String(on));
@@ -37,6 +38,7 @@ export function turnMast(s,ui,{icon}){
  return `<header class="mast" aria-label="Кампания">
   <div class="wordmark"><img src="${crest}" alt="" draggable="false"><b>Президент</b></div>
   <div class="round">Раунд <b>${s.round}</b></div>
+  <span class="scene-actor">${actorHeading(s)}</span>
   <div class="goal">${icon('crown')}<span>Для победы</span><b>${voteTarget(s)}%</b> голосов <i>или</i><b>${money(15000)}</b></div>
   <nav class="tools" aria-label="Управление игрой">
    ${tool('rules','book','Правила игры')}
@@ -110,13 +112,26 @@ function cityTally(s){
  return `<div class="city-tally"><span>Свободные города</span><b>${places.length-owned.length} из ${places.length}</b><span class="city-strip" aria-hidden="true">${bars}</span></div>`;
 }
 
-export function turnRoster(s,{icon}){
+function campaignTargets(s,icon){
+ const me=s.players[viewerId(s)],votes=getVotes(s,me.id);
+ const meter=(symbol,label,current,target,value,goal)=>`<div class="scene-meter">
+  <span>${icon(symbol)}${label}</span><b>${value} <small>/ ${goal}</small></b>
+  <meter min="0" max="${target}" value="${Math.max(0,Math.min(current,target))}" aria-label="${label}"></meter>
+ </div>`;
+ const budget=money(me.cash).replace(' млрд ₽','');
+ return `<div class="scene-targets"><div class="kicker">Для победы</div>
+  ${meter('people','Голоса',votes,voteTarget(s),votes,voteTarget(s)+'%')}<i>или</i>
+  ${meter('coins','Бюджет',me.cash,15000,budget,money(15000))}
+ </div>`;
+}
+
+export function turnRoster(s,{icon,focus}){
  const news=(s.news||[]).slice(0,2);
  return `<aside class="score" aria-label="Участники и сводка" data-seats="${s.players.length}" style="--seat-count:${s.players.length}">
   <div class="cap" aria-hidden="true">Кандидаты ${divider}</div>
   <div class="roster">${s.players.map(player=>candidate(s,player,icon)).join('')}</div>
   <section class="report" aria-label="Сводка кампании">
-   ${milestones(s,icon)}
+   ${focus?campaignTargets(s,icon):milestones(s,icon)}
    <div class="kicker">${icon('list')} Сводка</div>
    ${news.length?'<ul class="report-lines">'+news.map(event=>reportLine(event,s)).join('')+'</ul>':cityTally(s)+skyline}
    <button type="button" class="journal-button" data-action="log">Весь журнал ${icon('book')}</button>
