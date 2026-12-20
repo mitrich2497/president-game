@@ -67,6 +67,19 @@ dialog::backdrop{animation:veil-arrive .25s ease-out;background:#04141dd9;backdr
 /* Decorative motion pauses in background tabs, without pausing game state. */
 .motion-paused *,.motion-paused *::before,.motion-paused *::after{animation-play-state:paused!important}
 @media(max-width:650px){.vfx-resource{bottom:18px;padding:12px 18px;column-gap:13px}.vfx-resource>span{font-size:16px}.vfx-resource>small{font-size:8px}}
+/* Keep the resource receipt clear of the roll and end-turn buttons. */
+@media (orientation:portrait),(max-height:550px){
+ body[data-screen=game] .vfx-resource{
+  top:calc(env(safe-area-inset-top) + 18dvh);bottom:auto;
+  padding:7px 15px;gap:3px 14px;border:1px solid #d6b57096;border-radius:12px 4px;
+  background:linear-gradient(130deg,#103c32fa,#061b21fa)
+ }
+ body[data-screen=game] .vfx-resource>small{font:500 11px/1.2 Golos,sans-serif;letter-spacing:.02em;color:#e3ddc6}
+ body[data-screen=game] .vfx-resource>span{font:650 14px/1.3 Golos,sans-serif}
+}
+@media (orientation:landscape) and (max-height:550px){
+ body[data-screen=game] .vfx-resource{left:25%;max-width:45vw}
+}
 @media(prefers-reduced-motion:reduce){
  .vfx-press,.vfx-mote,.journey-ribbon{display:none!important}
  .wheel-wrap::before,dialog::backdrop{animation:none!important}
