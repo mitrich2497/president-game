@@ -6,6 +6,7 @@ import {openCampaignHand} from './campaign-hand.js';
 import {installFreedom} from './freedom.js';
 import {createRoomClient,createRoomStorage,validVkUserId} from './multiplayer-client.js';
 import {createVkPlatform,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
+import {roomPresence} from './room-grand.js';
 import {roomScreen,roomBadge,roomInfoContent,ROOM_ACTIONS} from './multiplayer-ui.js';
 import {createArrivalDirector} from './arrival-motion.js';
 import {worldScreen,worldPrologue,worldChoice,worldStep,worldReadingCount} from './campaign-world.js';
@@ -158,7 +159,7 @@ let campaignPaused=false;
 document.body.classList.toggle('reduce-motion',storage.read('president.motion.v1')==='reduced');
 let busy=false,botRunning=false,selected=state.players[state.current].position,zoom=1,newPersona='catherine',newMode='bot',wheelValue=null,wheelBusy=false,stagedDice=null,stagedDicePurpose='move';
 let boardExpanded=false;
-let roomServerInfo=null,roomFaction=null,offlineCampaign=null,roomBallot=null;
+let roomServerInfo=null,offlineCampaign=null,roomBallot=null;
 const launchUrl=new URL(location.href);
 const pagesRoomServer=document.querySelector('meta[name="president-room-server"]')?.content;
 const vkOptions={basePath:pagesRoomServer?new URL('.',import.meta.url).pathname:'/'};
@@ -186,7 +187,7 @@ const temporaryVk=inVk&&!validVkUserId(vkUserId);
 const roomStorage=isolatedTest?testStorage:createRoomStorage(()=>temporaryVk?sessionStorage:localStorage,vkUserId,{inVk});
 const legacyRoomStorage=isolatedTest||temporaryVk?null:createRoomStorage(()=>sessionStorage,vkUserId,{inVk});
 const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStorage,apiOrigin:roomApiOrigin,onEntryChange:()=>{if(screen==='room')render();},onLeft:()=>{
- replaceRoomAddress(null);roomFaction=null;openMenu();
+ replaceRoomAddress(null);openMenu();
 },onExpired:()=>{
  campaignEpoch++;busy=false;settleAnimations();settleDice();
  if(state.network&&offlineCampaign){state=offlineCampaign.state;hasSaved=offlineCampaign.hasSaved;offlineCampaign=null;}
@@ -198,7 +199,9 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
  if(!isolatedTest&&(data.code!==invitationCode||inVk&&initial))replaceRoomAddress(data.code);
  if(!data.started){
   if(screen==='room'&&roomBallot){if(changed)render();return;}
-  if(screen==='room'){const old=app.querySelector('.room-seats')?.innerHTML;const template=document.createElement('template');template.innerHTML=roomScreen(data,{faction:roomFaction,connected:network.connected});if(changed||old!==template.content.querySelector('.room-seats')?.innerHTML)render();}return;}
+  if(screen==='room'&&(changed||app.querySelector('.grand-lobby')?.dataset.presence!==roomPresence(data)))render();
+  return;
+ }
  const next=data.game;if(!next)return;next.network.revision=data.revision;
  if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();if(state.phase!=='airport'||!canControl(state))soundscape.play('campaign');showPendingEvent();return;}
  if(changed){
@@ -277,8 +280,9 @@ function render({sheet,direction}={}){
   return;
  }
  if(screen==='room'){
-  const inputId=document.activeElement?.id;
-  app.innerHTML=roomScreen(network.snapshot,{faction:roomFaction,info:roomServerInfo,connected:network.connected,recovering:network.active&&(!network.snapshot||network.snapshot.started),entering:network.entering,code:network.entering?network.code:network.code||invitationCode});
+  const inputId=document.activeElement?.id,enteringLobby=!app.querySelector('.grand-lobby');
+  app.innerHTML=roomScreen(network.snapshot,{info:roomServerInfo,connected:network.connected,recovering:network.active&&(!network.snapshot||network.snapshot.started),entering:network.entering,code:network.entering?network.code:network.code||invitationCode});
+  if(enteringLobby)app.querySelector('.grand-lobby')?.classList.add('entering');
   const nameInput=$('#room-name'),codeInput=$('#room-code');
   if(nameInput)nameInput.value=roomNameDraft;
   if(codeInput)codeInput.value=roomCodeDraft;
@@ -878,12 +882,14 @@ async function handleClick(event){
   b.disabled=true;try{if(a==='roomCreate')await network.create(name);else await network.join(code,name);}finally{b.disabled=false;}return;
  }
  if(a==='roomReconnect'){await network.reconnect();return;}
- if(a==='roomBallot'&&screen==='room'&&network.snapshot&&!network.snapshot.started){
-  roomBallot={code:network.snapshot.code,faction:roomFaction,preview:null};
-  soundscape.play('page');render({sheet:false});return;
+ if((a==='roomBallot'||a==='roomFlyer')&&screen==='room'&&network.snapshot&&!network.snapshot.started){
+  const room=network.snapshot,preview=b.dataset.persona||room.members.find(m=>m.id===room.you).persona;
+  roomBallot={code:room.code,faction:worldChoice(null,preview).faction,preview,returnId:b.id};
+  soundscape.play('page');render({sheet:a==='roomFlyer'});return;
  }
  if(a==='roomBallotBack'&&roomBallot){
-  roomBallot=null;render();app.querySelector('[data-action="roomBallot"]')?.focus({preventScroll:true});return;
+  const {returnId}=roomBallot;
+  roomBallot=null;render();(document.getElementById(returnId)||app.querySelector('#swap'))?.focus({preventScroll:true});return;
  }
  if(a==='electRoomHero'&&roomBallot){
   const draft=roomBallot,persona=b.dataset.persona;
@@ -891,22 +897,20 @@ async function handleClick(event){
   b.disabled=true;
   const applied=await network.command('hero',{persona});
   if(roomBallot===draft&&screen==='room'){
-   if(applied){roomFaction=draft.faction;roomBallot=null;soundscape.play('card');}
+   if(applied){roomBallot=null;soundscape.play('card');}
    render();
   }
   return;
  }
- if(a==='roomFaction'){roomFaction=b.dataset.faction;render();return;}
- if(a==='roomHero'){await network.command('hero',{persona:b.dataset.persona});return;}
  if(a==='roomReady'){const data=network.snapshot,ready=!data.members.find(m=>m.id===data.you).ready;if(ready)fullscreen.enterForGame();await network.command('ready',{ready});return;}
  if(a==='roomStart'){fullscreen.enterForGame();await network.command('start');return;}
  if(a==='roomInfo'){showRoomInfo();return;}
- if(a==='roomCopy'){
-  const link=roomInvite(),code=network.snapshot.code;
+ if(a==='roomCopy'||a==='roomCode'){
+  const code=network.snapshot.code,codeOnly=a==='roomCode',value=codeOnly?code:roomInvite();
   try{
-   if(!vkPlatform||!await vkPlatform.copyInvite(link))await navigator.clipboard.writeText(link);
-   toast('Ссылка скопирована. Отправьте её друзьям.');
-  }catch{modal('Приглашение','<p>Код комнаты: <strong>'+code+'</strong></p><p class="room-info-link">'+escape(link)+'</p>','Игра с друзьями');}
+   if(!vkPlatform||!await vkPlatform.copyInvite(value))await navigator.clipboard.writeText(value);
+   toast(codeOnly?'Код комнаты скопирован.':'Ссылка скопирована. Отправьте её друзьям.');
+  }catch{modal('Приглашение','<p>Код комнаты <strong>'+escape(code)+'</strong></p>'+(codeOnly?'':'<p class="room-info-link">'+escape(value)+'</p>'),'Игра с друзьями');}
   return;
  }
  if(a==='roomBack'){
@@ -917,7 +921,7 @@ async function handleClick(event){
    newsOverlay.reset(state.news||[]);
   }
   else if(network.active){await network.leave();return;}
-  roomFaction=null;openMenu();return;
+  openMenu();return;
  }
  if(state.network&&['new','resume','demo','scenario','restore','restorePrevious','startGame','worldBegin'].includes(a)){toast('Сначала выйдите в главное меню через меню сетевой партии.');return;}
  if(state.network&&ROOM_ACTIONS.has(a)&&(!canControl(state)||network.pending)){toast(!network.connected?'Восстанавливаем подключение…':'Дождитесь своего решения.');return;}

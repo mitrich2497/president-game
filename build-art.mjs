@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {CANDIDATE_ORDER} from './web/nomination-copy.js';
 import sharp from 'sharp';
 import {narrowMenu,menuImage as menu,arrivalScenes} from './web/asset-variants.js';
 
@@ -43,6 +44,16 @@ export async function buildArt(dir,game,css){
    :root{--menu-background:${imageSet(avif,webp(menu))}}
    @media ${narrowMenu}{:root{--menu-background:${imageSet(compact(avif),mobileMenu)}}}
  }`;
+ // Only the lobby uses the miniature decorations. Keep the originals in the book and finale.
+ css=css.replace(/(\.\/assets\/[\w/-]+\.(?:png|webp|jpg))\?room=(\d+)/g,(_,src,width)=>{
+  const dest=compact(src.replace(/\.[^.]+$/,'.webp'));
+  add(src,dest,{width:Number(width),quality:84});
+  return dest;
+ });
+ for(const id of CANDIDATE_ORDER){
+  const src='./assets/history/'+id+'.webp';
+  add(src,compact(src),{width:420,quality:84});
+ }
  // Differentiate the small painted cells from the detailed atlas views.
  for(const name of await fs.readdir(path.join(dir,'assets/board-tiles'))){
   if(!/^(city|tile)-[\w-]+\.webp$/.test(name))continue;

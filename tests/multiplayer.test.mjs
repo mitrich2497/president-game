@@ -155,8 +155,36 @@ test('all 16 heroes play authenticated multiplayer turns using private projectio
  for(let start=0;start<16;start+=2){const {s,clients,code}=setup(6);s.get(code).game.players.forEach((p,i)=>p.persona=heroes[(start+i)%16]);for(let n=0;n<120&&s.get(code).game.phase!=='finished';n++){const action=botTurnAction(s.get(code).game);assert(action);const response=act(s,clients,action);actions++;assert.equal(response.game.players.filter(p=>p.hand.some(Boolean)).length,1);assert.doesNotThrow(()=>renderScreen(response.game,response.game.players[response.game.current].position,1,false,null));}}
  assert(actions>500);
 });
-test('lobby only shows the chosen faction and escapes participant names',()=>{
- const s=new RoomService(),a=s.create('A & B'),html=roomScreen(a,{faction:'empresses'});assert(html.includes('A &amp; B'));for(const id of ['catherine','catherine_i','anna','elizabeth'])assert(html.includes('data-persona="'+id+'"'));assert(!html.includes('data-persona="lenin"'));
+test('lobby shows actual seats, escapes names and separates the code from the invite',()=>{
+ const s=new RoomService(),a=s.create('A & B'),html=roomScreen(a);
+ assert.match(html,/A &amp; B/);
+ assert.equal(html.match(/class="print /g).length,1);
+ assert.ok(html.includes('data-persona="'+a.members[0].persona+'"'));
+ assert.match(html,/data-action="roomCode"/);
+ assert.match(html,/data-action="roomCopy"/);
+ assert.match(html,/data-action="roomStart" disabled/);
+ assert.match(html,/Без лимита/);
+});
+test('lobby uses current host, readiness, presence and the real voting threshold',()=>{
+ const members=['catherine','anna','stolypin','nicholas','lenin','kolchak'].map((persona,i)=>({id:i+4,persona,name:persona,ready:true,connected:true}));
+ const draw=(count,you=5,connected=true)=>roomScreen({members:members.slice(0,count),host:5,you,code:'ABC234'},{connected});
+ for(const [count,goal] of [[2,51],[3,41],[4,41],[5,31],[6,31]]){
+  const html=draw(count);
+  assert.ok(html.includes(goal+'% или 15 млрд ₽'));
+  assert.equal(html.match(/class="print /g).length,count);
+  assert.match(html,/data-action="roomStart"\s*>Начать кампанию/);
+  assert.match(html,/data-action="roomReady" aria-pressed="true"/);
+ }
+ assert.doesNotMatch(draw(4,4),/data-action="roomStart"/);
+ assert.match(draw(4,4),/data-action="roomReady"/);
+ assert.match(draw(4,4),/Все готовы/);
+ assert.match(draw(4,5,false),/data-action="roomStart" disabled/);
+ members[0].ready=false;
+ assert.match(draw(4),/data-action="roomStart" disabled/);
+ assert.doesNotMatch(draw(4,6),/Все готовы/);
+ members[0].ready=true; members[0].connected=false;
+ assert.match(draw(4),/Нет связи/);
+ assert.match(draw(4),/data-action="roomStart" disabled/);
 });
 test('HTTP rejects cross-origin commands and unauthenticated game reads',async()=>{
  const api=multiplayerHandler(new RoomService()),server=http.createServer((req,res)=>api(req,res));await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
