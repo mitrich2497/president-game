@@ -45,7 +45,7 @@ if(globalThis.customElements&&!customElements.get('folio-pages')){
    const total=this.grid.childElementCount;
    if(!total){this.nav.hidden=true;return;}
    const cols=library?Math.min(5,Math.max(2,Math.floor(w/146))):Math.min(2,total);
-   const itemHeight=library?126:74;
+   const itemHeight=library?126:this.grid.querySelector('.works-earned')?100:74;
    const pagesNeeded=library||Math.ceil(total/cols)*itemHeight>h;
    this.nav.hidden=!pagesNeeded;
    const free=h-(pagesNeeded?this.nav.offsetHeight+6:0);

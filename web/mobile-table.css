@@ -1,10 +1,8 @@
 /* Campaign ledgers use a fixed title and command strip. Page whole entries. */
 .ledger-tray{display:contents}
-.ledger-nav,.infra-back{display:none}
+.ledger-nav{display:none}
 .ledger [hidden]{display:none!important}
 .ledger .heraldry{grid-column:1/-1}
-.ledger .infra-workspace>h3{grid-column:1/-1;color:#ffe9b0;margin:0;font:600 24px/1.1 var(--display)}
-.ledger .infra-workspace{row-gap:6px;grid-template-rows:auto minmax(0,1fr)}
 @media(max-width:760px),(max-width:1100px) and (max-height:560px){
  #dialog[open]:has(:is(.ledger,.airport-info-dialog)){
   --paper:#fbeac4;--gold-leaf:#eac67b;--panel-line:1px solid #d6ad5863;
@@ -18,7 +16,7 @@
   border-radius:inherit;outline:1px solid #d3a25091;outline-offset:-5px;
   background:radial-gradient(ellipse at 0 0,#23574466,transparent 65%),linear-gradient(170deg,#0b352cee 10%,#021c19f7 98%),var(--menu-background) 39% 100%/cover
  }
- #dialog :is(.ledger,.airport-info-dialog)>:not(.ledger-tray,.infra-workspace,.infrastructure-workshop){flex:none}
+ #dialog :is(.ledger,.airport-info-dialog)>:not(.ledger-tray){flex:none}
  #dialog :is(.ledger,.airport-info-dialog) .modal-top{position:relative;display:flex;align-items:center;gap:6px;min-height:0;flex:none;margin:0;background:none;padding:0 0 10px;border-bottom:var(--panel-line)}
  #dialog :is(.ledger,.airport-info-dialog) .modal-top>div{flex:1;min-width:0}
  #dialog :is(.ledger,.airport-info-dialog) .modal-top>.icon-button,#dialog :is(.ledger,.airport-info-dialog) .dialog-fullscreen{position:relative;inset:auto;transform:none;width:36px;height:36px;flex-shrink:0;margin:0}
@@ -47,16 +45,16 @@
  #dialog .ledger .cost-strip span:last-child{text-align:right}
  #dialog .ledger .cost-strip b{font:600 21px/1 var(--display);margin:0;color:var(--gold-leaf)}
  #dialog .ledger .section-caption{margin:0;display:flex;justify-content:space-between;align-items:center;font-size:22px;line-height:1.06}
- #dialog .ledger :is(.city-choice,.infra-target,.standing){
+ #dialog .ledger :is(.city-choice,.standing){
   min-height:0;width:100%;padding:6px 9px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;
   text-align:left;background:var(--plate);border:var(--panel-line);border-radius:4px 11px;color:#faeacb
  }
  #dialog .ledger .standing.current{border-color:#73dcbc;background:linear-gradient(105deg,#175b46,#0b372e)}
- #dialog .ledger :is(.city-choice,.infra-target,.standing) :is(.portrait,.city-choice-art,img){width:42px!important;min-width:0;height:44px!important;margin:0;object-fit:contain}
+ #dialog .ledger :is(.city-choice,.standing) :is(.portrait,.city-choice-art,img){width:42px!important;min-width:0;height:44px!important;margin:0;object-fit:contain}
  #dialog .ledger .standing .portrait img{object-fit:cover}
- #dialog .ledger :is(.city-choice,.infra-target,.standing) strong{font:600 clamp(18px,5.1vw,24px)/1 var(--display);color:#ffebbe}
- #dialog .ledger :is(.city-choice,.infra-target,.standing) small{display:block;color:#b9d1c5;font:500 11px/1.15 var(--body);margin-top:4px}
- #dialog .ledger :is(.city-choice,.infra-target) b{font:600 13px/1.1 var(--body);color:#f8cc79}
+ #dialog .ledger :is(.city-choice,.standing) strong{font:600 clamp(18px,5.1vw,24px)/1 var(--display);color:#ffebbe}
+ #dialog .ledger :is(.city-choice,.standing) small{display:block;color:#b9d1c5;font:500 11px/1.15 var(--body);margin-top:4px}
+ #dialog .ledger :is(.city-choice) b{font:600 13px/1.1 var(--body);color:#f8cc79}
  #dialog .ledger .standing-stat{padding:0;gap:2px;white-space:nowrap}
  #dialog .ledger .standing-stat strong{font-size:22px}
  #dialog .ledger .campaign-progress{margin-top:5px;height:3px}
@@ -96,32 +94,6 @@
  #dialog .ledger .demo-button p{margin:4px 0 0;font:400 13px/1.3 var(--body)}
 }
 @media(max-width:760px),(max-width:1100px) and (max-height:560px){
- #dialog .ledger :is(.infrastructure-workshop,.infra-workspace){display:flex;flex-direction:column;flex:1;min-height:0;gap:8px;align-items:stretch}
- #dialog .ledger .infra-intro{margin:0}
- #dialog .ledger .infra-intro>div:first-child{width:44px;min-width:44px;padding:4px}
- #dialog .ledger .infra-intro p{line-height:1.28;margin:3px 0 0;font-size:13px}
- #dialog .ledger .infra-tabs{margin:0;gap:5px}
- #dialog .ledger .infra-tabs button{min-height:62px;padding:5px 1px}
- #dialog .ledger .infra-tabs span{font-size:clamp(16px,5vw,20px)}
- #dialog .ledger .infra-tabs small{font-size:10px}
- #dialog .ledger .infra-footnote{margin:0;padding-top:7px;line-height:1.3}
- #dialog .ledger .infra-footnote button{margin:6px 0 0;padding:5px;min-height:36px;width:100%}
- #dialog .ledger:not(.infra-review) .infra-preview,#dialog .ledger.infra-review :is(.infra-intro,.infra-tabs,.infra-workspace>h3,.ledger-tray,.infra-footnote){display:none}
- #dialog .ledger.infra-review .infra-preview{display:flex;flex-direction:column;flex:1;min-height:0;overflow:visible;background:#0a3429;border-radius:12px}
- #dialog .ledger.infra-review .infra-back{font-size:18px;border:0;border-bottom:var(--panel-line);background:#123d32;border-radius:12px 12px 0 0}
- #dialog .ledger.infra-review .infra-city-hero{flex:1;min-height:68px;height:auto;padding:12px;margin:0}
- #dialog .ledger.infra-review .infra-city-hero h3{margin:3px 0 0;font-size:clamp(24px,7vw,34px)}
- #dialog .ledger.infra-review .infra-preview-body{flex:none;padding:10px 12px;overflow:visible}
- #dialog .ledger.infra-review .infra-owner{padding-bottom:6px}
- #dialog .ledger.infra-review .infra-owner img{height:36px;width:30px}
- #dialog .ledger.infra-review .infra-owner strong{font-size:19px}
- #dialog .ledger.infra-review .infra-outcome{padding:8px 0 0}
- #dialog .ledger.infra-review .infra-outcome strong{font-size:28px;line-height:1;margin:4px 0}
- #dialog .ledger.infra-review :is(.infra-outcome p,.infra-retention){font:400 12px/1.26 var(--body);margin:3px 0}
- #dialog .ledger.infra-review .infra-retention{padding:6px}
- #dialog .ledger.infra-review .infra-confirm{padding:5px 12px 12px;border-radius:0 0 12px 12px}
- #dialog .ledger.infra-review .infra-price{margin-bottom:5px}
- #dialog .ledger.infra-review .infra-confirm .primary{font-size:22px;min-height:44px;padding:6px}
  #dialog .airport-info-dialog .airport-intro{display:grid;place-items:center;min-height:0;flex:1;margin:0;background:linear-gradient(180deg,#064b4733,#031c1cc9),url('./assets/reference-v45/airport-terminal.jpg') center/cover;border-radius:10px;border:var(--panel-line)}
  #dialog .airport-info-dialog .airport-intro img{display:none}
  #dialog .airport-info-dialog .route-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
@@ -154,29 +126,6 @@
  #dialog .ledger .save-note{font-size:10px}
  #dialog .ledger .chronicle-banner{height:auto;grid-row:2/-1;flex-direction:column;justify-content:center;text-align:center;padding:6px}
  #dialog .ledger .chronicle-banner img{height:70px;max-width:100%}
- #dialog .ledger .infrastructure-workshop{grid-column:1/-1;grid-row:2/-1;display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:5px 12px}
- #dialog .ledger .infra-workspace{grid-column:2;grid-row:1/-1;gap:4px}
- #dialog .ledger .infra-workspace>h3{font-size:19px}
- #dialog .ledger .infra-intro>div:first-child{display:none}
- #dialog .ledger .infra-intro p{font-size:11.5px}
- #dialog .ledger .infra-intro .eyebrow{font-size:8px}
- #dialog .ledger .infra-tabs{display:flex;flex-direction:column;gap:3px}
- #dialog .ledger .infra-tabs button{flex:1;min-height:28px;padding:3px}
- #dialog .ledger .infra-tabs span{font-size:16px}
- #dialog .ledger .infra-tabs small{display:none}
- #dialog .ledger .infra-footnote{padding:4px 0 0;font-size:10px}
- #dialog .ledger .infra-footnote button{min-height:31px;padding:3px}
- #dialog .ledger.infra-review .infra-workspace{grid-column:1/-1}
- #dialog .ledger.infra-review .infra-preview{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto 1fr auto}
- #dialog .ledger.infra-review .infra-back{font-size:16px}
- #dialog .ledger.infra-review .infra-city-hero{grid-row:2/-1}
- #dialog .ledger.infra-review .infra-preview-body{grid-row:1/3;grid-column:2;align-self:center;padding:4px 10px}
- #dialog .ledger.infra-review .infra-owner{padding-bottom:2px}
- #dialog .ledger.infra-review .infra-outcome{padding:4px 0}
- #dialog .ledger.infra-review .infra-outcome strong{font-size:21px}
- #dialog .ledger.infra-review :is(.infra-outcome p,.infra-retention){font-size:11px;line-height:1.15;padding:2px;margin:2px 0}
- #dialog .ledger.infra-review .infra-confirm{grid-column:2;grid-row:3;padding:3px 10px 6px}
- #dialog .ledger.infra-review .infra-confirm .primary{min-height:35px;font-size:20px}
  #dialog .airport-info-dialog{grid-template-rows:auto 1fr auto auto}
  #dialog .airport-info-dialog .route-grid{grid-column:2;grid-row:2/-1;align-self:center}
  #dialog .airport-info-dialog p{font-size:12px}
@@ -184,9 +133,6 @@
 @media(max-width:760px),(max-width:1100px) and (max-height:560px){
  #dialog .ledger .city-choice>b{grid-column:3;grid-row:1;align-self:center}
  #dialog .ledger .city-choice>span{grid-column:2;grid-row:1}
- #dialog .ledger .infra-targets{scrollbar-gutter:auto}
- #dialog .ledger .infra-target{align-items:center;gap:7px}
- #dialog .ledger .infra-target small{font-size:11px}
  #dialog .ledger .overview-intro .overview-round{padding:0}
  #dialog .ledger .overview-intro .overview-round b{font-size:18px}
  #dialog .ledger .news-empty{padding:15px}
@@ -204,7 +150,6 @@
  #dialog .ledger .candidate-bio .portrait{display:none}
  #dialog .ledger .candidate-bio .eyebrow{display:none}
  #dialog .ledger .cost-strip{margin:0}
- #dialog .ledger .infra-retention{font-size:11px}
 }
 @media(pointer:coarse),(max-width:900px){
  #dialog:has(>.city-dialog)::backdrop,#dialog:has(>.city-dialog),#dialog>.city-dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;filter:none!important}

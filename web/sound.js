@@ -31,14 +31,20 @@ export const FOLEY_SCORE={
 export function soundVolume(value,fallback=.65){const n=typeof value==='number'?value:Number(value);return value===null||value===''||!Number.isFinite(n)?fallback:Math.max(0,Math.min(1,n));}
 export async function loadStudioRecording(context){
  if(!context.decodeAudioData||!globalThis.fetch)return null;
- const load=async src=>{
+ const read=async src=>{
   const response=await fetch(src,{priority:'low'});
   if(!response.ok)throw new Error('Sound recording unavailable');
-  return context.decodeAudioData(await response.arrayBuffer());
+  return response.arrayBuffer();
  };
  // The AAC sprite has the same 39 cue boundaries as the original stereo WAV.
- try{return await load('./assets/audio/foley-studio.m4a');}
- catch{return load(STUDIO_FOLEY.src);}
+ // Only retry a codec failure with WAV. Network failures use built-in cues.
+ const audio=await read('./assets/audio/foley-studio.m4a');
+ try{return await context.decodeAudioData(audio);}
+ catch{
+  const link=globalThis.navigator?.connection;
+  if(link?.saveData||['slow-2g','2g','3g'].includes(link?.effectiveType))return null;
+  return context.decodeAudioData(await read(STUDIO_FOLEY.src));
+ }
 }
 export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.25,musicEnabled=false,onChange=()=>{},onSettingsChange=()=>{},onMusicStateChange=()=>{},recordingLoader=loadStudioRecording}={}){
  effectsVolume=soundVolume(effectsVolume);musicVolume=soundVolume(musicVolume,.25);
@@ -111,7 +117,13 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
   if(studioTask||!enabled||!unlocked||effectsVolume===0)return;
   const current=context;
   // Keep synthesized cues available while the studio recording is loading.
-  studioTask=Promise.resolve().then(()=>recordingLoader(current)).then(recording=>{
+  // Unlock immediately on a gesture, but let the new screen paint before
+  // starting the optional recording. No timer is required outside the browser.
+  const firstPaint=globalThis.document?new Promise(resolve=>setTimeout(resolve,650)):Promise.resolve();
+  studioTask=firstPaint.then(()=>{
+   if(context!==current||!enabled||!effectsVolume||hidden()){studioTask=null;return null;}
+   return recordingLoader(current);
+  }).then(recording=>{
    if(context===current)studio=recording;
   }).catch(()=>{});
  }

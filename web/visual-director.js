@@ -119,8 +119,8 @@ export function showResourceFeedback(before,after){
  if(!notice||after.cardRoll)return;
  const flash=document.createElement('div');flash.className='resource-flash vfx-resource';flash.setAttribute('role','status');
  const label=document.createElement('small');label.textContent=notice.name;flash.append(label);
- for(const [delta,text] of [[notice.cash,money(Math.abs(notice.cash))],[notice.votes,Math.abs(notice.votes)+'% поддержки']]){
-  if(!delta)continue;const part=document.createElement('span');part.className=delta>0?'gain':'loss';part.textContent=(delta>0?'+':'−')+text;flash.append(part);
+ for(const [delta,text,kind] of [[notice.cash,money(Math.abs(notice.cash)),'funds'],[notice.votes,Math.abs(notice.votes)+'% поддержки']]){
+  if(!delta)continue;const part=document.createElement('span');part.className=delta>0?'gain':'loss';if(kind)part.classList.add(kind);part.textContent=(delta>0?'+':'−')+text;flash.append(part);
  }
  const host=document.querySelector('#effects-layer');if(!host)return;
  host.querySelectorAll('.vfx-resource').forEach(el=>el.remove());host.append(flash);

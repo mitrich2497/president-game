@@ -1,19 +1,46 @@
 import {AIRPORTS,tileName} from './engine.js';
-import {point,GATES,EXIT_GATES} from './view.js';
+import {point,piecePlacement,GATES,EXIT_GATES} from './view.js';
 import {visualMotionAllowed} from './visual-director.js';
 
 // All presentation paths are derived from the same numbered route as the rules.
-export function journeyStops(transition){
+export function journeyStops(transition,before,after){
  let previous=transition.from;
- const stops=[{...point(previous,transition.player),position:previous}];
+ const stops=[{...point(previous,transition.player,before),position:previous}];
  for(const position of transition.path){
   if(AIRPORTS.includes(position))stops.push({...GATES[position],position:null,gate:position,direction:'in'});
   else if(AIRPORTS.includes(previous)&&EXIT_GATES[position])stops.push({...GATES[EXIT_GATES[position]],position:null,gate:EXIT_GATES[position],direction:'out'});
-  stops.push({...point(position,transition.player),position});previous=position;
+  stops.push({...point(position,transition.player,after),position});previous=position;
  }
  return stops;
 }
 const journeyAnimations=new Set();
+const translate=(p,scale)=>`translate(${p.x}px,${p.y}px) scale(${scale})`;
+
+// Move the other counters inside their cell while the traveller is airborne.
+// This also handles different gates leading to the same airport circle.
+export function neighborMoves(player,before,after){
+ const moves=[];
+ for(const {id,position} of before.players){
+  if(id===player||after.players[id]?.position!==position)continue;
+  const from=piecePlacement(position,id,before),to=piecePlacement(position,id,after);
+  if(from.x!==to.x||from.y!==to.y||from.size!==to.size)
+   moves.push({id,from,to,leaving:from.count>to.count});
+ }
+ return moves;
+}
+function makeRoom({id,from,to,leaving},reduced){
+ const pawn=document.querySelector('#pawn-'+id);
+ if(!pawn)return;
+ const transform=translate(to,to.size/from.size);
+ pawn.style.transform=transform;
+ if(reduced||document.hidden||typeof pawn.animate!=='function')return;
+ const slide=pawn.animate([{transform:translate(from,1)},{transform}],{
+  duration:105,delay:leaving?20:0,fill:'backwards',easing:'cubic-bezier(.2,.65,.3,1)'
+ });
+ journeyAnimations.add(slide);
+ const done=()=>journeyAnimations.delete(slide);
+ slide.finished.then(done,done);
+}
 function journeyRibbon(token,stops){
  if(!visualMotionAllowed())return null;
  const board=token.closest('.board-svg');if(!board)return null;
@@ -25,16 +52,26 @@ function journeyRibbon(token,stops){
   ribbon.querySelector('.route-waypoints').innerHTML=recent.map((p,i)=>p.gate||AIRPORTS.includes(p.position)?'':'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(4-(recent.length-i)*.32)+'" fill="#fff1ba" stroke="#926527" stroke-width="1"/>').join('');},remove(){ribbon.remove();}};
 }
 export function settleAnimations(){for(const animation of journeyAnimations){try{animation.finish();}catch{animation.cancel();}}}
-export async function animateJourney(transition,{onStep=()=>{}}={}){
+export async function animateJourney(transition,{before,after,onStep=()=>{}}={}){
  const token=document.querySelector('#pawn-'+transition.player);if(!token)return;
- const stops=journeyStops(transition),reduced=!visualMotionAllowed();
+ const stops=journeyStops(transition,before,after),reduced=!visualMotionAllowed();
+ // Enlarge a chip leaving a group while it travels, then settle into the
+ // destination's spacing before the scene swaps to the next game state.
+ const diameter=Number(token.dataset.diameter)||56;
+ const target=piecePlacement(stops.at(-1).position,transition.player,after);
+ const cruising=56/diameter;
+ const neighbors=neighborMoves(transition.player,before,after);
  const ribbon=journeyRibbon(token,stops);
  const status=document.querySelector('#movement-status');
  let runway;
+ token.parentNode.append(token);
  token.classList.add('travelling');
  try{
   for(let i=1;i<stops.length;i++){
-   const from=stops[i-1],to=stops[i],translate=p=>`translate(${p.x}px,${p.y}px)`;
+   const from=stops[i-1],to=stops[i];
+   const start=i===1?1:cruising,end=i===stops.length-1?target.size/diameter:cruising;
+   const landing=translate(to,end);
+   for(const move of neighbors)if(i===(move.leaving?1:stops.length-1))makeRoom(move,reduced);
    if(from.gate || to.gate){
     runway?.removeAttribute('data-lit');
     runway=null;
@@ -44,9 +81,10 @@ export async function animateJourney(transition,{onStep=()=>{}}={}){
     }
    }
    if(!reduced&&!document.hidden&&typeof token.animate==='function'){
-    const animation=token.animate([{transform:translate(from)},{transform:translate(to)}],{duration:Math.min(200,125+Math.hypot(to.x-from.x,to.y-from.y)*.2),easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'});
-    journeyAnimations.add(animation);try{await animation.finished;}catch{}finally{token.style.transform=translate(to);journeyAnimations.delete(animation);animation.cancel();}
-   }else token.style.transform=translate(to);
+    const hop={x:(from.x+to.x)/2,y:(from.y+to.y)/2-10};
+    const animation=token.animate([{transform:translate(from,start)},{transform:translate(hop,Math.max(cruising,(start+end)/2)*1.08),offset:.48},{transform:landing}],{duration:Math.min(200,125+Math.hypot(to.x-from.x,to.y-from.y)*.2),easing:'cubic-bezier(.2,.65,.3,1)',fill:'forwards'});
+    journeyAnimations.add(animation);try{await animation.finished;}catch{}finally{token.style.transform=landing;journeyAnimations.delete(animation);animation.cancel();}
+   }else token.style.transform=landing;
    ribbon?.step(i);
    if(to.position!==null){
     onStep(to.position);

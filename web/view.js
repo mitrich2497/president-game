@@ -1,28 +1,29 @@
+import {chipLayout,castingTray,boardChips,chipDefs,tableLights,candidateMedal} from './table-chips.js';
 import {civicMark} from './engraving.js';
 import {specialGuide} from './special-guide.js';
 import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
 import {canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
 import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
-import {turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
+import {turnIdentity,turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
 import {courtChoicePanel} from './court-choice.js';
 import {maneuverPanel,maneuverOverlay} from './maneuver.js';
 import {cityOffer} from './city-offer.js';
 import {turnBrief} from './turn-brief.js';
 import {deckAsset} from './deck-folio.js';
-import {regionMarkers,infrastructureSummary,campaignFlag,heroMonogram} from './infrastructure-ui.js';
-import {DECK_NAMES,deckTileLabel,campaignCardCount} from './deck-ui.js';
+import {regionMarkers,infrastructureSummary,campaignFlag,ownerReceipts} from './infrastructure-ui.js';
+import {DECK_NAMES,deckTileLabel,campaignCardCount,swanTerms} from './deck-ui.js';
 import {REFERENCE_ART,moscowCrest,referenceCorners,referenceHeader} from './reference-art.js';
 import {palacePainting,palaceFlourish} from './palace-art.js';
 import {rollForecast,forecastPanel} from './tactics.js';
 import {designedBoard} from './board-design.js';
-import {designImage,DESIGN_ASSETS,DISTRICT_IDS,CITY_ICON_ASSETS,AVATAR_ASSETS} from './design-assets.js';
+import {designImage,DESIGN_ASSETS,DISTRICT_IDS,CITY_ICON_ASSETS,CITY_THUMBNAILS,AVATAR_ASSETS} from './design-assets.js';
 import {boardEmblems,emblem,DISTRICT_STYLE} from './emblems.js';
 import {premiumBoard} from './concept-board.js';
 import {CAMPAIGN_COLORS,presentationPlayerId,actorHeading,currentRoll} from './campaign-ui.js';
 import {CITY_ART} from './city-catalog.js';
 import {CITIES,TILES} from './data.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,PERSONAS,planMove,getVotes,money,canHQ,canOffice,tileName,voteTarget,PLAYER_COLORS,cityVotes,viewerId,actionPlayerId,infrastructureEntries,infrastructureTurn,infrastructureLimit} from './engine.js';
+import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,PERSONAS,planMove,getVotes,money,canHQ,canOffice,tileName,voteTarget,PLAYER_COLORS,cityFee,cityVotes,viewerId,actionPlayerId,infrastructureEntries,infrastructureTurn,infrastructureLimit} from './engine.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iconPaths={
@@ -57,10 +58,13 @@ export function primary(label,action,disabled=false,extra=''){return `<button cl
 export function secondary(label,action,extra='',disabled=false){return `<button class="secondary" data-action="${action}" ${extra} ${disabled?'disabled':''}>${label}</button>`;}
 export function tileRect(t){const x=(t.quadrant.endsWith('R')?558:31)+t.col*124.3,y=(t.quadrant.startsWith('B')?[651,782,906,1030]:[123,249,375,498])[t.row];return {x,y,w:124,h:(t.quadrant.startsWith('B')?[128,121,121,128]:[124,124,120,124])[t.row]};}
 export {GATES,EXIT_GATES} from './airport-hub.js';
-export function point(pos,player=0){
- const offsets=[[47,49],[77,49],[107,49],[47,75],[77,75],[107,75]],at=offsets[player]||offsets[0];
- if(AIRPORTS.includes(pos))return {x:516+(player%3)*27,y:player<2?691:654+Math.floor((player-2)/3)*37};
- const r=tileRect(TILE_BY_ID[pos]);return CITY_BY_ID[pos]?{x:r.x+at[0],y:r.y+at[1]}:{x:r.x+at[0]+(player<2?18:0),y:r.y+at[1]-6};
+const spaceRect=pos=>AIRPORTS.includes(pos)?null:tileRect(TILE_BY_ID[pos]);
+export function piecePlacement(pos,player,s){
+ return chipLayout(s,pos,player,spaceRect(pos));
+}
+export function point(pos,player=0,s=null){
+ const {x,y}=piecePlacement(pos,player,s);
+ return {x,y};
 }
 function diePips(value){
  const pips={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
@@ -79,7 +83,7 @@ function cardToss(s,value){
  return `<section class="dice-theatre card-toss" role="status" aria-label="Бросок одного кубика">
   <div class="toss-panel">
    <div class="toss-caption">Чёрный лебедь · № ${card.number}</div>
-   <h2>${esc(card.name)}</h2><div class="toss-player">${esc(player.name)}</div>
+   <h2>${esc(card.name)}</h2><div class="toss-player">${turnIdentity(s,true)}</div>
    <div class="dice-stage" aria-hidden="true"><div class="card-cube">${die(value)}${sides}</div></div>
    <div class="toss-rule">${esc(rule)}</div>
    <div class="dice-outcome ${delta>0?'bonus':delta<0?'penalty':''}" aria-hidden="true">
@@ -106,21 +110,23 @@ function cityLight({x,y,w,h}){
  </g>`;
 }
 function boardHTML(s,selected,ui={}){
- const activePosition=s.players[s.current].position;
+ const activePosition=s.players[presentationPlayerId(s)].position;
  const picking=choosingDestination(s)&&canControl(s);
  const tiles=TILES.map(t=>{
   const r=tileRect(t),owned=s.regions[t.n];
   const isCity=t.kind==='city';
-  const cityState=(isCity?` data-city-light="${t.n===activePosition?'current':''}"`:'')+(picking?` aria-pressed="${t.n===selected}"`:'');
+  const marker=isCity?` data-city-light="${t.n===activePosition?'current':''}"`:
+   t.n===activePosition&&!picking?' data-turn-space=""':'';
+  const cityState=marker+(picking?` aria-pressed="${t.n===selected}"`:'');
   const ownership=owned?esc(s.players[owned.owner].name)+(owned.level==='base'?'':' · '+CITY_LEVEL_NAMES[owned.level]):'';
   return `<g class="tile-hotspot ${selected===t.n?'selected':''}" data-tile="${t.n}"${cityState} tabindex="0" role="button" aria-label="${esc(t.name)}${ownership?', '+ownership:''}${owned&&infrastructureEntries(s,t.n).length?', инфраструктура: '+infrastructureEntries(s,t.n).map(x=>s.players[x.player].name+' '+x.count+'/'+infrastructureLimit(s,x.player)).join(', '):''}"><title>${esc(t.name)}${ownership?' · '+ownership:''}</title><rect class="tile-hit" x="${r.x+3}" y="${r.y+3}" width="${r.w-6}" height="${r.h-6}" rx="7"/>${isCity?cityLight(r):''}${regionMarkers(s,t.n,r)}</g>`;
  }).join('');
- const pawns=s.players.map(p=>{const at=point(p.position,p.id),color=CAMPAIGN_COLORS[p.id],active=presentationPlayerId(s)===p.id;return `<g id="pawn-${p.id}" class="pawn ${active?'active':''}" data-action="candidate" data-player="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name)}: ${tileName(p.position)}${active?', '+(s.phase==='finished'?'победитель':actionPlayerId(s)!==s.current?'принимает решение':'сейчас ходит'):''}" style="transform:translate(${at.x}px,${at.y}px);--pawn-color:${color}"><g class="pawn-jewel" style="scale:${s.players.length>4?.7:.85}"><circle class="pawn-aura" r="28" fill="none" stroke="${color}" stroke-width="2"/><circle class="pawn-orbit" r="25" fill="none" stroke="#ffe7a4" stroke-width="1" stroke-dasharray="1 3"/><circle r="22" fill="#032c2d" stroke="#f2ce84" stroke-width="2"/><circle r="18.7" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="1.6"/><image class="pawn-portrait" href="${AVATAR_ASSETS[p.persona]}" x="-19" y="-21" width="38" height="44" preserveAspectRatio="xMidYMin slice" clip-path="url(#pawn-clip)"/><path d="M-21 8Q0 3 21 8v14q-21 10-42 0Z" fill="${color}" stroke="#e6c17a" stroke-width="1.3"/><text x="0" y="21" text-anchor="middle" fill="#fff1c9" font-family="Georgia,serif" font-size="13" font-weight="700">${heroMonogram(p.persona)}</text><circle cx="15" cy="15" r="9" fill="#082c30" stroke="${color}" stroke-width="1.7"/><text x="15" y="19" text-anchor="middle" fill="#ffecbf" font-family="Georgia" font-size="12" font-weight="700">${p.id+1}</text></g></g>`;}).join('');
- return `<svg class="board-svg" viewBox="25 117 1037 1047" role="group" aria-label="Игровое поле: 24 города и общий аэропорт"><defs><clipPath id="pawn-clip"><circle r="19"/></clipPath></defs>${premiumBoard(Object.fromEntries(TILES.map(t=>[t.n,tileRect(t)])),s.phase==='airport'?-1:s.players[s.current].position,s.regions)}${tiles}<g class="tile-hotspot" data-airport="true" tabindex="0" role="button" aria-label="Аэропорт — правила пересадки"><circle class="tile-hit" cx="541" cy="642" r="112"/></g>${ui.forecast?forecastBoard(s,ui.forecastSum):!ui.moving?maneuverOverlay(s,{tileRect,point}):''}${pawns}</svg>`;
+ const pawns=boardChips(s,spaceRect,esc);
+ return `<svg class="board-svg" viewBox="25 117 1037 1047" style="--turn-tint:${CAMPAIGN_COLORS[presentationPlayerId(s)]}" role="group" aria-label="Игровое поле: 24 города и общий аэропорт">${chipDefs}${premiumBoard(Object.fromEntries(TILES.map(t=>[t.n,tileRect(t)])),s.phase==='airport'?-1:s.players[s.current].position,s.regions)}${tiles}<g class="tile-hotspot" data-airport="true" tabindex="0" role="button" aria-label="Аэропорт — правила пересадки"><circle class="tile-hit" cx="541" cy="642" r="112"/></g>${ui.forecast?forecastBoard(s,ui.forecastSum):!ui.moving?maneuverOverlay(s,{tileRect,point:(pos,id)=>point(pos,id,s)}):''}${tableLights}${pawns}</svg>`;
 }
 function forecastBoard(s,sum=7){
  const all=rollForecast(s),chosen=all.find(f=>f.sum===sum);if(!chosen)return '';
- const p=s.players[s.current],stops=[point(p.position,p.id)];let previous=p.position;
+ const p=s.players[s.current],stops=[point(p.position,p.id,s)];let previous=p.position;
  for(const pos of chosen.path){if(AIRPORTS.includes(pos))stops.push(GATES[pos]);else if(AIRPORTS.includes(previous)&&EXIT_GATES[pos])stops.push(GATES[EXIT_GATES[pos]]);stops.push(point(pos,p.id));previous=pos;}
  return `<g class="forecast-board" aria-hidden="true" pointer-events="none"><path class="forecast-path" d="${stops.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(' ')}"/><g>${all.map(f=>{const airport=AIRPORTS.includes(f.position),r=airport?{x:492,y:603,w:98,h:80}:tileRect(TILE_BY_ID[f.position]),selected=f.sum===sum;return `<g class="forecast-marker ${f.tone} ${selected?'chosen':''}"><rect x="${r.x+4}" y="${r.y+4}" width="${r.w-8}" height="${r.h-8}" rx="14"/><circle cx="${r.x+r.w-19}" cy="${r.y+47}" r="12"/><text x="${r.x+r.w-19}" y="${r.y+51}" text-anchor="middle">${f.sum}</text></g>`;}).join('')}</g></g>`;
 }
@@ -140,7 +146,8 @@ function command(s,busy,rolling=false){
  const primary=actionButton;
  const secondary=(text,a,extra,disabled)=>actionButton(text,a,disabled,true,extra);
  const p=s.players[actionPlayerId(s)],disabled=busy||!canControl(s),d=s.decision;let actions='',context='';
- const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
+ const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip
+  ?(s.cardRoll?'Ход за дубль':'Бросить ещё раз'):'Завершить ход';
  if(s.phase==='finished'){context=`<strong>${esc(s.players[s.winner].name)} побеждает</strong><span>${getVotes(s,s.winner)}% поддержки · ${resultBudget(s.players[s.winner].cash)}</span>`;actions=primary('Итоги партии','results');}
  else if(s.phase==='ready'&&s.airportDice){
   const flight=flightPlan(s.lastExit,s.airportDice,p.persona);
@@ -167,15 +174,21 @@ function command(s,busy,rolling=false){
  }else if(d.kind==='cardChoice'){
   context=`<span>${esc(d.prompt||d.card.text)}</span>`;
   actions=primary(d.purpose==='freedom'?'Выбрать маршрут':'Открыть варианты','eventCard',disabled);
- }else if(d.kind==='swan'||d.kind==='travel'){
+ }else if(d.kind==='swan'){
+  const {description,note,reverse,board}=swanTerms(s);
+  context=(reverse?'<strong>Поворот судьбы</strong>':'')+`<span>${esc(board||description)}</span>`+(note?`<small>${esc(note)}</small>`:'');
+  actions=primary(reverse?'Выбрать бонус':'Открыть событие','eventCard',disabled);
+ }else if(d.kind==='travel'){
   context=`<span>${esc(d.card.text)}</span>`;
-  if(d.kind==='travel')actions=primary('Открыть командировку','eventCard',disabled);
-  else{actions=primary('Открыть событие','eventCard',disabled);}
+  actions=primary('Открыть командировку','eventCard',disabled);
  }else{
   context=`<strong>${esc(d.title||deckTileLabel(p.position))}</strong><span>${esc(d.text||'')}</span>`;
-  if(infrastructureTurn(s)){actions=primary('Инфраструктура','infraOpen',disabled)+secondary(endLabel,'end','',disabled);}
+  if(infrastructureTurn(s)){
+   if(!d.followup)context='<span>'+esc(d.text)+'</span>';
+   actions=primary(d.followup?'Продолжить':'Выбрать действие','infraOpen',disabled)+secondary(endLabel,'end','',disabled);
+  }
   else if(d.kind==='lawyerSecond'){context+=`<small>Можно предъявить второй иск другому сопернику.${d.costsPaid?' Повторные издержки оплачивать не придётся.':''}</small>`;actions=primary('Второй иск · способность','sue',disabled)+secondary(endLabel,'end','',disabled);}
-  else if(d.kind==='lawyer'){actions=primary('Предъявить иск','sue',disabled)+`<div class="turn-pair">${secondary('Заменить карту','swap','',disabled)}${secondary(endLabel,'end','',disabled)}</div>`;}
+  else if(d.kind==='lawyer'){context='<span>'+esc(d.text)+'</span>';actions=primary('Предъявить иск','sue',disabled)+`<div class="turn-pair">${secondary('Заменить карту','swap','',disabled)}${secondary(endLabel,'end','',disabled)}</div>`;}
   else actions=primary(endLabel,'end',disabled);
  }
  return {actions,context};
@@ -185,9 +198,9 @@ const turnTrim=[0,1,2,3].map((n)=>'<svg viewBox="0 0 70 70" class="trim t'+n+'">
 function playMap(s,selected,zoom,busy,stagedDice,ui){
  const expanded=!!ui.boardExpanded;
  return `<section class="atlas" aria-label="Игровая карта">
-  ${expanded?'<button class="back-to-turn" data-action="expandBoard" aria-label="Вернуться к партии">К партии</button>':''}
+  ${expanded?`<div class="map-turn">${turnIdentity(s)}<button class="back-to-turn" data-action="expandBoard" aria-label="Вернуться к партии">К партии</button></div>`:''}
   <span class="turn-sr" id="movement-status" role="status"></span>
-  <div class="board-viewport"><div class="board-window ${zoom>1?'zoomed':''}"><div class="board-sizer" style="width:${zoom*100}%">${boardHTML(s,selected,ui)}</div>${stagedDice?`<div class="dice-theatre" role="status" aria-label="Бросок кубиков"><div class="dice-kicker">ПУСТЬ РЕШАЕТ СЛУЧАЙ<b>${s.players[s.current].name}</b></div><div class="dice-stage" aria-hidden="true">${stagedDice.map(n=>die(n)).join('')}</div><div class="dice-outcome" aria-hidden="true"><strong>${stagedDice[0]+stagedDice[1]}</strong><small>${ui.dicePurpose==='jail'?'на кубиках':stagedDice[0]+stagedDice[1]<5?'шага':'шагов'}</small><span>${ui.dicePurpose==='jail'?(stagedDice[0]===stagedDice[1]?'ДУБЛЬ · ВЫ МОЖЕТЕ ПРОДОЛЖИТЬ ХОД':'ДУБЛЯ НЕТ · ХОД ОЖИДАНИЯ УЧТЁН'):stagedDice[0]===stagedDice[1]?'ДУБЛЬ · ДВА ОДИНАКОВЫХ КУБИКА':s.players[s.current].persona==='kolchak'&&stagedDice[0]+stagedDice[1]<6?'ВЫБЕРИТЕ ОБЫЧНЫЙ ИЛИ УДВОЕННЫЙ МАРШРУТ':'ВАШ МАРШРУТ ОПРЕДЕЛЁН'}</span></div><button class="dice-skip" data-action="skipDice">Показать результат</button></div>`:''}</div></div>
+  <div class="board-viewport"><div class="board-window ${zoom>1?'zoomed':''}"><div class="board-sizer" style="width:${zoom*100}%">${boardHTML(s,selected,ui)}</div>${stagedDice?`<div class="dice-theatre" role="status" aria-label="Бросок кубиков"><div class="dice-kicker">${turnIdentity(s,true)}</div><div class="dice-stage" aria-hidden="true">${stagedDice.map(n=>die(n)).join('')}${castingTray}</div><div class="dice-outcome" aria-hidden="true"><strong>${stagedDice[0]+stagedDice[1]}</strong><small>${ui.dicePurpose==='jail'?'на кубиках':stagedDice[0]+stagedDice[1]<5?'шага':'шагов'}</small><span>${ui.dicePurpose==='jail'?(stagedDice[0]===stagedDice[1]?'ДУБЛЬ · ВЫ МОЖЕТЕ ПРОДОЛЖИТЬ ХОД':'ДУБЛЯ НЕТ · ХОД ОЖИДАНИЯ УЧТЁН'):stagedDice[0]===stagedDice[1]?'ДУБЛЬ · ДВА ОДИНАКОВЫХ КУБИКА':s.players[s.current].persona==='kolchak'&&stagedDice[0]+stagedDice[1]<6?'ВЫБЕРИТЕ ОБЫЧНЫЙ ИЛИ УДВОЕННЫЙ МАРШРУТ':'ВАШ МАРШРУТ ОПРЕДЕЛЁН'}</span></div><button class="dice-skip" data-action="skipDice">Показать результат</button></div>`:''}</div></div>
   <div class="legend">
    <button data-action="airportInfo">${icon('airport')} Вход в аэропорт</button>
    <button data-action="airportInfo">${icon('airport')} Выход к городам</button>
@@ -210,9 +223,8 @@ function turnTitle(s,stagedDice,completed){
  const dice=stagedDice?.length===1?null:stagedDice||(face?[face]:checking?null:roll?.dice);
  const sum=dice?.reduce((a,b)=>a+b,0)??0,steps=stagedDice||checking?sum:roll?.steps;
  const longer=!stagedDice&&steps>sum;
- const name=['catherine','nicholas'].includes(actor.persona)?PERSONAS[actor.persona].name:PERSONAS[actor.persona].short;
- return `<header class="turnhead" role="status" style="--seat-color:${CAMPAIGN_COLORS[actor.id]}">
-  <div class="current-name"><div class="kicker">${actorHeading(s)}</div><strong>${esc(name)}</strong></div>
+ return `<header class="turnhead" role="status" aria-atomic="true">
+  ${turnIdentity(s)}
   <div class="balance">${icon('coins')} ${money(actor.cash)}</div>
   ${dice?`<div class="throw">${dice.map(n=>die(n)).join('')}<b>${sum}${longer?' → '+steps:''}</b></div>`:`<button class="quick-map" data-action="expandBoard" aria-label="Развернуть поле">${icon('mapOpen')}Всё поле</button>`}
  </header>`;
@@ -282,19 +294,29 @@ function standardBrief(s,busy,rolling,ui,completed){
  const card=completed||(hasCard?d.card:null);
  const title=card?card.name:kind==='airport'?'Аэропорт':deckTileLabel(pos);
  const art=card?.number?deckAsset((completed?'swan':deck)+'-'+String(card.number).padStart(2,'0')):
+  kind==='infra'?'./assets/works/bridge-mobile.webp':
   pos===5?'./assets/reference-v30/yaroslavl-panorama.png':pos===1?'./assets/reference-v16/moscow-panorama.png':
-  c?CITY_ICON_ASSETS[pos]:kind==='start'?'./assets/reference-v30/menu-panorama.png':DESIGN_ASSETS[kind]||DESIGN_ASSETS.president;
+  c?CITY_ICON_ASSETS[pos]:kind==='start'?'./assets/salon/itinerary.webp':DESIGN_ASSETS[kind]||DESIGN_ASSETS.president;
  const caption=card?DECK_NAMES[completed?'swan':deck]+' · № '+card.number:
   (c?c.district_on_board+' · ':'')+'Клетка '+String(pos).padStart(2,'0');
  const {actions,context}=command(s,busy,rolling);
  const player=completed&&s.cardRoll?s.players[s.cardRoll.player]:null;
  const cost=player?cardDieCost(player,completed):0;
  const detail=kind==='airport'?'data-action="airportInfo"':completed?`data-action="reviewSwan" data-card="${completed.id}"`:hasCard?'data-action="eventCard"':'data-action="cityDetails" data-position="'+pos+'"';
- const summary=completed?`${player&&player.id!==s.current?'<strong>'+esc(player.name)+'</strong>':''}<span>${esc(d.text)}</span>${cost?'<small>Расходы на карту · −'+money(cost)+'</small>':''}`:context;
+ let summary=context;
+ if(completed){
+  const recipient=player&&player.id!==s.current?'<strong>'+esc(player.name)+'</strong>':'';
+  let note=cost?'Расходы на карту · −'+money(cost):'';
+  if(player&&completed.effect==='vote-die'&&!cost){
+   const range=completed.threshold+'–6';
+   note=s.cardRoll.value>=completed.threshold?'Награда за '+range+' · карта сохранена':'Для награды нужно '+range+' на кубике';
+  }
+  summary=recipient+'<span>'+esc(d.text)+'</span>'+(note?'<small>'+esc(note)+'</small>':'');
+ }
  const extra=s.phase==='ready'&&!s.airportDice&&!busy?actionButton(ui.forecast?'Скрыть маршруты':'Маршруты броска','forecast',false,true,`aria-pressed="${!!ui.forecast}"`):'';
  const intro=summary||`<strong>${s.phase==='ready'?(busy?'Ход в процессе':'Бросок кубиков'):'Ваша кампания'}</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
  return `<div class="brief standard-brief${s.phase==='ready'&&!s.airportDice&&!busy?' turn-ready':''}">
-  <button class="picture" style="--art:url(${art})" ${detail} aria-label="Подробнее — ${esc(title)}" ${busy?'disabled':''}>
+  <button class="picture" ${!card&&kind==='start'?'data-opening':''} style="--art:url(${art})" ${detail} data-motif="${esc(card?.id||kind)}" aria-label="Подробнее — ${esc(title)}" ${busy?'disabled':''}>
    ${turnTrim}<span class="credit">${esc(caption)}</span><span class="place-name">${esc(title)}</span><span class="brief-info">${icon('info')}</span>
   </button>
   <div class="turn-copy" aria-live="polite">${intro}</div>
@@ -404,6 +426,7 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  const plan=cityActionPlan(s,position,interactive);
  const preview=cityLevelPreview(s,position,previewLevel||(interactive?plan.next:null)||r?.level||'base',{atlas});
  const showAction=interactive&&plan.type&&plan.next===preview.level;
+ const receipts=!atlas&&r&&r.level===preview.level?ownerReceipts(r):null;
  const beforeVotes=r?cityVotes(s,position):0;
  const afterVotes=plan.next?cityVotes(s,position,r?.owner??p.id,plan.next):beforeVotes;
  const status=atlas?'Атлас городов':r?(r.owner===viewerId(s)?'Ваша кампания':s.players[r.owner].name):'Свободный город';
@@ -422,7 +445,7 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  ${preview.votes!==preview.baseVotes?`<p class="city-ability-note">${esc(s.players[r?.owner??s.current].name)} удваивает ${preview.baseVotes}% поддержки города.</p>`:''}</div>
  <p class="city-tier-note">Голоса заменяют предыдущий уровень. Плата поступает владельцу только при остановке соперника.</p>
  ${showAction?`${primary(plan.label,plan.type,!plan.allowed,`data-position="${position}" data-city-command="true"`)}${plan.allowed?`<div class="city-after"><span>После ${plan.type==='buy'?'вложения':'постройки'}</span><strong>${money(p.cash-plan.cost)} <i>·</i> ${getVotes(s,p.id)+afterVotes-beforeVotes}%</strong></div>`:''}`:''}
- <p class="city-condition">${showAction?plan.hint:levelHint}</p>${atlas?'':cityInfrastructureSheet(s,position)}${secondary(atlas?'Вернуться к атласу':'Вернуться на поле',atlas?'cities':'close')}</section></div></div>`;
+ <p class="city-condition">${showAction?plan.hint:receipts?`${receipts.label} за остановки · ${receipts.amount}`:levelHint}</p>${atlas?'':cityInfrastructureSheet(s,position)}${secondary(atlas?'Вернуться к атласу':'Вернуться на поле',atlas?'cities':'close')}</section></div></div>`;
 }
 const CITY_LEVEL_NAMES={base:'Влияние',headquarters:'Предвыборный штаб',regional_office:'Региональное отделение'};
 export function cityLevelPreview(s,position,requestedLevel,{atlas=false}={}){
@@ -450,5 +473,32 @@ export function cityActionPlan(s,position,interactive=true){
  return {type,next,cost,allowed,label,hint};
 }
 
-export function overviewContent(s){return `<div class="overview-intro"><span>${icon('crown')}</span><div><strong>Путь к победе</strong><p><em>${voteTarget(s)}% поддержки</em> или <em>15 млрд ₽</em></p></div><span class="overview-round">РАУНД <b>${s.round}</b></span></div><div class="standings">${s.players.map(p=>`<button style="--seat:${CAMPAIGN_COLORS[p.id]}" class="standing ${s.current===p.id?'current':''}" data-action="candidate" data-player="${p.id}">${portrait(p.persona)}<span class="standing-main"><strong>${p.name}</strong><small>${p.bot?'Компьютер':s.mode==='manual'?'Игрок '+(p.id+1):'Ваша кампания'}${s.current===p.id?' · Сейчас ходит':''}</small><span class="race-meter" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,getVotes(s,p.id)/voteTarget(s)*100))}%"></i><i style="width:${Math.max(0,Math.min(100,p.cash/150))}%"></i></span></span><span class="standing-stat"><strong>${getVotes(s,p.id)}%</strong><small>${money(p.cash)}</small></span></button>`).join('')}</div><div class="overview-actions">${secondary(icon('list')+' Хроника','log')}${secondary(icon('book')+' Правила','rules')}${secondary(icon('crown')+' Жетоны и гербы','miniatures')}${secondary(icon('lab')+' Сценарии','demo')}${secondary(icon('reset')+' Новая партия','new')}</div><p class="save-note">Партия автоматически сохраняется в этом браузере.</p>`;}
-export function candidateContent(s,id){const p=s.players[id],cities=Object.entries(s.regions).filter(([,r])=>r.owner===id);return `<div class="candidate-bio" style="--seat:${CAMPAIGN_COLORS[id]}">${portrait(p.persona)}<div><span class="eyebrow">${p.bot||id!==viewerId(s)?'СОПЕРНИК':'ВАШ КАНДИДАТ'}</span><h3>${p.name}</h3><p>${PERSONAS[p.persona].ability}</p></div></div><div class="cost-strip"><span>Бюджет <b>${money(p.cash)}</b></span><span>Поддержка <b>${getVotes(s,id)}% / ${voteTarget(s)}%</b></span></div><h3 class="section-caption">Регионы кампании <small>${cities.length}</small></h3><div class="holdings">${cities.length?cities.map(([n,r])=>`<button class="city-choice" data-action="cityDetails" data-position="${n}"><img class="city-choice-art" src="${CITY_ICON_ASSETS[n]}" alt=""><span><strong>${CITY_BY_ID[n].city}</strong><small>${CITY_BY_ID[n].district_on_board} · ${{base:'Влияние',headquarters:'Штаб',regional_office:'Отделение'}[r.level]}</small></span><b>${cityVotes(s,+n)}%</b></button>`).join(''):'<p>Первый город станет началом вашей кампании.</p>'}</div>`;}
+export function overviewContent(s){return `<div class="overview-intro"><span>${icon('crown')}</span><div><strong>Путь к победе</strong><p><em>${voteTarget(s)}% поддержки</em> или <em>15 млрд ₽</em></p></div><span class="overview-round">РАУНД <b>${s.round}</b></span></div><div class="standings">${s.players.map(p=>`<button style="--seat:${CAMPAIGN_COLORS[p.id]}" class="standing ${s.current===p.id?'current':''}" data-action="candidate" data-player="${p.id}">${portrait(p.persona)}<span class="standing-main"><strong>${p.name}</strong><small>${p.bot?'Компьютер':s.mode==='manual'?'Игрок '+(p.id+1):'Ваша кампания'}${s.current===p.id?' · Сейчас ходит':''}</small><span class="race-meter" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,getVotes(s,p.id)/voteTarget(s)*100))}%"></i><i style="width:${Math.max(0,Math.min(100,p.cash/150))}%"></i></span></span><span class="standing-stat"><strong>${getVotes(s,p.id)}%</strong><small>${money(p.cash)}</small></span></button>`).join('')}</div><div class="overview-actions">${secondary(icon('list')+' Хроника','log')}${secondary(icon('book')+' Правила','rules')}${secondary(icon('crown')+' Кандидаты и гербы','miniatures')}${secondary(icon('lab')+' Сценарии','demo')}${secondary(icon('reset')+' Новая партия','new')}</div><p class="save-note">Партия автоматически сохраняется в этом браузере.</p>`;}
+function holdingRow(s,position,region){
+ const city=CITY_BY_ID[position],receipts=ownerReceipts(region);
+ const builders=infrastructureEntries(s,position).map(({player,count})=>({
+  id:player,count,remaining:infrastructureLimit(s,player)-count
+ })).sort((a,b)=>a.remaining-b.remaining);
+ const threat=builders[0];
+ const level={base:'Влияние',headquarters:'Штаб',regional_office:'Отделение'}[region.level];
+ const progress=threat?`<small class="holding-challenge" style="--rival:${CAMPAIGN_COLORS[threat.id]}">${esc(PERSONAS[s.players[threat.id].persona].short)} · ${threat.count}/${threat.count+threat.remaining} до перехвата</small>`:'';
+ const label=region.rentPartial?receipts.label:'Получено';
+ return `<button class="city-choice holding-row" data-action="cityDetails" data-position="${position}">
+  <img class="city-choice-art" src="${CITY_THUMBNAILS[position]}" alt="">
+  <span><strong>${esc(city.city)}</strong><small>${city.district_on_board} · ${level}</small>${progress}</span>
+  <b>${cityVotes(s,position)}%</b>
+  <span class="holding-money"><span>Плата <em>${money(cityFee(s,position))}</em></span><span>${label} <em>${receipts.amount}</em></span></span>
+ </button>`;
+}
+export function candidateContent(s,id){
+ const p=s.players[id],cities=Object.entries(s.regions).filter(([,r])=>r.owner===id);
+ const mine=!p.bot&&id===viewerId(s);
+ const empty=mine?'Откройте кампанию в свободном городе. Здесь появятся плата за остановку и доход от соперников.':'Кандидат пока не открыл кампанию ни в одном городе.';
+ return `<div class="candidate-bio" style="--seat:${CAMPAIGN_COLORS[id]}">
+  ${candidateMedal(p)}<div><span class="eyebrow">${mine?'Ваш кандидат':'Соперник'} · Фишка ${id+1}</span>
+  <h3>${esc(p.name)}</h3><p>${esc(PERSONAS[p.persona].ability)}</p></div>
+ </div>
+ <div class="cost-strip"><span>Бюджет <b>${money(p.cash)}</b></span><span>Поддержка <b>${getVotes(s,id)}% / ${voteTarget(s)}%</b></span></div>
+ <h3 class="section-caption">Города кампании <small>${cities.length}</small></h3>
+ <div class="holdings">${cities.length?cities.map(([n,r])=>holdingRow(s,+n,r)).join(''):`<p class="holdings-empty">${icon('flag')}${empty}</p>`}</div>`;
+}

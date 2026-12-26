@@ -1,3 +1,4 @@
+import {compactArt} from './asset-variants.js';
 import {candidateDiagram} from './nomination-diagrams.js';
 import {PERSONAS} from './engine.js';
 import {CANDIDATE_ORDER,NOMINATION_COPY} from './nomination-copy.js';
@@ -145,7 +146,7 @@ export function flyerMarkup(id,lazy=false){
  const issue=String(CANDIDATE_ORDER.indexOf(id)+1).padStart(2,'0');
  return `<article style="${ink}" class="poster ${flyer.theme}" data-id="${id}" aria-label="${hero.name}">
   <div class="picture" data-issue="№ ${issue}">
-   <img class="visual" alt="${hero.name}" loading="${lazy?'lazy':'eager'}" decoding="async" draggable="false" src="./assets/nomination/portraits/${id}.webp">
+   <img class="visual" alt="${hero.name}" loading="${lazy?'lazy':'eager'}" decoding="async" draggable="false" src="${compactArt(`./assets/nomination/portraits/${id}.webp`)}">
   </div>
   <div class="copy">
    <div class="band"></div>

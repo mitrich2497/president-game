@@ -1,6 +1,8 @@
+import {compactArt} from './asset-variants.js';
 import {referenceCorners} from './reference-art.js';
 
 import {SPECIAL_GUIDES,OPEN_RULES} from './edition-text.js';
+import {infrastructureEmblem} from './infrastructure-ui.js';
 
 const objects=['bridge','shield','banner','hourglass','dice','train','statue','book'];
 function object(name){
@@ -8,7 +10,9 @@ function object(name){
  return `<span class="sg-object" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100}%"></span>`;
 }
 
-function artwork(name){
+const infrastructureModes={bridge:'place',shield:'remove',banner:'headquarters'};
+function artwork(name,kind){
+ if(kind==='infra')return infrastructureEmblem(infrastructureModes[name]);
  if(objects.includes(name))return object(name);
  if(name==='bail')return object('dice')+'<span class="sg-coin"></span>';
  const card=`<img class="sg-card" src="./assets/collection-decks/back-${name==='exchange'?'lawyer':name}.webp" alt="" draggable="false">`;
@@ -23,13 +27,13 @@ export function specialGuide(kind,persona,players){
  const tailored=persona==='khrushchev'&&players<3?null:subtitles?.[persona];
  return `${referenceCorners()}<article class="tile-guide sg-${kind}">
   <header class="sg-heading">
-   <img class="sg-scene" src="./assets/edition/${kind}.webp" alt="" draggable="false">
+   <img class="sg-scene" src="${compactArt(`./assets/edition/${kind}.webp`)}" alt="" draggable="false">
    <h2>${flourish}<span>${title}</span>${flourish}</h2>
    <div class="sg-subtitle">${tailored||subtitle}</div>
   </header>
   <div class="sg-content">
    <ul class="sg-steps">${steps.map(([mark,heading,detail])=>`
-    <li><div class="sg-icon sg-icon-${mark}" aria-hidden="true">${artwork(mark)}</div>
+    <li><div class="sg-icon sg-icon-${mark}" aria-hidden="true">${artwork(mark,kind)}</div>
      <div class="sg-step"><h3>${heading}</h3><p>${detail}</p></div>
     </li>`).join('')}
    </ul>

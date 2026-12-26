@@ -2,7 +2,7 @@ import {canControl,CITY_BY_ID,getVotes,money,PERSONAS} from './engine.js';
 import {arrivalCityOptions,arrivalIdentity} from './arrival-ui.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 import {deckEscape as esc} from './deck-folio.js';
-import {CITY_ICON_ASSETS} from './design-assets.js';
+import {CITY_THUMBNAILS} from './design-assets.js';
 import {DISTRICT_STYLE} from './emblems.js';
 import {referenceCorners} from './reference-art.js';
 
@@ -22,15 +22,22 @@ const marks={
 const mark=name=>`<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${marks[name]}"/></svg>`;
 const ornament='<svg viewBox="0 0 48 16" fill="currentColor" aria-hidden="true"><path d="M24 1 29 8 24 15 19 8Zm-6.5 7Q12 1 8 4q5 0 6 4Q7 8 3 6L0 8q7 4 17.5 0Zm13 0Q36 1 40 4q-5 0-6 4 7 0 11-2l3 2q-7 4-17.5 0Z"/></svg>';
 
+const neighbours=city=>Object.values(CITY_BY_ID).filter(entry=>entry.district_on_board===city.district_on_board);
+const panorama=position=>scenery[position]||`./assets/board-tiles/city-${position}.webp`;
+export function cityOfferArt(position){
+ const city=CITY_BY_ID[position];
+ if(!city)return [];
+ return [panorama(position),'./assets/federal/crests.webp',
+  ...neighbours(city).map(entry=>CITY_THUMBNAILS[entry.position])];
+}
 function districtCities(s,city,here){
- const cities=Object.values(CITY_BY_ID).filter(entry=>entry.district_on_board===city.district_on_board);
- return cities.map(entry=>{
+ return neighbours(city).map(entry=>{
   const selected=entry.position===city.position;
   const owner=s.players[s.regions[entry.position]?.owner];
   const persona=owner&&PERSONAS[owner.persona];
   const status=selected?(here?'Вы здесь':'Текущая клетка'):persona?(persona.name.includes(' II')?persona.name:persona.short):'Свободен';
   return `<button type="button" class="offer-town${selected?' offer-town-current':''}${owner?' offer-town-owned':''}" data-action="cityDetails" data-position="${entry.position}" ${selected?'aria-current="location"':''} ${owner?`style="--offer-owner:${CAMPAIGN_COLORS[owner.id]}"`:''}>
-   <img alt="" src="${CITY_ICON_ASSETS[entry.position]}" draggable="false">
+   <img alt="" src="${CITY_THUMBNAILS[entry.position]}" draggable="false">
    <strong>${esc(entry.city)}</strong><span>${selected?mark('pin'):owner?'<i aria-hidden="true"></i>':''}${esc(status)}</span>
   </button>`;
  }).join('');
@@ -55,7 +62,7 @@ export function cityOffer(s,{icon,busy=false}){
  if(!offer)return '';
  const local=canControl(s),disabled=busy||!local;
  const canRollAgain=s.extraRoll&&!player.airportPending&&!player.jail&&!player.skip;
- const art=scenery[position]||`./assets/board-tiles/city-${position}.webp`;
+ const art=panorama(position);
  const district=districts.indexOf(city.district_on_board);
  const longTitle=city.city.length>13;
  const investment=offer.allowed?'Вложение':'Недостаточно средств';

@@ -1,4 +1,5 @@
-import {compactArt} from './asset-variants.js';
+import {builtArt,compactArt} from './asset-variants.js';
+import {boardSheet,tileArt,slots,side,border,sheetWidth,sheetHeight} from './board-sheet.js';
 import {airportHub} from './airport-hub.js';
 import {TILES} from './data.js';
 import {DISTRICT_PANELS} from './board-design.js';
@@ -23,8 +24,25 @@ const wrappedNames = {
  'СУДЕБНОЕ СЛЕДСТВИЕ':['СУДЕБНОЕ','СЛЕДСТВИЕ'],
  'НИЖНИЙ НОВГОРОД':['НИЖНИЙ','НОВГОРОД']
 };
+// If the combined image is unavailable, fall back to the same small pictures
+// used by the city and travel menus. Keep this choice across board redraws.
+let useSheet=builtArt;
+export function installBoardArtRecovery(root){
+ if(!useSheet)return;
+ root.addEventListener('error',({target})=>{
+  if(target.id!=='board-cell-sheet')return;
+  useSheet=false;
+  for(const frame of root.querySelectorAll('svg[data-cell-art]')){
+   const image=document.createElementNS(frame.namespaceURI,'image');
+   for(const name of ['x','y','width','height','preserveAspectRatio'])image.setAttribute(name,frame.getAttribute(name));
+   image.setAttribute('href',compactArt(`./assets/board-tiles/${frame.dataset.cellArt}.webp`));
+   frame.replaceWith(image);
+  }
+ },true);
+}
 function boardPatina(){
  return `<defs>${routeDefs()}
+ ${useSheet?`<image id="board-cell-sheet" href="${boardSheet}" width="${sheetWidth}" height="${sheetHeight}"/>`:''}
  <linearGradient id="board-brass" x2=".95" y2="1"><stop stop-color="#f8de9d"/><stop offset=".35" stop-color="#96703f"/><stop offset=".61" stop-color="#dab877"/><stop offset="1" stop-color="#6f4a2d"/></linearGradient>
  <linearGradient id="district-gold" x2="0" y2="1"><stop stop-color="#f8de9d"/><stop offset=".25" stop-color="#b07f45"/><stop offset=".55" stop-color="#ffeba8"/><stop offset=".86" stop-color="#a67132"/><stop offset="1" stop-color="#e1bf76"/></linearGradient>
  <radialGradient id="board-table" cx=".49" cy=".45" r=".75"><stop stop-color="#153830"/><stop offset="1" stop-color="#081c19"/></radialGradient>
@@ -88,6 +106,15 @@ function premiumDistricts(){
  }).join('');
 }
 
+function tilePainting(tile,w,h){
+ const art=tileArt(tile);
+ const city=tile.kind==='city',top=city?3:28,align=city?'xMidYMid':'xMidYMin';
+ const frame=`x="2" y="${top}" width="${w-4}" height="${h-top-2}" preserveAspectRatio="${align} slice"`;
+ if(!useSheet)return `<image href="${compactArt(`./assets/board-tiles/${art}.webp`)}" ${frame}/>`;
+ const {left,top:y}=slots.get(art);
+ return `<svg data-cell-art="${art}" ${frame} viewBox="${left+border} ${y+border} ${side} ${side}" overflow="hidden"><use href="#board-cell-sheet"/></svg>`;
+}
+
 function premiumTile(tile, rect, office){
  const {n,name,kind} = tile;
  const {w,h} = rect;
@@ -96,15 +123,11 @@ function premiumTile(tile, rect, office){
  const longLabel = lines.length === 1 && name.length >= (office ? 8 : 10);
  const captionSize = lines.length === 2 ? 13.5 : longLabel ? (office ? 13 : 14.5) : 16;
  const fit = longLabel ? ` textLength="${w-(office ? 40 : 12)}" lengthAdjust="spacingAndGlyphs"` : '';
- const city = kind === 'city';
- const art = city ? `city-${n}` : `tile-${kind}`;
- const artTop = city ? 3 : 28;
- const align = city ? 'xMidYMid' : 'xMidYMin';
  const labelX = office ? 76 : w/2;
  const labelText = lines.length===1 ? name : lines.map((line,i)=>`<tspan x="${labelX}" y="${13.25+i*12}"${office&&line.length>=8?' textLength="84" lengthAdjust="spacingAndGlyphs"':''}>${line}</tspan>`).join('');
  const illustration = kind === 'start'
   ? `<path d="M20 60h48V47l35 25-35 25V84H20Z" fill="url(#board-brass)" stroke="#ffedba" stroke-width="1.8" filter="drop-shadow(0 3px 3px #201611aa)"/>`
-  : `<image href="${compactArt(`./assets/board-tiles/${art}.webp`)}" x="2" y="${artTop}" width="${w-4}" height="${h-artTop-2}" preserveAspectRatio="${align} slice"/>`;
+  : tilePainting(tile,w,h);
  return `<g class="painted-cell" data-art-kind="${kind}" transform="translate(${rect.x} ${rect.y})">
   <defs><clipPath id="board-tile-${n}"><rect x="2" y="2" width="${w-4}" height="${h-4}" rx="7"/></clipPath></defs>
   <g clip-path="url(#board-tile-${n})">

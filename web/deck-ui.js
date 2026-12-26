@@ -1,8 +1,10 @@
-import {compactArt} from './asset-variants.js';
+import {arrivalScenes,compactArt} from './asset-variants.js';
+import {cityTierShort,ownerReceipts} from './infrastructure-ui.js';
 import {folioPages} from './folio-pages.js';
 import {lawyerBadge} from './campaign-hand.js';
 import {freedomContent} from './freedom.js';
-import {canSwapAfterCourt,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
+import {routeTickets} from './route-tickets.js';
+import {canSwapAfterCourt,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,cityFee,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
 import {AVATAR_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 import {DECK_NAMES,deckAsset,deckEscape,deckFolio,deckMark,deckBack,cardArt,chapterDivider,collectionLobby,catalogueContent,catalogueResults,catalogueSearch} from './deck-folio.js';
@@ -139,8 +141,37 @@ export function swanDecisionOptions(s){
   catch{return {...option,cash:p.cash,votes:getVotes(s,id),allowed:false};}
  });
 }
+// The recipient, including the player chosen by Milyukov, determines the
+// actual terms. Keep the catalogue copy unchanged for the deck library.
+export function swanTerms(s){
+ const c=s.decision.card,p=s.players[actionPlayerId(s)],bonus=p.persona==='catherine_i';
+ if(c.penalty){
+  const {cash,votes}=c.penalty;
+  if(bonus)return {reverse:true,description:'Выберите бонус вместо штрафа',board:'+'+money(cash)+' или +'+votes+'% поддержки'};
+  return {description:'Заплатите '+money(cash)+' или потеряйте '+votes+'% голосов до уплаты.',note:'Поздняя оплата · '+money(cash*2)};
+ }
+ if(c.effect==='penalty-die'||c.effect==='sabotage'){
+  if(!bonus)return {description:c.text};
+  const alternative=c.effect==='sabotage'?'постройте бесплатный штаб.':'бросьте кубик. За 1–3 получите +'+c.votes+'% поддержки.';
+  return {description:'Получите '+money(c.cash)+' или '+alternative,note:'Поворот судьбы · Екатерина I'};
+ }
+ if(p.persona!=='catherine')return {description:c.text};
+ const cost=c.cost?money(c.cost*2):'',votes=c.votes?'+'+c.votes*2+'% поддержки':'';
+ let description;
+ switch(c.effect){
+ case 'vote-die':description=(cost?'Бросок за '+cost:'Бесплатный бросок')+'. За '+c.threshold+'–6 на кубике получите '+votes+'.';break;
+ case 'free-hq':description='Можно бесплатно открыть до двух штабов в своих городах.';break;
+ case 'free-infra':description='Бесплатно разместите '+c.objects*2+' объекта в городе соперника.';break;
+ case 'cleanup':description='Уберите до двух чужих объектов в своих городах. Их застройщики попадут под следствие.';break;
+ case 'factory':description='Получайте ещё '+money(c.cashPerLap*2)+' за каждый круг.';break;
+ case 'travel':description='Возьмите две карты «Командировка» по очереди.';break;
+ default:description=cost?cost+' за '+votes+'.':'Получите '+(c.cash?money(c.cash*2):votes)+'.';
+ }
+ return {description,note:'×2 · Способность Екатерины II'};
+}
 function swanContent(s){
- const d=s.decision,c=d.card,id=actionPlayerId(s),p=s.players[id],reverse=!!c.penalty&&p.persona==='catherine_i';
+ const d=s.decision,c=d.card,id=actionPlayerId(s),p=s.players[id];
+ const {description,note,reverse}=swanTerms(s);
  const choices=swanDecisionOptions(s),choiceList=[];
  for(const [i,o] of choices.entries()){
   const action=o.accept?'swanYes':'swanNo';
@@ -151,25 +182,78 @@ function swanContent(s){
   const forecast=o.allowed&&!o.followup?'После решения бюджет '+money(o.cash)+' и '+o.votes+'% поддержки.':'';
   choiceList.push(`<button class="deck-button folio-swan-choice ${i&&!reverse?'deck-button-secondary':''}" data-action="${action}" aria-label="${deckEscape(o.label)}" ${forecast?`aria-describedby="folio-swan-result-${i}"`:''} ${!o.allowed||!canControl(s)?'disabled':''}>${icon}<span><strong>${deckEscape(major)}</strong>${minor?`<small>${minor}</small>`:''}</span>${forecast?`<span id="folio-swan-result-${i}" class="folio-only-voice">${forecast}</span>`:''}</button>`);
  }
- const note=c.penalty&&!reverse?'Поздняя оплата · '+money(c.penalty.cash*2):p.persona==='catherine'&&!c.penalty?'Екатерина II удваивает положительные эффекты и затраты.':'';
- const description=reverse?'Вместо штрафа выберите один бонус':c.penalty?`Заплатите ${money(c.penalty.cash)} или потеряйте ${c.penalty.votes}% голосов до уплаты.`:c.text;
  const pass=p.persona==='milyukov'&&d.recipient===undefined?deckButton('Передать событие','swanPass',{secondary:true,disabled:!canControl(s)}):'';
  return `<article class="folio-game folio-swan ${reverse?'folio-reversal':''}" data-card="${c.id}">${referenceCorners()}<header class="folio-game-head"><div class="folio-event-player">${deckPortrait(p)}<strong>${deckEscape(p.name)}</strong></div><h2>${deckTitle('swan',c)}</h2>${closeButton()}</header><div class="folio-swan-illustration">${cardArt('swan',c,{scene:true})}${referenceCorners()}</div><h3 class="folio-plaque">${deckEscape(c.name)}</h3><section class="folio-swan-details">${reverse?'<div class="folio-ability"><span aria-hidden="true">❧</span> Поворот судьбы</div>':''}<p class="folio-play-description">${deckEscape(description)}</p><div class="folio-swan-options">${choiceList.join('')}</div>${note?`<p class="folio-note">${note}</p>`:''}${pass}</section></article>`;
 }
+function departureHeader(s){
+ const {card,actor}=s.decision,player=s.players[actor],active=canControl(s);
+ return `<header class="folio-game-head">
+    <div class="departure-deck">${deckMark('travel')}<span>${DECK_NAMES.travel}</span><b>${deckFolio('travel',card)}</b></div>
+    <div class="departure-person">${deckPortrait(player)}<div><small>${active?'Ваш ход':'Ход игрока'}</small><strong>${deckEscape(player.name)}</strong></div></div>
+    <div class="departure-tools">${closeButton()}</div>
+   </header>`;
+}
+// A gate is the origin of the next roll. The city on its ticket is step one.
+function departureChoice(s){
+ const {card}=s.decision,active=canControl(s);
+ const options=cardChoice(s).map(option=>({option,exit:EXITS.find(e=>String(e.value)===option.value)}));
+ const routes=options.map(({option:o,exit})=>{
+  const gate=String(exit.position).padStart(2,'0');
+  const label=deckEscape(o.label+', выход '+gate+'. Первый шаг — '+o.details+'.');
+  return `<button type="button" class="departure-ticket" id="gate-${exit.value}" data-action="cardChoice" data-value="${exit.value}" aria-label="${label}" ${!active||o.disabled?'disabled':''}>
+    <img src="${compactArt(arrivalScenes[exit.value-1])}" alt="" draggable="false">
+    <span class="departure-gate">Выход <b>${gate}</b></span>
+    <span class="departure-crest" aria-hidden="true"></span>
+    <span class="departure-name"><strong>${deckEscape(exit.wheelLabel)}</strong>
+     <span><em>Первый шаг</em><em>1-й шаг</em><i aria-hidden="true"></i><b>${deckEscape(o.details)}</b></span>
+    </span>
+    <svg class="departure-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+   </button>`;
+ }).join('');
+ // Each wooden sign is another hit area for its ticket, not a second action.
+ const lettering=options.map(({exit})=>
+  `<label for="gate-${exit.value}">${deckEscape(exit.district)}</label>`
+ ).join('');
+ return `<article class="departure-folio" data-card="${deckEscape(card.id)}">
+   ${departureHeader(s)}
+   <div class="departure-cover">
+    <div class="departure-art" aria-hidden="true">
+     <img src="${deckAsset('airfield')}" alt="" draggable="false">
+     ${lettering}
+    </div>
+    <h2><svg viewBox="0 0 176 56" aria-hidden="true" fill="currentColor">
+     <path d="M0 14h61l3 5H8zm13 9h51l3 5H21zm14 9h40l5 5H36zm149-18h-61l-3 5h56zm-13 9h-51l-3 5h46zm-14 9h-40l-5 5h36Z"/>
+     <circle cx="88" cy="26" r="21.5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+     <path d="M88 0l2 5h-4zm0 54-2-5h4zM72 30v-3l13-8c0-16 6-16 6 0l13 8v3l-13-4-1 10 5 4v2l-7-2-7 2v-2l5-4-1-10Z"/>
+    </svg>${deckEscape(card.name)}</h2>
+   </div>
+   <section class="departure-options" aria-labelledby="departure-heading">
+    <div class="departure-prompt"><h3 id="departure-heading">Выберите округ</h3>
+     <p>Бросок начнётся с выбранного выхода.</p></div>
+    <div class="departure-grid">${routes}</div>
+   </section>
+  </article>`;
+}
 function choiceButton(s,o){
  const purpose=s.decision.purpose;
- const exit=purpose==='airport'?EXITS.find(x=>String(x.value)===o.value):null;
- const city=exit?.city??(purpose==='follow'?null:CITY_BY_ID[o.value.split(':')[0]]?.position);
+ const city=CITY_BY_ID[o.value.split(':')[0]]?.position;
  const panorama=city?`<img class="fp-panorama" src="${compactArt(`./assets/board-tiles/city-${city}.webp`)}" alt="" loading="lazy" decoding="async" draggable="false">`:'';
- const person=purpose==='follow'?s.players.find(p=>String(p.id)===o.value):null;
- const label=exit?deckEscape(exit.wheelLabel)+'<span> федеральный округ</span>':deckEscape(o.label);
- const details=o.details?`<small>${deckEscape(o.details)}</small>`:'';
- const body=`${panorama}<span class="fp-option">${person?deckPortrait(person):''}<strong>${label}</strong>${details}</span>`;
+ const label=deckEscape(o.label);
+ let details=o.details?`<small>${deckEscape(o.details)}</small>`:'';
+ if(city&&(purpose==='infra'||purpose==='legal-infra')){
+  const region=s.regions[city],{amount}=ownerReceipts(region);
+  details=`<small>${deckEscape(o.details)} · ${cityTierShort(region)}</small>
+   <small>Остановка · <span>${money(cityFee(s,city))}</span></small>
+   <small class="works-earned">${region.rentPartial?'С обновления':'Доход<span class="works-payee"> владельца</span>'} · <span>${amount}</span></small>`;
+ }
+ const body=`${panorama}<span class="fp-option"><strong>${label}</strong>${details}</span>`;
  return deckButton(body,'cardChoice',{disabled:o.disabled||!canControl(s),attrs:'data-value="'+deckEscape(o.value)+'"'});
 }
 function cardChoiceContent(s){
  const d=s.decision,c=d.card;
  if(d.deck==='travel'&&d.purpose==='swap')return lawyerSwapContent(s);
+ if(d.deck==='travel'&&d.purpose==='airport')return departureChoice(s);
+ if(d.deck==='travel'&&['visit','follow'].includes(d.purpose))return routeTickets(s,departureHeader(s));
  const options=cardChoice(s).map(o=>choiceButton(s,o)).join('');
  const pages=folioPages(`<div class="folio-choice-list" aria-label="Варианты решения">${options}</div>`,'Страницы вариантов');
  return `<article class="folio-game folio-followup" data-deck="${d.deck}">${referenceCorners()}
@@ -227,19 +311,54 @@ export function courtResult(before,after,a){
 }
 function trialParticipant(player,role,change,showDelta){
  const name=player.persona==='lenin'?'Ленин':player.name;
- return `<div class="folio-party">${deckPortrait(player)}<strong>${deckEscape(name)}</strong><i>${role}</i>${showDelta&&change?.cash?`<small>${change.cash<0?'−':'+'}${money(Math.abs(change.cash))}</small>`:''}${change?.votes?`<small>${change.votes>0?'+':''}${change.votes}% поддержки</small>`:''}</div>`;
+ const cash=showDelta&&change?.cash?`<small class="court-${change.cash<0?'loss':'gain'}">${change.cash<0?'−':'+'}${money(Math.abs(change.cash))}</small>`:'';
+ const votes=change?.votes?`<small>${change.votes>0?'+':''}${change.votes}% поддержки</small>`:'';
+ return `<div class="folio-party">${deckPortrait(player)}<strong>${deckEscape(name)}</strong><i>${role}</i>${cash}${votes}</div>`;
+}
+function rulingDescription(card,choice,changes,exchange,towardDefendant){
+ if(exchange)return towardDefendant?'Истец платит ответчику':'Ответчик платит истцу';
+ if(card.effect==='legal-infra')return choice?'Истец бесплатно размещает объект в городе ответчика.':'У ответчика нет подходящего города для размещения объекта.';
+ if(card.effect==='legal-hq')return choice?'Можно открыть бесплатный штаб в своём городе.':'Выплаты из казны. Нет городов для нового штаба.';
+ if(card.effect==='both-start')return changes.some(p=>p.jail)?'Истец переходит на «Старт».':'Оба участника переходят на «Старт».';
+ if(card.award)return 'Оба участника получают выплату из казны.';
+ if(card.bothLevy)return changes.every(p=>p.cash<0)?'Оба участника платят в казну.':'Сбор в казну платит только ответчик.';
+ if(card.levy&&changes.some(p=>p.cash<0))return 'Истец платит ответчику и в казну.';
+ if(card.treasury&&changes.some(p=>p.cash<0))return 'Истец платит судебные издержки.';
+ if(card.payer)return 'Повторная выплата отменена.';
+ if(card.jail==='both')return 'Суд признал вину обеих сторон.';
+ return card.text;
 }
 export function deckVerdictContent(s,result){
  const {card,plaintiff,defendant,changes}=result;
  const payer=changes.find(p=>p.cash<0),payee=changes.find(p=>p.cash>0),jailed=changes.filter(p=>p.jail);
  const exchange=!!(payer&&payee&&payer.cash===-payee.cash);
  const towardDefendant=payer?.id===plaintiff.id;
- const payment=exchange?(towardDefendant?'Истец платит ответчику':'Ответчик платит истцу'):(result.text||card.text).replace(/ ?(?:Под следствием: [^.]+|Без следствия)\./g,'');
- const note=exchange?result.text?.match(/Способность [^.]+\./g)?.join(' '):'';
- const investigation=jailed.length?'Под следствие: '+jailed.map(p=>deckEscape(s.players[p.id].name)).join(', '):'✓ Без следствия';
+ const choice=s.decision?.kind==='cardChoice'&&s.decision.deck==='lawyer'&&s.decision.card.id===card.id;
+ const proceed=choice&&canControl(s);
+ const payment=rulingDescription(card,choice,changes,exchange,towardDefendant);
+ const note=result.text?.match(/Способность [^.]+\./g)?.join(' ');
+ const investigation=jailed.length?'Под следствием · '+jailed.map(p=>deckEscape(s.players[p.id].name)).join(', '):'Без следствия';
  const reward=canSwapAfterCourt(s)&&canControl(s)&&viewerId(s)===s.current;
- const label=reward?'Выбрать карту для обмена':s.decision?.kind==='courtAccusation'?'Следующий участник':s.decision?.kind==='lawyerSecond'?'Продолжить · доступен второй иск':'Продолжить';
- return `<article class="folio-game folio-verdict">${referenceCorners()}<header class="folio-game-head"><h2>${deckTitle('lawyer',card)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('lawyer',card,{scene:true})}${referenceCorners()}</div><section class="folio-game-detail"><h3>${deckEscape(card.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(payment)}</p><div class="folio-parties">${trialParticipant(plaintiff,'Истец',changes.find(p=>p.id===plaintiff.id),!exchange)}<div class="folio-verdict-payment">${exchange?`<strong>${money(payee.cash)}</strong>${transferArrow(!towardDefendant)}`:'<span aria-hidden="true">◆</span>'}</div>${trialParticipant(defendant,'Ответчик',changes.find(p=>p.id===defendant.id),!exchange)}</div><p class="folio-investigation ${jailed.length?'has-investigation':''}">${investigation}</p>${note?`<p class="folio-legal-notes">${deckEscape(note)}</p>`:''}${deckButton(label,reward?'swap':'close')}</section></div></article>`;
+ const label=proceed?'Выбрать город':reward?'Выбрать карту для обмена':s.decision?.kind==='courtAccusation'?'Следующий участник':s.decision?.kind==='lawyerSecond'?'Продолжить · доступен второй иск':'Продолжить';
+ const transfer=exchange?`<strong>${money(payee.cash)}</strong>${transferArrow(!towardDefendant)}`:deckMark('lawyer');
+ return `<article class="folio-game folio-verdict">${referenceCorners()}
+  <header class="folio-game-head"><h2>${deckTitle('lawyer',card)}</h2>${closeButton()}</header>
+  <div class="folio-game-body">
+   <div class="folio-game-art">${cardArt('lawyer',card,{scene:true})}${referenceCorners()}</div>
+   <section class="folio-game-detail">
+    <h3>${deckEscape(card.name)}</h3>${chapterDivider()}
+    <p class="folio-play-description">${deckEscape(payment)}</p>
+    <div class="folio-parties">
+     ${trialParticipant(plaintiff,'Истец',changes.find(p=>p.id===plaintiff.id),!exchange)}
+     <div class="folio-verdict-payment">${transfer}</div>
+     ${trialParticipant(defendant,'Ответчик',changes.find(p=>p.id===defendant.id),!exchange)}
+    </div>
+    <p class="folio-investigation ${jailed.length?'has-investigation':''}">${investigation}</p>
+    ${note?`<p class="folio-legal-notes">${deckEscape(note)}</p>`:''}
+    ${deckButton(label,proceed?'eventCard':reward?'swap':'close')}
+   </section>
+  </div>
+ </article>`;
 }
 export function deckDock(kind){return `<button class="deck-dock-preview" data-action="eventCard" aria-label="Открыть карту «${DECK_NAMES[kind]}»"><span>${deckBack(kind)}</span><div><strong>${DECK_NAMES[kind]}</strong><em>Открыть карту ↗</em></div></button>`;}
 export function courtOfferContent(s){

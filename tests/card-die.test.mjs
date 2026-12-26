@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,reduce,PERSONAS,SWAN,isDieCard} from '../web/engine.js';
+import {newGame,reduce,PERSONAS,SWAN,isDieCard,cardChoice,getVotes} from '../web/engine.js';
 import {botTurnAction} from '../web/ability-actions.js';
 import {parseCampaign} from '../web/storage.js';
 import {turnDice} from '../web/turn-flow.js';
@@ -44,6 +44,29 @@ test('Hotline presents only its own face before and after reload, without anothe
   const old=structuredClone(result);
   delete old.cardRoll;
   assert.deepEqual(faces(screen(restore(old))),[face]);
+ }
+});
+
+test('Swan 10 awards Kolchak one point on 4–6, independent of the movement double',()=>{
+ for(const [persona,reward] of [['kolchak',1],['catherine',2]]){
+  const pending=choose(land('chance',persona,[2,2]));
+  assert.equal(pending.decision.card.number,10);
+  assert.equal(cardChoice(pending).find(o=>o.value==='roll').details,'4–6 на кубике · +'+reward+'% поддержки');
+  for(let face=1;face<=6;face++){
+   const result=restore(reduce(pending,roll(face)));
+   const expected=face>=4?reward:0;
+   assert.equal(getVotes(result,0)-getVotes(pending,0),expected);
+   assert.equal(result.players[0].retainedSwan?.chance,expected||undefined);
+   const html=screen(result);
+   assert.deepEqual(faces(html),[face]);
+   assert.ok(html.includes('Выпало '+face+'. '+(expected?'+'+reward+'% поддержки.':'Поддержка не начислена.')));
+   assert.ok(html.includes(expected?'Награда за 4–6 · карта сохранена':'Для награды нужно 4–6 на кубике'));
+   assert.match(html,/Ход за дубль/);
+   const again=reduce(result,{type:'END_TURN'});
+   assert.equal(again.phase,'ready');
+   assert.equal(again.current,0);
+   assert.equal(getVotes(again,0),getVotes(result,0));
+  }
  }
 });
 
@@ -101,7 +124,9 @@ test('a passed card credits and names the recipient and the next queued card doe
  assert.equal(result.players[0].cash,2000);
  assert.equal(result.players[1].cash,1500);
  assert.equal(result.cardRoll.player,1);
- assert.match(screen(pending,[4]).split('class="toss-player">')[1],/^Николай II/);
+ const toss=screen(pending,[4]).split('class="toss-player">')[1].split('</div>')[0];
+ assert.match(toss,/data-actor="1"/);
+ assert.match(toss,/<strong>Николай II<\/strong>/);
  const sequence=choose(land('chance'));
  sequence.cardChain.queue.push({actor:0,deck:'swan'});
  sequence.decks.swan=['network'];

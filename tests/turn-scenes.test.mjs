@@ -61,7 +61,7 @@ test('Kolchak pays to leave court, previews both destinations and can open a cam
  assert.doesNotMatch(button(contract,'buy'),/disabled/);
 
  const bought=reduce(city,{type:'BUY'});
- assert.deepEqual(bought.regions[17],{owner:0,level:'base'});
+ assert.deepEqual(bought.regions[17],{owner:0,level:'base',rentCollected:0});
  assert.equal(bought.players[0].cash,1550);
  assert.equal(getVotes(bought,0),getVotes(city,0)+1);
  assert.doesNotMatch(render(bought),offer);

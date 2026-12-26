@@ -1,0 +1,207 @@
+/* A shared brass frame and compass header from «Гибкость». The ticket art,
+   route details and player medallions are separate, live layers. */
+#dialog .route-book{
+ --gap:clamp(7px,1.55cqh,16px);--gutter:clamp(12px,2.4cqw,34px);
+ display:flex;flex-direction:column;padding-bottom:var(--gutter);
+}
+#dialog .route-book .folio-game-head{flex:0 0 var(--bar)}
+#dialog .route-book [hidden]{display:none!important}
+#dialog .route-book button{min-height:0;min-width:0;touch-action:manipulation;cursor:pointer}
+#dialog .route-book button:disabled{cursor:default}
+#dialog .rt-heading{
+ flex:0 0 22%;min-height:0;display:flex;flex-direction:column;justify-content:center;
+ position:relative;isolation:isolate;padding-inline:calc(var(--gutter)*1.5);
+ border-block:1px solid #d4a45eaa;background:linear-gradient(120deg,#093e38,#031c20 51%,#031419);
+}
+#dialog .rt-heading img{
+ position:absolute;inset:0 0 0 auto;z-index:-1;height:100%;width:54%;
+ mask-image:linear-gradient(90deg,transparent,#000 29%);object-fit:cover;object-position:center 3%;
+}
+#dialog .rt-heading::after{
+ content:"";pointer-events:none;position:absolute;inset:auto 0 -3px;height:6px;
+ background:radial-gradient(circle,#fffbd5 0 9%,#ffdc83 14%,#ffad432e 31%,transparent 50%) center/18px 100%;
+ filter:drop-shadow(0 0 3px #ffb34e);
+}
+#dialog .rt-heading h2{
+ text-align:left;font:660 min(6.8cqw,10cqh)/1 var(--serif);color:#ffe8ad;letter-spacing:-.04em;
+ text-shadow:0 2px #81421e,0 4px 10px #000,0 0 20px #fbb75124;
+}
+#dialog .rt-heading p{margin-top:.55em;max-width:53%;text-align:left;color:#f3ecdc;font:480 clamp(12px,min(1.85cqw,2.72cqh),21px)/1.17 var(--sans);text-wrap:balance}
+#dialog .rt-visit .rt-heading{flex-basis:17%}
+#dialog .rt-visit .rt-heading img{object-position:center 32%}
+#dialog .rt-visit .rt-heading h2{font-size:min(5.8cqw,8.1cqh)}
+#dialog .rt-grid,#dialog .rt-filters,#dialog .rt-pages{margin:var(--gap) var(--gutter) 0;min-height:0}
+#dialog .rt-grid{
+ flex:1;display:flex;gap:var(--gap);flex-wrap:wrap;align-content:stretch;justify-content:center;
+}
+#dialog .rt-follow .rt-grid{margin-top:calc(var(--gap)*1.65)}
+#dialog .rt-pages{flex:none}
+#dialog .rt-filters{display:flex;flex:none;gap:clamp(4px,.8cqw,10px);justify-content:center;align-items:center}
+#dialog .rt-filters button{
+ color:#edebda;padding:0 .92em 0 .4em;margin:0;display:flex;align-items:center;gap:.58em;
+ height:clamp(36px,7cqh,55px);border-radius:32px;border:1px solid #d1bc8291;
+ font:520 clamp(12px,1.35cqw,17px)/1 var(--sans);white-space:nowrap;
+ background:linear-gradient(#143b38,#081e21);box-shadow:var(--gilt-shadow);
+}
+#dialog .rt-filters button:first-child{padding-inline:1.4em}
+#dialog .rt-filters button[aria-pressed=true]{background:linear-gradient(#fff1c4,#d49d55);color:#241707;text-shadow:none;box-shadow:inset 0 0 0 2px #996431,0 0 11px #ffcf6542}
+#dialog .rt-ticket{
+ position:relative;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;isolation:isolate;
+ flex:1;max-width:46%;padding:0;overflow:hidden;container:slip / size;border:1px solid transparent;border-radius:12px;
+ background:linear-gradient(#0b2928,#001622) padding-box,var(--foil) border-box;
+ box-shadow:inset 0 0 0 1px #573415,0 3px 8px #0009;color:var(--sky);
+}
+#dialog .rt-visit .rt-ticket{flex:0 1 calc((100% - 2 * var(--gap))/3);max-height:100%}
+#dialog .rt-visit .rt-grid:is([data-count="1"],[data-count="2"]) .rt-ticket{flex:1}
+#dialog .rt-ticket>*{pointer-events:none}
+#dialog .rt-ticket::before,#dialog .rt-ticket::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+}
+#dialog .rt-ticket::before{
+ z-index:-1;background:linear-gradient(transparent 16%,#00152326 34%,#061916ef 68%,#061b1d 82%),
+  linear-gradient(#010c1d8c,transparent 23%);
+}
+#dialog .rt-ticket::after{inset:3px;border:1px solid #ffecac61;border-radius:8px}
+#dialog .rt-place{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+#dialog .rt-follow .rt-place{height:77%}
+#dialog .rt-post{
+ position:absolute;display:flex;justify-content:space-between;align-items:center;inset:clamp(6px,5.1cqh,16px) 5% auto;
+ white-space:nowrap;font:690 clamp(10px,min(4.7cqw,8.5cqh),15px)/1 var(--sans);text-shadow:0 1px 2px #000;
+}
+#dialog .rt-post span,#dialog .rt-post b{
+ display:block;border:1px solid #eac180bc;padding:.42em .56em;color:#ffdfa2;
+ background:#051a22e8;box-shadow:0 2px 8px #0006;border-radius:5px;
+}
+#dialog .rt-post b{color:#caffde;background:#003329e6;border-color:#88f7c4b3;font-weight:610}
+#dialog .rt-name{display:flex;flex-direction:column;align-items:center;gap:3cqh;color:var(--accent);text-shadow:0 1px 4px #000;white-space:nowrap}
+#dialog .rt-name small{display:none}
+#dialog .rt-name>span:last-child{font:620 min(6.9cqw,5.4cqh)/1.12 var(--sans)}
+#dialog .rt-chip{
+ flex:none;display:block;position:relative;width:min(40cqw,29cqh);aspect-ratio:1;
+ background:#07201c;
+ padding:3px;border-radius:15%;box-shadow:0 0 0 1px var(--accent),0 3px 8px #0007;
+}
+#dialog .rt-chip img{display:block;width:100%;height:100%;border-radius:12%;object-fit:cover;object-position:center 30%}
+#dialog .rt-filters .rt-chip{width:clamp(25px,5cqh,39px);padding:2px;box-shadow:0 0 0 1px #af8a53}
+#dialog .rt-ticket strong{
+ color:#fff2cf;text-shadow:0 1px 1px #3d1609,0 2px 8px #000;white-space:nowrap;margin:1.9cqh 0 6cqh;
+ font:670 min(10.5cqw,8.6cqh)/1.05 var(--serif);letter-spacing:-.018em;
+}
+#dialog .rt-fare{
+ display:flex;align-items:center;justify-content:center;gap:.65em;width:100%;height:19%;
+ background:linear-gradient(175deg,#1a7058,#084137 62%,#0d312c);border-top:1px dashed #f2cc85b8;
+ color:#fff2ca;font:630 min(6.12cqw,5.1cqh)/1.1 var(--sans);white-space:nowrap;
+ box-shadow:inset 0 3px 10px #fddd8519,0 -1px 5px #030f18cf;
+}
+#dialog .rt-fare svg{width:1.75em;aspect-ratio:1;padding:.32em;border-radius:50%;color:#3c260b;background:linear-gradient(#fff2b7,#d09b53);box-shadow:0 1px 5px #030b0d}
+
+/* Short city stubs show the owner continuously, even with all filters off. */
+#dialog .rt-visit .rt-ticket::before{background:linear-gradient(#01122244,transparent 26%,#011318db 78%,#00141afc)}
+#dialog .rt-visit .rt-name{flex-direction:row;gap:.55em;order:1;margin-bottom:7.5cqh}
+#dialog .rt-visit .rt-name>span:last-child{font-size:clamp(10px,min(5.45cqw,10cqh),17px);color:#fff5dd}
+#dialog .rt-visit .rt-chip{width:clamp(16px,15cqh,30px);padding:2px;box-shadow:0 0 0 1px var(--accent),0 2px 6px #000}
+#dialog .rt-visit .rt-ticket strong{margin:0 0 4cqh;font-size:min(10.2cqw,18.3cqh,40px)}
+#dialog .rt-visit .rt-fare{display:none}
+#dialog .rt-ticket:enabled:is(:hover,:focus-visible,:active){border-color:#ffe494;box-shadow:inset 0 0 0 2px #e9b969,0 0 15px #ffcb6478}
+#dialog .rt-ticket:enabled:is(:focus-visible,:active):after{border-color:#fff6d3}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .rt-ticket{animation:route-reveal .36s ease-out backwards;transition:box-shadow .2s,border-color .2s,transform .2s}
+ body:not(.reduce-motion) #dialog .rt-ticket:nth-child(3n+2){animation-delay:.045s}
+ body:not(.reduce-motion) #dialog .rt-ticket:nth-child(3n){animation-delay:.09s}
+ body:not(.reduce-motion) #dialog .rt-place{transition:transform .52s ease}
+ body:not(.reduce-motion) #dialog .rt-ticket:enabled:is(:hover,:focus-visible) .rt-place{transform:scale(1.06)}
+ body:not(.reduce-motion) #dialog .rt-ticket:enabled:active{transform:scale(.98)}
+}
+@keyframes route-reveal{from{transform:translateY(7px);opacity:.12}}
+@container departures (max-width:950px){
+ #dialog .rt-filters button:not(:first-child){padding:0;width:clamp(36px,7cqh,55px);justify-content:center}
+ #dialog .rt-filters .rt-chip+span{display:none}
+}
+@container departures (max-height:510px) and (aspect-ratio > 11/10){
+ #dialog .route-book{--gap:clamp(4px,1.55cqh,9px);--gutter:clamp(9px,3.1cqh,17px)}
+ #dialog .rt-heading,#dialog .rt-visit .rt-heading{flex-basis:18%;display:flex;flex-direction:row;align-items:center;justify-content:start;gap:2cqw;padding:0 var(--gutter)}
+ #dialog .rt-heading img{width:39%}
+ #dialog .rt-heading h2,#dialog .rt-visit .rt-heading h2{font-size:min(5.8cqw,9.6cqh)}
+ #dialog .rt-heading p{font-size:clamp(11px,2.15cqw,16px);margin:0;max-width:33%}
+ #dialog .rt-visit .rt-heading{flex-basis:14%}
+ #dialog .rt-filters{margin-top:0;position:absolute;top:6px;right:96px;z-index:3}
+ #dialog .rt-filters button{height:34px}
+ #dialog .rt-filters button:first-child{padding-inline:.75em}
+ #dialog .rt-filters button:not(:first-child){width:34px}
+ #dialog .rt-visit:has(.rt-filters) .departure-person{display:none}
+ #dialog .rt-visit:has(.rt-filters) .departure-tools{grid-column:3}
+ #dialog .rt-pages .folio-utility{height:31px;min-height:31px}
+ #dialog .rt-ticket strong{font-size:min(10.5cqw,10.5cqh)}
+ #dialog .rt-name>span:last-child{font-size:min(6.9cqw,6.7cqh)}
+ #dialog .rt-fare{height:20%;font-size:min(6.3cqw,6.5cqh)}
+}
+@media(max-aspect-ratio:11/10){
+ #dialog .route-book{--gutter:clamp(11px,3.4cqw,29px);--gap:clamp(6px,1.35cqh,15px)}
+ #dialog .rt-heading{padding:0 var(--gutter);flex-basis:19%}
+ #dialog .rt-heading img{width:59%;object-position:43%}
+ #dialog .rt-heading h2,#dialog .rt-visit .rt-heading h2{font-size:min(9.2cqw,7cqh)}
+ #dialog .rt-heading p{max-width:47%;font-size:clamp(11px,3.35cqw,18px);margin-top:.55em}
+ #dialog .rt-visit .rt-heading{flex-basis:16%}
+ #dialog .rt-follow:has([data-count="5"]) .rt-heading{flex-basis:14%}
+ #dialog .rt-follow:has([data-count="5"]) .rt-heading img{width:53%;object-position:40% 3%}
+ #dialog .rt-filters button:first-child{padding-inline:.95em}
+ #dialog .rt-visit .rt-ticket{flex:1 1 calc(50% - var(--gap));max-width:calc((100% - var(--gap))/2)}
+ #dialog .rt-visit .rt-grid[data-count="1"] .rt-ticket{max-width:92%}
+ #dialog .rt-follow .rt-grid{flex-wrap:nowrap;flex-direction:column;align-items:stretch}
+ #dialog .rt-follow .rt-grid[data-count="1"] .rt-ticket{width:100%;max-width:100%}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-ticket{max-width:100%;max-height:49%;width:100%;align-items:start;justify-content:center}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-place{height:100%;object-position:center 45%}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-ticket::before{background:linear-gradient(15deg,#001220ef 14%,#001b20ad 59%,#01152424),linear-gradient(90deg,#061516ab,transparent)}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-name{display:block;margin-left:25%}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-name>span:last-child{font-size:clamp(11px,min(4.55cqw,14cqh),25px)}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-chip{position:absolute;top:50%;left:12%;transform:translate(-50%,-50%);width:min(16cqw,57cqh);padding:1.15cqw}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-post{position:static;gap:.43em;margin:0 0 min(4cqh,2cqw) 25%;font-size:clamp(9px,min(3.25cqw,9cqh),16px)}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-ticket strong{font-size:min(6.9cqw,20cqh);margin:2.5cqh 0 4.3cqh 25%}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-fare{display:block;margin-left:25%;border:0;height:auto;width:auto;background:none;box-shadow:none;font-size:clamp(10px,min(4.05cqw,13.9cqh),20px)}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-fare svg{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:8.5cqw}
+}
+@container departures (max-width:775px) and (aspect-ratio > 11/10){
+ #dialog .rt-follow .rt-grid:is([data-count="4"],[data-count="5"]) .rt-ticket{flex:1 1 calc((100% - 2 * var(--gap))/3)}
+ #dialog .rt-visit:has([data-rt-filter]:nth-child(6)) .departure-deck b{display:none}
+ #dialog .rt-follow .rt-grid:is([data-count="4"],[data-count="5"]) .rt-post{font-size:9px;top:6%;left:4%;right:4%}
+ #dialog .rt-follow .rt-grid:is([data-count="4"],[data-count="5"]) .rt-post>*{padding:.15em .38em}
+}
+@container slip (max-width:159px){
+ #dialog .rt-name small{display:inline;font:620 11px/1.1 var(--sans)}
+ #dialog .rt-name>span:last-child{display:none}
+ #dialog .rt-follow .rt-fare{font-size:10px}
+ #dialog .rt-follow .rt-fare svg{display:none}
+ #dialog .rt-follow .rt-post :is(span,b){padding:.32em .25em}
+ #dialog .rt-follow .rt-post{font-size:9px;left:4%;right:4%}
+}
+@container slip (max-width:210px){
+ #dialog .rt-visit .rt-post{font-size:clamp(9px,5.7cqw,12px)}
+ #dialog .rt-visit .rt-post :is(span,b){padding:.3em .38em}
+}
+@container slip (max-height:92px){
+ #dialog .rt-post{top:6px;font-size:9px}
+ #dialog .rt-post :is(span,b){padding:.14em .37em}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-post{margin-bottom:2cqh}
+ #dialog .rt-follow .rt-grid:not([data-count="1"]) .rt-ticket strong{margin-block:1.5cqh 2cqh}
+ #dialog .rt-visit .rt-name{margin-bottom:8cqh}
+ #dialog .rt-visit .rt-chip{width:13px;padding:1px}
+ #dialog .rt-visit .rt-ticket strong{margin-bottom:4cqh}
+
+}
+
+@media(min-aspect-ratio:11/10){
+@container slip (max-height:149px) and (min-aspect-ratio:14/10){
+ #dialog .rt-follow .rt-name{display:flex;flex-direction:row;gap:.4em}
+ #dialog .rt-follow .rt-name>span:last-child{font-size:clamp(10px,10cqh,15px)}
+ #dialog .rt-follow .rt-chip{width:clamp(14px,14cqh,22px);padding:1px;box-shadow:0 0 0 1px #deb982}
+ #dialog .rt-follow .rt-ticket strong{font-size:clamp(13px,16cqh,25px);margin:4cqh 0}
+ #dialog .rt-follow .rt-fare{font-size:clamp(10px,11cqh,14px);height:25%}
+ #dialog .rt-follow .rt-fare svg{display:none}
+}
+}
+
+@container departures (max-width:550px) and (aspect-ratio > 11/10){
+ #dialog .rt-visit:has(.rt-filters) .departure-deck{display:none}
+ #dialog .rt-visit:has(.rt-filters) .folio-game-head{display:flex;justify-content:end}
+ #dialog .rt-visit:has(.rt-filters) .rt-filters{left:0;right:auto}
+}

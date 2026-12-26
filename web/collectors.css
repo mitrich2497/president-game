@@ -1,6 +1,6 @@
 /* Campaign collection. The paint, burnished edge and inset rule use separate
    layers so embossing stays sharp at any scale, including mobile WebViews. */
-#dialog:has(.deck-dialog,.campaign-hand,.infrastructure-dialog,.court-offer-dialog,.law-target-list) {
+#dialog:has(.deck-dialog,.campaign-hand,.court-offer-dialog,.law-target-list) {
  --folio-serif:var(--display);
  --foil:linear-gradient(124deg,#936441 0%,#ffe8ae 14%,#b58a54 33%,#ffe4a6 56%,#78502c 78%,#eac58c);
  --jade:radial-gradient(ellipse at 42% 0%,#68d7b138,transparent 58%),linear-gradient(175deg,#1b785f,#074738 63%,#0d5646);
@@ -11,7 +11,7 @@
  --surface:radial-gradient(ellipse at 50% -10%,#2260527a,transparent 76%),linear-gradient(152deg,#092524a3,#03141ce8),url('./assets/board-tiles/emerald-hide.webp') center/cover;
  border-color:#dfc491;outline-color:#745236;
 }
-#dialog:has(.deck-dialog,.campaign-hand,.infrastructure-dialog,.court-offer-dialog,.law-target-list)::backdrop{
+#dialog:has(.deck-dialog,.campaign-hand,.court-offer-dialog,.law-target-list)::backdrop{
  background:radial-gradient(ellipse,#06191760,#000912b8);backdrop-filter:blur(7px) brightness(.53)
 }
 #dialog :is([data-deck=lawyer],.folio-verdict,.lawyer-swap-panel,.court-offer-dialog,.deck-hand-closed,.modal-body:has(.law-target-list)){
@@ -23,13 +23,13 @@
 #dialog :is([data-deck=travel],.folio-travel,.fr-picker){
  --seal:#19624c;--binding:#08322c;--glint:#a0e5c4
 }
-#dialog :is(.folio-game,.folio-index,.folio-reading,.lawyer-swap-panel,.court-offer-dialog,.infrastructure-dialog,.modal-body:has(.deck-hand-closed,.law-target-list),.fr-picker){
+#dialog :is(.folio-game,.folio-index,.folio-reading,.lawyer-swap-panel,.court-offer-dialog,.modal-body:has(.deck-hand-closed,.law-target-list),.fr-picker){
  background:radial-gradient(ellipse at 15% -30%,var(--seal),transparent 74%),var(--surface);
 }
-#dialog :is(.deck-dialog,.campaign-hand,.court-offer-dialog,.infrastructure-dialog,.modal-body:has(.law-target-list)) :is(button,h2,h3,p,strong,span){
+#dialog :is(.deck-dialog,.campaign-hand,.court-offer-dialog,.modal-body:has(.law-target-list)) :is(button,h2,h3,p,strong,span){
  overflow-wrap:normal;word-break:normal;hyphens:none
 }
-#dialog :is(.deck-dialog,.campaign-hand,.court-offer-dialog,.infrastructure-dialog,.modal-body:has(.law-target-list)) button:focus-visible,
+#dialog :is(.deck-dialog,.campaign-hand,.court-offer-dialog,.modal-body:has(.law-target-list)) button:focus-visible,
 #dialog .folio-search:focus-within{
  outline:2px solid #fff4bf;outline-offset:2px
 }
@@ -41,12 +41,12 @@
  box-shadow:inset 0 0 0 2px #190e0c77,inset 0 0 0 3px #ffe2af70,0 2px 5px #020b1277;
 }
 .folio-mark svg{width:72%;height:72%;filter:drop-shadow(0 1px #160907);pointer-events:none}
-#dialog :is(.folio-utility,.campaign-hand .ch-arrow,.campaign-hand .modal-top button,.infra-back,.fr-picker button:not(.fr-tile,.fr-go,[aria-pressed=true]),.infra-tabs button,.infra-target){
+#dialog :is(.folio-utility,.campaign-hand .ch-arrow,.campaign-hand .modal-top button,.fr-picker button:not(.fr-tile,.fr-go,[aria-pressed=true])){
  color:#ffe8bc;border:1px solid #bf9a63ad;border-radius:7px;
  background:var(--obsidian);box-shadow:var(--gilt-shadow);
  text-shadow:0 1px 3px #0008;
 }
-#dialog :is(.deck-library-dialog,.folio-event-dialog,.court-offer-dialog,.infrastructure-dialog,.modal-body:has(.law-target-list,.deck-hand-closed)) :is(.folio-x,.icon-button,.dialog-fullscreen),
+#dialog :is(.deck-library-dialog,.folio-event-dialog,.court-offer-dialog,.modal-body:has(.law-target-list,.deck-hand-closed)) :is(.folio-x,.icon-button,.dialog-fullscreen),
 #dialog .campaign-hand .modal-top button{
  border-radius:50%;border:1px solid #dec28da8;background:var(--obsidian);
  width:clamp(36px,4vmax,44px);height:clamp(36px,4vmax,44px);min-height:0;
@@ -62,7 +62,7 @@
  background:var(--obsidian) padding-box,var(--foil) border-box;
  box-shadow:var(--gilt-shadow);color:#f3dfb9
 }
-#dialog :is(.folio-library-tabs .folio-utility,.ch-tabs button,.infra-tabs button)[aria-pressed=true]{
+#dialog :is(.folio-library-tabs .folio-utility,.ch-tabs button)[aria-pressed=true]{
  color:#fff5da;
  border-color:#e8c48a;box-shadow:inset 0 -3px #f4d395,inset 0 2px 9px #ffedc329,0 3px 8px #0005;
  background:linear-gradient(150deg,var(--seal),var(--binding));
@@ -199,7 +199,7 @@
 #dialog .folio-read-image[data-art=blizzard] img{object-position:24% 50%}
 #dialog .folio-read-image[data-art=industry] img{object-position:36% center}
 #dialog .folio-read-image:not(.is-back)::after,
-#dialog :is(.folio-game-art,.folio-swan-illustration,.court-offer-art,.infra-city-hero)::before{
+#dialog :is(.folio-game-art,.folio-swan-illustration,.court-offer-art)::before{
  content:'';position:absolute;inset:4px;pointer-events:none;z-index:1;
  border:1px solid #ffebb660;border-radius:9px;
  box-shadow:0 0 0 5px #0c0b103a,inset 0 0 1.4em #1f120a4a
@@ -515,68 +515,6 @@
  #dialog .lawyer-swap-art{height:16dvh}
 }
 
-/* Route and construction cabinet. Project silhouettes preview the one
-   changing slot, while the before/after counts remain ordinary text. */
-#dialog .infrastructure-dialog{--glint:#afe6c7}
-#dialog .infrastructure-dialog .infra-tabs button{border:1px solid #c9ab7fa3}
-#dialog .infrastructure-dialog .infra-tabs button:disabled{opacity:.68}
-#dialog .infrastructure-dialog .infra-target{border:1px solid #ad8b59a6;background:linear-gradient(161deg,#154138,#071d24)}
-#dialog .infrastructure-dialog .infra-target.selected{
- border-color:#f6d19c;box-shadow:inset 4px 0 #f7d398,0 3px 8px #00111588;
- background:var(--jade);
-}
-#dialog .infrastructure-dialog .infra-target strong{color:#fff0d5;font-weight:600}
-#dialog .infrastructure-dialog .infra-target img{background:linear-gradient(158deg,#062726,#614d3680);border-radius:6px;border:1px solid #dab57c88}
-#dialog .infrastructure-dialog .infra-preview{
- border-radius:10px;border:1px solid #bb945d;
- background:var(--obsidian);box-shadow:inset 0 1px 0 #fce5b733,0 6px 16px #020e157d;
-}
-#dialog .infra-city-hero{position:relative;isolation:isolate;border-bottom:1px solid #d9ba84}
-#dialog .infra-city-hero>img{object-position:center 44%}
-#dialog .infra-city-hero::after{background:linear-gradient(0deg,#02141fef,transparent 76%),linear-gradient(75deg,#04181bbe,transparent 62%)}
-#dialog .infra-city-hero::before{border-radius:3px}
-#dialog .infra-city-hero>span{color:#ffe0a6;font-weight:600;letter-spacing:.105em}
-#dialog .infra-city-hero h3{color:#fff2d6}
-#dialog .infra-preview-body{
- background:var(--stock);color:#302115;text-shadow:none;
-}
-#dialog .infra-owner{border-color:#8e673960}
-#dialog .infra-owner span{color:#6e5337;font-weight:500}
-#dialog .infra-owner img{border-radius:50%;border-color:#b68955;aspect-ratio:1;object-position:center 15%}
-#dialog .infra-owner strong{color:#42271b}
-#dialog .infra-outcome>span:first-of-type:not(.infra-progress),#dialog .infra-outcome>.infra-progress+span{
- color:#64411e;font-weight:650;font-size:11px;letter-spacing:.06em;
-}
-#dialog .infra-outcome>strong{color:#115944;font-weight:700;font-variant-numeric:lining-nums}
-#dialog .infra-outcome p,#dialog .infra-preview .infra-retention{color:#362919}
-#dialog .infra-preview .infra-retention{border-color:#8a5834;background:#97703919}
-#dialog .infra-outcome>.infra-progress{
- float:right;display:flex;align-items:center;gap:3px;padding:6px;
- border:1px solid #85633a99;background:linear-gradient(145deg,#2c5346,#0b282b);border-radius:7px
-}
-#dialog .infra-progress>span{width:clamp(19px,6.6vw,32px);display:block;position:relative}
-#dialog .infra-progress svg{width:100%;height:auto;filter:drop-shadow(0 1px 1px #000)}
-#dialog .infra-progress .infra-project-place{filter:drop-shadow(0 0 3px #f6df98)}
-#dialog .infra-project-remove::after{
- content:'';position:absolute;inset:50% -6% auto;height:2px;transform:rotate(-45deg);
- background:#ec7963;box-shadow:0 1px 2px #000b
-}
-#dialog .infra-confirm{background:linear-gradient(176deg,#103f36,#071e20);padding-top:9px}
-#dialog .infrastructure-dialog .infra-preview .infra-price{font-weight:500;color:#e5eedc}
-#dialog .infrastructure-dialog .infra-preview .infra-price strong{color:#ffde9e}
-#dialog .infrastructure-dialog .infra-select-prompt{display:grid;place-items:center;align-content:center;height:100%;padding:20px}
-#dialog .infrastructure-dialog .infra-select-prompt p{max-width:32ch;text-wrap:balance}
-@media(min-width:761px) and (min-height:690px){
- #dialog .infrastructure-dialog .infra-city-hero{flex:1;min-height:80px}
- #dialog .infrastructure-dialog .infra-preview-body{flex:none;padding:11px 15px}
- #dialog .infrastructure-dialog .infra-outcome p,#dialog .infrastructure-dialog .infra-retention{font:450 13px/1.26 var(--body);margin:4px 0}
- #dialog .infrastructure-dialog .infra-outcome{padding-top:8px}
-}
-@media(max-height:560px) and (orientation:landscape){
- #dialog .infra-outcome>.infra-progress{padding:4px}
- #dialog .infra-progress>span{width:20px}
-}
-
 /* Motion is confined to the card, foil, weather, and the changed project.
    Character portraits remain still. The static face is correct with CSS
    animation disabled or interrupted by closing the dialog. */
@@ -615,10 +553,10 @@
  body:not(.reduce-motion) #dialog :is(.folio-shelf:nth-child(2),.deck-hand-card:nth-child(2),.ch-card:nth-child(2)){--lag:.085s}
  body:not(.reduce-motion) #dialog :is(.folio-shelf:nth-child(3),.ch-card:nth-child(3)){--lag:.17s}
  body:not(.reduce-motion) #dialog .ch-card:nth-child(4){--lag:.24s}
- body:not(.reduce-motion) #dialog :is(.folio-swan-illustration,.folio-game-art,.ch-picture,.infra-city-hero,.fr-hero,.lawyer-swap-art){
+ body:not(.reduce-motion) #dialog :is(.folio-swan-illustration,.folio-game-art,.ch-picture,.fr-hero,.lawyer-swap-art){
   overflow:hidden
  }
- body:not(.reduce-motion) #dialog :is(.folio-swan-illustration,.folio-game-art,.infra-city-hero,.lawyer-swap-art)::after,
+ body:not(.reduce-motion) #dialog :is(.folio-swan-illustration,.folio-game-art,.lawyer-swap-art)::after,
  body:not(.reduce-motion) #dialog .ch-picture:not(.ch-persona)::before {
   content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(112deg,transparent 37%,#fff5cd27 46%,#ffedbc0a 50%,transparent 55%) 108% 0 / 300% 100% no-repeat;
@@ -636,7 +574,7 @@
  body:not(.reduce-motion) #dialog .folio-arrow path:first-child{
   stroke-dasharray:95;animation:collector-route .56s .1s ease-out backwards
  }
- body:not(.reduce-motion) #dialog :is(.infra-project-place,.folio-game-head .folio-mark,.folio-route-tile:last-child .folio-route-art b){
+ body:not(.reduce-motion) #dialog :is(.folio-game-head .folio-mark,.folio-route-tile:last-child .folio-route-art b){
   animation:collector-stamp .4s .14s cubic-bezier(.2,.76,.38,1) backwards
  }
 }
@@ -647,40 +585,4 @@
  body:not(.reduce-motion) #dialog .deck-hand-card:is(:hover,:focus-visible) .deck-back{transform:translateY(-4px)}
  body:not(.reduce-motion) #dialog :is(.folio-index-card,.ch-card:not([data-deck=persona]),.lawyer-swap-card,.fr-tile){transition:translate .24s,filter .24s}
  body:not(.reduce-motion) #dialog :is(.folio-index-card,.ch-card:not([data-deck=persona]),.lawyer-swap-card,.fr-tile):is(:hover,:focus-visible,:focus-within){translate:0 -3px}
-}
-
-/* The same whole-row pager fits short laptop screens as well as phones. */
-@media(min-width:761px) and (min-height:561px),(min-width:1101px){
- #dialog .infrastructure-dialog .ledger-tray{display:flex;flex-direction:column;min-width:0;min-height:0;gap:6px}
- #dialog .infrastructure-dialog .infra-targets{
-  display:grid;grid-template-columns:100%;row-gap:6px;min-height:0;
-  padding:0;overflow:visible;flex:none
- }
- #dialog .infrastructure-dialog .infra-target{margin:0;min-height:57px;padding:5px 8px}
- #dialog .infrastructure-dialog .infra-target img{height:45px}
- #dialog .infrastructure-dialog .infra-preview{min-height:0}
- #dialog .infrastructure-dialog .infra-city-hero{flex:1;min-height:68px;padding:8px 13px}
- #dialog .infrastructure-dialog .infra-city-hero h3{margin-top:3px}
- #dialog .infrastructure-dialog .infra-preview-body{flex:none;padding:9px 14px}
- #dialog .infrastructure-dialog .infra-confirm{padding:9px 14px 12px}
- #dialog .infrastructure-dialog .infra-confirm .primary{min-height:44px;padding:6px 12px}
- #dialog .infrastructure-dialog .infra-confirm .infra-price{margin:0 0 6px}
-}
-@media(min-width:761px) and (min-height:561px) and (max-height:805px),(min-width:1101px) and (max-height:560px){
- #dialog:has(.infrastructure-workshop){max-height:calc(100dvh - 16px)}
- #dialog .infrastructure-dialog.ledger{height:calc(100dvh - 20px);padding:13px 18px}
- #dialog .infrastructure-dialog.ledger .modal-top{padding:0 0 5px;margin:0 0 6px}
- #dialog .infrastructure-dialog.ledger .modal-top .eyebrow{display:none}
- #dialog .infrastructure-dialog.ledger .infra-intro{margin:0 0 7px}
- #dialog .infrastructure-dialog.ledger .infra-intro>div:first-child{width:32px}
- #dialog .infrastructure-dialog.ledger .infra-intro p{line-height:1.13}
- #dialog .infrastructure-dialog.ledger .infra-tabs{margin-bottom:8px}
- #dialog .infrastructure-dialog.ledger .infra-tabs button{min-height:49px;gap:4px;padding-block:4px}
- #dialog .infrastructure-dialog.ledger .infra-footnote{font:400 12px/1.26 var(--body);padding:6px 0 0;margin:6px 0 0}
- #dialog .infrastructure-dialog.ledger .infra-outcome{padding-top:6px}
- #dialog .infrastructure-dialog.ledger .infra-outcome p,#dialog .infrastructure-dialog.ledger .infra-retention{font:450 12px/1.2 var(--body);margin:4px 0}
- #dialog .infrastructure-dialog.ledger .infra-owner{padding-bottom:5px}
- #dialog .infrastructure-dialog.ledger .infra-preview-body{padding-block:7px}
- #dialog .infrastructure-dialog.ledger .infra-retention{padding:5px 7px}
- #dialog .infrastructure-dialog.ledger .infra-outcome>strong{font-size:25px;line-height:1}
 }

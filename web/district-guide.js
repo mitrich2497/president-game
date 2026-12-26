@@ -1,3 +1,4 @@
+import {compactArt} from './asset-variants.js';
 import {CITIES} from './data.js';
 import {DISTRICT_STYLE} from './emblems.js';
 import {DISTRICT_IDS} from './design-assets.js';
@@ -32,7 +33,7 @@ function cityRow(city,state,note){
  const status=state?`<span${owner?' class="has-owner"':''}>${owner?escapeText(owner.name):districtLabels.free}</span>`:'';
  const label=center?`<small class="guide-center">${crown}${districtLabels.center}</small>`:'';
  return `<button type="button" class="guide-place${center?' is-capital':''}" data-action="cityDetails" data-position="${city.position}">
-   <img alt="" src="./assets/board-tiles/city-${city.position}.webp" draggable="false">
+   <img alt="" src="${compactArt(`./assets/board-tiles/city-${city.position}.webp`)}" draggable="false">
    ${development?`<small class="guide-development ${region.level}">${development}</small>`:''}
    <span class="guide-name">${label}<b>${city.city}</b><span>${escapeText(note)}</span></span>
    <span class="guide-price"><b>${money(city.acquisition_cost_million_rub)}</b>${status}</span>
@@ -46,7 +47,7 @@ export function districtGuide(id,state){
  const places=CITIES.filter(c=>c.district_on_board===id).map(c=>cityRow(c,state,fact.cities[c.city])).join('');
  return `${referenceCorners()}<section class="guide-view">
   <div class="guide-art">
-   <img class="guide-panorama" alt="" src="./assets/federal/${key}.webp" draggable="false">
+   <img class="guide-panorama" alt="" src="${compactArt(`./assets/federal/${key}.webp`)}" draggable="false">
    <div class="guide-heading">
     ${crest(key)}
     <h3>${title} <span>${districtLabels.suffix}</span></h3>

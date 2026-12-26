@@ -1,7 +1,8 @@
 import {CITIES} from './data.js';
-import {CITY_BY_ID,cityVotes,money,infrastructureEntries,infrastructureLimit,infrastructureTurn,infrastructureProtected,canPlaceInfrastructure,canRemoveInfrastructure,canHQ} from './engine.js';
+import {cityFee,cityVotes,getVotes,money,canControl,infrastructureEntries,infrastructureLimit,infrastructureTurn,infrastructureProtected,canPlaceInfrastructure,canRemoveInfrastructure,canHQ} from './engine.js';
+import {AVATAR_ASSETS} from './design-assets.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
-import {CITY_ICON_ASSETS,PORTRAIT_ASSETS} from './design-assets.js';
+import {compactArt} from './asset-variants.js';
 
 const infraEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const HERO_MONOGRAMS={catherine_i:'ЕI',anna:'АИ',witte:'СВ',stolypin:'ПС',kirov:'СК',trotsky:'ЛТ',catherine:'ЕII',nicholas:'НII',elizabeth:'ЕП',lenin:'ВЛ',brezhnev:'ЛБ',stalin:'ИС',kolchak:'АК',milyukov:'ПМ',khrushchev:'НХ',kerensky:'КЕР'};
@@ -58,8 +59,8 @@ export function regionMarkers(s,pos,r){
  const owner=s.players[region.owner],color=CAMPAIGN_COLORS[owner.id],office=region.level==='regional_office',hq=region.level==='headquarters';
  const entries=infrastructureEntries(s,pos);
  const summary=`${owner.name}. ${office?'Региональное отделение':hq?'Предвыборный штаб':'Влияние'}. ${cityVotes(s,pos)}% поддержки.`;
- // The left column of the two-row pawn grid belongs to seats one and four.
- const crowded=s.players.some(p=>p.position===pos&&p.id%3===0);
+ // Reserve a clear lane for the flag whenever a chip occupies this city.
+ const crowded=s.players.some(p=>p.position===pos);
  const marker=hq||office?boardFlag(owner,color,office,crowded,r):
   `<rect x="${r.x+6}" y="${r.y+33}" width="21" height="17" rx="5" fill="#082c2b" stroke="${color}"/>
    <text x="${r.x+16.5}" y="${r.y+45}" text-anchor="middle" fill="#ffe9b0" font-size="10" textLength="16" lengthAdjust="spacingAndGlyphs">${heroMonogram(owner.persona)}</text>`;
@@ -72,47 +73,164 @@ export function regionMarkers(s,pos,r){
 export function infrastructureSummary(s,pos){
  const r=s.regions[pos];if(!r)return '';
  const entries=infrastructureEntries(s,pos),p=s.players[r.owner];
- return `<section class="city-infrastructure"><div class="infra-section-heading"><h4>Инфраструктура соперников</h4><span>${entries.length?entries.length+' '+(entries.length===1?'кандидат':entries.length===5?'кандидатов':'кандидата'):'Нет объектов'}</span></div><p>Владелец: <strong>${infraEscape(p.name)}</strong>. Три объекта одного кандидата передают ему город; Троцкому достаточно двух.${infrastructureProtected(s,pos)?' Защита Кирова: новые чужие объекты здесь запрещены.':''}</p>${entries.map(x=>{const b=s.players[x.player],color=CAMPAIGN_COLORS[b.id];return `<div class="infra-builder" style="--builder-color:${color}"><span class="builder-monogram">${heroMonogram(b.persona)}</span><span class="builder-name">${infraEscape(b.name)}</span><span class="infra-projects">${Array.from({length:infrastructureLimit(s,x.player)},(_,i)=>infrastructurePavilion(color,i<x.count)).join('')}</span><strong>${x.count}/${infrastructureLimit(s,x.player)}</strong></div>`;}).join('')}${entries.length?'<small>Голоса и плата принадлежат владельцу до перехвата. Счётчики соперников не складываются.</small>':''}${infrastructureTurn(s)&&!s.players[s.current].bot?'<button class="secondary" data-action="infraOpen">Управление инфраструктурой →</button>':''}</section>`;
+ return `<section class="city-infrastructure"><div class="infra-section-heading"><h4>Инфраструктура соперников</h4><span>${entries.length?entries.length+' '+(entries.length===1?'кандидат':entries.length===5?'кандидатов':'кандидата'):'Нет объектов'}</span></div><p>Владелец: <strong>${infraEscape(p.name)}</strong>. Три объекта одного кандидата передают ему город; Троцкому достаточно двух.${infrastructureProtected(s,pos)?' Защита Кирова: новые чужие объекты здесь запрещены.':''}</p>${entries.map(x=>{const b=s.players[x.player],color=CAMPAIGN_COLORS[b.id];return `<div class="infra-builder" style="--builder-color:${color}"><span class="builder-monogram">${heroMonogram(b.persona)}</span><span class="builder-name">${infraEscape(b.name)}</span><span class="infra-projects">${Array.from({length:infrastructureLimit(s,x.player)},(_,i)=>infrastructurePavilion(color,i<x.count)).join('')}</span><strong>${x.count}/${infrastructureLimit(s,x.player)}</strong></div>`;}).join('')}${entries.length?'<small>Голоса и плата принадлежат владельцу до перехвата. Счётчики соперников не складываются.</small>':''}${infrastructureTurn(s)&&canControl(s)?'<button class="secondary" data-action="infraOpen">Управление инфраструктурой →</button>':''}</section>`;
 }
-function projectProgress(s,mode,target,count){
- if(mode==='headquarters')return '';
- const player=mode==='remove'?target:s.current;
- const limit=infrastructureLimit(s,player),change=mode==='remove'?count-1:count;
- return `<span class="infra-progress" aria-hidden="true">${Array.from({length:limit},(_,i)=>
-  `<span class="${i===change?'infra-project-'+mode:''}">${infrastructurePavilion(CAMPAIGN_COLORS[player],i<count||i===change)}</span>`).join('')}</span>`;
+
+const projects={
+ place:{tab:'Разместить',icon:'pavilion',heading:'Города соперников',action:'infraPlace',label:'Разместить объект'},
+ remove:{tab:'Защитить',icon:'shield',heading:'Чужие объекты',action:'infraRemove',label:'Убрать объект'},
+ headquarters:{tab:'Штаб',icon:'standard',heading:'Города для штаба',action:'buildHQ',label:'Построить штаб'}
+};
+export function infrastructureEmblem(mode){
+ return `<img class="works-emblem" src="./assets/works/${projects[mode].icon}.webp" draggable="false" alt="">`;
 }
-function cityView(city){
- return `<div class="infra-city-hero">
-   <img src="./assets/board-tiles/city-${city.position}.webp" alt="" draggable="false">
-   <span>${city.district_on_board} · Клетка ${String(city.position).padStart(2,'0')}</span>
-   <h3>${city.city}</h3>
-  </div>`;
-}
-export function infrastructurePanel(s,mode=null,position=null,target=null){
- const p=s.players[s.current],labels={place:'Разместить объект',remove:'Убрать чужой объект',headquarters:'Построить штаб'};
- const followup=s.decision?.followup;
- const choices={
+function optionsFor(s){
+ return {
   place:CITIES.filter(c=>canPlaceInfrastructure(s,c.position)).map(c=>({c})),
-  remove:CITIES.flatMap(c=>infrastructureEntries(s,c.position).filter(x=>canRemoveInfrastructure(s,c.position,x.player)).map(x=>({c,target:x.player}))),
+  remove:CITIES.flatMap(c=>infrastructureEntries(s,c.position)
+   .filter(x=>canRemoveInfrastructure(s,c.position,x.player)).map(x=>({c,target:x.player}))),
   headquarters:CITIES.filter(c=>canHQ(s,c.position)).map(c=>({c}))
  };
- // A trip can reach this tile before any opponent has opened a campaign.
+}
+function tabs(choices,mode){
+ return `<div class="infra-tabs" role="group" aria-label="Действие инфраструктуры">${Object.entries(projects).map(([id,project])=>
+  `<button type="button" class="works-bevel" data-action="infraMode" data-mode="${id}" aria-pressed="${id===mode}" ${choices[id].length?'':'disabled'} aria-label="${project.label}${choices[id].length?'':' · недоступно'}">
+   <i>${infrastructureEmblem(id)}</i><span>${project.tab}</span>
+  </button>`).join('')}</div>`;
+}
+function cityImage(c,thumbnail=false){
+ const panorama={1:'./assets/reference-v16/moscow-panorama.png',5:'./assets/reference-v30/yaroslavl-panorama.png'}[c.position];
+ if(panorama&&!thumbnail)return `<img class="works-panorama" src="${panorama}" alt="" draggable="false">`;
+ const url='./assets/board-tiles/city-'+c.position+'.webp';
+ return `<img src="${thumbnail?compactArt(url):url}" alt="" draggable="false" ${thumbnail?'loading="lazy"':''}>`;
+}
+const cityTiers={base:'Без штаба',headquarters:'Штаб',regional_office:'Региональное отделение'};
+export function cityTierShort(region){
+ return region.level==='regional_office'?'Отделение':cityTiers[region.level];
+}
+export function ownerReceipts(region){
+ const label=region.rentPartial?'Доход с обновления':'Получено владельцем';
+ const total=region.rentCollected;
+ return {label,amount:total===undefined?'Нет данных':total===0?'0 ₽':money(total)};
+}
+function cityEconomy(s,pos){
+ const {label,amount}=ownerReceipts(s.regions[pos]);
+ return `<dl class="works-income" aria-label="Платежи соперников за остановки в городе">
+  <div><dt>Плата за остановку</dt><dd>${money(cityFee(s,pos))}</dd></div>
+  <div><dt>${label}</dt><dd>${amount}</dd></div>
+ </dl>`;
+}
+function cityOption(s,mode,option,selected){
+ const {c,target}=option,r=s.regions[c.position],builder=target??s.current;
+ const hq=mode==='headquarters';
+ const count=r.infrastructure?.[builder]||0,limit=infrastructureLimit(s,builder);
+ const detail=hq?'Поддержка · '+cityVotes(s,c.position)+'%':mode==='remove'?infraEscape(s.players[target].name):
+  cityTierShort(r)+' · '+money(cityFee(s,c.position));
+ const metric=hq?money(c.headquarters_cost_million_rub):count+'/'+limit;
+ const info=hq?'Стоимость штаба':mode==='remove'?'Объекты соперника':'Ваши объекты';
+ return `<button class="infra-target works-bevel${selected?' selected':''}" aria-pressed="${selected}" data-action="infraTarget" data-mode="${mode}" data-position="${c.position}"${target!=null?` data-target="${target}"`:''}>
+  ${mode==='remove'?`<img class="works-rival" src="${AVATAR_ASSETS[s.players[target].persona]}" style="--rival:${CAMPAIGN_COLORS[target]}" draggable="false" alt="">`:cityImage(c,true)}
+  <span><strong>${c.city}</strong><small>${detail}</small></span>
+  <b aria-label="${info} · ${metric}">${metric}</b>
+ </button>`;
+}
+function campaignSummary(s){
+ const p=s.players[s.current];
+ return `<aside class="works-campaign">
+  <img src="${AVATAR_ASSETS[p.persona]}" alt="" loading="lazy">
+  <div><small>Ваша кампания</small><strong>${infraEscape(p.name)}</strong>
+   <span>${money(p.cash)} · ${getVotes(s,p.id)}% поддержки</span>
+  </div>
+ </aside>`;
+}
+function progress(mode,count,limit){
+ if(mode==='headquarters')return `<div class="infra-progress" aria-hidden="true">${infrastructureEmblem('headquarters')}</div>`;
+ const changing=mode==='place'?count:count-1;
+ return `<div class="infra-progress" aria-hidden="true">${Array.from({length:limit},(_,i)=>
+  `<i class="${i===changing?'works-'+mode:i<count?'':'works-vacant'}">${infrastructureEmblem('place')}</i>`).join('<b></b>')}</div>`;
+}
+function projectNotes(s,mode){
+ const hero=s.players[s.current].persona;
+ if(s.decision.followup)return 'Выберите другой город для дополнительного действия.';
+ if(s.cardChain?.used?.travel?.at(-1)==='skepticism')return 'В ваших городах нет чужих объектов. Выберите другое действие.';
+ if(mode==='place'){
+  if(hero==='stolypin')return 'Разместите бесплатно по одному объекту в двух разных городах соперников.';
+  return 'Выберите город соперника. '+(infrastructureLimit(s)===2?'Второй':'Третий')+' ваш объект даст вам контроль над городом.';
+ }
+ if(mode==='remove'){
+  if(hero==='anna')return 'Уберите бесплатно по одному чужому объекту из двух разных своих городов.';
+  if(hero==='witte')return 'Уберите чужой объект бесплатно, затем поставьте свой в городе соперника.';
+  return 'Выберите, чей объект убрать из своего города. Объекты других соперников останутся на месте.';
+ }
+ return 'Штаб повышает поддержку и плату за остановку. Выберите свой город без чужих объектов.';
+}
+function overview(s,mode){
+ const budget=mode==='headquarters'?'Бюджет · '+money(s.players[s.current].cash):'Бесплатно';
+ return `<div class="infra-select-prompt">
+  <div class="works-plan"><img src="${compactArt('./assets/edition/infra.webp')}" alt=""></div>
+  <div class="works-instruction">
+   ${infrastructureEmblem(mode)}
+   <div><small>${budget}</small><h3>${projects[mode].label}</h3><p>${projectNotes(s,mode)}</p></div>
+  </div>
+ </div>`;
+}
+function proposal(s,mode,{c,target}){
+ const r=s.regions[c.position],pos=c.position,builder=target??s.current;
+ const count=r.infrastructure?.[builder]||0,limit=infrastructureLimit(s,builder);
+ const after=count+(mode==='remove'?-1:1),capture=mode==='place'&&after===limit;
+ const hq=mode==='headquarters',owner=infraEscape(s.players[r.owner].name);
+ const heading=hq?'Поддержка города':mode==='remove'?'Защита города':capture?'Перехват города':'Ваши объекты';
+ const metric=hq?cityVotes(s,pos)+'% → '+cityVotes(s,pos,s.current,'headquarters')+'%':count+'/'+limit+' → '+after+'/'+limit;
+ const budget=s.players[s.current].cash;
+ const subject=hq?'Бюджет · '+money(budget)+' → '+money(budget-c.headquarters_cost_million_rub):
+  mode==='remove'?'Застройщик · '+infraEscape(s.players[target].name):'Владелец · '+owner;
+ let note;
+ if(hq)note='За остановку соперника вы получите '+money(c.levels.headquarters.money_million_rub)+'.';
+ else if(mode==='remove')note=after?'У соперника останется один объект.':'У соперника не останется объектов в городе.';
+ else if(capture)note=({regional_office:'Город и отделение перейдут к вам.',headquarters:'Город и штаб перейдут к вам.',base:'Город перейдёт к вам.'})[r.level];
+ else note='До перехвата '+(limit-after===1?'останется один объект.':'останутся два объекта.');
+ return `<div class="infra-city-hero">
+  ${cityImage(c)}
+  <span>${c.district_on_board} · ${String(pos).padStart(2,'0')} <b>${cityTiers[r.level]}</b></span>
+  <h3>${c.city}</h3>
+  <small>${subject}</small>
+ </div>
+ ${cityEconomy(s,pos)}
+ <div class="infra-outcome${capture?' capture':''}">
+  ${progress(mode,count,limit)}
+  <div><h4>${heading}</h4><strong>${metric}</strong><p>${note}</p></div>
+ </div>
+ <div class="infra-confirm">
+  <button type="button" class="works-plaque" data-action="${projects[mode].action}" data-position="${pos}"${target!=null?` data-target="${target}"`:''} data-city-command="true">
+   <strong>${capture?'Перехватить город':projects[mode].label}</strong>
+   <small>${hq?money(c.headquarters_cost_million_rub):'Бесплатно'}</small>
+  </button>
+ </div>`;
+}
+export function infrastructurePanel(s,mode=null,position=null,target=null){
+ const choices=optionsFor(s),p=s.players[s.current],followup=s.decision?.followup;
  if(followup)mode=followup.mode;
  if(!Object.hasOwn(choices,mode)||!choices[mode].length)mode=Object.keys(choices).find(id=>choices[id].length);
  const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
  if(!mode){
-  const reason=Object.keys(s.regions).length?'Нет доступных городов для размещения объекта, снятия чужого объекта или строительства штаба.':'Пока никто не открыл кампанию в городе. Размещать объекты и строить штабы ещё негде.';
-  return `<div class="infra-unavailable"><div class="infra-intro"><div>${infrastructurePavilion(CAMPAIGN_COLORS[p.id])}</div><div><span class="eyebrow">Нет доступных действий</span><p>${reason}</p></div></div><button class="primary gilded" data-action="end">${endLabel}</button></div>`;
+  const reason=Object.keys(s.regions).length?'Сейчас нет городов, где можно разместить объект, убрать чужой или построить штаб.':'Пока никто не открыл кампанию в городе. Объекты и штабы станут доступны позже.';
+  return `<div class="infra-unavailable">
+   ${infrastructureEmblem('place')}<h3>Нет доступных действий</h3><p>${reason}</p>
+   <button class="works-plaque" data-action="end"><strong>${endLabel}</strong></button>
+  </div>`;
  }
- const ability=['stolypin','anna','witte'].includes(p.persona)?({stolypin:'По объекту в двух разных городах соперников.',anna:'По одному чужому объекту из двух разных своих городов.',witte:'После удаления — свой объект в городе соперника.'})[p.persona]:'';
- const trips=s.cardChain?.used?.travel;
- const instruction=followup?'Выберите другой город или завершите ход.':
-  trips?.[trips.length-1]==='skepticism'?'У вас нет чужих объектов. Выберите другое действие клетки.':
-  trips?.length?'Вы прибыли по «Командировке». Выберите действие и город.':
-  'Выберите действие и город.';
  const options=choices[mode];
  const chosen=options.find(x=>x.c.position===position&&(mode!=='remove'||x.target===target));
- const city=chosen?.c,r=city?s.regions[city.position]:null,oldCount=city?(r.infrastructure?.[mode==='remove'?target:p.id]||0):0,capture=mode==='place'&&oldCount+1===infrastructureLimit(s);
- const buttonAttrs=city?`data-position="${city.position}"${mode==='remove'?` data-target="${target}"`:''} data-city-command="true"`:'';
- return `<div class="infrastructure-workshop"><div class="infra-intro"><div>${infrastructurePavilion(CAMPAIGN_COLORS[p.id])}</div><div><span class="eyebrow">${followup?'ДОПОЛНИТЕЛЬНОЕ ДЕЙСТВИЕ':ability?'СПОСОБНОСТЬ КАНДИДАТА':'ОДНО ДЕЙСТВИЕ НА КЛЕТКЕ'}</span><p>${instruction}</p></div></div><div class="infra-tabs" role="group" aria-label="Действие инфраструктуры">${Object.entries(labels).map(([id,label])=>`<button data-action="infraMode" data-mode="${id}" ${!choices[id].length?'disabled':''} aria-pressed="${id===mode}"><span>${label}</span><small>${!choices[id].length?'Недоступно':id==='headquarters'?'По цене города':'Бесплатно'}</small></button>`).join('')}</div><div class="infra-workspace"><section class="infra-targets"><h3>${mode==='place'?'Города соперников':mode==='remove'?'Защита своих городов':'Города для штаба'}</h3>${options.map(x=>`<button class="infra-target ${chosen===x?'selected':''}" aria-pressed="${chosen===x}" data-action="infraTarget" data-mode="${mode}" data-position="${x.c.position}" ${x.target!==undefined?`data-target="${x.target}"`:''}><img src="${CITY_ICON_ASSETS[x.c.position]}" alt=""><span><strong>${x.c.city}</strong><small>${mode==='remove'?'Объекты: '+s.players[x.target].name:s.players[s.regions[x.c.position].owner].name}</small></span><b>${mode==='headquarters'?money(x.c.headquarters_cost_million_rub):(s.regions[x.c.position].infrastructure?.[mode==='remove'?x.target:p.id]||0)+'/'+infrastructureLimit(s,mode==='remove'?x.target:p.id)}</b></button>`).join('')}</section><section class="infra-preview" aria-live="polite">${city?`${cityView(city)}<div class="infra-preview-body"><div class="infra-owner"><img src="${PORTRAIT_ASSETS[s.players[r.owner].persona]}" alt=""><span>Сейчас город контролирует<strong>${s.players[r.owner].name}</strong></span></div><div class="infra-outcome ${capture?'capture':''}">${projectProgress(s,mode,target,oldCount)}<span>${mode==='headquarters'?'Развитие города':mode==='remove'?'Защита города':capture?'ПЕРЕХВАТ ГОРОДА':'Ваша инфраструктура'}</span><strong>${mode==='headquarters'?cityVotes(s,city.position)+'% → '+cityVotes(s,city.position,p.id,'headquarters')+'%':oldCount+'/'+infrastructureLimit(s,mode==='remove'?target:p.id)+' → '+(oldCount+(mode==='remove'?-1:1))+'/'+infrastructureLimit(s,mode==='remove'?target:p.id)}</strong><p>${mode==='headquarters'?'Штаб обозначается флагом под названием города.':mode==='remove'?'Будет удалён один объект. Застройщик: '+s.players[target].name+'.':capture?'Новый владелец: '+p.name+'. Голоса и платежи за остановку будут принадлежать новой кампании.':'Владелец города: '+s.players[r.owner].name+'. Для перехвата нужно '+infrastructureLimit(s)+' ваших объекта.'}</p></div>${capture?'<p class="infra-retention">Штаб или отделение сохранятся. Ваши объекты будут убраны, инфраструктура остальных кандидатов останется.</p>':''}</div><div class="infra-confirm"><div class="infra-price"><span>${mode==='headquarters'?'Стоимость штаба':'Стоимость действия'}</span><strong>${mode==='headquarters'?money(city.headquarters_cost_million_rub):'Бесплатно'}</strong></div><button class="primary gilded" data-action="${mode==='place'?'infraPlace':mode==='remove'?'infraRemove':'buildHQ'}" ${buttonAttrs}>${capture?'Перехватить город':labels[mode]}</button></div>`:`<div class="infra-select-prompt">${infrastructurePavilion(CAMPAIGN_COLORS[p.id])}<h3>Выберите город</h3><p>Здесь появятся изменения до подтверждения действия.</p></div>`}</section></div><p class="infra-footnote">${followup?'Дополнительное действие можно пропустить.':ability||'За остановку можно выполнить одно действие.'} Штаб и отделение не считаются объектами инфраструктуры.${followup?'<button class="secondary" data-action="end">'+endLabel+'</button>':''}</p></div>`;
+ return `<div class="infrastructure-workshop" data-mode="${mode}">
+  ${tabs(choices,mode)}
+  <div class="infra-workspace">
+   <section class="works-cities works-bevel">
+    <h3>${projects[mode].heading}</h3>
+    <div class="infra-targets">${options.map(x=>cityOption(s,mode,x,x===chosen)).join('')}</div>
+    ${options.length<=3?campaignSummary(s):''}
+   </section>
+   <section class="infra-preview works-bevel" aria-live="polite" aria-atomic="true">${chosen?proposal(s,mode,chosen):overview(s,mode)}</section>
+  </div>
+  ${followup?`<div class="works-followup"><span>Дополнительное действие</span><button data-action="end">${endLabel}</button></div>`:''}
+ </div>`;
 }

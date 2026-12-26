@@ -25,8 +25,8 @@ function gradient(ctx,x,y,u,v,stops){
 }
 
 // The same projected axes are used for each face and its inset pips.
-// Stroke the cube's inset core with round joins for continuous ivory bevels.
-function face(ctx,[u,v,n],pips){
+// Stroke the cube's inset core with round joins for continuous enamel bevels.
+function face(ctx,[u,v,n],pips,jade){
  const shine=Math.min(1,Math.max(0,.84*n[2]-.32*n[0]-.37*n[1]));
  const tint=(r,g,b)=>'rgb('+[r,g,b].map((v,i)=>Math.round(v-([72,86,83][i]*(1-shine)))).join(',')+')';
  const x=.4*n[0],y=.4*n[1];
@@ -35,20 +35,20 @@ function face(ctx,[u,v,n],pips){
  ctx.moveTo(...point(-1,-1));ctx.lineTo(...point(1,-1));
  ctx.lineTo(...point(1,1));ctx.lineTo(...point(-1,1));ctx.closePath();
  ctx.lineJoin='round';
- const ivory=gradient(ctx,-.3,-.56,.3,.64,[[0,tint(255,254,243)],[.47,tint(255,238,199)],[.85,tint(223,186,128)],[1,tint(190,138,88)]]);
- ctx.strokeStyle=gradient(ctx,-.28,-.48,.3,.56,[[0,'#fff9de'],[.17,'#ffe4a8'],[.65,'#bf8742'],[1,'#75441d']]);
+ const material=jade?gradient(ctx,-.31,-.53,.25,.52,[[0,tint(123,232,185)],[.16,tint(37,158,115)],[.46,tint(9,85,65)],[.68,tint(2,47,45)],[.92,tint(7,107,76)],[1,tint(66,197,153)]]):gradient(ctx,-.3,-.56,.3,.64,[[0,tint(255,254,243)],[.47,tint(255,238,199)],[.85,tint(223,186,128)],[1,tint(190,138,88)]]);
+ ctx.strokeStyle=jade?gradient(ctx,-.22,-.49,.25,.52,[[0,"#f9ffdc"],[.13,"#9ef9c7"],[.29,"#145f49"],[.6,"#072d23"],[.88,"#4ebc98"],[1,"#001e1b"]]):gradient(ctx,-.28,-.48,.3,.56,[[0,'#fff9de'],[.17,'#ffe4a8'],[.65,'#bf8742'],[1,'#75441d']]);
  ctx.lineWidth=.2;ctx.stroke();
- ctx.strokeStyle=ctx.fillStyle=ivory;
+ ctx.strokeStyle=ctx.fillStyle=material;
  ctx.lineWidth=.17;ctx.stroke();ctx.fill();
  ctx.save();
  ctx.transform(u[0],u[1],v[0],v[1],.5*n[0],.5*n[1]);
  // Fine gold fillet and shell highlight.
  ctx.beginPath();ctx.roundRect(-.422,-.422,.844,.844,.075);
- ctx.lineWidth=.008;ctx.strokeStyle='#8c5c2799';ctx.stroke();
+ ctx.lineWidth=.008;ctx.strokeStyle=jade?'#e8c675ad':'#8c5c2799';ctx.stroke();
  ctx.beginPath();ctx.roundRect(-.412,-.412,.824,.824,.065);
  ctx.strokeStyle='#ffffe8aa';ctx.stroke();
- const rims=gradient(ctx,0,-.09,.02,.09,[[0,'#754213'],[.42,'#e1ac55'],[1,'#fffbc9']]);
- const enamel=gradient(ctx,0,-.08,.015,.08,[[0,'#010a08'],[.58,'#102321'],[1,'#295346']]);
+ const rims=jade?gradient(ctx,0,-.09,0,.09,[[0,"#031712"],[.65,"#00130f"],[1,"#9bffd3"]]):gradient(ctx,0,-.09,.02,.09,[[0,'#754213'],[.42,'#e1ac55'],[1,'#fffbc9']]);
+ const enamel=jade?gradient(ctx,.01,-.09,-.01,.09,[[0,"#a16420"],[.27,"#ffdb69"],[.52,"#ffeeb6"],[.8,"#ffb442"],[1,"#7b4213"]]):gradient(ctx,0,-.08,.015,.08,[[0,'#010a08'],[.58,'#102321'],[1,'#295346']]);
  const disk=(r,fill)=>{ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();};
  for(const [px,py] of pips){
   ctx.save();ctx.translate(px,py);
@@ -79,7 +79,7 @@ function draw(ctx,marks,t,side=-1,pose=cardDiePose(t,side),orbit=false){
  ctx.translate(0,orbit ? .14-radius*.21-height*.34 : .64-radius*.9-height*.62);
  const scale=1+height*.18;ctx.scale(scale,scale);
  const order=[0,1,2,3,4,5].filter(i=>faces[i][2][2]>.001).sort((a,b)=>faces[a][2][2]-faces[b][2][2]);
- for(const index of order)face(ctx,faces[index],marks[index]);
+ for(const index of order)face(ctx,faces[index],marks[index],!orbit);
 }
 
 export function paintCardCube(cube){
@@ -107,7 +107,7 @@ export function paintCardCube(cube){
  return {start,settle};
 }
 
-// Same ivory and enamel as the card die. The two casts are offset in time,
+// Same gold and enamel as the card die. The two casts are offset in time,
 // roll inwards and have distinct angular velocities but fixed opposite faces.
 export function movementFaces(front){
  const [right,top]=[null,[2,3],[3,1],[1,2],[2,1],[1,3],[3,2]][front];

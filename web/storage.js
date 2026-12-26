@@ -45,6 +45,14 @@ export function parseCampaign(raw){
   for(const [pos,r] of Object.entries(s.regions)){
    valid(Object.hasOwn(CITY_BY_ID,pos)&&record(r)&&integer(r.owner,0,last)&&Object.hasOwn(CITY_BY_ID[pos].levels,r.level));
    regions[pos]={owner:r.owner,level:r.level};
+   if(r.rentCollected!==undefined){
+    valid(integer(r.rentCollected,0));
+    regions[pos].rentCollected=r.rentCollected;
+   }
+   if(r.rentPartial!==undefined){
+    valid(r.rentPartial===true&&r.rentCollected!==undefined);
+    regions[pos].rentPartial=true;
+   }
    if(r.infrastructure!==undefined){
     valid(record(r.infrastructure));const objects={};
     for(const [id,count] of Object.entries(r.infrastructure)){

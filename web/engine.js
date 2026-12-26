@@ -80,6 +80,7 @@ export const PERSONAS={
 export const PLAYER_COLORS=['#83d8bd','#edc47b','#bd9ae0','#e89782','#82bbeb','#d0d88b'];
 export function voteTarget(s){const count=typeof s==='number'?s:s.players.length;return count===2?51:count<=4?41:31;}
 export function cityVotes(s,pos,id=s.regions[pos]?.owner,level=s.regions[pos]?.level||'base'){const c=CITY_BY_ID[pos];return c.levels[level].votes_percent*(s.players[id]?.persona==='elizabeth'&&c.district_on_board==='СФО'?2:1);}
+export function cityFee(s,pos){return CITY_BY_ID[pos].levels[s.regions[pos].level].money_million_rub;}
 export function actionPlayerId(s){return s.phase==='decision'?(s.decision?.recipient??s.decision?.actor??s.current):s.current;}
 export function canControl(s){return !s.players[actionPlayerId(s)].bot&&(!s.network||(s.network.connected&&s.network.viewer===actionPlayerId(s)));}
 export function viewerId(s){if(s.network)return s.network.viewer;const id=actionPlayerId(s);return s.players[id].bot?s.players.find(p=>!p.bot).id:id;}
@@ -234,7 +235,10 @@ function arrive(s){
   const city=CITY_BY_ID[pos],r=s.regions[pos];
   if(!r){s.decision={kind:'city',position:pos,title:city.city,text:'Вложитесь в кампанию и закрепите поддержку города.'};return;}
   if(r.owner===p.id){s.decision={kind:'owncity',position:pos,title:city.city,text:'Развивайте собственную кампанию: штаб увеличивает поддержку и платёж за остановку.'};return;}
-  const amount=city.levels[r.level].money_million_rub;p.cash-=amount;s.players[r.owner].cash+=amount;
+  const amount=cityFee(s,pos);p.cash-=amount;s.players[r.owner].cash+=amount;
+  // Older campaigns have no complete payment history. Never infer it from the current rate.
+  if(r.rentCollected===undefined)r.rentPartial=true;
+  r.rentCollected=(r.rentCollected??0)+amount;
   log(s,p.name+' → '+s.players[r.owner].name+': '+money(amount)+' за остановку в '+city.city+'.');
   done(s,'Поддержка соперника',city.city+': '+money(amount)+' перечислено кандидату '+s.players[r.owner].name+'.');checkVictory(s);return;
  }
@@ -472,6 +476,13 @@ export function restoreCardChoice(s,d){
  if(typeof d.prompt!=='string'||d.prompt.length>300)return false;
  return makeCardChoice(s,{...d,card});
 }
+function takeOverCity(r,actor){
+ r.owner=actor;
+ r.rentCollected=0;
+ delete r.rentPartial;
+ delete r.infrastructure[actor];
+ if(!Object.keys(r.infrastructure).length)delete r.infrastructure;
+}
 function placeInfrastructure(s,actor,pos,count=1){
  const r=s.regions[pos],c=CITY_BY_ID[pos],p=s.players[actor],limit=infrastructureLimit(s,actor),formerOwner=r.owner;
  r.infrastructure??={};r.infrastructure[actor]=(r.infrastructure[actor]||0)+count;
@@ -479,7 +490,7 @@ function placeInfrastructure(s,actor,pos,count=1){
   log(s,p.name+' размещает инфраструктуру в городе '+c.city+': '+r.infrastructure[actor]+'/'+limit+'.');
   return c.city+' · '+r.infrastructure[actor]+'/'+limit+' объектов.';
  }
- r.owner=actor;delete r.infrastructure[actor];if(!Object.keys(r.infrastructure).length)delete r.infrastructure;
+ takeOverCity(r,actor);
  log(s,p.name+' перехватывает '+c.city+' у '+s.players[formerOwner].name+'.');
  return c.city+' переходит под вашу кампанию.';
 }
@@ -514,7 +525,7 @@ function resolveSwanEffect(s,d,a){
  const prompt={
   hq:'Выберите свой город для бесплатного штаба.',
   infra:'Выберите город соперника для инфраструктуры.',
-  remove:'Выберите чужой объект в одном из своих городов.',
+  remove:'Уберите чужой объект в своём городе. Застройщик попадёт под следствие.',
   'vote-die':'Выполните проверку на одном кубике.',
   'penalty-die':p.persona==='catherine_i'?'Штраф превращается в награду. Выберите деньги или бросок за голоса.':'Выберите оплату или бросок кубика.',
   sabotage:p.persona==='catherine_i'?'Выберите денежный бонус или бесплатный штаб.':'Заплатите или выберите штаб, который будет закрыт.'
@@ -549,7 +560,7 @@ function resolveTravel(s,d){
  case 'back-start':finishCard(s,c.name,route.note);return;
  case 'free-city':
   if(route.to===0||!CITY_BY_ID[route.to]){arrive(s);return;}
-  s.regions[route.to]={owner:actor,level:'base'};
+  s.regions[route.to]={owner:actor,level:'base',rentCollected:0};
   log(s,p.name+' получает '+CITY_BY_ID[route.to].city+' бесплатно.');
   finishCard(s,c.name,CITY_BY_ID[route.to].city+' теперь поддерживает вас. Вложение не требуется.');return;
  case 'airport':
@@ -893,7 +904,7 @@ export function reduce(state,a){
  }
  case 'BUY':{
   assert(s.phase==='decision'&&s.decision?.kind==='city','Сейчас нельзя приобрести город.');const c=CITY_BY_ID[p.position];assert(!s.regions[p.position]&&p.cash>=c.acquisition_cost_million_rub,'Не хватает средств.');
-  p.cash-=c.acquisition_cost_million_rub;s.regions[p.position]={owner:p.id,level:'base'};log(s,p.name+' закрепляет '+c.city+': '+money(c.acquisition_cost_million_rub)+'.');done(s,c.city+' поддерживает вас','Поддержка города: '+cityVotes(s,p.position)+'%. Доход за остановку соперника: '+money(c.levels.base.money_million_rub)+'.');checkVictory(s);break;
+  p.cash-=c.acquisition_cost_million_rub;s.regions[p.position]={owner:p.id,level:'base',rentCollected:0};log(s,p.name+' закрепляет '+c.city+': '+money(c.acquisition_cost_million_rub)+'.');done(s,c.city+' поддерживает вас','Поддержка города: '+cityVotes(s,p.position)+'%. Доход за остановку соперника: '+money(c.levels.base.money_million_rub)+'.');checkVictory(s);break;
  }
  case 'HQ':{
   assert(s.phase==='decision'&&(['owncity'].includes(s.decision?.kind)||infrastructureTurn(s)),'Сейчас нельзя строить штаб.');assert(infrastructureTurn(s)||a.position===p.position,'Строительство доступно в текущем городе.');
@@ -905,7 +916,7 @@ export function reduce(state,a){
   const previous=s.decision,limit=infrastructureLimit(s),r=s.regions[a.position],c=CITY_BY_ID[a.position],previousOwner=r.owner;
   r.infrastructure??={};r.infrastructure[p.id]=(r.infrastructure[p.id]||0)+1;
   if(r.infrastructure[p.id]>=limit){
-   r.owner=p.id;delete r.infrastructure[p.id];if(!Object.keys(r.infrastructure).length)delete r.infrastructure;
+   takeOverCity(r,p.id);
    log(s,p.name+' перехватывает '+c.city+' у '+s.players[previousOwner].name+'. Постройки города и инфраструктура остальных соперников сохранены.');
    done(s,'Город перешёл к вам',c.city+': '+cityVotes(s,a.position)+'% поддержки. '+(r.level==='base'?'Уровень влияния сохранён.':r.level==='headquarters'?'Штаб сохранён.':'Региональное отделение сохранено.')+' Ваша инфраструктура выполнена и убрана; объекты других кандидатов остаются.');
   }else{
@@ -945,9 +956,9 @@ export function reduce(state,a){
   if(c.penalty){
    const reverse=recipient.persona==='catherine_i',n=c.penalty;let text;
    if(a.accept===false){
-    if(reverse){recipient.bonusVotes+=n.votes;text='+'+n.votes+'% поддержки благодаря способности Екатерины I.';}
+    if(reverse){recipient.bonusVotes+=n.votes;text='Поворот судьбы · +'+n.votes+'% поддержки.';}
     else{(recipient.swanDebts??=[]).push(c.id);text='−'+n.votes+'% поддержки до уплаты. Поздняя оплата: '+money(n.cash*2)+'. Откройте «Карты» в свой ход.';}
-   }else{assert(reverse||recipient.cash>=n.cash,'Не хватает средств.');recipient.cash+=reverse?n.cash:-n.cash;text=(reverse?'+':'−')+money(n.cash)+(reverse?' благодаря способности Екатерины I.':'. Поддержка сохранена.');}
+   }else{assert(reverse||recipient.cash>=n.cash,'Не хватает средств.');recipient.cash+=reverse?n.cash:-n.cash;text=reverse?'Поворот судьбы · +'+money(n.cash)+'.':'−'+money(n.cash)+'. Поддержка сохранена.';}
    log(s,c.name+': '+recipient.name+', '+text);finishCard(s,c.name,recipient.name+': '+text);break;
   }
   if(a.accept===false){assert(c.cost,'Эту карту нужно выполнить.');finishCard(s,'Средства сохранены',recipient.name+' отказывается от дополнительных вложений.');break;}
@@ -959,7 +970,13 @@ export function reduce(state,a){
  }
  case 'SWAN_SETTLE':{
   assert(canSettleSwan(s,a.index),'Оплата доступна в свой ход перед броском или после завершения действия, если хватает средств.');
-  const c=SWAN.find(x=>x.id===p.swanDebts[a.index]);p.cash-=c.penalty.cash*2;p.swanDebts.splice(a.index,1);
+  const c=SWAN.find(x=>x.id===p.swanDebts[a.index]),before=getVotes(s,p.id);
+  p.cash-=c.penalty.cash*2;p.swanDebts.splice(a.index,1);
+  // An older debt can be paid while a different turn result is on screen.
+  if(s.decision?.kind==='end'&&s.decision.title===c.name){
+   const gain=getVotes(s,p.id)-before;
+   s.decision.text='Долг погашен · −'+money(c.penalty.cash*2)+(gain?' · +'+gain+'% поддержки':' · штраф снят');
+  }
   log(s,p.name+' оплачивает «'+c.name+'»: '+money(c.penalty.cash*2)+'. Штраф поддержки снят.');break;
  }
  case 'TRAVEL':{
@@ -1048,7 +1065,15 @@ export function scenario(kind,options={}){
  if(kind==='infrastructure'){
   const s=newGame({players:['catherine','nicholas','lenin','stalin','elizabeth','brezhnev'].map(persona=>({persona,bot:false}))});s.scenario=kind;s.round=7;
   s.players.forEach((p,i)=>{p.position=[16,1,19,39,7,27][i];p.cash=2400;});
-  s.regions={1:{owner:1,level:'regional_office'},3:{owner:1,level:'headquarters'},5:{owner:1,level:'headquarters',infrastructure:{0:2,2:1}},15:{owner:0,level:'base',infrastructure:{1:2,3:1,4:1}},17:{owner:0,level:'base'},19:{owner:2,level:'headquarters'},39:{owner:3,level:'headquarters'}};
+  s.regions={
+   1:{owner:1,level:'regional_office',rentCollected:2000},
+   3:{owner:1,level:'headquarters',rentCollected:150},
+   5:{owner:1,level:'headquarters',rentCollected:750,infrastructure:{0:2,2:1}},
+   15:{owner:0,level:'base',rentCollected:800,infrastructure:{1:2,3:1,4:1}},
+   17:{owner:0,level:'base',rentCollected:0},
+   19:{owner:2,level:'headquarters',rentCollected:0},
+   39:{owner:3,level:'headquarters',rentCollected:1000}
+  };
   arrive(s);log(s,'Инфраструктура: разные кандидаты ведут отдельные кампании. Екатерина может перехватить Ярославль третьим объектом.');return s;
  }
  if(['lawyer-deck','swan-deck','swan-blizzard','travel-deck'].includes(kind)){
@@ -1079,7 +1104,7 @@ export function scenario(kind,options={}){
  }
  if(kind==='airport'){s.players[0].position=6;s.players[0].airportPending=true;s.phase='airport';log(s,'Сценарий: точная остановка в аэропорту. Наступил следующий ход.');}
  if(kind==='yaroslavl'){s.players[0].position=5;s.regions[5]={owner:0,level:'base'};arrive(s);log(s,'Сценарий: Ярославль даёт 1% поддержки. Штаб стоит 250 млн ₽.');}
- if(kind==='rent'){s.players[0].position=5;s.regions[5]={owner:1,level:'headquarters'};arrive(s);log(s,'Сценарий: остановка в городе соперника со штабом.');}
+ if(kind==='rent'){s.players[0].position=5;s.regions[5]={owner:1,level:'headquarters',rentCollected:0};arrive(s);log(s,'Сценарий: остановка в городе соперника со штабом.');}
  return s;
 }
 

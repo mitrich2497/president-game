@@ -67,12 +67,10 @@ export function showNomination(before,scene,direction){
  const faction=scene.dataset.faction!==before?.dataset.faction;
  const changedSeat=scene.dataset.seat!==before?.dataset.seat;
  const cta=scene.querySelector('.nom-final');
- const confirmed=before?.querySelector('.nom-final')?.dataset.action==='chooseHero'&&cta.dataset.action==='startGame'&&!differentHero;
  const selected='.nom-roll [aria-pressed=true]';
  if(!document.querySelector('dialog[open]')){
   let focus;
   if(pageChanged)focus=sheet?'.nom-list':selected;
-  else if(confirmed)focus='.nom-final';
   else if(direction&&sheet)focus=direction>0?'.nom-next':'.nom-prev';
   else if(direction&&!faction)focus=selected;
   if(focus)scene.querySelector(focus)?.focus({preventScroll:true});
@@ -107,10 +105,6 @@ export function showNomination(before,scene,direction){
   if(portrait&&!sheet)turnPaper(ballot,null,way);
   else turnPaper(flyer,before.querySelector('.nom-front candidate-flyer'),way);
   ink(scene,0);
- }else if(confirmed){
-  ink(scene,0);
-  gild(cta);
-  playVisual(cta,[{scale:'.975'},{scale:'1.006',offset:.61},{scale:'1'}],{duration:310});
  }
 }
 

@@ -58,6 +58,15 @@ try{
  for(const size of [[320,480],[568,320],[844,390],[390,844]])await fit(...size);
  await tap('zoomIn');
  assert(await page.locator('.board-window').evaluate(el=>el.scrollWidth>el.clientWidth));
+ await tap('zoomIn');
+ await tap('zoomIn');
+ await page.waitForFunction(()=>{
+  const box=document.querySelector('.board-window').getBoundingClientRect();
+  const space=document.querySelector('.board-viewport').getBoundingClientRect();
+  return Math.abs(box.height-space.height)<2
+   &&box.top>=document.querySelector('.back-to-turn').getBoundingClientRect().bottom
+   &&box.bottom<=document.querySelector('.study .legend').getBoundingClientRect().top;
+ },null,{timeout:3000});
  await tap('zoomReset');
  assert(await page.locator('.board-window').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  await tap('expandBoard');

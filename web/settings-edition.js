@@ -1,10 +1,12 @@
 import {PORTRAIT_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 import {deckEscape} from './deck-folio.js';
+import {NEWS_SAMPLE,newsCopy} from './news-ui.js';
+import {chipPreview,getChipStyle} from './table-chips.js';
 
 const asset=name=>'./assets/collection-settings/'+name+'.webp';
 const tabs=[
- ['audio','Звук','speaker'],['news','Сводка','newsletter'],['motion','Анимация','motion-tab']
+ ['audio','Звук','speaker'],['news','Сводка','newsletter'],['motion','Анимация','motion-tab'],['chips','Фишки','coins']
 ];
 export const SETTINGS_TABS=tabs.map(([id])=>id);
 const effects=[
@@ -57,7 +59,7 @@ function newsPanel(s){
  const n=s.news;
  return `<div class="edition-settings-page edition-news-page">
   <section class="edition-settings-art edition-newspaper">${art('press')}
-   <button class="edition-news-preview" data-action="newsPreview" aria-label="Посмотреть пример сводки"><span class="edition-news-portrait"><img src="${PORTRAIT_ASSETS.lenin}" alt=""></span><span><strong>Сводка новостей</strong><small>Ленин строит инфраструктуру в Ярославле · 1/3</small></span><b aria-hidden="true">↗</b></button>
+   <button class="edition-news-preview" data-action="newsPreview" aria-label="Посмотреть пример сводки"><span class="edition-news-portrait"><img src="${PORTRAIT_ASSETS[NEWS_SAMPLE.persona]}" alt=""></span><span><strong>Сводка новостей</strong><small>${deckEscape(newsCopy(NEWS_SAMPLE).title)}</small></span><b aria-hidden="true">↗</b></button>
   </section>
   <section class="edition-settings-controls news-settings-content">
    <div class="edition-news-options">
@@ -72,10 +74,24 @@ function newsPanel(s){
 }
 function motionPanel(s){
  return `<div class="edition-settings-page edition-motion-page"><section class="edition-settings-art edition-motion-preview"><img src="./assets/reference-v45/blizzard-decision.jpg" alt=""><div class="edition-motion-demo"><span></span><span></span><span></span><b aria-hidden="true">◆</b></div></section>
-  <section class="edition-settings-controls"><div class="edition-motion-options"><div class="edition-news-row"><span>Спокойные анимации</span>${toggle('settingsMotion','Спокойные анимации',s.reduced)}</div><p>Короткие переходы и мгновенное перемещение фишки. Игра учитывает системную настройку уменьшения движения.</p><button class="edition-setting-button" data-action="settingsMotionPreview">Показать пример</button></div>${done()}</section></div>`;
+  <section class="edition-settings-controls"><div class="edition-motion-options"><div class="edition-news-row"><span>Спокойные анимации</span>${toggle('settingsMotion','Спокойные анимации',s.reduced)}</div><p>Переходы короче, фишка движется мгновенно. Учитываются и настройки устройства.</p><button class="edition-setting-button" data-action="settingsMotionPreview">Показать пример</button></div>${done()}</section></div>`;
+}
+function chipPanel(s){
+ const choice=(style,label)=>`<button class="chip-option" data-action="chipStyle" data-style="${style}" aria-pressed="${getChipStyle()===style}">
+  <span class="chip-sample">${chipPreview(style,s.chipPlayer)}</span>
+  <span class="chip-option-name">${label}</span>
+  <span class="chip-check" aria-hidden="true"></span>
+ </button>`;
+ return `<section class="chip-settings">
+  <div class="chip-options" role="group" aria-label="Оформление фишки активного игрока">
+   ${choice('cameo','Медальоны')}${choice('mint','Монеты')}
+  </div>
+  <span class="chip-note">Выбор виден только вам на этом устройстве.</span>
+  ${done()}
+ </section>`;
 }
 export function settingsContent(tab,s){
- const body=tab==='news'?newsPanel(s):tab==='motion'?motionPanel(s):audioPanel(s);
+ const body=tab==='chips'?chipPanel(s):tab==='news'?newsPanel(s):tab==='motion'?motionPanel(s):audioPanel(s);
  return `<article class="edition-settings-shell">${referenceCorners()}<header class="edition-settings-head"><h2>Настройки</h2><div class="edition-head-actions"><button class="edition-setting-button edition-master" data-action="settingsSound" aria-label="Звуки игры" aria-pressed="${ s.sound }" title="Звуки игры"><span aria-hidden="true">${ s.sound?'♪':'♪̸' }</span></button><button class="edition-setting-button edition-close" data-action="close" aria-label="Закрыть">×</button></div></header>
   <nav class="edition-settings-tabs" aria-label="Разделы настроек">${tabs.map(([id,label,icon])=>`<button data-action="settingsTab" data-tab="${id}" aria-pressed="${id===tab}"><img src="${asset(icon)}" alt=""><span>${label}</span></button>`).join('')}</nav>${body}</article>`;
 }

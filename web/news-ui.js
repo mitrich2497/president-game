@@ -9,7 +9,7 @@ import {createNewsQueue} from './campaign-news.js';
 
 const newsEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newsLocative={1:'Москве',3:'Воронеже',5:'Ярославле',7:'Тюмени',9:'Челябинске',11:'Екатеринбурге',13:'Архангельске',15:'Санкт-Петербурге',17:'Калининграде',19:'Омске',21:'Новосибирске',23:'Красноярске',25:'Улан-Удэ',27:'Хабаровске',29:'Владивостоке',31:'Махачкале',33:'Грозном',35:'Пятигорске',37:'Севастополе',39:'Ростове-на-Дону',41:'Волгограде',43:'Самаре',45:'Казани',47:'Нижнем Новгороде'};
-export function newsCopy(e,s){
+export function newsCopy(e,s={players:[]}){
  const person=PERSONAS[e.persona]?.name||'Кандидат',place=newsLocative[e.position]||CITY_BY_ID[e.position]?.city||'',female=['catherine','catherine_i','elizabeth','anna'].includes(e.persona);
  const owner=s.players[e.previousOwner]?.name||'соперник',target=s.players[e.target]?.name||'соперник';
  const cost=e.cost===null||e.cost===undefined?'':e.cost===0?'Без расходов':`Инвестиция — ${money(e.cost)}`;

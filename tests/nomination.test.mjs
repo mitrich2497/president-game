@@ -24,6 +24,8 @@ test('each of the sixteen ballot entries opens its own print, reason and history
    const html=setupScreen(roster,0,{faction,preview:id,sheet:true});
    const print=flyerMarkup(id);
    assert.match(html,/class="nomination sheet"/);
+   assert.ok(html.includes('class="nom-final" data-action="startGame" data-persona="'+id+'"'));
+   assert.doesNotMatch(html,/data-action="chooseHero"|Утвердить выбор/);
    assert.equal(html.match(/data-action="previewHero"/g).length,4);
    assert.ok(html.includes('candidate-flyer hero="'+id+'"'));
    assert.ok(html.includes('data-action="heroHistory" data-persona="'+id+'"'));
@@ -45,12 +47,12 @@ test('each of the sixteen ballot entries opens its own print, reason and history
 test('browsing prints is provisional, local swaps preserve each player and their role',()=>{
  const roster=resizeRoster(defaultRoster(),6),snapshot=structuredClone(roster);
  const options={faction:'revolution',preview:'lenin'};
- assert.match(setupScreen(roster,0,options),/data-action="chooseHero"[^>]*>.*Обменять персонажей/);
+ assert.match(setupScreen(roster,0,options),/data-action="startGame" data-persona="lenin"[^>]*>.*Обменять и начать/);
  assert.deepEqual(roster,snapshot);
  const next=chooseHero(roster,0,'lenin');
  assert.deepEqual(next[0],{persona:'lenin',bot:false});
  assert.deepEqual(next[2],{persona:'catherine',bot:true});
- assert.match(setupScreen(next,0,options),/data-action="startGame"/);
+ assert.match(setupScreen(next,0,options),/data-action="startGame" data-persona="lenin"[^>]*>.*Начать кампанию/);
  assert.equal(new Set(next.map(p=>p.persona)).size,6);
 });
 test('both arrows cycle through every candidate and keep ballot, flyer, era and history aligned',()=>{

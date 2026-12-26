@@ -78,7 +78,7 @@ body[data-screen=game] #fullscreen-toggle{display:none}
 .study .order nav button{gap:.42em;height:100%;white-space:nowrap}
 .study .order nav .ui-icon{height:1em;width:1em}
 .study .arrival-goal,#app .study .scenario-ribbon{position:relative;inset:auto;display:flex;flex:none;min-height:22px;max-width:none;width:100%;justify-content:center;align-items:center;gap:1.25em;background:#0e332b;color:#ffe1aa;font:500 12px/1.15 var(--type);letter-spacing:.02em;margin:0;padding:1px 10px;border-radius:0;opacity:1;transform:none;z-index:2}
-#app .study .scenario-ribbon button{color:#9bffdc;font:inherit;flex:none;min-height:20px;letter-spacing:normal}
+#app .study .scenario-ribbon button{color:#9bffdc;font:inherit;flex:none;min-height:26px;letter-spacing:normal}
 #app .study .room-game-badge{position:static;display:flex;justify-content:center;align-items:center;gap:10px;transform:none;max-width:100%;margin:0;border:0;padding:0;background:none;font:inherit;color:var(--aqua)}
 #app .study .room-game-badge strong{font:inherit;letter-spacing:normal;max-width:none;white-space:normal}
 #app .study .tactical-panel{inset:auto 0 calc(var(--key-height) + 6px);width:100%;max-height:90%;padding:clamp(5px,1vw,16px);border:1px solid #ae955d}
@@ -165,6 +165,10 @@ body[data-screen=game] #fullscreen-toggle{display:none}
  .study .atlas{padding-inline:0;margin-inline:calc(var(--rim) - var(--turn-edge))}
  #app .board-expanded .study .playarea{padding-inline:var(--rim)}
  #app .board-expanded .study .atlas{max-width:none}
+ /* Use the space above and below the square for the enlarged board.
+    A return to 100% restores the full, uncut map. */
+ #app .board-expanded .study .board-window.zoomed{height:fit-content;max-height:100cqh!important;aspect-ratio:auto;scrollbar-width:none}
+ #app .board-expanded .study .legend button{min-width:36px}
  .study .playarea:has(.order.standard [data-action=roll]){--tray:156px}
  .study .playarea:has(.order.exchange){--tray:244px}
  .study .playarea:has(.brief-multiple){--tray:238px}
@@ -342,9 +346,6 @@ body[data-screen=game]:has(.board-expanded) #fullscreen-toggle{
 @media(max-width:700px){
  #dialog .city-reference-shell>.reference-header{grid-template-columns:auto minmax(0,1fr) auto;gap:5px}
  #dialog .city-reference-shell>.reference-header h2{font-size:clamp(18px,5.7vw,27px)}
- #dialog .infrastructure-dialog>.modal-top{display:flex;align-items:start;padding-right:0}
- #dialog .infrastructure-dialog>.modal-top>.icon-button{position:relative;inset:auto}
- #dialog .infrastructure-dialog>.modal-top h2{font-size:clamp(19px,6vw,28px)}
  #dialog .modal-top:has(>.dialog-fullscreen) h2{font-size:clamp(20px,6.1vw,30px)}
  #dialog .airport-direction>.modal-top:has(>.dialog-fullscreen) h2{font-size:clamp(23px,8.5vw,38px)}
 }

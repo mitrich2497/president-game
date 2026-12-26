@@ -1,0 +1,284 @@
+/* «Гибкость» — a single spread, with the four airport gates always in view. */
+#dialog[open]:has(.departure-folio){
+ width:min(1330px,96vw,172dvh);height:min(810px,94dvh,64vw);
+ max-width:none;max-height:none;padding:0;overflow:hidden;
+ border-radius:18px;border:1px solid #ce9d5d;outline:1px solid #614525;
+ background:#021719;box-shadow:0 24px 96px #000c;
+}
+#dialog[open]:has(.departure-folio)::backdrop{
+ background:radial-gradient(ellipse,#031c1eb3,#010b10ee);backdrop-filter:blur(6px);
+}
+#dialog:has(.departure-folio)>.metal-frame{display:none}
+#dialog .modal-body:has(.departure-folio){
+ container:departures / size;height:100%;max-height:none;width:100%;padding:0;margin:0;overflow:hidden;
+}
+#dialog .departure-folio{
+ --serif:'Cormorant',Georgia,serif;--sans:'Golos',sans-serif;
+ --sky:#ffefc9;--brass:#efc47b;--side:41.6%;--pad:2.8cqw;--bar:clamp(54px,11.8cqh,96px);
+ display:grid;grid-template:var(--bar) minmax(0,1fr) / var(--side) minmax(0,1fr);
+ position:relative;isolation:isolate;width:100%;height:100%;color:var(--sky);
+ font-family:var(--sans);text-shadow:0 2px 3px #0008;
+ background:radial-gradient(ellipse at 77% 5%,#15504787,transparent 55%),
+  linear-gradient(155deg,#01242ac9,#021a20ca 64%,#020e17e6),url('./assets/board-tiles/emerald-hide.webp') center/cover;
+}
+#dialog .departure-folio::after{
+ content:"";position:absolute;inset:3px;z-index:3;pointer-events:none;
+ border-image:url('./assets/works/corners.svg') 55 /clamp(27px,4.1cqw,53px) stretch;
+}
+#dialog .departure-folio :is(button,h2,h3,p,small,strong){
+ margin:0;letter-spacing:normal;word-break:normal;overflow-wrap:normal;hyphens:none;text-transform:none;
+}
+#dialog .departure-folio .folio-game-head{
+ grid-area:1/1/2/-1;display:grid;grid-template-columns:var(--side) minmax(0,1fr) auto;
+ padding:0;gap:0;align-items:center;position:relative;z-index:2;
+}
+#dialog .departure-deck,#dialog .departure-person,#dialog .departure-tools{display:flex;align-items:center;min-width:0}
+#dialog .departure-deck{
+ color:var(--sky);justify-content:center;gap:.75em;text-transform:uppercase;
+ font:680 clamp(12px,1.32cqw,18px)/1.1 var(--sans);letter-spacing:.115em;white-space:nowrap;
+}
+#dialog .departure-deck .folio-mark{width:2.38em;color:var(--brass);background:#061d20b0;border-color:#e6bd74bd}
+#dialog .departure-deck b{
+ font-size:.93em;font-weight:550;letter-spacing:.06em;color:#ffdc9d;padding:.2em 0 .2em .9em;border-left:1px solid #ebc27894;
+}
+#dialog .departure-person{gap:1cqw;margin-left:var(--pad)}
+#dialog .departure-person .deck-portrait{
+ flex:none;display:block;box-sizing:border-box;width:clamp(37px,min(4.7cqw,7.6cqh),64px);aspect-ratio:1;
+ height:auto;border:1px solid #eec779;border-radius:50%;padding:2px;background:#142225;box-shadow:0 3px 10px #0007;
+}
+#dialog .departure-person .deck-portrait img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#dialog .departure-person strong{display:block;font:660 min(2.26cqw,3.9cqh)/.99 var(--serif)}
+#dialog .departure-person small{
+ display:block;color:#95e4c7;letter-spacing:.17em;text-transform:uppercase;
+ font:690 clamp(9px,.88cqw,12px)/1.1 var(--sans);margin-bottom:.32em;
+}
+#dialog .departure-tools{gap:8px;margin-right:var(--pad)}
+#dialog .departure-folio .departure-tools :is(.dialog-fullscreen,.folio-x){
+ display:grid;place-items:center;position:relative;inset:auto;min-width:0;min-height:0;
+ width:var(--control,clamp(42px,3.75cqw,51px));height:auto;aspect-ratio:1;
+ color:#ffe4ad;padding:0;touch-action:manipulation;cursor:pointer;
+}
+#dialog .departure-folio .departure-tools svg{width:52%;height:52%;pointer-events:none}
+#dialog .departure-folio .departure-tools button:is(:hover,:focus-visible){color:#fff;border-color:#ffde92;background:#15504b}
+
+/* Type and artwork share the original coordinate system of the signpost. */
+#dialog .departure-cover{
+ grid-area:1/1/-1/2;position:relative;container:airfield / size;
+ min-height:0;min-width:0;overflow:hidden;isolation:isolate;background:#06191d;
+}
+#dialog .departure-art{
+ position:absolute;left:50%;top:15%;transform:translate(-50%,-15%);
+ width:max(100cqw,65cqh);aspect-ratio:1122/1402;container-type:inline-size;
+}
+#dialog .departure-art img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;mask-image:linear-gradient(transparent,#000 8%,#000 86%,transparent)}
+#dialog .departure-art label{
+ display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%) rotate(var(--tilt));
+ z-index:2;width:25%;height:6.28%;cursor:pointer;color:#ffdf9e;
+ font:700 4.2cqw/1 var(--serif);letter-spacing:.06em;text-shadow:0 1px 2px #210d07;
+ user-select:none;touch-action:manipulation;
+}
+#dialog .departure-art [for="gate-1"]{left:63%;top:16.55%;--tilt:2deg}
+#dialog .departure-art [for="gate-2"]{left:84.6%;top:22.83%;--tilt:-6deg}
+#dialog .departure-art [for="gate-3"]{left:63.5%;top:29.67%;--tilt:-1deg}
+#dialog .departure-art [for="gate-4"]{left:84.1%;top:36.8%;--tilt:-3deg}
+#dialog .departure-cover::before{
+ content:"";z-index:1;position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(to bottom,#001115e3,transparent 21%,transparent 53%,#0117204d 69%,#031619ec 97%),
+  linear-gradient(90deg,#010b1938,transparent 36%,transparent 90%,#01111b63);
+}
+#dialog .departure-cover::after{
+ content:"";z-index:2;position:absolute;inset:0 0 0 auto;width:3px;
+ background:linear-gradient(#613817,#f4cd7c 11%,#93642d 45%,#ffffbd 70%,#8d5626);
+ box-shadow:-1px 0 #170d03,1px 0 #271002,0 0 17px 2px #000a;
+}
+#dialog .departure-cover h2{
+ position:absolute;z-index:1;pointer-events:none;bottom:7.2%;width:100%;display:flex;align-items:center;flex-direction:column;
+ font:650 min(17cqw,12cqh)/1 var(--serif);letter-spacing:-.035em;color:#fff0c9;
+ text-shadow:0 2px #8d5627,0 4px 12px #020c0e,0 0 24px #031015;
+}
+#dialog .departure-cover h2 svg{width:1.65em;margin:0 auto .08em;color:var(--brass);filter:drop-shadow(0 2px 4px #100903)}
+#dialog .departure-options{
+ grid-area:2/2/-1/-1;min-height:0;min-width:0;position:relative;margin:0 var(--pad) var(--pad);
+ display:grid;grid-template-rows:auto minmax(0,1fr);border-top:1px solid #dabc7e59;
+}
+#dialog .departure-prompt{display:grid;gap:1.05cqh;text-align:center;padding:2.5cqh 0 3.2cqh}
+#dialog .departure-prompt h3{
+ display:flex;justify-content:center;align-items:center;gap:.45em;
+ color:#fff0c7;font:650 min(4.1cqw,6.9cqh)/1 var(--serif);letter-spacing:-.023em;
+}
+#dialog .departure-prompt h3::before,#dialog .departure-prompt h3::after{
+ content:"";flex:1;height:.21em;
+ background:linear-gradient(45deg,transparent 25%,var(--brass) 26% 74%,transparent 75%) right center/.19em .19em no-repeat,
+  linear-gradient(90deg,transparent,#d39d57) right .11em center/calc(100% - .11em) 1px no-repeat;
+ clip-path:polygon(0 43%,calc(100% - .21em) 43%,calc(100% - .1em) 0,100% 50%,calc(100% - .1em) 100%,calc(100% - .21em) 57%,0 57%);
+}
+#dialog .departure-prompt h3::after{transform:scaleX(-1)}
+#dialog .departure-prompt p{color:#d7e1d6;font:440 clamp(12px,min(1.46cqw,2.4cqh),20px)/1.2 var(--sans)}
+#dialog .departure-grid{
+ min-height:0;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:clamp(8px,1.34cqw,19px);
+}
+#dialog .departure-ticket{
+ --tint:#603315;--crest:33.333% 100%;
+ position:relative;isolation:isolate;container:ticket / size;
+ display:block;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;cursor:pointer;touch-action:manipulation;
+ padding:0;appearance:none;border-radius:11px;border:1px solid transparent;
+ background:linear-gradient(#02151f,#011016) padding-box,var(--foil) border-box;
+ box-shadow:0 1px #161105,0 4px 10px #0008;line-height:1;color:var(--sky);text-shadow:0 2px 4px #000;
+}
+#dialog .departure-ticket[data-value="2"]{--tint:#14436b;--crest:66.666% 100%}
+#dialog .departure-ticket[data-value="3"]{--tint:#452758;--crest:0% 100%}
+#dialog .departure-ticket[data-value="4"]{--tint:#612136;--crest:66.666% 0%}
+#dialog .departure-ticket>*{display:block;position:absolute;pointer-events:none}
+#dialog .departure-ticket img{
+ inset:0;width:100%;height:76%;max-width:none;object-fit:cover;object-position:center;
+ mask-image:linear-gradient(#000 48%,#0009 75%,transparent);
+}
+#dialog .departure-ticket::before,#dialog .departure-ticket::after{
+ content:"";pointer-events:none;position:absolute;inset:0;
+}
+#dialog .departure-ticket::before{
+ background:radial-gradient(ellipse at 50% 61%,var(--tint),transparent 86%),
+  linear-gradient(#01101747,#030c14b8),url('./assets/board-tiles/emerald-hide.webp') center/cover;
+}
+#dialog .departure-ticket::after{
+ z-index:1;inset:3px;border:1px solid #ffe6ac54;border-radius:8px;box-shadow:0 0 0 4px #120b0955;
+}
+#dialog .departure-gate{
+ top:5.4cqh;left:4.5cqw;display:flex;align-items:center;gap:.52em;
+ color:#fee5aa;padding:.48em .72em;letter-spacing:.12em;font:660 clamp(9px,min(3.51cqw,4.9cqh),13px)/1 var(--sans);
+ text-transform:uppercase;border-radius:5px;border:1px solid #e8c890bd;
+ background:#05151ae6;box-shadow:0 2px 5px #060a0c66;
+}
+#dialog .departure-gate b{font:710 1.24em/1 var(--sans);color:#fff3d4;letter-spacing:.04em}
+#dialog .departure-ticket .departure-crest{
+ width:min(34cqw,39cqh);aspect-ratio:1;top:47%;left:50%;transform:translate(-50%,-50%);
+ background:url('./assets/federal/crests.webp?width=896') var(--crest) /400% 200% no-repeat;
+ filter:drop-shadow(0 3px 3px #140b04cc);
+}
+#dialog .departure-name{
+ left:0;right:0;bottom:9%;display:grid;text-align:center;justify-items:center;
+ gap:clamp(4px,3cqh,9px);white-space:nowrap;
+}
+#dialog .departure-name strong{
+ color:#fff3d4;font:670 min(10.85cqw,13.8cqh)/1 var(--serif);letter-spacing:-.02em;
+}
+#dialog .departure-ticket[data-value="3"] strong{font-size:min(9.15cqw,12.2cqh)}
+#dialog .departure-name span{
+ display:flex;align-items:center;gap:.48em;font:440 clamp(11px,min(5.13cqw,6.8cqh),18px)/1.1 var(--sans);color:#e5dfd3;
+}
+#dialog .departure-name em{font-style:normal}
+#dialog .departure-name em+em{display:none}
+#dialog .departure-name b{font:640 1em/1.1 var(--sans);color:#ffde9e}
+#dialog .departure-name i{display:block;width:.34em;height:.34em;background:var(--brass);transform:rotate(45deg)}
+#dialog .departure-ticket .departure-arrow{
+ top:5.4cqh;right:4.5cqw;width:clamp(22px,min(10.5cqw,13cqh),38px);height:auto;
+ padding:1.6cqw;box-sizing:border-box;color:#ffe5a8;border-radius:50%;border:1px solid #f6d897b0;background:#03151dd1;
+ box-shadow:0 2px 6px #0005;
+}
+#dialog .departure-ticket:disabled{cursor:default}
+#dialog .departure-ticket:focus-visible{outline:2px solid #fff1af;outline-offset:2px}
+#dialog .departure-ticket:enabled:is(:focus-visible,:active){
+ border-color:#ffe6a1;box-shadow:0 0 14px #fac26765;
+}
+#dialog .departure-ticket:enabled:is(:focus-visible,:active) .departure-arrow{background:#f7cf8a;color:#132322}
+@media (hover:hover){
+ #dialog .departure-ticket:enabled:hover{border-color:#ffe6a1;box-shadow:0 0 16px #fac26750}
+ #dialog .departure-ticket:enabled:hover .departure-arrow{background:#f7cf8a;color:#132322}
+}
+#dialog .departure-art label:is(:hover,:active),
+#dialog .departure-folio:has(#gate-1:is(:hover,:focus-visible,:active)) [for="gate-1"],
+#dialog .departure-folio:has(#gate-2:is(:hover,:focus-visible,:active)) [for="gate-2"],
+#dialog .departure-folio:has(#gate-3:is(:hover,:focus-visible,:active)) [for="gate-3"],
+#dialog .departure-folio:has(#gate-4:is(:hover,:focus-visible,:active)) [for="gate-4"]{
+ color:#fffbe1;text-shadow:0 0 6px #ffd15b,0 0 15px #ffae23;
+ background:radial-gradient(ellipse,#ffbd463b,transparent 69%);
+}
+
+/* A short landscape WebView still has room for four complete tickets. */
+@container departures (max-height:520px) and (aspect-ratio > 11/10){
+ #dialog .departure-folio{--pad:2cqw;--bar:clamp(47px,13cqh,60px);--side:39%}
+ #dialog .departure-deck{font-size:clamp(10px,1.61cqw,14px);gap:.55em;letter-spacing:.07em}
+ #dialog .departure-deck .folio-mark{width:2em}
+ #dialog .departure-person strong{font-size:clamp(15px,2.6cqw,22px)}
+ #dialog .departure-person small{font-size:9px}
+ #dialog .departure-tools{gap:4px;--control:38px}
+ #dialog .departure-prompt{gap:1cqh;padding:1.45cqh 0 2.2cqh}
+ #dialog .departure-grid{gap:clamp(6px,1cqw,10px)}
+}
+@media (max-height:540px) and (min-aspect-ratio:11/10){
+ #dialog[open]:has(.departure-folio){height:calc(100dvh - 8px);width:min(214dvh,calc(100vw - 10px));border-radius:11px}
+}
+@media (max-aspect-ratio:11/10){
+ #dialog[open]:has(.departure-folio){
+  width:min(820px,calc(100vw - 10px));height:min(1220px,224vw,calc(100dvh - 12px));border-radius:13px;
+ }
+ #dialog .departure-folio{
+  --bar:clamp(58px,8.4cqh,92px);--pad:clamp(11px,3.7cqw,32px);
+  grid-template:var(--bar) clamp(36cqw,29cqh,64cqw) minmax(0,1fr) / 100%;
+ }
+ #dialog .departure-folio .folio-game-head{
+  grid-template:auto auto / auto 1fr auto;align-content:center;column-gap:2.6cqw;row-gap:.5cqh;
+  margin:0 var(--pad);padding:0;
+ }
+ #dialog .departure-deck{grid-area:1/2;justify-content:flex-start;font-size:clamp(10px,2.9cqw,17px);gap:.6em;letter-spacing:.1em}
+ #dialog .departure-deck b{font-size:1em;padding:0 0 0 .6em}
+ #dialog .departure-deck .folio-mark,#dialog .departure-person small{display:none}
+ #dialog .departure-person{display:contents}
+ #dialog .departure-person .deck-portrait{grid-area:1/1/3/2;width:clamp(36px,11cqw,65px)}
+ #dialog .departure-person>div{grid-area:2/2;min-width:0}
+ #dialog .departure-person strong{font-size:clamp(16px,5.6cqw,30px)}
+ #dialog .departure-tools{grid-area:1/3/3/4;margin:0;gap:clamp(4px,1.6cqw,9px);--control:clamp(38px,11.4cqw,50px)}
+ #dialog .departure-cover{grid-area:2/1;border-top:1px solid #dab372bf}
+ #dialog .departure-cover::after{inset:auto 0 0;width:auto;height:1px;background:linear-gradient(90deg,#684521,#ffe298,#684521)}
+ #dialog .departure-cover::before{background:linear-gradient(#06141826,transparent 40%,#01182036 56%,#01131aeb)}
+ #dialog .departure-cover h2{bottom:6%;font-size:min(13.6cqw,25cqh)}
+ #dialog .departure-cover h2 svg{width:1.43em}
+ #dialog .departure-options{grid-area:3/1;border-top:0;margin-bottom:clamp(12px,2.4cqh,26px)}
+ #dialog .departure-prompt{padding:1.7cqh 0 2cqh;gap:.68cqh}
+ #dialog .departure-prompt h3{font-size:clamp(24px,min(8.9cqw,4.6cqh),50px)}
+ #dialog .departure-prompt p{font-size:clamp(12px,min(3.67cqw,2.15cqh),21px)}
+ #dialog .departure-grid{gap:clamp(7px,2.7cqw,17px)}
+}
+@container airfield (aspect-ratio > 2/1){
+ #dialog .departure-art{top:17%;transform:translate(-50%,-17%)}
+ #dialog .departure-cover h2{align-items:flex-start;left:5%}
+ #dialog .departure-cover h2 svg{display:none}
+}
+@container ticket (max-width:185px){
+ #dialog .departure-name em:first-child{display:none}
+ #dialog .departure-name em+em{display:inline}
+}
+@container ticket (max-width:235px){
+ #dialog .departure-gate{padding:.42em .52em;letter-spacing:.065em;gap:.35em}
+ #dialog .departure-ticket .departure-crest{width:min(44cqw,42cqh)}
+ #dialog .departure-name strong{font-size:min(12.6cqw,14.5cqh)}
+ #dialog .departure-ticket[data-value="3"] strong{font-size:min(9.65cqw,13cqh)}
+ #dialog .departure-name span{font-size:clamp(10px,min(6.94cqw,7.7cqh),15px)}
+}
+@container ticket (max-height:134px){
+ #dialog .departure-gate{top:7px;left:7px;font-size:9px;padding:.34em .5em}
+ #dialog .departure-ticket .departure-arrow{right:6px;top:6px;width:21px;padding:3px}
+ #dialog .departure-ticket .departure-crest{top:42%;width:min(35cqw,39cqh)}
+ #dialog .departure-name{bottom:8%;gap:3px}
+ #dialog .departure-name strong{font-size:min(12cqw,16cqh)}
+ #dialog .departure-ticket[data-value="3"] strong{font-size:min(9.4cqw,15.3cqh)}
+ #dialog .departure-name span{font-size:clamp(10px,9.4cqh,12px)}
+}
+@container ticket (max-height:110px){
+ #dialog .departure-gate{top:6px;padding:.21em .38em}
+ #dialog .departure-ticket .departure-crest{width:34cqh}
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .departure-ticket{
+  transition:border-color .18s,box-shadow .22s,transform .2s;
+  animation:gate-appear .38s cubic-bezier(.2,.7,.28,1) backwards;
+ }
+ body:not(.reduce-motion) #dialog .departure-ticket:nth-child(2){animation-delay:.045s}
+ body:not(.reduce-motion) #dialog .departure-ticket:nth-child(3){animation-delay:.09s}
+ body:not(.reduce-motion) #dialog .departure-ticket:nth-child(4){animation-delay:.135s}
+ body:not(.reduce-motion) #dialog .departure-ticket img{transition:transform .58s ease}
+ body:not(.reduce-motion) #dialog .departure-arrow{transition:background-color .2s,color .2s}
+ body:not(.reduce-motion) #dialog .departure-ticket:enabled:is(:hover,:focus-visible) img{transform:scale(1.065)}
+ body:not(.reduce-motion) #dialog .departure-ticket:enabled:active{transform:scale(.98)}
+}
+@keyframes gate-appear{from{transform:translateY(7px);opacity:0}}

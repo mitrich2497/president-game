@@ -114,7 +114,7 @@ test('free infrastructure honors per-actor counters, protection and Trotsky capt
   assert.deepEqual(cardChoice(game).map(x=>x.value),['3']);
   assert.throws(()=>choose(game,'13'));
   const finish=restore(choose(game,'3'));
-  assert.deepEqual(finish.regions[3],{owner:0,level:'headquarters',infrastructure:{2:1}});
+  assert.deepEqual(finish.regions[3],{owner:0,level:'headquarters',rentCollected:0,infrastructure:{2:1}});
   assert.equal(finish.players[0].cash,2000);
 });
 test('factory boosts a normal lap but never doubles a direct court payout',()=>{

@@ -8,6 +8,8 @@ const sprite=`<svg aria-hidden="true" style="position:absolute;pointer-events:no
 <symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-6 2zM13 7l4 4M4 16l4 4"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19M14 5l7 7-7 7"/></symbol>
 <symbol id="ready" viewBox="0 0 24 24"><path stroke-width="3.3" d="m3.7 12.5 5.2 5.3L20 6.7"/></symbol>
+<symbol id="choosing" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="lost" viewBox="0 0 24 24"><path d="M3 19v-2m6 2v-6m6-3V8m0 11v-4m6 0V4M3 3l18 18" stroke-width="2.6"/></symbol>
 <symbol id="crown" viewBox="0 0 24 24"><path fill="url(#au)" stroke="none" d="M1 5l6.5 5L12 3l4.5 7L23 5l-3.1 12H4Z M4.5 18.5h15v2h-15Z"/><circle cx="2" cy="5" r="1"/><circle cx="12" cy="3" r="1"/><circle cx="22" cy="5" r="1"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="2" fill="currentColor" stroke="none"/><path d="M12 14v4" stroke="#382913" stroke-width="2.8"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h.4"/></symbol>
@@ -21,11 +23,11 @@ export const roomEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 
 export const roomPresence=room=>room.members.map(m=>Number(!!m.connected)).join('');
 
-function portrait(m,i,room,connected){
- const mine=m.id===room.you,host=m.id===room.host,online=mine?connected:m.connected;
+function portrait(m,i,room,presence){
+ const mine=m.id===room.you,host=m.id===room.host;
  const num=CANDIDATE_ORDER.indexOf(m.persona),name=PERSONAS[m.persona].name;
  const art='./assets/history/'+m.persona+'.webp',thumb=compactArt(art);
- const status=!online?'Нет связи':m.ready?'Готов':'Выбирает';
+ const status={lost:'Нет связи',ready:'Готов',choosing:'Выбирает'}[presence];
  return `<button class="print p${i}${mine?' is-me':''}" data-action="roomFlyer" id="print-${i}" data-persona="${m.persona}" data-hero="${m.persona}"
    style="--name-size:${Math.min(11.25,141/name.length)}cqw" aria-label="${roomEscape(m.name)}${mine?', вы':''}${host?', ведущий':''}. ${name}. ${status}. Открыть листовку">
   <span class="inner">
@@ -33,7 +35,7 @@ function portrait(m,i,room,connected){
    <span class="person">${host?icon('crown'):''}<b>${roomEscape(m.name)}</b>${mine?'<span> · Вы</span>':''}</span>
    <span class="seal" style="background-position:${num%4*100/3}% ${Math.floor(num/4)*100/3}%"></span>
    <span class="name">${name}</span>
-   <span class="status${!online?' offline':m.ready?'':' pending'}">${online&&m.ready?icon('ready'):''}${status}</span>
+   <span class="status ${presence}">${icon(presence)}${status}</span>
    <span class="corners"><i></i><i></i><i></i><i></i></span>
   </span>
  </button>`;
@@ -42,7 +44,9 @@ function portrait(m,i,room,connected){
 export function grandLobby(room,connected){
  const {members,you}=room,count=members.length,me=members.find(m=>m.id===you),host=you===room.host;
  const mode=room.airportMode==='political'?'political':'classic';
- const canStart=connected&&count>=2&&members.every(m=>m.ready&&m.connected);
+ const presence=members.map(m=>!m.connected||m.id===you&&!connected?'lost':m.ready?'ready':'choosing');
+ const readyCount=presence.filter(status=>status==='ready').length;
+ const canStart=connected&&count>=2&&readyCount===count;
  const ready=`data-action="roomReady" aria-pressed="${!!me.ready}" ${connected?'':'disabled'}`;
  const label=me.ready?icon('ready')+'Готов · отменить':'Я готов';
  const guestStatus=canStart?icon('ready')+'Все готовы':!connected?'Нет связи':me.ready?'Ждём игроков':'';
@@ -65,7 +69,7 @@ export function grandLobby(room,connected){
   <div class="layout">
    <section class="roster">
     <div class="rosterhead"><h2>Участники <b>${count} <i>/ 6</i></b></h2><i class="line"></i></div>
-    <div class="prints" id="prints" aria-live="polite">${members.map((m,i)=>portrait(m,i,room,connected)).join('')}</div>
+    <div class="prints" id="prints" aria-live="polite">${members.map((m,i)=>portrait(m,i,room,presence[i])).join('')}</div>
     <div class="swapline"><button id="swap" class="brass" data-action="roomBallot">${feather}Сменить кандидата</button><i class="line"></i>
      ${host?`<button class="instruction" ${ready}>${label}</button>`:
        guestStatus?`<span class="instruction" role="status">${guestStatus}</span>`:''}
@@ -81,6 +85,7 @@ export function grandLobby(room,connected){
       <div><i class="object air"></i><p><small>Аэропорт</small><strong id="airport" data-mode="${mode}">${mode==='political'?'С дебатами':'Классика'}</strong></p></div>
      </div>
     </div>
+    <div class="ready-count" role="status"><span>Готовы ${readyCount} из ${count}</span><span class="lights" aria-hidden="true">${presence.map(status=>'<i class="'+status+'"></i>').join('')}</span></div>
     ${host?`<button id="go" class="gold" data-action="roomStart" ${canStart?'':'disabled'}>${count<2?'Ждём игроков':'Начать кампанию'} ${icon('arrow')}</button>`:
      `<button id="go" class="gold" ${ready}>${label}</button>`}
    </section>

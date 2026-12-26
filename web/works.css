@@ -1,0 +1,450 @@
+/* Free placements on event cards use the same rates and receipts. */
+#dialog .folio-choice-list .deck-button:has(.works-earned)::after{background:linear-gradient(#01151630,#02181de6 51%,#021619)}
+#dialog .folio-choice-list .fp-option:has(.works-earned){gap:2px}
+#dialog .folio-choice-list .fp-option:has(.works-earned) strong{font-size:clamp(13px,10cqw,22px);line-height:1.02}
+#dialog .folio-choice-list .fp-option:has(.works-earned) small{font-size:clamp(10px,6.6cqw,14px);line-height:1.1}
+#dialog .folio-choice-list .fp-option small.works-earned{color:#9bf5d5}
+#dialog .fp-option:has(.works-earned) small span{white-space:nowrap}
+@container folio-option (max-width:160px){
+ #dialog .works-earned .works-payee{display:none}
+}
+/* The cabinet is a single viewport. Only its city ledger pages, in whole rows. */
+#dialog[open]:has(.infrastructure-dialog){
+ --works-h: min(820px,calc(100dvh - 24px),80vw);
+ --works-w: min(1260px,calc(100vw - 24px),165dvh);
+ width:var(--works-w);height:var(--works-h);max-width:none;max-height:none;
+ padding:0;overflow:hidden;box-sizing:border-box;isolation:isolate;
+ background:#03181c;border:0;outline:none;border-radius:22px;
+ box-shadow:0 0 0 1px #937241,0 24px 90px #000d;
+}
+#dialog:has(.infrastructure-dialog)::backdrop{background:radial-gradient(ellipse,#0714199c,#010b0de8);backdrop-filter:blur(5px)}
+#dialog:has(.infrastructure-dialog)>.metal-frame{display:none}
+#dialog .modal-body.infrastructure-dialog{
+ --title:'Cormorant',Georgia,serif;--type:'Golos',sans-serif;--gold:#f6cf81;
+ --ivory:#fff1cd;--accent:#46f4c0;
+ --cut:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+ --bridge:url('./assets/works/bridge.webp');
+ position:relative;display:grid;grid-template-rows:18.3% minmax(0,1fr);container:works / size;
+ width:100%;height:100%;padding:0;margin:0;max-width:none;max-height:none;overflow:hidden;
+ background:radial-gradient(100% 95% at 50% 30%,#0a30348f,transparent 83%),
+  linear-gradient(152deg,#011d22cb 0%,#021518ce 60%,#020f15ed),url('./assets/board-tiles/emerald-hide.webp') center/cover;
+ color:var(--ivory);text-shadow:0 2px 3px #0009;font-family:var(--type);
+}
+#dialog .infrastructure-dialog::after{
+ content:'';display:block;position:absolute;inset:2px;z-index:4;pointer-events:none;
+ background:none;opacity:1;border:0;border-image:url('./assets/works/corners.svg') 55 /clamp(26px,4.4cqw,53px) stretch;
+}
+#dialog .infrastructure-dialog :is(button,h2,h3,h4,p,span,strong,small,b){
+ margin:0;word-break:normal;overflow-wrap:normal;hyphens:none;letter-spacing:normal;text-transform:none;
+}
+#dialog .infrastructure-dialog button{
+ position:relative;inset:auto;min-width:0;min-height:0;
+ border:0;padding:0;border-radius:0;box-shadow:none;text-shadow:inherit;
+ background:none;color:inherit;touch-action:manipulation;cursor:pointer;
+}
+#dialog .infrastructure-dialog [hidden]{display:none!important}
+#dialog .infrastructure-dialog button:disabled{opacity:.53;cursor:default;filter:saturate(.38)}
+#dialog .infrastructure-dialog button:focus-visible{outline:2px solid #fff5b1;outline-offset:-4px}
+#dialog .infrastructure-dialog .modal-top{
+ display:flex;align-items:center;gap:8px;position:relative;isolation:isolate;
+ margin:0;min-height:0;padding:0 2.7% 0 4%;border:0;background:none;
+}
+#dialog .infrastructure-dialog .modal-top::before{
+ content:'';display:block;position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(90deg,#02181c 13%,#041719d4 29%,#0114161a 60%,transparent),
+  linear-gradient(0deg,#031a1d 0%,transparent 24%),var(--bridge) right 48% / 87% auto no-repeat;
+}
+#dialog .infrastructure-dialog .modal-top::after{display:none}
+#dialog .infrastructure-dialog .modal-top>div{min-width:0;flex:1}
+#dialog .infrastructure-dialog .modal-top .eyebrow{
+ font:620 clamp(11px,1.14cqw,15px)/1 var(--type);color:var(--gold);margin:0 0 .45em;
+ letter-spacing:.2em;text-transform:uppercase;
+}
+#dialog .infrastructure-dialog .eyebrow:before,#dialog .infrastructure-dialog .eyebrow:after{content:'◆';display:inline;font-size:.68em;vertical-align:.18em;padding-right:1em}
+#dialog .infrastructure-dialog .eyebrow:after{padding:0 0 0 1em}
+#dialog .infrastructure-dialog .modal-top h2{
+ color:var(--ivory);font:650 min(5cqw,8cqh)/1 var(--title);letter-spacing:-.02em;
+ text-shadow:0 2px 1px #382914,0 4px 7px #000;white-space:nowrap;
+}
+#dialog .infrastructure-dialog .modal-top button{
+ display:grid;place-content:center;align-self:flex-start;margin-top:2.6cqh;flex:none;
+ width:44px;height:44px;line-height:1;color:#ffe3a0;
+ border-radius:50%;border:1px solid #e3b55e;background:radial-gradient(circle,#113333,#07171ac9),#0018199e;
+ box-shadow:0 2px 8px #0009,inset 0 0 0 2px #031716,inset 0 0 0 3px #ffd0824a;
+ font:500 26px/1 var(--type);transform:none;
+}
+#dialog .infrastructure-dialog .modal-top button svg{width:21px;height:21px}
+#dialog .infrastructure-workshop{
+ display:flex;flex-direction:column;min-width:0;min-height:0;gap:1.75cqh;
+ padding:0 1.8cqw 2.8cqh;
+}
+#dialog .infrastructure-dialog .works-bevel{
+ position:relative;isolation:isolate;min-width:0;min-height:0;
+ background:linear-gradient(150deg,#15333759,#03151970 85%);clip-path:var(--cut);
+}
+#dialog .infrastructure-dialog .works-bevel::after{
+ content:'';display:block;position:absolute;inset:0;pointer-events:none;z-index:2;
+ border-image:url('./assets/works/rim.svg') 17 / 11px stretch;opacity:.77;background:none;
+}
+#dialog .infra-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6cqw;height:12.8cqh;flex:none}
+#dialog .infrastructure-dialog .infra-tabs button{
+ display:flex;align-items:center;justify-content:center;gap:1.25cqw;
+ font:650 min(3cqw,4.6cqh)/1.04 var(--title);color:#ffe9bf;
+ background:linear-gradient(170deg,#15404a52,#03151999);
+}
+#dialog .infrastructure-dialog .infra-tabs button::after{border-image-width:16px;opacity:.95}
+#dialog .infra-tabs i{position:relative;height:77%;aspect-ratio:1;display:block}
+#dialog .works-emblem{display:block;object-fit:contain;width:100%;height:100%;filter:drop-shadow(0 3px 3px #000b);pointer-events:none}
+#dialog .sg-infra .works-emblem{height:calc(var(--mark) * .89);width:auto;max-width:100%;filter:none}
+#dialog .infra-tabs [data-mode=place] i::after{
+ content:'+';display:grid;place-items:center;position:absolute;inset:auto -5% 4% auto;width:31%;aspect-ratio:1;
+ background:#051c1a;border:1.5px solid #ffe197;border-radius:50%;font:550 2.45cqh/.9 var(--type);color:#ffd876;box-shadow:0 2px 4px #140900;
+}
+#dialog .infrastructure-dialog button.works-bevel[aria-pressed=true]{
+ color:#fff6cf;
+ background:linear-gradient(170deg,#0a977e66,#00403688 62%),radial-gradient(ellipse at top,#14756685,transparent 60%);
+ box-shadow:inset 0 2px 2px #ffe8a1,inset 0 5px 12px #32f6c666,inset 0 -2px 2px #ffe8a1,inset 0 -3px 7px #09c29377;
+}
+#dialog .infrastructure-dialog button.works-bevel[aria-pressed=true]::after{opacity:1;filter:brightness(1.35)}
+#dialog .infra-tabs button[aria-pressed=true]::before{
+ content:'';display:block;position:absolute;top:0;left:50%;width:11px;height:11px;
+ transform:translate(-50%,-25%) rotate(45deg);border:1px solid #fff7b8;background:#ffda72;box-shadow:0 0 13px #ffd9839e;z-index:3;
+}
+#dialog .infra-workspace{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:39% minmax(0,1fr);gap:1.05cqw}
+#dialog .works-cities{display:flex;flex-direction:column;padding:0 .72cqw 1.45cqh}
+#dialog .works-cities h3{
+ display:flex;align-items:center;justify-content:center;gap:.6em;height:7cqh;flex:none;
+ font:640 min(2.25cqw,3.6cqh)/1.1 var(--title);white-space:nowrap;
+}
+#dialog .works-cities h3::before,#dialog .works-cities h3::after,
+#dialog .works-plaque small::before,#dialog .works-plaque small::after{
+ content:'';flex:1;max-width:6em;height:1px;background:linear-gradient(90deg,transparent,#e3ab5b);
+}
+#dialog .works-cities h3::after,#dialog .works-plaque small::after{transform:rotate(180deg)}
+#dialog .works-cities .ledger-tray{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;gap:6px}
+#dialog .works-cities .infra-targets{display:grid;flex:none;grid-template-columns:minmax(0,1fr);gap:.75cqh}
+#dialog .infrastructure-dialog .infra-target{
+ display:grid;grid-template-columns:27% minmax(0,1fr) auto;align-items:center;gap:.85cqw;
+ width:100%;height:10cqh;padding:3px 1.2cqw 3px 4px;text-align:left;--cut:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+#dialog .infrastructure-dialog .infra-target::after{border-image-width:9px;opacity:.49}
+#dialog .infrastructure-dialog .infra-target img{width:100%;height:calc(10cqh - 6px);border-radius:6px 3px;object-fit:cover;object-position:50% 24%}
+#dialog .infrastructure-dialog .infra-target img.works-rival{
+ width:auto;aspect-ratio:1;max-width:100%;justify-self:center;border-radius:50%;
+ border:2px solid var(--rival);box-shadow:0 0 0 1px #21160d,0 0 0 2px #efc778;
+}
+#dialog .works-campaign{
+ display:flex;align-items:center;gap:1.2cqw;margin:1cqh 0 0;padding:2.2cqh 1.5cqw;
+ border-top:1px solid #f3c57770;background:linear-gradient(162deg,#04423b66,transparent);
+}
+#dialog .works-campaign img{
+ width:7.2cqw;aspect-ratio:4/5;object-fit:cover;border-radius:45% 45% 8px 8px;
+ box-shadow:0 0 0 1px #f6cf81,0 0 0 4px #082629,0 0 0 5px #b08141;
+}
+#dialog .works-campaign small{font:600 1cqw/1 var(--type);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+#dialog .works-campaign strong{display:block;font:650 2.1cqw/1.04 var(--title);margin:.6cqh 0}
+#dialog .works-campaign span{font:480 1.12cqw/1.2 var(--type);color:#c8e2d8}
+#dialog .works-cities:not(:has(.infra-target:nth-child(2))) .works-campaign{padding-block:4cqh}
+#dialog .works-cities:not(:has(.infra-target:nth-child(2))) .works-campaign img{width:10cqw}
+#dialog .infra-target span{display:grid;gap:.48cqh}
+#dialog .infra-target strong{font:660 min(2.06cqw,3.3cqh)/1 var(--title);white-space:nowrap}
+#dialog .infra-target small{font:440 clamp(11px,1.12cqw,15px)/1.15 var(--type);color:#d2dacf}
+#dialog .infra-target b{font:670 min(2.3cqw,3.6cqh)/1 var(--title);color:var(--gold);font-variant-numeric:lining-nums}
+#dialog .infrastructure-workshop[data-mode=headquarters] .infra-target b{font:600 min(1.32cqw,2.3cqh)/1 var(--type);white-space:nowrap}
+#dialog .works-cities .ledger-nav{
+ display:flex;justify-content:center;align-items:center;gap:1.45cqw;flex:none;margin:0;
+}
+#dialog .works-cities .ledger-nav button{
+ width:clamp(52px,7cqw,83px);height:clamp(33px,5cqh,40px);
+ display:grid;place-content:center;border:1px solid #be9556;border-radius:8px 3px;
+ color:#ffe0a3;background:linear-gradient(#144340,#021c22);font:400 25px/.92 var(--type);
+}
+#dialog .works-cities .ledger-nav button span{display:none}
+#dialog .works-cities .ledger-nav output{display:flex;justify-content:center;align-items:center;gap:10px;min-width:68px;font:550 13px/1 var(--type);color:#ffdb99}
+#dialog .works-cities .ledger-nav i{background:#fff3c845;border-radius:50%;width:7px;height:7px}
+#dialog .works-cities .ledger-nav i.current{background:#ffe299;box-shadow:0 0 8px #ffc360}
+
+/* A city and its proposed change always share the same frame. */
+#dialog .infra-preview{
+ display:flex;flex-direction:column;overflow:hidden;align-items:stretch;
+}
+#dialog .infrastructure-dialog .infra-preview::after{border-image-width:15px;opacity:1}
+#dialog .infra-city-hero,#dialog .works-plan{
+ flex:1;position:relative;isolation:isolate;min-height:0;overflow:hidden;display:flex;
+ flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:1.9cqh 2.4cqw;gap:.55cqh;
+}
+#dialog .infra-city-hero::before,#dialog .works-plan::before{
+ content:'';position:absolute;z-index:-1;inset:0;
+ background:linear-gradient(to top,#03191d 0%,#02161bb0 13%,transparent 67%),linear-gradient(38deg,#00191ad6,transparent 60%);
+}
+#dialog .infra-city-hero img,#dialog .works-plan img{
+ position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 43%;
+}
+#dialog .infra-city-hero img:not(.works-panorama){object-position:50% 15%}
+#dialog .infra-city-hero>span{
+ display:block;align-self:flex-start;padding:.33em .8em;border-radius:6px 2px;
+ background:#011719e8;color:var(--gold);font:650 clamp(10px,1.07cqw,14px)/1 var(--type);
+ border:1px solid #dfb772;letter-spacing:.09em;
+}
+#dialog .infra-city-hero>span b{display:inline-block;border-left:1px solid #bc9b5f;margin-left:.45em;padding-left:.7em;color:#fff1c7}
+#dialog .infrastructure-dialog .works-income{
+ flex:none;display:grid;grid-template-columns:1fr 1fr;position:relative;text-align:center;
+ background:linear-gradient(0deg,#06211f44,#10483b70);padding:1.12cqh 0;margin:0;border-top:1px solid #d7ae656e;
+}
+#dialog .works-income div+div{border-left:1px solid #d7ae657a}
+#dialog .works-income dt{font:490 clamp(11px,1.16cqw,16px)/1.1 var(--type);color:#dce8de}
+#dialog .works-income dd{font:660 min(2.4cqw,3.6cqh)/1 var(--title);font-variant-numeric:lining-nums;color:#ffe1a0;margin:.32cqh 0 0}
+#dialog .works-income div+div dd{color:#8af1cd}
+#dialog .infra-city-hero h3{
+ font:650 min(4cqw,6.8cqh)/1 var(--title);text-shadow:0 2px 4px #000;
+}
+#dialog .infra-city-hero small{font:480 clamp(12px,1.13cqw,15px)/1.07 var(--type);color:#f6e6c6}
+#dialog .infra-outcome{
+ display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;
+ margin:0 2.5cqw;min-height:15.5cqh;position:relative;flex:none;
+}
+#dialog .infra-outcome::before,#dialog .works-instruction::before{
+ content:'';position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#edb45a 20%,#f8d491,#edb45a 80%,transparent);
+}
+#dialog .infra-outcome>div+div{border-left:1px solid #d6ae68;padding:.6cqh 0 .6cqh 2.1cqw}
+#dialog .infra-outcome h4{font:650 min(2.15cqw,3.4cqh)/1 var(--title)}
+#dialog .infra-outcome strong{
+ display:block;color:var(--gold);font:670 min(2.8cqw,4.3cqh)/1 var(--title);font-variant-numeric:lining-nums;
+ margin:.55cqh 0;
+}
+#dialog .infra-outcome p,#dialog .works-instruction p,#dialog .infra-unavailable p{
+ color:#eee5d1;font:450 clamp(12px,1.22cqw,16px)/1.22 var(--type);text-wrap:pretty;
+}
+#dialog .infra-progress{display:flex;align-items:center;justify-content:center;padding-right:1.45cqw}
+#dialog .infra-progress i{display:block;width:min(5.5cqw,9cqh);position:relative}
+#dialog .infra-progress b{height:1px;background:linear-gradient(90deg,#c89542,#ffe695,#b47936);flex:1;max-width:3cqw}
+#dialog .infra-progress>img{width:9cqw;height:10cqh}
+#dialog .works-vacant{opacity:.29;filter:grayscale(1)}
+#dialog .works-place::before{
+ content:'';position:absolute;inset:-28%;border-radius:50%;background:
+ radial-gradient(circle,#fff3a4 0%,#00f8ae73 32%,transparent 68%),
+ repeating-conic-gradient(#65fba841 0deg,transparent 6deg,transparent 12deg);
+ mask-image:radial-gradient(#000 20%,transparent 70%);
+}
+#dialog .works-place img{filter:brightness(1.3) drop-shadow(0 0 4px #65fcba)}
+#dialog .works-remove img{opacity:.72;filter:sepia(.6)}
+#dialog .works-remove:after{content:'';background:#ff9c6a;position:absolute;inset:47% -5% auto;height:3px;transform:rotate(-42deg);box-shadow:0 1px 2px #550700,0 0 8px #ff4a39}
+#dialog .infra-confirm{padding:0 2.55cqw 2.3cqh;flex:none}
+#dialog .infrastructure-dialog .works-plaque{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:12.6cqh;
+ gap:.5cqh;color:#281605;background:url('./assets/works/plaque.webp') center/100% 100% no-repeat;
+ text-shadow:0 1px #ffedbb;filter:drop-shadow(0 3px 3px #0009);
+}
+#dialog .works-plaque strong{font:700 min(3.05cqw,5.3cqh)/.98 var(--title)}
+#dialog .works-plaque small{
+ display:flex;align-items:center;gap:1em;width:60%;justify-content:center;font:580 min(1.46cqw,2.4cqh)/1 var(--type);
+}
+#dialog .works-plaque small:before,#dialog .works-plaque small:after{background:linear-gradient(90deg,transparent,#553009)}
+#dialog .infra-select-prompt{display:flex;flex-direction:column;min-height:0;flex:1}
+#dialog .works-plan::before{background:linear-gradient(0deg,#04191cee,transparent 34%)}
+#dialog .works-instruction{
+ margin:0 2.25cqw;display:grid;grid-template-columns:22% 1fr;gap:1.9cqw;align-items:center;
+ position:relative;min-height:21cqh;padding:1.8cqh 0 2.4cqh;
+}
+#dialog .works-instruction img{height:12cqh}
+#dialog .works-instruction h3,#dialog .infra-unavailable h3{font:650 min(3cqw,4.5cqh)/1 var(--title);margin:.7cqh 0}
+#dialog .works-instruction small{color:var(--gold);font:620 min(1.2cqw,2.2cqh)/1 var(--type);letter-spacing:.09em}
+#dialog .works-followup{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:0 .7em;color:var(--gold);font:600 clamp(12px,1.45cqw,18px)/1.12 var(--type)}
+#dialog .infrastructure-dialog .works-followup button{
+ border:1px solid #a78450;background:#142e2c;padding:6px 1em;min-height:37px;border-radius:6px;color:var(--ivory);white-space:nowrap;
+ font:650 clamp(16px,1.66cqw,22px)/1 var(--title);
+}
+#dialog[open]:has(.infra-unavailable){--works-w:min(94vw,720px);--works-h:min(94dvh,560px)}
+#dialog .infra-unavailable{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4cqh 6cqw 6cqh;gap:1.7cqh}
+#dialog .infra-unavailable img{flex:1;height:0;min-height:0;max-height:27cqh}
+#dialog .infra-unavailable h3{font-size:min(7cqw,6.6cqh)}
+#dialog .infra-unavailable p{max-width:43ch;text-wrap:balance;font-size:clamp(13px,3.45cqw,17px)}
+#dialog .infra-unavailable .works-plaque{margin-top:2cqh;height:14cqh}
+#dialog .infra-unavailable strong{font-size:min(6.9cqw,6cqh)}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .infrastructure-dialog button{transition:filter .18s ease,background-color .2s,opacity .2s,box-shadow .22s}
+ body:not(.reduce-motion) #dialog .infra-city-hero img,
+ body:not(.reduce-motion) #dialog .works-plan img{animation:project-reveal .55s cubic-bezier(.2,.67,.18,1) both}
+ body:not(.reduce-motion) #dialog .infra-progress :is(.works-place,.works-remove){animation:project-stamp .52s .08s cubic-bezier(.18,.8,.38,1.22) backwards}
+ body:not(.reduce-motion) #dialog .infra-confirm{animation:project-offer .28s .06s backwards}
+}
+@keyframes project-reveal{from{opacity:.5;transform:scale(1.045)}to{opacity:1;transform:none}}
+@keyframes project-stamp{from{opacity:.15;transform:translateY(-14%) scale(1.17)}to{opacity:1;transform:none}}
+@keyframes project-offer{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(hover:hover){
+ #dialog .infrastructure-dialog button:enabled:hover{filter:brightness(1.19)}
+ #dialog .infrastructure-dialog button.infra-target:enabled:hover{background-color:#124a44}
+}
+#dialog .infrastructure-dialog button:enabled:active{filter:brightness(.88)}
+
+/* Compact portrait keeps three rivals, the preview and the price on one screen. */
+@media (orientation:portrait) and (max-width:950px), (max-width:699px) and (min-height:561px){
+ #dialog[open]:has(.infrastructure-dialog){
+  --works-w:min(660px,calc(100vw - 8px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  --works-h:min(1080px,calc(100dvh - 10px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  border-radius:15px;
+ }
+ #dialog .modal-body.infrastructure-dialog{
+  grid-template-rows:14% minmax(0,1fr);--bridge:url('./assets/works/bridge-mobile.webp');
+ }
+ #dialog .infrastructure-dialog .modal-top{padding:2.65cqh 3.5cqw 0 5.4cqw;align-items:start;gap:4px}
+ #dialog .infrastructure-dialog .modal-top::before{
+  background:linear-gradient(148deg,#00151af5 4%,#0519219e 35%,transparent 70%),
+   linear-gradient(0deg,#001418 0%,transparent 28%),var(--bridge) center 56%/cover;
+ }
+ #dialog .infrastructure-dialog .modal-top button{
+  width:clamp(37px,10cqw,45px);height:clamp(37px,10cqw,45px);font-size:23px;margin-top:-.55cqh;
+ }
+ #dialog .infrastructure-dialog .modal-top h2{font-size:min(9.2cqw,6cqh)}
+ #dialog .infrastructure-dialog .modal-top .eyebrow{font-size:min(2.51cqw,1.52cqh);letter-spacing:.15em;margin-bottom:.54em}
+ #dialog .infrastructure-workshop{padding:0 2.75cqw 1.9cqh;gap:.92cqh}
+ #dialog .infra-tabs{gap:1cqw;height:9.9cqh}
+ #dialog .infrastructure-dialog .infra-tabs button{
+  flex-direction:column;gap:0;font-size:min(4.76cqw,2.7cqh);line-height:1.22;
+ }
+ #dialog .infrastructure-dialog .infra-tabs button:after{border-image-width:11px}
+ #dialog .infra-tabs i{height:57%}
+ #dialog .infra-tabs [data-mode=place] i::after{font-size:1.48cqh;border-width:1px}
+ #dialog .infra-tabs button[aria-pressed=true]::before{width:7px;height:7px}
+ #dialog .infra-workspace{display:flex;flex-direction:column;gap:.7cqh}
+ #dialog .infrastructure-dialog .works-cities{
+  flex:none;padding:0;height:31.5cqh;clip-path:none;background:transparent;
+ }
+ #dialog .infrastructure-dialog .works-cities::after{display:none}
+ #dialog .works-cities h3{height:4.6cqh;font-size:min(5.8cqw,3.15cqh)}
+ #dialog .works-cities .infra-targets{gap:.55cqh}
+ #dialog .infrastructure-dialog .infra-target{height:max(46px,6.5cqh);grid-template-columns:24% minmax(0,1fr) auto;gap:2.7cqw;padding-right:3cqw}
+ #dialog .infrastructure-dialog .infra-target img{height:max(40px,calc(6.5cqh - 6px))}
+ #dialog .works-campaign{display:none}
+ #dialog .infra-target span{gap:.28cqh}
+ #dialog .infra-target strong{font-size:min(4.9cqw,2.88cqh)}
+ #dialog .infra-target small{font-size:clamp(11px,min(3.2cqw,1.92cqh),17px)}
+ #dialog .infra-target b{font-size:min(5.7cqw,3.4cqh)}
+ #dialog .infrastructure-workshop[data-mode=headquarters] .infra-target{grid-template-columns:19% minmax(0,1fr) auto;gap:1.8cqw}
+ #dialog .infrastructure-workshop[data-mode=headquarters] .infra-target b{font-size:min(3.35cqw,2.1cqh)}
+ #dialog .infrastructure-workshop[data-mode=headquarters] .infra-target strong{font-size:min(4.44cqw,2.76cqh)}
+ #dialog .works-cities .ledger-tray{gap:.45cqh}
+ #dialog .works-cities .ledger-nav{margin:auto 0;gap:4cqw}
+ #dialog .works-cities .ledger-nav button{height:clamp(34px,4.8cqh,46px);width:16cqw}
+ #dialog .works-cities .ledger-nav output{gap:13px}
+ #dialog .infrastructure-dialog .infra-preview{flex:1}
+ #dialog .infra-city-hero{padding:1cqh 4cqw;gap:.38cqh}
+ #dialog .infra-city-hero h3{font-size:min(7.8cqw,4.6cqh)}
+ #dialog .infra-city-hero small{font-size:clamp(11px,min(3.35cqw,1.95cqh),16px)}
+ #dialog .infra-city-hero>span{font-size:clamp(10px,min(2.8cqw,1.55cqh),14px)}
+ #dialog .infrastructure-dialog .works-income{padding:.76cqh 0}
+ #dialog .works-income dt{font-size:clamp(10px,3.05cqw,16px)}
+ #dialog .works-income dd{font-size:clamp(17px,min(5.75cqw,3.35cqh),32px)}
+ #dialog .infra-outcome{grid-template-columns:34% minmax(0,1fr);margin:0 3.9cqw;min-height:12.6cqh;padding:.7cqh 0;gap:3cqw}
+ #dialog .infra-progress{width:100%;padding:0}
+ #dialog .infra-progress i{width:9.1cqw}
+ #dialog .infra-progress>img{height:10cqh;width:10cqh}
+ #dialog .infra-outcome>div+div{padding:0 0 0 3cqw}
+ #dialog .infra-outcome h4{font-size:clamp(15px,4.95cqw,28px)}
+ #dialog .infra-outcome strong{font-size:clamp(17px,5.85cqw,31px);margin:.44cqh 0}
+ #dialog .infra-outcome p{font-size:clamp(11px,3.35cqw,16px);text-wrap:balance}
+ #dialog .works-instruction p{font-size:clamp(12px,min(3.66cqw,1.9cqh),17px);text-wrap:balance}
+ #dialog .infra-confirm{padding:0 3cqw 1.45cqh}
+ #dialog .infrastructure-dialog .works-plaque{height:8.6cqh;min-height:49px;gap:.35cqh}
+ #dialog .works-plaque strong{font-size:min(6.6cqw,3.3cqh)}
+ #dialog .works-plaque small{font-size:min(3.5cqw,1.85cqh)}
+ #dialog .works-instruction{grid-template-columns:19% 1fr;margin:0 4cqw;gap:3.8cqw;min-height:16cqh}
+ #dialog .works-instruction img{height:9cqh}
+ #dialog .works-instruction h3{font-size:min(6.55cqw,3.5cqh)}
+ #dialog .works-instruction small{font-size:clamp(10px,min(3.1cqw,1.7cqh),15px)}
+ #dialog .works-followup{font-size:clamp(11px,3.1cqw,14px);gap:4px;padding:0 .5em}
+ #dialog .infrastructure-dialog .works-followup button{font-size:clamp(16px,4.4cqw,20px)}
+ #dialog[open]:has(.infra-unavailable){--works-h:min(91dvh,590px)}
+ #dialog .modal-body.infrastructure-dialog:has(.infra-unavailable){grid-template-rows:26% minmax(0,1fr)}
+ #dialog .infra-unavailable .works-plaque{height:12cqh}
+@container works (max-width:680px) and (min-height:525px){
+ #dialog .works-cities:not(:has(.infra-target:nth-child(4))){height:calc(5cqh + 3 * (max(46px,6.5cqh) + .55cqh))}
+ #dialog .works-cities:not(:has(.infra-target:nth-child(3))){height:calc(5cqh + 2 * (max(46px,6.5cqh) + .55cqh))}
+ #dialog .works-cities:not(:has(.infra-target:nth-child(2))){height:calc(5cqh + max(46px,6.5cqh))}
+}
+@container works (max-height:755px){
+ #dialog .infrastructure-workshop{gap:.8cqh}
+ #dialog .infra-tabs i{height:49%}
+ #dialog .infra-outcome h4{font-size:min(4.9cqw,2.85cqh)}
+ #dialog .infra-outcome strong{font-size:min(5.8cqw,3.35cqh)}
+ #dialog .infra-outcome p{font-size:clamp(11px,3.35cqw,13px)}
+ #dialog .infra-city-hero>span{font-size:10px}
+ #dialog .works-instruction{min-height:20cqh}
+ #dialog .works-instruction h3{font-size:min(6.4cqw,3.8cqh)}
+ #dialog .infrastructure-workshop:has(.works-followup) .works-cities{max-height:24cqh}
+}
+@container works (min-height:756px){
+ #dialog .infrastructure-workshop:has(.works-followup) .works-cities{max-height:26cqh}
+}
+@media (max-height:765px), (min-aspect-ratio:1/2){
+ #dialog .modal-body.infrastructure-dialog{grid-template-rows:11.8% minmax(0,1fr)}
+ #dialog .infrastructure-dialog .modal-top{padding-top:1.94cqh}
+ #dialog .infrastructure-dialog .modal-top button{margin:0}
+ #dialog .infrastructure-dialog .modal-top h2{font-size:min(8.6cqw,5.2cqh)}
+ #dialog .infrastructure-dialog .modal-top .eyebrow{font-size:min(2.5cqw,1.36cqh)}
+ #dialog .infra-city-hero h3{font-size:min(7.8cqw,4.05cqh)}
+ #dialog .infra-outcome{min-height:11.6cqh}
+}
+}
+
+@media (max-height:560px) and (orientation:landscape){
+ #dialog .works-campaign{display:none}
+ #dialog[open]:has(.infrastructure-dialog){
+  --works-w:min(1040px,calc(100vw - 10px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  --works-h:calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border-radius:13px;
+ }
+ #dialog .modal-body.infrastructure-dialog{--bridge:url('./assets/works/bridge-mobile.webp');grid-template-rows:16% minmax(0,1fr)}
+ #dialog .infrastructure-dialog .modal-top{padding:0 3.6cqw}
+ #dialog .infrastructure-dialog .modal-top button{width:36px;height:36px;margin:0;align-self:center;font-size:21px}
+ #dialog .infrastructure-dialog .modal-top .eyebrow{display:none}
+ #dialog .infrastructure-dialog .modal-top h2{font-size:min(5cqw,8.6cqh)}
+ #dialog .infrastructure-workshop{gap:1.6cqh;padding:0 1.85cqw 3cqh}
+ #dialog .infra-tabs{height:13.7cqh}
+ #dialog .infrastructure-dialog .infra-tabs button{font-size:min(3.4cqw,5.35cqh)}
+ #dialog .infra-tabs button[aria-pressed=true]::before{width:5px;height:5px}
+ #dialog .infra-workspace{grid-template-rows:minmax(0,1fr);grid-template-columns:41% minmax(0,1fr)}
+ #dialog .infrastructure-dialog .works-cities{height:auto;padding-bottom:2.5cqh;max-height:none}
+ #dialog .works-cities h3{font-size:clamp(15px,4.6cqh,21px);height:8.6cqh}
+ #dialog .infrastructure-dialog .infra-target{height:max(42px,11.5cqh);padding:3px 1.1cqw 3px 4px;grid-template-columns:22% 1fr auto}
+ #dialog .infrastructure-dialog .infra-target img{height:max(36px,calc(11.5cqh - 6px))}
+ #dialog .infra-target strong{font-size:max(14px,min(2.62cqw,4.45cqh))}
+ #dialog .infra-target small{font-size:clamp(10px,1.58cqw,13px)}
+ #dialog .infra-target b{font-size:max(15px,4.5cqh)}
+ #dialog .infrastructure-workshop[data-mode=headquarters] .infra-target b{font-size:clamp(10px,1.56cqw,14px)}
+ #dialog .works-cities .ledger-nav button{height:clamp(30px,9cqh,38px);font-size:21px}
+ #dialog .works-cities .ledger-tray{gap:3px}
+ #dialog .infra-city-hero{gap:.4cqh;padding:1.8cqh 2.3cqw}
+ #dialog .infra-city-hero>span{font-size:10px;padding:2px 4px}
+ #dialog .infra-city-hero h3{font-size:min(4.4cqw,6.9cqh)}
+ #dialog .infra-city-hero small{font-size:clamp(10px,1.65cqw,13px)}
+ #dialog .infrastructure-dialog .works-income{padding:1.15cqh 0}
+ #dialog .works-income dt{font-size:clamp(10px,1.47cqw,13px)}
+ #dialog .works-income dd{font-size:clamp(15px,4.9cqh,24px)}
+ #dialog .infra-outcome{display:grid;min-height:18cqh;grid-template-columns:30% minmax(0,1fr);margin:0 1.55cqw;gap:.85cqw;padding:1.15cqh 0}
+ #dialog .infra-progress{width:100%;padding-right:.66cqw}
+ #dialog .infra-progress i{width:4.3cqw}
+ #dialog .infra-progress:after{display:none}
+ #dialog .infra-outcome>div+div{padding:0 0 0 1.5cqw}
+ #dialog .infra-outcome h4,#dialog .infra-outcome strong{display:inline;font-size:clamp(14px,2.36cqw,22px)}
+ #dialog .infra-outcome strong{margin:0 0 0 .5em}
+ #dialog .infra-outcome p,#dialog .works-instruction p{font-size:clamp(10.5px,1.73cqw,14px);margin-top:.64cqh}
+ #dialog .infra-confirm{padding:0 1.7cqw 2.4cqh}
+ #dialog .infrastructure-dialog .works-plaque{height:max(42px,13.5cqh)}
+ #dialog .works-plaque strong{font-size:min(3.5cqw,5.65cqh)}
+ #dialog .works-plaque small{font-size:clamp(10px,2.65cqh,13px)}
+ #dialog .works-instruction{min-height:25cqh}
+ #dialog .works-instruction small{font-size:11px}
+ #dialog .works-instruction h3{font-size:min(3cqw,5.6cqh)}
+ #dialog .works-followup{position:absolute;top:0;right:20cqw;height:16cqh}
+ #dialog .works-followup span{display:none}
+ #dialog .infrastructure-dialog .works-followup button{padding:4px 10px;min-height:32px}
+ #dialog .infra-unavailable p{font-size:13px}
+}
+@media (orientation:landscape) and (max-width:665px){
+ #dialog .infrastructure-workshop[data-mode=headquarters] .infra-target{grid-template-columns:1fr auto;padding-left:10px}
+ #dialog .infrastructure-workshop[data-mode=headquarters] .infra-target img{display:none}
+ #dialog .infra-outcome h4,#dialog .infra-outcome strong{font-size:13px}
+ #dialog .infra-city-hero{gap:.2cqh;padding:1.1cqh 2.3cqw}
+ #dialog .infra-city-hero h3{font-size:5.8cqh}
+}

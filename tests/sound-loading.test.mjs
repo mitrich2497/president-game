@@ -28,6 +28,18 @@ test('studio effects request the small AAC file at low priority, with WAV only i
  assert.ok(fallback>size);
 });
 
+test('a failed connection does not trigger an 8 MB recording download',async t=>{
+ const originalFetch=globalThis.fetch;
+ t.after(()=>{globalThis.fetch=originalFetch;});
+ const requests=[];
+ globalThis.fetch=async url=>{
+  requests.push(url);
+  return new Response('',{status:503});
+ };
+ await assert.rejects(loadStudioRecording({decodeAudioData:async()=>null}),/unavailable/);
+ assert.deepEqual(requests,['./assets/audio/foley-studio.m4a']);
+});
+
 test('muted effects defer the recording until unmuted and fetch only once',async t=>{
  const old=globalThis.AudioContext;
  globalThis.AudioContext=class{

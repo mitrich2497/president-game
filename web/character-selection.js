@@ -91,8 +91,10 @@ export function characterSelectionScreen(roster,seat,options={}){
  const {online=false,sheet=false,connected=true}=options;
  const print=NOMINATION_COPY[choice.persona];
  const occupied=online && owner>=0 && owner!==seat;
- const action=online?(choice.pending?'electRoomHero':'roomBallotBack'):choice.pending?'chooseHero':'startGame';
- const label=online?(!choice.pending?'В комнату':occupied?'Уже выбран':!connected?'Нет связи':'Утвердить выбор'):choice.pending?(owner>=0?'Обменять персонажей':'Утвердить выбор'):'Начать кампанию';
+ const action=online?(choice.pending?'electRoomHero':'roomBallotBack'):'startGame';
+ const label=online
+  ?(!choice.pending?'В комнату':occupied?'Уже выбран':!connected?'Нет связи':'Утвердить выбор')
+  :choice.pending&&owner>=0?'Обменять и начать':'Начать кампанию';
  return `<main class="nomination${sheet?' sheet':''}" data-seat="${seat}" data-preview-persona="${choice.persona}" data-faction="${choice.faction}">
  <div class="nom-top">
    <div class="nom-topline">

@@ -20,9 +20,20 @@ const skyline=`<svg class="desk-skyline" viewBox="0 0 300 92" fill="none" stroke
 const soundLabel=on=>on?'Выключить звук':'Включить звук';
 const soundIcon=on=>on?'sound':'muted';
 
+// Use the decision maker everywhere, including another player's response
+// during the current turn. All three views reuse the roster's portrait.
+export function turnIdentity(s,full=false){
+ const actor=s.players[presentationPlayerId(s)],hero=PERSONAS[actor.persona];
+ const name=full||compactNames[actor.persona]?hero.name:hero.short;
+ return `<span class="turn-identity" data-actor="${actor.id}" style="--seat-color:${CAMPAIGN_COLORS[actor.id]}">
+  <span class="turn-likeness" aria-hidden="true"><img src="${AVATAR_ASSETS[actor.persona]}" alt="" draggable="false"><span>${actor.id+1}</span></span>
+  <span class="turn-byline"><span class="kicker">${actorHeading(s)}</span><strong>${escapeText(name)}</strong></span>
+ </span>`;
+}
+
 export function updateTurnMast(mast,s,ui,{icon}){
  mast.querySelector('.round b').textContent=s.round;
- mast.querySelector('.scene-actor').textContent=actorHeading(s);
+ mast.querySelector('.scene-actor').innerHTML=turnIdentity(s);
  const sound=mast.querySelector('.mast-sound'),on=ui.sound!==false;
  if(sound.getAttribute('aria-pressed')!==String(on)){
   sound.setAttribute('aria-pressed',String(on));
@@ -38,7 +49,7 @@ export function turnMast(s,ui,{icon}){
  return `<header class="mast" aria-label="Кампания">
   <div class="wordmark"><img src="${crest}" alt="" draggable="false"><b>Президент</b></div>
   <div class="round">Раунд <b>${s.round}</b></div>
-  <span class="scene-actor">${actorHeading(s)}</span>
+  <span class="scene-actor">${turnIdentity(s)}</span>
   <div class="goal">${icon('crown')}<span>Для победы</span><b>${voteTarget(s)}%</b> голосов <i>или</i><b>${money(15000)}</b></div>
   <nav class="tools" aria-label="Управление игрой">
    ${tool('rules','book','Правила игры')}

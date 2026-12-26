@@ -2,6 +2,7 @@ import {compactArt} from './asset-variants.js';
 import {AIRPORTS, CITY_BY_ID, TILE_BY_ID, canControl, cardChoice, lapIncome, money, planMove, tileName} from './engine.js';
 import {deckEscape as esc, deckFolio, cardArt} from './deck-folio.js';
 import {AVATAR_ASSETS} from './design-assets.js';
+import {arrivalHint} from './route-tickets.js';
 import {referenceCorners} from './reference-art.js';
 
 const pageSize = 6;
@@ -32,7 +33,7 @@ function thumbnail(n){
  if(!n)return '<svg class="fr-start" viewBox="0 0 80 50" aria-hidden="true"><path d="M6 17h36V3l32 22-32 22V33H6Z" fill="#edc677" stroke="#fff1cd"/></svg>';
  const key=AIRPORTS.includes(n)?'golden-hour':TILE_BY_ID[n].kind==='city'?'city-'+n:'tile-'+TILE_BY_ID[n].kind;
  const src='./assets/board-tiles/'+key+'.webp';
- return '<img src="'+(AIRPORTS.includes(n)?src:compactArt(src))+'" alt="" draggable="false">';
+ return '<img src="'+compactArt(src)+'" alt="" draggable="false">';
 }
 function destinations(s,items,page){
  const from=s.players[s.decision.actor].position;
@@ -53,14 +54,16 @@ function directions(s,to,direction){
   const route=routes.find(item=>item.direction===key);
   return `<button data-fr-way="${key}" aria-pressed="${!!route&&selected===route}" ${route?'':'disabled'}>
    <strong>${key==='backward'?'← Назад':'Вперёд →'}</strong>
-   <span>${route?steps(route.steps):'—'}${route?.income?'<b>+'+money(route.income)+'</b>':''}</span>
+   <span>${route?steps(route.steps):'—'}${route?.income?'<b>Старт +'+money(route.income)+'</b>':''}</span>
   </button>`;
  }).join('');
  const caption=routes.length?'№ '+number(to)+' · '+esc(label(to)):'Выберите клетку';
- return `<div class="fr-caption" role="status">${caption}</div>
-  <div class="fr-directions">${buttons}</div>
-  <button class="fr-go" ${selected&&canControl(s)?'data-action="cardChoice" data-value="'+selected.value+'"':'disabled'}>
-   ${!canControl(s)?'Ход соперника':routes.length&&!selected?'Выберите путь':'Подтвердить'}
+ const detail=routes.length?'<small>'+esc(arrivalHint(s,to,selected?.income))+'</small>':'';
+ const hide=routes.length?'':'hidden';
+ return `<div class="fr-caption" role="status">${caption}${detail}</div>
+  <div class="fr-directions" ${hide}>${buttons}</div>
+  <button class="fr-go" ${hide} ${selected&&canControl(s)?'data-action="cardChoice" data-value="'+selected.value+'"':'disabled'}>
+   ${!canControl(s)?'Ход соперника':!selected?'Выберите путь':'Подтвердить маршрут'}
   </button>`;
 }
 
