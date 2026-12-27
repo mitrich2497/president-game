@@ -8,7 +8,7 @@ button svg{pointer-events:none}
 .reader:focus{outline:none}
 .reader{height:100%;background:#021611;font-family:Corm,Georgia;color:var(--fg);font-size:var(--size);font-variant-numeric:lining-nums;display:grid;grid-template-rows:8% 92%}
 .reader.kolchak{--bold:#105168;--red:#8c4316;--ink:#0b3645;--color1:#235263;--color2:#113240;--color3:#071e2a;--blue:#0a232e}
-header,.back,.side,h2,.eyebrow,.lifespan,.source,.source button,.source a{display:flex;align-items:center;justify-content:center}
+header,.back,.side,h2,.eyebrow,.lifespan,.source,.source button,.source a,.source>span{display:flex;align-items:center;justify-content:center}
 header{position:relative;background:radial-gradient(ellipse at 50% 140%,#174539,transparent 65%),linear-gradient(180deg,#061f19,#031510);box-shadow:0 6px 21px #070600c9;border-bottom:1px solid #deb264;z-index:3}
 header:before{content:'';position:absolute;inset:auto 0 3px;height:1px;background:linear-gradient(90deg,transparent,#e0ba62,transparent)}
 h2{font-size:3.58em;font-weight:600;line-height:1.04;gap:.45em;letter-spacing:.015em;text-shadow:0 2px 6px #000}
@@ -74,7 +74,7 @@ h3{font-weight:700;font-size:8.82cqw;letter-spacing:-.047em;text-align:center;li
 h4{font-size:5.15cqw;line-height:1.02;letter-spacing:-.027em;margin:.65cqw 0 1.25cqw}
 .skill p{font:430 2.83cqw/1.28 Golos;letter-spacing:-.012em;color:#fffaec;text-wrap:pretty}
 .source{gap:2.45cqw;font:550 2.67cqw/1.2 Golos;color:#644417;min-height:5.5cqw}
-.source button,.source a{text-decoration:none;gap:1.2cqw;color:inherit}
+.source button,.source a,.source>span{text-decoration:none;gap:1.2cqw;color:inherit}
 .source b{height:3.5cqw;width:1px;background:#ae844e}
 .source .icon:not(.i-link){width:3.8cqw;height:3.8cqw}
 .source .i-link{width:2.8cqw;height:2.8cqw;stroke-width:2}
@@ -234,10 +234,11 @@ article{overflow:hidden;background:#fbeccf}
 main{min-height:0;container-type:size}
 @media (orientation:portrait){
  .reader{grid-template-rows:max(42px,6.25%) minmax(0,1fr)}
- .reader .book{height:100%;width:min(100%,57cqh);grid-template-rows:1fr min(65%,max(61.8%,121cqw))}
- .book:after{top:auto;bottom:calc(min(65%,max(61.8%,121cqw)) - 2px)}
+ main{--page-height:min(65%,max(61.8%,121cqw))}
+ .reader .book{height:100%;width:min(100%,max(300px,57cqh));grid-template-rows:1fr var(--page-height)}
+ .book:after{top:auto;bottom:calc(var(--page-height) - 2px)}
  .art{min-height:0}
- .reader .arrow{top:auto;bottom:calc(min(65%,max(61.8%,121cqw)) + min(7vw,4cqh))}
+ .reader .arrow{top:auto;bottom:calc(var(--page-height) + min(7vw,4cqh))}
  .full{font-size:1rem}
  .back{left:2%}
  .side{right:2%}
@@ -245,12 +246,14 @@ main{min-height:0;container-type:size}
  .reader:is(.kerensky,.elizabeth,.milyukov) h1{font-size:8.1cqw}
  .reader:is(.catherine_i,.nicholas,.witte,.kirov,.trotsky,.stalin) h1{font-size:10.6cqw}
  .reader .caption{line-height:1}
- .label{letter-spacing:.13em}
- .contents{inset:5% 7.3% 3.8% 7%}
- .source{gap:2cqw}
- .etch{height:20cqw}
- .paragraph{font-size:4.47cqw}
- .skill p,.kolchak .skill p{font-size:3.34cqw;line-height:1.22}
+ .reader .lifespan{font-size:max(11px,3.26cqw)}
+ .reader .skill .label{font-size:max(10.5px,2.5cqw);letter-spacing:.08em}
+ .reader .skill{grid-template-columns:12.5cqw 1fr;gap:2.6cqw;padding-inline:2.8cqw;flex-shrink:0}
+ .contents{inset:5% 7.3% 3.8% 7%;row-gap:3px}
+ .source{gap:2cqw;font-size:max(11px,3cqw);flex-shrink:0}
+ .etch{height:20cqw;flex-shrink:1;min-height:8cqw}
+ .paragraph{font-size:max(14px,4.47cqw)}
+ .reader .skill p{font-size:max(12px,3.34cqw);line-height:1.2}
  .source :is(a,button){min-height:32px}
  .full,.back{min-height:38px}
  .reader .arrow:after{position:absolute;content:"";width:max(100%,42px);height:max(100%,42px)}
@@ -258,12 +261,11 @@ main{min-height:0;container-type:size}
 @media (orientation:portrait) and (min-aspect-ratio:49/100){
  .reader .contents{inset:4.3% 7.2% 3% 7%}
  .reader .etch{height:16.1cqw}
- .reader .paragraph{font-size:4.22cqw;line-height:1.1}
+ .reader .paragraph{font-size:max(14px,4.22cqw);line-height:1.1}
  .reader h3{font-size:7.9cqw;margin-top:.5cqw}
  .reader .skill{padding-block:2.1cqw}
- .reader .skill p{font-size:3.14cqw;line-height:1.18}
  .reader .caption{bottom:3.6%}
- .reader .what{font-size:2.95cqw}
+ .reader .what{font-size:max(10.5px,2.95cqw)}
  .reader .eyebrow{font-size:2.35cqw}
  .reader h1,.reader.kolchak h1{margin:0;padding-top:.6cqw;padding-bottom:.8cqw}
  .reader .cover{object-position:50% 8%}
@@ -274,8 +276,15 @@ main{min-height:0;container-type:size}
  .reader .cover{object-position:50% 14%}
  .reader .caption{bottom:4%}
  .reader .eyebrow{display:none}
- .reader .arrow{left:max(5vw,calc(50% - 26.5cqh));width:min(8vw,5.2cqh);height:min(8vw,5.2cqh)}
- .reader .forward{right:max(5vw,calc(50% - 26.5cqh));left:auto}
+ .reader .arrow{--inset:max(5vw,calc(50% - max(139px,26.5cqh)));left:var(--inset);width:min(8vw,5.2cqh);height:min(8vw,5.2cqh)}
+ .reader .forward{right:var(--inset);left:auto}
+}
+@media (orientation:portrait) and (max-height:540px){
+ main{--page-height:clamp(70%,320px,74%)}
+ .reader .paragraph{font-size:13px}
+ .reader .cover{object-position:50% 20%}
+ .reader .etch img{object-fit:cover}
+ .reader .source :is(a,button){min-height:28px}
 }
 @media(orientation:landscape){
  .book{width:min(81%,141cqh)}
@@ -287,21 +296,21 @@ main{min-height:0;container-type:size}
  .reader .cover{height:92%}
  .reader .caption{bottom:5.5%}
  .reader .eyebrow{font-size:2.74cqw}
- .reader .lifespan{font-size:3.75cqw}
- .contents{inset:4.1% 6.7% 2.6% 6.2%}
+ .reader .lifespan{font-size:max(10px,3.75cqw)}
+ .contents{inset:4.1% 6.7% 2.6% 6.2%;row-gap:3px}
  .reader .date{gap:.4cqw}
  .date:after{top:6.55cqw}
  .reader .date strong{font-size:5.1cqw;line-height:5.35cqw}
- .reader .date .what{font-size:3cqw}
+ .reader .date .what{font-size:max(10px,3cqw)}
  .reader h3{font-size:6.6cqw;margin-top:.25cqw}
- .reader .etch{height:13cqw;width:87%;margin-block:-.25cqw}
- .reader .paragraph{font-size:3.88cqw;line-height:1.045}
+ .reader .etch{height:13cqw;width:87%;margin-block:-.25cqw;flex-shrink:1;min-height:6cqw}
+ .reader .paragraph{font-size:max(12.5px,3.88cqw);line-height:1.08}
  .reader .paragraph:first-letter{font-size:9.1cqw}
- .reader .skill{grid-template-columns:12cqw auto;padding:1.7cqw 2.6cqw;gap:2.6cqw}
+ .reader .skill{grid-template-columns:12cqw auto;padding:1.7cqw 2.6cqw;gap:2.6cqw;flex-shrink:0}
  .reader .label{display:none}
  .reader h4{margin:0 0 .7cqw;font-size:4.4cqw}
- .reader .skill p{font-size:3.1cqw;line-height:1.13}
- .reader .source{font-size:3cqw;min-height:6.5cqw}
+ .reader .skill p{font-size:max(11px,3.1cqw);line-height:1.15}
+ .reader .source{font-size:max(10px,3cqw);min-height:6.5cqw}
  .reader .source :is(a,button){min-height:7.3cqw}
  .reader .arrow{width:5vw;height:5vw;left:1%;top:calc(50% - 2.5vw)}
  .reader .forward{left:auto;right:1%}

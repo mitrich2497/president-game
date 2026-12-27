@@ -29,14 +29,53 @@ export function presentationPlan(before,after){
  if(after.screen==='game')return ['location','decision','forecast'].filter(key=>before[key]!==after[key]);
  return [];
 }
+// The play area is rebuilt for ordinary network and sound updates as well.
+// Animate only genuine changes, leaving the hit targets in place.
+function revealTurnPanel(root,previous,current){
+ const hero=root.querySelector('.rp-hero');
+ if(!hero||!visualMotionAllowed())return;
+ const changingSum=current.forecast&&previous?.forecast;
+ if(previous?.location===current.location&&previous.forecast===current.forecast)return;
+ const direction=changingSum?Math.sign(current.forecast-previous.forecast):current.forecast?1:-1;
+ const slide=direction*(changingSum?10:17);
+ playVisual(hero.querySelector('.rp-art'),[
+  {opacity:.55,transform:`scale(1.075) translateX(${direction*2}%)`},
+  {opacity:1,transform:'scale(1) translateX(0)'}
+ ],{duration:changingSum?270:560});
+ for(const node of hero.querySelectorAll('.rp-address,.rp-detail,.rp-origin')){
+  playVisual(node,[{opacity:.15,transform:`translateX(${slide}px)`},{opacity:1,transform:'translateX(0)'}],
+    {duration:changingSum?205:340,delay:node.matches('.rp-detail')?45:0});
+ }
+ if(current.forecast){
+  if(!changingSum){
+   root.querySelectorAll('.rp-options button i').forEach((bar,i)=>{
+    playVisual(bar,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:310,delay:50+Math.abs(i-5)*22});
+   });
+  }
+  playVisual(root.querySelector('.rp-options [aria-pressed=true] span'),
+    [{transform:'scale(.87)'},{transform:'scale(1.08)',offset:.55},{transform:'scale(1)'}],{duration:240});
+ }else{
+  root.querySelectorAll('.rp-goal>i>i').forEach((fill,i)=>{
+   playVisual(fill,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:510,delay:80+i*60});
+  });
+  playVisual(hero.querySelector('.rp-crest'),[{opacity:0,transform:'scale(.79)'},{opacity:1,transform:'scale(1)'}],{duration:400,delay:75});
+ }
+ if(!changingSum){
+  const light=document.createElement('span');
+  light.className='rp-sheen';light.setAttribute('aria-hidden','true');hero.append(light);
+  visualTransient(light,[{transform:'translateX(-75%)'},{transform:'translateX(75%)'}],{duration:800,easing:'ease-in-out'});
+ }
+}
+
 export function createVisualDirector(root){
  let previous=null;
  return {rendered(screen,{skipEntrance=false}={}){
   visualPrune();
   const value=selector=>root.querySelector(selector)?.textContent||'';
   const selection=root.querySelector('.character-selection');
-  const current={screen,hero:selection?.dataset.previewPersona||'',faction:selection?.dataset.faction||'',roster:value('.selection-players')+value('.selection-footer'),location:value('.place-name,.picture h1,.swap-cover h1'),decision:value('.turn-copy'),forecast:!!root.querySelector('.tactical-panel')};
-  const changes=presentationPlan(previous,current);previous=current;
+  const current={screen,hero:selection?.dataset.previewPersona||'',faction:selection?.dataset.faction||'',roster:value('.selection-players')+value('.selection-footer'),location:value('.rp-name,.place-name,.picture h1,.swap-cover h1'),decision:value('.turn-copy'),
+   forecast:Number(root.querySelector('.rp-options [aria-pressed=true]')?.dataset.sum)||0};
+  const prior=previous,changes=presentationPlan(prior,current);previous=current;
   if(changes.includes('screen')){
    clearVisualEffects();
    const selectors={menu:'.palace-brand,.palace-save,.palace-invitation,.palace-navigation,.palace-menu-footer',setup:'.selection-header,.selection-factions,.selection-character,.selection-dossier,.selection-footer',game:'.mast,.score,.board-window,.order'};
@@ -46,9 +85,9 @@ export function createVisualDirector(root){
    if(changes.includes('faction'))visualReveal(root,'.selection-thumbnails>button',60);
    if(changes.includes('roster'))visualReveal(root,'.selection-players,.selection-footer',0);
    if(changes.includes('location'))visualReveal(root,'.standard .picture',30);
-   if(changes.includes('decision')&&!root.querySelector('.order[data-arrival-key]'))visualReveal(root,'.standard .turn-copy,.standard .turn-actions>button',45);
-   if(changes.includes('forecast')&&current.forecast)visualReveal(root,'.tactical-panel',0);
+   if(changes.includes('decision')&&!root.querySelector('.order[data-arrival-key],.rp-panel'))visualReveal(root,'.standard .turn-copy,.standard .turn-actions>button',45);
   }
+  if(screen==='game'&&!skipEntrance)revealTurnPanel(root,prior,current);
  }};
 }
 

@@ -23,7 +23,7 @@ export function chooseHero(roster,seat,persona){
 const engravings={
  cities:'<path d="M3 32h34M5 29h30M7 29V17h26v12M4 17h32l-5-4H9ZM10 13V9m20 4V9M20 2v3c-2 2-6 3-5 8h10c1-5-3-6-5-8ZM18 29v-7q2-4 4 0v7M11 21v5m4-5v5m10-5v5m4-5v5M14 35h12"/><path d="M7 17h26v2H7ZM3 32h34v1H3Z" fill="currentColor" stroke="none"/>',
  world:'<circle cx="20" cy="20" r="13.8"/><circle cx="20" cy="20" r="16" stroke-opacity=".48"/><path d="m20 1 3 16 16 3-16 3-3 16-3-16-16-3 16-3ZM9 9l8 5m6 12 8 5M9 31l5-8m12-6 5-8"/><path d="M20 2v18l3-3ZM20 38V20l-3 3ZM2 20h18l-3-3Zm36 0H20l3 3Z" fill="currentColor"/>',
- rules:'<path d="M20 12C16 9 10 8 5 9v20c6-1 12 0 15 3 3-3 9-4 15-3V9c-5-1-11 0-15 3Zm0 0v20M5 12H2v20c6-1 12 0 18 2 6-2 12-3 18-2V12h-3M9 14q4 0 7 1.4M9 18q4 0 7 1.4M9 22q4 0 7 1.4M24 24q3-1 7-1"/><path d="M26 10v9l2-2 2 1v-8Z" fill="currentColor" fill-opacity=".4"/>',
+ helpDesk:'<path d="M20 12C16 9 10 8 5 9v20c6-1 12 0 15 3 3-3 9-4 15-3V9c-5-1-11 0-15 3Zm0 0v20M5 12H2v20c6-1 12 0 18 2 6-2 12-3 18-2V12h-3M9 14q4 0 7 1.4M9 18q4 0 7 1.4M9 22q4 0 7 1.4M24 24q3-1 7-1"/><path d="M26 10v9l2-2 2 1v-8Z" fill="currentColor" fill-opacity=".4"/>',
  multiplayer:'<circle cx="20" cy="11" r="5"/><path d="M19 19h2c5 0 9 5 9 11v2H10v-2c0-6 4-11 9-11ZM7 28H2v-2q0-9 10-9m16 0q10 0 10 9v2h-5M12 14a4 4 0 1 1 0-7m16 7a4 4 0 1 0 0-7M15 35h10"/>'
 };
 function menuIcon(name){
@@ -55,7 +55,7 @@ export function launchScreen(s,{saved=false,sound=false,online=false,previous=fa
  const entries=[
   ['multiplayer',online?'Вернуться в комнату':'Играть с друзьями'],
   ...(saved?[['new','Новая кампания']]:[]),
-  ['cities','Атлас городов'],['world','Мир кампании'],['rules','Правила']
+  ['cities','Атлас городов'],['world','Мир кампании'],['helpDesk','Помощь']
  ];
  return `<main class="palace-menu reference-menu salon">
   ${morningLight()}

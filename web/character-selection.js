@@ -1,3 +1,4 @@
+import {sourceLink} from './source-link.js';
 import {airportModeButton} from './airport-mode.js';
 import {candidateEmblem} from './nomination-flyer.js';
 import {CANDIDATE_ORDER,NOMINATION_COPY} from './nomination-copy.js';
@@ -63,14 +64,14 @@ export function heroMeaningDetails(id){
    <section class="explanation-history">
     <h3>${icon('book')} Из истории</h3>
     <p>${loreEscape(fact)}</p>
-    <a href="${loreEscape(story.url)}" target="_blank" rel="noopener noreferrer">${loreEscape(story.source)} ↗</a>
+    ${sourceLink(loreEscape(story.url),loreEscape(story.source))}
    </section>
    <section class="explanation-intent"><h3><span aria-hidden="true">✦</span> Замысел авторов</h3><p>${loreEscape(interpretation)}</p></section>
    <button class="primary explanation-confirm" data-action="close">Понятно</button>
   </div>
  </article>`;
 }
-export function heroHistoryDetails(id,online=false){if(!PERSONAS[id]||!HERO_STORIES[id])return '';const h=PERSONAS[id],story=HERO_STORIES[id];return `<article class="selection-history-detail"><header>${portrait(id)}<div><span>ИСТОРИЧЕСКАЯ СПРАВКА</span><h2>${h.name}</h2><small>${story.date}</small></div></header><p>${story.fact}</p><p>${story.detail}</p><div class="selection-history-links"><a href="${loreEscape(story.url)}" target="_blank" rel="noopener noreferrer">${story.source} ↗</a>${online?'':`<button type="button" class="selection-source" data-action="world" data-persona="${id}">Полное досье кандидата ↗</button>`}</div></article>`;}
+export function heroHistoryDetails(id,online=false){if(!PERSONAS[id]||!HERO_STORIES[id])return '';const h=PERSONAS[id],story=HERO_STORIES[id];return `<article class="selection-history-detail"><header>${portrait(id)}<div><span>ИСТОРИЧЕСКАЯ СПРАВКА</span><h2>${h.name}</h2><small>${story.date}</small></div></header><p>${story.fact}</p><p>${story.detail}</p><div class="selection-history-links">${sourceLink(loreEscape(story.url),loreEscape(story.source))}${online?'':`<button type="button" class="selection-source" data-action="world" data-persona="${id}">Полное досье кандидата ↗</button>`}</div></article>`;}
 export function setupRosterContent(roster,seat){return `<div class="selection-roster-editor"><p>Выберите число игроков и настройте каждого участника.</p><div class="selection-player-count" role="group" aria-label="Количество игроков">${[2,3,4,5,6].map(n=>`<button data-action="playerCount" data-count="${n}" aria-pressed="${roster.length===n}">${n}</button>`).join('')}</div><div class="selection-roster-list">${roster.map((p,i)=>`<article style="--seat-color:${PLAYER_COLORS[i]}" class="${seat===i?'selected':''}"><button data-action="selectSeat" data-seat="${i}" aria-label="Настроить игрока ${i+1}: ${PERSONAS[p.persona].name}"><b>${i+1}</b>${portrait(p.persona)}<span>${PERSONAS[p.persona].name}<small>${p.bot?'Компьютер':'Человек'}</small></span></button><div role="group" aria-label="Кто играет за кандидата ${i+1}"><button data-action="seatRole" data-seat="${i}" data-bot="false" aria-pressed="${!p.bot}" aria-label="Человек, игрок ${i+1}"><span>Человек</span>${icon('people')}</button><button data-action="seatRole" data-seat="${i}" data-bot="true" aria-pressed="${p.bot}" ${i===0?'disabled':''} aria-label="Компьютер, игрок ${i+1}"><span>Компьютер</span><svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="3.5" width="19" height="13" rx="1.7"/><path d="M12 17v4M6 21h12"/></svg></button></div></article>`).join('')}</div><small>Первый игрок — человек. Передавайте устройство по очереди. Если герой уже занят, игроки обменяются персонажами.</small></div>`;}
 
 const point=`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>`;

@@ -48,8 +48,15 @@ export function grandLobby(room,connected){
  const readyCount=presence.filter(status=>status==='ready').length;
  const canStart=connected&&count>=2&&readyCount===count;
  const ready=`data-action="roomReady" aria-pressed="${!!me.ready}" ${connected?'':'disabled'}`;
- const label=me.ready?icon('ready')+'Готов · отменить':'Я готов';
- const guestStatus=canStart?icon('ready')+'Все готовы':!connected?'Нет связи':me.ready?'Ждём игроков':'';
+ // A single primary action for every seat. Keep undo away from the original
+ // tap target so a second tap cannot silently withdraw a player's readiness.
+ const primary=!connected
+  ? `<div class="room-wait offline" role="status">${icon('lost')}Восстанавливаем связь</div>`
+  : !me.ready
+  ? `<button id="go" class="gold" ${ready}>${icon('ready')}Я готов</button>`
+  : host&&canStart
+  ? `<button id="go" class="gold" data-action="roomStart">Начать кампанию ${icon('arrow')}</button>`
+  : `<div class="room-wait" role="status">${icon('ready')}<span>Вы готовы<small>${canStart?'Ждём ведущего':count<2?'Пригласите друзей':'Ждём остальных игроков'}</small></span></div>`;
  return `<main class="grand-lobby" data-count="${count}" data-presence="${roomPresence(room)}">
  ${sprite}<img class="salon-art" src="./assets/nomination/room.webp" alt="">
  <header class="hud">
@@ -71,8 +78,7 @@ export function grandLobby(room,connected){
     <div class="rosterhead"><h2>Участники <b>${count} <i>/ 6</i></b></h2><i class="line"></i></div>
     <div class="prints" id="prints" aria-live="polite">${members.map((m,i)=>portrait(m,i,room,presence[i])).join('')}</div>
     <div class="swapline"><button id="swap" class="brass" data-action="roomBallot">${feather}Сменить кандидата</button><i class="line"></i>
-     ${host?`<button class="instruction" ${ready}>${label}</button>`:
-       guestStatus?`<span class="instruction" role="status">${guestStatus}</span>`:''}
+     ${me.ready?`<button class="instruction" ${ready}>Отменить готовность</button>`:''}
     </div>
    </section>
    <section class="conditions"><div class="frame" aria-hidden="true"></div>
@@ -85,9 +91,8 @@ export function grandLobby(room,connected){
       <div><i class="object air"></i><p><small>Аэропорт</small><strong id="airport" data-mode="${mode}">${mode==='political'?'С дебатами':'Классика'}</strong></p></div>
      </div>
     </div>
-    <div class="ready-count" role="status"><span>Готовы ${readyCount} из ${count}</span><span class="lights" aria-hidden="true">${presence.map(status=>'<i class="'+status+'"></i>').join('')}</span></div>
-    ${host?`<button id="go" class="gold" data-action="roomStart" ${canStart?'':'disabled'}>${count<2?'Ждём игроков':'Начать кампанию'} ${icon('arrow')}</button>`:
-     `<button id="go" class="gold" ${ready}>${label}</button>`}
+    <div class="ready-count" role="status"><span>${canStart?'Все готовы':'Готовность'} · ${readyCount} из ${count}</span><span class="lights" aria-hidden="true">${presence.map(status=>'<i class="'+status+'"></i>').join('')}</span></div>
+    ${primary}
    </section>
   </div>
  </div>

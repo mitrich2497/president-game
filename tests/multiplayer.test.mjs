@@ -162,7 +162,8 @@ test('lobby shows actual seats, escapes names and separates the code from the in
  assert.ok(html.includes('data-persona="'+a.members[0].persona+'"'));
  assert.match(html,/data-action="roomCode"/);
  assert.match(html,/data-action="roomCopy"/);
- assert.match(html,/data-action="roomStart" disabled/);
+ assert.doesNotMatch(html,/data-action="roomStart"/);
+ assert.match(html,/class="gold" data-action="roomReady" aria-pressed="false"[^>]*>.*Я готов/);
  assert.match(html,/Без лимита/);
 });
 test('lobby uses current host, readiness, presence and the real voting threshold',()=>{
@@ -178,13 +179,34 @@ test('lobby uses current host, readiness, presence and the real voting threshold
  assert.doesNotMatch(draw(4,4),/data-action="roomStart"/);
  assert.match(draw(4,4),/data-action="roomReady"/);
  assert.match(draw(4,4),/Все готовы/);
- assert.match(draw(4,5,false),/data-action="roomStart" disabled/);
+ assert.doesNotMatch(draw(4,5,false),/data-action="roomStart"/);
+ assert.match(draw(4,5,false),/data-action="roomReady" aria-pressed="true" disabled/);
  members[0].ready=false;
- assert.match(draw(4),/data-action="roomStart" disabled/);
+ assert.doesNotMatch(draw(4),/data-action="roomStart"/);
+ assert.match(draw(4),/Ждём остальных игроков/);
  assert.doesNotMatch(draw(4,6),/Все готовы/);
  members[0].ready=true; members[0].connected=false;
  assert.match(draw(4),/Нет связи/);
- assert.match(draw(4),/data-action="roomStart" disabled/);
+ assert.doesNotMatch(draw(4),/data-action="roomStart"/);
+});
+test('one primary action per lobby, with host launch and a separate undo after readiness',()=>{
+ const members=['catherine','anna'].map((persona,id)=>({id,persona,name:persona,ready:false,connected:true}));
+ const draw=you=>roomScreen({members,host:0,you,code:'ABC234'});
+ for(const seat of [0,1]){
+  assert.match(draw(seat),/id="go" class="gold" data-action="roomReady" aria-pressed="false"[^>]*>.*Я готов/);
+  assert.doesNotMatch(draw(seat),/data-action="roomStart"|Отменить готовность/);
+  members[seat].ready=true;
+  const html=draw(seat);
+  assert.equal(html.match(/data-action="roomReady"/g).length,1);
+  assert.match(html,/data-action="roomReady" aria-pressed="true"[^>]*>Отменить готовность/);
+  assert.match(html,/data-action="roomBallot"/);
+  assert.ok(html.includes((seat+1)+' из 2'));
+ }
+ assert.match(draw(0),/id="go" class="gold" data-action="roomStart"/);
+ assert.match(draw(1),/Ждём ведущего/);
+ members[1].ready=false;
+ assert.doesNotMatch(draw(0),/data-action="roomStart"/);
+ assert.match(draw(1),/Я готов/);
 });
 test('HTTP rejects cross-origin commands and unauthenticated game reads',async()=>{
  const api=multiplayerHandler(new RoomService()),server=http.createServer((req,res)=>api(req,res));await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;

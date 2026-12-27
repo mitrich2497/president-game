@@ -11,7 +11,7 @@ body[data-screen=world],body[data-screen=prologue]{overflow:hidden}
 .world-rule{height:1px;background:linear-gradient(90deg,transparent,#c3a464,transparent);position:relative;margin:20px 0}.world-rule:after{content:'◇';position:absolute;left:49%;top:-11px;font-size:20px;color:var(--wg);background:#0b3026;line-height:1}
 .world-eyebrow{font:500 clamp(11px,1.2vw,19px)/1.3 var(--display);letter-spacing:.13em;text-transform:uppercase;color:#e4d8b6}
 .world-text-link{border:0;border-bottom:1px solid #b29860;background:transparent;padding:7px 0;color:#f4e4c0;font:500 clamp(14px,1.2vw,20px) var(--display);justify-self:start}
-.world-prologue-scene{position:absolute;inset:0;z-index:-1;display:block}.world-prologue-scene img{width:100%;height:100%;object-fit:cover;object-position:right center}
+.world-prologue-scene{position:absolute;inset:0;z-index:-1;display:block}.world-prologue-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:right center}
 .world-prologue-scene:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#03251ef0 0%,#03251eb5 29%,#03251e15 49%,transparent 66%),linear-gradient(0deg,#031c15d9,transparent 24%)}
 .world-prologue-header{height:7%;min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:8px 75px 8px 35px;border-bottom:1px solid #e8c47e90}
 .world-prologue-header>strong{font:600 clamp(23px,2.6vw,42px)/1 var(--display);letter-spacing:.08em}.world-prologue-header .world-button{min-height:36px;padding:6px 24px}
@@ -74,3 +74,23 @@ body[data-screen=world],body[data-screen=prologue]{overflow:hidden}
 @media(max-width:700px){.world-record{max-height:29vh}.world-chronicle>footer .world-button:last-child{font-size:15px;padding:6px}.world-chronicle>footer>span{white-space:nowrap}.world-chronicle>footer{gap:6px}}
 @media(max-width:700px) and (max-height:760px){.world-record{max-height:210px}.world-chronicle>header h2{font-size:25px}}
 @media(min-width:701px) and (max-height:540px){.world-chronicle{margin:8px auto;gap:5px}.world-chronicle>header h2{font-size:25px;margin:3px 0}.world-chronicle>header p{font-size:11px}.world-record{max-height:130px}.world-record h3{font-size:22px}.world-record p{font-size:12px}.world-chronicle>footer .world-button{font-size:17px;padding:4px 14px;min-height:30px}}
+
+/* Each path appears once on the first visit. */
+#app .world-prologue[data-onboarding=true] .world-prologue-actions{gap:clamp(5px,.8dvh,10px)}
+@media (orientation:portrait) and (max-width:700px){
+ #app .world-prologue[data-onboarding=true] .world-prologue-copy{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
+#app .world-prologue[data-onboarding=true] .world-prologue-actions .world-text-link{
+ width:100%;min-height:clamp(40px,5.6dvh,48px);padding:5px 8px;
+ border:1px solid #d5b4769c;border-radius:4px;
+ background:linear-gradient(180deg,#134138b8,#072522cc);color:#ffeac4;
+ font:550 clamp(14px,1.8dvh,18px)/1.2 var(--body);
+}
+#app .world-prologue[data-onboarding=true] .world-prologue-actions .world-text-link:is(:hover,:focus-visible){
+ border-color:#efce8c;background:#185448;
+}
+.world-lesson-count{
+ margin-inline-start:.55em;padding-inline-start:.85em;border-inline-start:1px solid #593d25a3;
+ font:600 clamp(12px,1.7dvh,16px)/1 var(--body);letter-spacing:0;text-transform:none;
+ white-space:nowrap;vertical-align:middle;
+}

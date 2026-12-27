@@ -157,7 +157,7 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 .db-a1 .db-art{height:min(98%,21vw)}
 .db-legend{left:30.2%;inset-block:0;align-content:center;place-items:start;gap:.65cqh;filter:none}
 .db-legend strong{font-size:calc(3.27 * var(--t))}
-.db-legend small{font-size:calc(1.81 * var(--t))}
+.db-legend small{font-size:max(11.5px,calc(1.81 * var(--t)))}
 .db-picked{right:4.7%;top:50%;transform:translateY(-50%);width:calc(3.23 * var(--t))}
 .db-accept,.debate:not([data-step="0"]) .db-accept{width:91vw;height:6.96cqh;top:49.9cqh;font-size:calc(2.35 * var(--t))}
 .db-note,.debate:not([data-step="0"]) .db-note{top:5.78cqh;font-size:min(1.68cqh,3.54vw);line-height:1.2}
@@ -252,9 +252,13 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 
 /* Integrated toolbar and adaptive scene for the entire roster. */
 .db-stage{height:100%;width:100%}
-.db-tools{padding-right:clamp(34px,4.7cqh,60px)}
+.db-tools{padding-right:clamp(40px,4.7cqh,60px)}
 .db-help{position:relative;min-width:28px;min-height:28px}
-.db-help::after,.db-accept::before{content:'';position:absolute;inset:-5px}
+.db-help::after{
+ content:'';position:absolute;top:max(18px,50%);left:50%;transform:translate(-50%,-50%);
+ width:max(44px,100%);height:max(44px,100%);
+}
+.db-accept::before{content:'';position:absolute;inset:-5px}
 .db-brand>b{display:block;width:1em;height:1em;border-block:2px solid currentColor;position:relative;color:var(--gold);font-size:clamp(12px,1.8cqh,24px)}
 .db-brand>b::before{content:'';position:absolute;top:50%;left:0;width:100%;height:2px;background:currentColor;transform:translateY(-50%)}
 .db-name h2 b{display:none}
@@ -304,7 +308,7 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 .db-shift:not(.db-up,.db-down){color:#eac991}
 
 @media (max-aspect-ratio:13/10){
- .db-tools{padding-right:clamp(34px,4.7cqh,54px);gap:2.75vw}
+ .db-tools{padding-right:clamp(40px,4.7cqh,54px);gap:2.75vw}
  .db-help{font-size:max(calc(2.4 * var(--t)),17px)}
  .db-name h2 b{display:inline}
  .db-name h2{font-size:min(6.09vw,3.3cqh)}

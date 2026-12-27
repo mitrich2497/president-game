@@ -1,3 +1,4 @@
+import {compactArt} from './asset-variants.js';
 import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,planMove,money,cityVotes,tileName,lapIncome} from './engine.js';
 
 export function rollForecast(s){
@@ -14,7 +15,31 @@ export function rollForecast(s){
   return {sum,ways,chance:ways/36,position:route.to,path:route.path,startPasses:route.startPasses,name:city?.city||(AIRPORTS.includes(route.to)?'Аэропорт':tile.name.charAt(0)+tile.name.slice(1).toLowerCase()),tone,detail};
  });
 }
+
+export function routeArt(pos){
+ if(AIRPORTS.includes(pos))return './assets/reference-v45/airport-terminal.jpg?width=896';
+ if(CITY_BY_ID[pos])return './assets/board-tiles/city-'+pos+'.webp';
+ const kind=TILE_BY_ID[pos]?.kind;
+ return kind==='start'?'./assets/salon/itinerary.webp':compactArt('./assets/edition/'+kind+'.webp');
+}
+const number=n=>String(n).padStart(2,'0');
+const percent=f=>(f.chance*100).toFixed(1).replace('.',',')+'%';
 export function forecastPanel(s,sum=7){
- const forecasts=rollForecast(s),chosen=forecasts.find(x=>x.sum===sum)||forecasts[5];if(!chosen)return '';
- return `<section class="tactical-panel" aria-label="Прогноз броска"><div class="tactical-heading"><span><small>ТАКТИЧЕСКИЙ ОБЗОР</small><strong>Куда приведут кубики</strong></span><span class="probability-label">36 сочетаний · 11 исходов</span></div><div class="forecast-sums" aria-label="Сумма двух кубиков">${forecasts.map(f=>`<button data-action="forecastSum" data-sum="${f.sum}" aria-pressed="${f.sum===chosen.sum}" aria-label="${f.sum}: ${f.name}, ${(f.chance*100).toFixed(1).replace('.',',')}%" style="--chance:${f.ways/6}"><span>${f.sum}</span><i></i><small>${(f.chance*100).toFixed(1).replace('.',',')}%</small></button>`).join('')}</div><div class="forecast-result ${chosen.tone}"><span class="forecast-number">${String(chosen.position).padStart(2,'0')}</span><div><strong>${chosen.name}</strong><p>${chosen.detail}${chosen.startPasses&&chosen.position!==0?' · По дороге: +'+money(lapIncome(s)*chosen.startPasses)+' за старт':''}</p></div><span class="forecast-chance">${(chosen.chance*100).toFixed(1).replace('.',',')}<small>%</small></span></div><p class="forecast-note">Вероятности двух честных кубиков. Выбор суммы показывает маршрут и не влияет на бросок.</p></section>`;
+ const forecasts=rollForecast(s),f=forecasts.find(x=>x.sum===sum)||forecasts[5];if(!f)return '';
+ const pos=s.players[s.current].position,from=tileName(pos).toLowerCase();
+ const detail=f.detail+(f.startPasses&&f.position!==0?' · За старт +'+money(lapIncome(s)*f.startPasses):'');
+ return `<section class="rp-route" aria-label="Маршруты броска">
+  <div class="rp-hero" style="--scene:url(${routeArt(f.position)})" aria-live="polite">
+   <span class="rp-art" aria-hidden="true"></span>
+   <div class="rp-origin">${from} · ${number(pos)} <i></i> ${f.sum} ${f.sum>=5?'шагов':'шага'}</div>
+   <div class="rp-address"><span><small>Клетка ${number(f.position)}</small><em>${number(f.position)}</em><b class="rp-name" data-long="${f.name.length>12}">${f.name}</b></span>
+   <span class="rp-odds">${percent(f)}<small>${f.ways} из 36</small></span></div>
+   <div class="rp-detail" data-wrap="${detail.length>39}">${detail}</div>
+  </div>
+  <div class="rp-distro">
+   <div class="rp-rule">Сумма кубиков</div>
+   <div class="rp-options" role="group" aria-label="Сумма двух кубиков">${forecasts.map(x=>`<button data-action="forecastSum" data-sum="${x.sum}" aria-pressed="${x.sum===f.sum}" aria-label="${x.sum}, ${x.name}, ${percent(x)}" style="--odds:${x.ways/6}"><i></i><span>${x.sum}</span></button>`).join('')}</div>
+   <small>Выбор суммы не влияет на бросок</small>
+  </div>
+ </section>`;
 }

@@ -63,7 +63,8 @@ const template=`<link rel="stylesheet" href="./round-chart.css">
     <h2 id="round"></h2>
     <button id="after" aria-label="Следующий раунд"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 2 16 13 3 24" fill="none" stroke="url(#edge)" stroke-width="3"/></svg></button>
    </div>
-   <div id="legend" aria-label="Выделить кандидата"></div>
+   <div id="legend" role="group" aria-label="Выделить кандидата" aria-describedby="legendHint"></div>
+   <p id="legendHint"></p>
   </aside>
  </section>
  <div class="recap" aria-live="polite">
@@ -137,6 +138,7 @@ function drawLegend(){
 }
 function selectLine(who){
  focus=who;
+ el('legendHint').textContent=focus===-1?'Нажмите на игрока, чтобы выделить линию':'Нажмите снова, чтобы снять выделение';
  [...legend.children].forEach((btn,i)=>{
   btn.setAttribute('aria-pressed',String(i===focus));
   btn.classList.toggle('inactive',focus!==-1&&focus!==i);

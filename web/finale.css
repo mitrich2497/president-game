@@ -5,6 +5,9 @@
  box-shadow:0 10px 48px #000b;border-radius:4px;background:#041a12;color:#fff0be
 }
 #dialog:has(.election-stats){width:100vw;height:100dvh;border-radius:0}
+/* VK resizes its viewport by the banner height. Leave a separate quiet
+   margin between the last control and the ad, even on a short phone. */
+#dialog.vk-results-banner:has(.election-scene){height:min(calc(100dvh - 28px),1180px);bottom:28px}
 #dialog:has(.election-dialog)::backdrop{background:#010a09de;backdrop-filter:blur(6px)}
 #dialog:has(.election-dialog)>.metal-frame,
 #dialog .election-dialog>.modal-top>div,#dialog .election-dialog>.modal-top::after{display:none}
@@ -111,4 +114,10 @@
 }
 @container election (max-aspect-ratio:1/1) {
  .election-scores{font-size:min(4.1cqw,3.1cqh)}
+}
+@container election (min-aspect-ratio: 1.25/1) and (max-height: 360px){
+ .election-links{grid-template-columns:54fr 46fr;gap:2cqw;justify-items:stretch;padding:0 2cqw}
+ #dialog .election-links button{min-width:0;min-height:min(44px,15cqh);font-size:min(3.75cqw,5.5cqh);gap:.35em;padding:.1em}
+ #dialog .election-new{border:1px solid #d6b46d;border-radius:2.6cqh;background:#06281eb5}
+ .election-new:before,.election-new:after{display:none}
 }

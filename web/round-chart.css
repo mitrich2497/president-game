@@ -199,7 +199,7 @@ figure:after,aside:after{content:'';position:absolute;top:-.37vh;left:50%;width:
  color:#021813;background:var(--color);border-radius:1em;box-shadow:0 0 0 1px #041e18;
 }
 .short{display:none}
-#legend.crowded .portrait{width:min(6.6vh,5vw)}
+#legend.crowded .portrait{width:min(5.9vh,5vw)}
 #legend.crowded strong{font-size:min(2.55vh,1.7vw)}
 #legend.crowded .score{font-size:min(2vh,1.45vw)}
 #legend.crowded .person{gap:.15vh}
@@ -232,8 +232,19 @@ figure:after,aside:after{content:'';position:absolute;top:-.37vh;left:50%;width:
  h1{font-size:min(6vw,5.5vh);margin-right:8vw}
  .modes{margin-top:1.9vh}
 }
+#legendHint{display:none;color:#ecd099;text-align:center;padding-bottom:1.3vh;font:500 clamp(12px,1.58vh,16px)/1.25 var(--sans);text-wrap:balance}
+@media(min-height:560px) and (orientation:portrait) and (max-height:730px){
+ /* Reserve three touch-friendly rows plus the line-selection hint. */
+ .body:has(#legend.crowded){grid-template-rows:minmax(0,1fr) 204px}
+}
+@media(min-height:560px){
+ #legend:not(.crowded)+#legendHint{display:block}
+}
+@media(min-height:680px),(min-height:560px) and (orientation:portrait){
+ #legendHint{display:block}
+}
 @media(max-width:370px){
- .score svg{display:none}
+ .score svg{width:1.3em;flex:none}
  .stepper h2{font-size:5vw}
 }
 :host{text-shadow:none;font-weight:500;line-height:normal}

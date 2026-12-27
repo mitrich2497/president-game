@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {RoomCore,entryToken} from '../multiplayer-core.mjs';
 import {VK_ENTRY_PATH,VK_FRAME_POLICY} from '../web/vk-platform.js';
 import {soundtrackAsset,soundtrackResponse} from '../soundtrack.mjs';
+import {authorizeVkLaunch} from './vk-launch.js';
 
 const TTL=7*86400000;
 const MAX_ROOMS=2000;
@@ -21,9 +22,9 @@ async function bodyOf(request){
  if(!result||typeof result!=='object'||Array.isArray(result))fail('Неверный запрос.');return result;
 }
 
-async function rateLimit(db,request,now){
+async function rateLimit(db,request,now,scope=''){
  // Store a one-way address hash for the current minute, never a visitor's IP.
- const key=createHash('sha256').update((request.headers.get('cf-connecting-ip')||'anonymous')+':'+Math.floor(now/60000)).digest('hex');
+ const key=createHash('sha256').update(scope+(request.headers.get('cf-connecting-ip')||'anonymous')+':'+Math.floor(now/60000)).digest('hex');
  const row=await db.prepare('INSERT INTO room_limits (id, count, expires) VALUES (?, 1, ?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count').bind(key,now+120000).first();
  if(row.count>20)fail('Слишком много подключений. Попробуйте через минуту.',429);
 }
@@ -68,6 +69,11 @@ async function serveRoomApi(request,env,{now=Date.now(),coreOptions={}}={}){
   const match=/^\/api\/rooms\/([A-Z2-9]{6})(?:\/(join|command))?$/.exec(path);
   if(!['GET','POST'].includes(request.method))return json({error:'Метод не поддерживается.'},405);
   const body=request.method==='POST'?await bodyOf(request):{};
+  if(path==='/api/vk/launch'){
+   if(request.method!=='POST')fail('Метод не поддерживается.',405);
+   await rateLimit(db,request,now,'vk-launch:');
+   return json(authorizeVkLaunch(body,env.VK_APP_SECRET,now));
+  }
   const creating=request.method==='POST'&&path==='/api/rooms',joining=request.method==='POST'&&match?.[2]==='join';
   if(creating||joining)await rateLimit(db,request,now);
   if(creating){

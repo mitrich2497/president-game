@@ -1,11 +1,14 @@
+import {firstTurn,advanceLesson,lessonView,helpDesk} from './first-turn.js';
+import {installVkResultsBanner} from './vk-results-banner.js';
 import {showHistory} from './history-book.js';
 import {fitTablePanel} from './mobile-table.js';
 import {emblem} from './emblems.js';
 import {showResults,electionResult} from './finale.js';
 import {openCampaignHand} from './campaign-hand.js';
 import {installFreedom} from './freedom.js';
-import {createRoomClient,createRoomStorage,validVkUserId} from './multiplayer-client.js';
-import {createVkPlatform,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
+import {createRoomClient,createRoomStorage} from './multiplayer-client.js';
+import {verifyVkLaunch} from './vk-launch-validation.js';
+import {createVkPlatform,isLocalTest,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
 import {roomPresence} from './room-grand.js';
 import {roomScreen,roomBadge,roomInfoContent,ROOM_ACTIONS} from './multiplayer-ui.js';
 import {createArrivalDirector} from './arrival-motion.js';
@@ -69,7 +72,7 @@ function rollDice(){
 }
 let storageAvailable=true;
 // A visible QA session never reads or writes browser storage, even on the same origin.
-const isolatedTest=new URLSearchParams(location.search).get('test')==='1',testRecords=new Map();
+const isolatedTest=isLocalTest(new URL(location.href)),testRecords=new Map();
 const testStorage={getItem:key=>testRecords.get(key)??null,setItem:(key,value)=>testRecords.set(key,value),removeItem:key=>testRecords.delete(key)};
 const storage=createCampaignStorage(()=>isolatedTest?testStorage:window.localStorage,()=>{storageAvailable=false;queueMicrotask(()=>toast('Сохранение в браузере недоступно. Партия работает до закрытия вкладки.'));});
 const stored=storage.read(KEY);let state=parseCampaign(stored);
@@ -81,7 +84,9 @@ if(!state){
 let screen='menu',roster=defaultRoster(),activeSeat=0,selectedFaction=null,previewPersona=null,hasSaved=!!parseCampaign(stored)||!!(stored&&parseCampaign(storage.read(KEY+'.previous'))),campaignEpoch=0;
 const WORLD_SEEN='president.world.seen.v1';
 let worldView={tab:'premise',faction:'empresses',persona:'catherine',detail:'ability',page:0,origin:'menu'},worldOnboarding=false;
-let forecast=false,forecastSum=7;
+// This preference belongs to this device, never to the saved game or room.
+const forecastPreference='president.forecast.v1';
+let forecastEnabled=storage.read(forecastPreference)==='on',forecast=false,forecastSum=7;
 // A preview belongs to this decision. Only the confirm button sends a card index to the engine.
 const swapPreview=new WeakMap();
 // Previewing a destination never mutates a save or broadcasts a move.
@@ -179,7 +184,12 @@ function openVkInvitation(code){
  openingVkInvitation=true;network.stop();
  location.replace(updateRoomAddress(new URL(location.href),code,vkOptions).href);
 }
-const vkPlatform=inVk?createVkPlatform({url:launchUrl,...vkOptions,onRoomInvitation:openVkInvitation,onRestore:()=>network.reconnect()}):null;
+let vkHidden=false;
+const vkPlatform=inVk?createVkPlatform({url:launchUrl,...vkOptions,onRoomInvitation:openVkInvitation,
+ onHide(){vkHidden=true;syncVisibility();},
+ onRestore(){vkHidden=false;syncVisibility();network.reconnect();}
+}):null;
+vkPlatform?.ready.then(()=>installVkResultsBanner(dialog,window.presidentVkSession?.sdk,vkHidden));
 if(inVk)window.addEventListener('hashchange',()=>openVkInvitation(readRoomInvitation(new URL(location.href),vkOptions)));
 let roomNameDraft='Игрок',roomCodeDraft=invitationCode;
 function replaceRoomAddress(code){
@@ -188,12 +198,12 @@ function replaceRoomAddress(code){
  invitationCode=code||'';roomCodeDraft=invitationCode;
  vkPlatform?.setRoom(invitationCode);
 }
-const vkUserIds=inVk?launchUrl.searchParams.getAll('vk_user_id'):[];
-const vkUserId=vkUserIds.length===1?vkUserIds[0]:null;
-const temporaryVk=inVk&&!validVkUserId(vkUserId);
-const roomStorage=isolatedTest?testStorage:createRoomStorage(()=>temporaryVk?sessionStorage:localStorage,vkUserId,{inVk});
-const legacyRoomStorage=isolatedTest||temporaryVk?null:createRoomStorage(()=>sessionStorage,vkUserId,{inVk});
-const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStorage,apiOrigin:roomApiOrigin,onEntryChange:()=>{if(screen==='room')render();},onLeft:()=>{
+function makeRoomClient(vkUserId=null){
+ // Never attach an existing tab's guest seat while authorizing a new launch.
+ const temporary=isolatedTest||(inVk&&!vkUserId);
+ const roomStorage=temporary?testStorage:createRoomStorage(()=>localStorage,vkUserId,{inVk});
+ const legacyRoomStorage=temporary?null:createRoomStorage(()=>sessionStorage,vkUserId,{inVk});
+ return createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStorage,apiOrigin:roomApiOrigin,onEntryChange:()=>{if(screen==='room')render();},onLeft:()=>{
  replaceRoomAddress(null);openMenu();
 },onExpired:()=>{
  campaignEpoch++;busy=false;settleAnimations();settleDice();
@@ -233,11 +243,42 @@ const network=createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStor
   else{state=next;selected=state.players[state.current].position;render();showPendingEvent();}
  }else{state.network={...next.network};const badge=document.querySelector('.room-game-badge');if(badge){const html=roomBadge(state);if(badge.outerHTML!==html)badge.outerHTML=html;}}
 }});
-async function openRoom(){
+}
+let network=makeRoomClient();
+let needsVkProfile=inVk&&(launchUrl.searchParams.has('vk_user_id')||launchUrl.searchParams.has('sign'));
+let profileCheck;
+function checkVkProfile(){
+ // Join concurrent clicks to the startup check. A failed request can be retried
+ // from the menu and never opens, migrates or resets another account's seat.
+ if(!profileCheck)profileCheck=verifyVkLaunch(launchUrl,{apiOrigin:roomApiOrigin}).then(id=>{
+  if(!id)return false;
+  network=makeRoomClient(id);
+  needsVkProfile=false;
+  return true;
+ }).finally(()=>{profileCheck=null;});
+ return profileCheck;
+}
+async function openRoom({automatic=false}={}){
  if(pagesRoomServer&&!inVk){
   const target=new URL(pagesRoomServer);
   target.searchParams.set(invitationCode?'room':'multiplayer',invitationCode||'1');
   location.assign(target.href);return;
+ }
+ if(needsVkProfile){
+  const epoch=campaignEpoch;
+  if(!automatic)toast('Проверяем профиль ВКонтакте…');
+  const ok=await checkVkProfile();
+  if(epoch!==campaignEpoch||openingVkInvitation||screen!=='menu'||dialog.open)return;
+  if(!ok){
+   if(!automatic||invitationCode||launchUrl.searchParams.has('multiplayer'))toast('Не удалось подтвердить профиль. Попробуйте ещё раз или откройте игру заново из ВКонтакте.');
+   return;
+  }
+ }
+ if(automatic){
+  if(!network.active&&!invitationCode&&!launchUrl.searchParams.has('multiplayer'))return;
+  // Give an incoming VK invitation priority over a saved seat.
+  if(inVk&&!invitationCode)await vkPlatform.ready;
+  if(openingVkInvitation||screen!=='menu'||dialog.open)return;
  }
  if(busy)return;if(dialog.open)dialog.close();campaignEpoch++;campaignPaused=false;screen='room';render();
  // Restoring a seat must retry even if the initial server-info request fails.
@@ -263,9 +304,10 @@ function roomControls(){
  const label=app.querySelector('.arrival-goal');if(label)label.innerHTML=roomBadge(state);else app.insertAdjacentHTML('beforeend',roomBadge(state));
  if(!canControl(state))for(const button of app.querySelectorAll('[data-action]'))if(ROOM_ACTIONS.has(button.dataset.action))button.disabled=true;
 }
-function syncNews(){newsOverlay.sync(state,newsSettings,{visible:screen==='game'&&state.decision?.kind!=='debate',suspended:document.hidden||dialog.open||campaignEntrance.active});}
+function syncNews(){newsOverlay.sync(state,newsSettings,{visible:screen==='game'&&state.decision?.kind!=='debate',suspended:vkHidden||document.hidden||dialog.open||campaignEntrance.active});}
 function render({sheet,direction}={}){
  queueMicrotask(syncNews);
+ if(screen!=='game'||state.phase!=='ready'||state.airportDice||busy)forecast=false;
  if(screen!=='game'&&boardExpanded){boardExpanded=false;zoom=1;}
  document.body.dataset.screen=screen;
  document.body.classList.toggle('isolated-test',isolatedTest);
@@ -289,7 +331,7 @@ function render({sheet,direction}={}){
  }
  if(screen==='room'){
   const inputId=document.activeElement?.id,enteringLobby=!app.querySelector('.grand-lobby');
-  app.innerHTML=roomScreen(network.snapshot,{info:roomServerInfo,connected:network.connected,recovering:network.active&&(!network.snapshot||network.snapshot.started),entering:network.entering,code:network.entering?network.code:network.code||invitationCode});
+  app.innerHTML=roomScreen(network.snapshot,{info:inVk?{hosted:true}:roomServerInfo,connected:network.connected,recovering:network.active&&(!network.snapshot||network.snapshot.started),entering:network.entering,code:network.entering?network.code:network.code||invitationCode});
   if(enteringLobby)app.querySelector('.grand-lobby')?.classList.add('entering');
   if(room&&!room.started)prepareBoard();
   const nameInput=$('#room-name'),codeInput=$('#room-code');
@@ -312,13 +354,12 @@ function render({sheet,direction}={}){
   return;
  }
  const focus=document.activeElement,focusData=focus&&app.contains(focus)?{...focus.dataset}:null;
- const scroll=$('.board-window'),sx=scroll?.scrollLeft||0,sy=scroll?.scrollTop||0,forecastScroll=$('.forecast-sums')?.scrollLeft||0;
+ const scroll=$('.board-window'),sx=scroll?.scrollLeft||0,sy=scroll?.scrollTop||0;
  const highlighted=choosingDestination(state)&&canControl(state)?airportPreview.get(state.decision):selected;
- renderGameInto(app,state,highlighted,zoom,busy,stagedDice,{boardExpanded,choice:swapPreview.get(state.decision)??0,forecast:forecast&&state.phase==='ready'&&!state.airportDice&&!busy,forecastSum,sound:soundscape.enabled,dicePurpose:stagedDicePurpose});
+ renderGameInto(app,state,highlighted,zoom,busy,stagedDice,{boardExpanded,choice:swapPreview.get(state.decision)??0,forecastEnabled,forecast,forecastSum,sound:soundscape.enabled,dicePurpose:stagedDicePurpose});
  roomControls();syncFullscreenControls();
  if(!storageAvailable){const note=document.createElement('p');note.className='save-status';note.textContent='Партия сохранится только до закрытия этой вкладки';app.querySelector('.game-stage').append(note);}
  if(scroll){$('.board-window').scrollLeft=sx;$('.board-window').scrollTop=sy;}
- if($('.forecast-sums'))$('.forecast-sums').scrollLeft=forecastScroll;
  if(focusData){
   const candidates=[...app.querySelectorAll('[data-action],[data-tile],[data-district]')];
   const same=candidates.find(el=>Object.entries(focusData).every(([k,v])=>el.dataset[k]===v));
@@ -369,6 +410,16 @@ function openHistoryBook(initial){
   },
   fallback:()=>modal('История персонажа',heroHistoryDetails(initial,online),'История и игровая интерпретация','hero-history-dialog')
  });
+}
+let lesson=null;
+function playLesson(){
+ const finish=screen==='prologue'?'Выбрать кандидата':'Готово';
+ const content=lessonView(lesson,finish);
+ const page=dialog.querySelector('.lesson-page');
+ if(dialog.open&&page){
+  page.innerHTML=content;
+  page.querySelector('button').focus({preventScroll:true});
+ }else modal('Первый ход','<div class="lesson-page">'+content+'</div>','Обучение · без сохранения','first-turn');
 }
 function closePanel(){
  if(dialog.querySelector('.history-volume')){dialog.close();return;}
@@ -433,7 +484,7 @@ function openSettings(tab='audio'){
   chipPlayer:screen==='game'?state.players[presentationPlayerId(state)]:undefined,
   reduced:document.body.classList.contains('reduce-motion'),audio:soundscape.settings,sound:soundscape.enabled,
   track:soundscape.musicTrack,playing:soundscape.enabled&&soundscape.musicState==='playing',
-  status:musicStatusText(),news:newsSettings
+  status:musicStatusText(),news:newsSettings,forecastEnabled
  });
  const root=dialog.querySelector('.edition-settings-shell');
  if(dialog.open&&root){root.outerHTML=body;syncFullscreenControls();dialog.querySelector('[data-tab="'+tab+'"]')?.focus({preventScroll:true});}
@@ -850,7 +901,7 @@ async function commit(action,{remote=null}={}){
 function debatePaused(){return state.decision?.kind==='debate'&&debateView().help;}
 async function runBot(){
  if(state.network)return;
- if(screen!=='game'||campaignPaused||debatePaused()||dialog.open||botRunning||busy||!state.players[actionPlayerId(state)].bot||state.phase==='finished')return;botRunning=true;const epoch=campaignEpoch;let failed=false;
+ if(vkHidden||document.hidden||screen!=='game'||campaignPaused||debatePaused()||dialog.open||botRunning||busy||!state.players[actionPlayerId(state)].bot||state.phase==='finished')return;botRunning=true;const epoch=campaignEpoch;let failed=false;
  try{
  for(let i=0;i<40&&state.players[actionPlayerId(state)].bot&&state.phase!=='finished';i++){
   // Keep the result readable even for players who disable motion.
@@ -858,7 +909,7 @@ async function runBot(){
    const ms={reveal:2100,tie:2600,result:3600}[state.decision.stage]||800;
    await new Promise(resolve=>setTimeout(resolve,ms));
   }else await delay(arrivalKind(state)?1150:650);
-  if(screen!=='game'||campaignPaused||debatePaused()||dialog.open||epoch!==campaignEpoch||!state.players[actionPlayerId(state)].bot||busy)break;
+  if(vkHidden||document.hidden||screen!=='game'||campaignPaused||debatePaused()||dialog.open||epoch!==campaignEpoch||!state.players[actionPlayerId(state)].bot||busy)break;
   const a=botTurnAction(state);if(!a)break;
   if(isolatedTest&&a.type==='JAIL_TRY')a.dice=rollDice();
   if(isolatedTest&&a.type==='ROLL'&&new URLSearchParams(location.search).get('jail')?.startsWith('bot-'))a.dice=[1,2];
@@ -979,6 +1030,20 @@ async function handleClick(event){
  if(['faction','previewHero','stepHero','openSheet','backSheet'].includes(a))soundscape.play('page');
  else if(['startGame','playerCount','selectSeat','seatRole','new','resume','close','settings'].includes(a))soundscape.play('click');
  if(a==='close'){if(!wheelBusy)closePanel();return;}
+ if(a==='helpDesk'){modal('Помощь',helpDesk(inVk),'Президент','first-turn');return;}
+ if(a==='learn'){lesson=firstTurn();playLesson();return;}
+ if(a==='lessonNext'){
+  if(!lesson||lesson.step!==Number(b.dataset.step)||!dialog.open||!b.isConnected)return;
+  if(lesson.step===3){
+   lesson=null;
+   if(screen==='prologue'){dialog.close();beginFromWorld();}
+   else closePanel();
+  }else{
+   soundscape.play(['roll','coinCount','roll'][lesson.step]);
+   lesson=advanceLesson(lesson);playLesson();
+  }
+  return;
+ }
  if(a==='results'||a==='roundChart'){
   if(!busy&&screen==='game'&&state.phase==='finished'){shownResult=state;showResults(state,dialog,modal,a==='roundChart');}
   return;
@@ -1039,6 +1104,14 @@ async function handleClick(event){
  if(a==='newsPreview'){const full=newsSettings.format==='full';modal('Пример сводки',full?newsStoryCard(NEWS_SAMPLE,state,{preview:true}):newsCard(NEWS_SAMPLE,state,{preview:true}),'Предпросмотр · данные партии не меняются',(full?'world-news-preview-dialog':'news-compact-preview-dialog')+' settings-example');if(newsSettings.sound)soundscape.play('arrival',{gain:.35});return;}
  if(a==='settings'){openSettings();return;}
  if(a==='settingsTab'){openSettings(b.dataset.tab);return;}
+ if(a==='settingsForecast'){
+  forecastEnabled=!forecastEnabled;
+  storage.write(forecastPreference,forecastEnabled?'on':'off');
+  b.setAttribute('aria-checked',String(forecastEnabled));
+  forecast=false;
+  if(screen==='game'&&!busy&&state.phase==='ready')render();
+  return;
+ }
  if(a==='chipStyle'){
   const style=b.dataset.style;
   if(!['cameo','mint'].includes(style)||getChipStyle()===style)return;
@@ -1085,8 +1158,8 @@ async function handleClick(event){
  if(a==='settingsMotionPreview'){animateMotionPreview(dialog,document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches);return;}
  if(a==='sound'){const enabled=await soundscape.toggle();if(!busy)render();toast(enabled?'Звуки кампании включены':'Звуки кампании выключены');return;}
  if(a==='focusTurn'){$('.order')?.scrollIntoView({block:'start',behavior:document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
- if(a==='forecast'){if(state.phase!=='ready'||state.airportDice||busy)return;forecast=!forecast;render();soundscape.play('click');return;}
- if(a==='forecastSum'){const sum=Number(b.dataset.sum);if(!forecast||!Number.isInteger(sum)||sum<2||sum>12)return;forecastSum=sum;render();soundscape.play('click');return;}
+ if(a==='forecast'){if(!forecastEnabled||state.phase!=='ready'||state.airportDice||busy)return;forecast=!forecast;render();soundscape.play('click');return;}
+ if(a==='forecastSum'){const sum=Number(b.dataset.sum);if(!forecastEnabled||!forecast||sum===forecastSum||!Number.isInteger(sum)||sum<2||sum>12)return;forecastSum=sum;render();soundscape.play('click');return;}
  if(!['roll','jailTry','spin'].includes(a))soundscape.play('click');
  if(a==='menu'||a==='debateMenu'){if(state.decision?.kind!=='debate'||!debateView().handoff)openPause();return;}
  if(a==='debateHelp'&&state.decision?.kind==='debate'){toggleDebateHelp();return;}
@@ -1188,7 +1261,7 @@ async function handleClick(event){
  if(a==='zoomReset'){setBoardZoom(1);return;}
  if(a==='new'){if(busy){toast('Дождитесь завершения хода соперника.');return;}newPersona=state.players[0].persona;newMode=state.mode;openNew();return;}
  if(a==='persona'){newPersona=b.dataset.persona;openNew();return;}
- if(a==='demo'){if(busy||botRunning){toast('Дождитесь завершения хода.');return;}openDemo();return;}
+ if(isolatedTest&&a==='demo'){if(busy||botRunning){toast('Дождитесь завершения хода.');return;}openDemo();return;}
  if(a==='zoomIn'||a==='zoomOut'){setBoardZoom(Math.max(1,Math.min(2.5,zoom+(a==='zoomIn'?.5:-.5))));return;}
  if(a==='airport'){openAirport();return;}
  if(a==='airportStep'&&choosingDestination(state)){
@@ -1217,7 +1290,7 @@ async function handleClick(event){
  }
  if(busy||botRunning){toast('Дождитесь завершения хода.');return;}
  
- if(a==='scenario'){lastAnnouncement=null;lastCourtOffer=null;campaignPaused=false;campaignEpoch++;forecast=false;clearMoments();if(!state.scenario)storage.write(BACKUP,JSON.stringify(state));screen='game';state=scenario(b.dataset.scenario,{human:state.players[0].persona,mode:'manual'});newsOverlay.reset();selected=state.players[0].position;dialog.close();persist();render();if(state.phase==='airport')openAirport();else showPendingEvent();return;}
+ if(isolatedTest&&a==='scenario'){lastAnnouncement=null;lastCourtOffer=null;campaignPaused=false;campaignEpoch++;forecast=false;clearMoments();if(!state.scenario)storage.write(BACKUP,JSON.stringify(state));screen='game';state=scenario(b.dataset.scenario,{human:state.players[0].persona,mode:'manual'});newsOverlay.reset();selected=state.players[0].position;dialog.close();persist();render();if(state.phase==='airport')openAirport();else showPendingEvent();return;}
  if(a==='restore'){forecast=false;clearMoments();const old=parseCampaign(storage.read(BACKUP));if(!old){toast('Резервная партия недоступна. Текущий сценарий сохранён.');return;}campaignPaused=false;campaignEpoch++;if(dialog.open)dialog.close();state=old;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;persist();render();showPendingEvent();runBot();return;}
  if(!canControl(state)){toast(state.network&&!network.connected?'Восстанавливаем подключение.':'Сейчас решение принимает другой участник.');return;}
  if(a==='hqSelect'){openHQ();return;}
@@ -1346,6 +1419,7 @@ dialog.addEventListener('input',event=>{
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(!wheelBusy)closePanel();});
 // Reading a city, card or reference pauses computer decisions until the window closes.
 dialog.addEventListener('close',()=>{
+ if(!dialog.open||!dialog.querySelector('.lesson-page'))lesson=null;
  // A modal replaced in the same frame can already have a new open event.
  if(!dialog.open||!dialog.querySelector('.airport-direction')){
   clearTimeout(airportClock);soundscape.airport.stop();
@@ -1420,7 +1494,13 @@ if(isolatedTest&&new URLSearchParams(location.search).get('news')==='world'){
 }
 
 
-document.addEventListener('visibilitychange',()=>{syncNews();document.body.classList.toggle('motion-paused',document.hidden);if(document.hidden){campaignEntrance.finish();settleAnimations();settleDice();clearMoments();clearVisualEffects();soundscape.suspend();}});
+function syncVisibility(){
+ const hidden=vkHidden||document.hidden;
+ syncNews();document.body.classList.toggle('motion-paused',hidden);
+ if(hidden){campaignEntrance.finish();settleAnimations();settleDice();clearMoments();clearVisualEffects();soundscape.suspend();}
+ else runBot();
+}
+document.addEventListener('visibilitychange',syncVisibility);
 window.addEventListener('online',()=>{network.reconnect();});
 window.addEventListener('offline',()=>{network.disconnect();});
 window.addEventListener('focus',()=>{network.reconnect();});
@@ -1429,8 +1509,6 @@ window.addEventListener('pageshow',event=>{if(event.persisted&&network.active&&(
 window.addEventListener('pagehide',()=>{network.stop();newsOverlay.reset(state.news||[]);campaignEntrance.finish();settleAnimations();settleDice();clearMoments();clearVisualEffects();soundscape.dispose();});
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',event=>{if(event.matches){campaignEntrance.finish();settleAnimations();settleDice();clearVisualEffects();}});
 
-if(!isolatedTest&&(network.active||invitationCode||launchUrl.searchParams.has('multiplayer')))queueMicrotask(async()=>{
- // On a bare VK launch, give a new invitation time to arrive before resuming an older seat.
- if(inVk&&!invitationCode)await vkPlatform.ready;
- if(!openingVkInvitation)await openRoom();
-});
+if(!isolatedTest&&(needsVkProfile||network.active||invitationCode||launchUrl.searchParams.has('multiplayer'))){
+ queueMicrotask(()=>openRoom({automatic:true}));
+}

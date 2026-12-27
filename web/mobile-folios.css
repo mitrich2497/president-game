@@ -141,17 +141,18 @@ folio-pages [hidden]{display:none!important}
 #dialog :is(.court-offer-dialog,.modal-body:has(.law-target-list),.modal-body:has(.deck-hand-closed))>.modal-top .icon-button{
  position:relative;inset:auto;width:36px;height:36px;min-width:36px;border-radius:8px;align-self:start;padding:0
 }
+#dialog .modal-body.court-offer-dialog>.modal-top{position:relative}
 #dialog .court-offer{gap:clamp(7px,1.35dvh,14px)}
 #dialog .court-offer-art{display:block;height:clamp(72px,17.4dvh,164px)}
 #dialog .court-offer-art :is(picture,img){width:100%;height:100%;display:block;object-fit:cover;object-position:50% 48%}
-#dialog .court-offer .deck-eyebrow{letter-spacing:.12em;font-size:clamp(9px,2.4vw,12px);color:#e2bf7e}
+#dialog .court-offer .deck-eyebrow{letter-spacing:.1em;font-size:clamp(11px,3vw,12px);color:#e2bf7e}
 #dialog .court-offer h3{color:#fff1c8;font-size:clamp(23px,6.8vw,36px);line-height:1}
 #dialog .court-offer .deck-parties{
  display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);align-items:center;gap:4px;padding-block:2px
 }
 #dialog .court-offer .deck-parties>div{gap:4px}
 #dialog .court-offer .deck-parties strong{white-space:normal;line-height:1.04;font-size:clamp(17px,5vw,25px);text-wrap:balance}
-#dialog .court-offer .deck-parties small{font-size:clamp(9px,2.4vw,12px);letter-spacing:.035em;text-wrap:balance}
+#dialog .court-offer .deck-parties small{font:600 clamp(12px,3.15vw,14px)/1.2 Golos,sans-serif;letter-spacing:.045em;color:#edca89;text-wrap:balance}
 #dialog .court-offer .deck-portrait{
  width:clamp(44px,9.8dvh,82px);height:auto;aspect-ratio:1;border:2px solid #edc57d;border-radius:50%;
  box-shadow:0 0 0 2px #644722,0 4px 12px #0006;margin:0 auto 4px
@@ -200,7 +201,6 @@ folio-pages [hidden]{display:none!important}
  #dialog .court-offer p{font-size:16px}
  #dialog .court-offer .deck-parties strong{font-size:17px}
  #dialog .court-offer h3{font-size:23px}
- #dialog .court-offer .deck-parties small{font-size:9px}
 }
 @media(max-width:700px) and (orientation:portrait){
  #dialog .folio-verdict .folio-game-head{padding-bottom:6px;margin-bottom:9px}
@@ -334,7 +334,7 @@ folio-pages [hidden]{display:none!important}
  #dialog .court-offer .deck-portrait{width:clamp(32px,11.4dvh,62px)}
  #dialog .court-offer .deck-parties>div{gap:2px}
  #dialog .court-offer .deck-parties strong{font-size:clamp(15px,4.6dvh,20px)}
- #dialog .court-offer .deck-parties small{font-size:9px}
+ #dialog .court-offer .deck-parties small{font-size:12px}
  #dialog .court-offer p{grid-column:2;font-size:clamp(15px,4.4dvh,20px);line-height:1.08}
  #dialog .court-offer .court-offer-warning{font-size:clamp(12px,3.35dvh,15px);padding:4px}
  #dialog .court-offer .deck-actions{grid-column:2;gap:5px;margin:0}

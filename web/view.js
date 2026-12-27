@@ -15,7 +15,7 @@ import {regionMarkers,infrastructureSummary,campaignFlag,ownerReceipts} from './
 import {DECK_NAMES,deckTileLabel,campaignCardCount,swanTerms} from './deck-ui.js';
 import {REFERENCE_ART,moscowCrest,referenceCorners,referenceHeader} from './reference-art.js';
 import {palacePainting,palaceFlourish} from './palace-art.js';
-import {rollForecast,forecastPanel} from './tactics.js';
+import {rollForecast,forecastPanel,routeArt} from './tactics.js';
 import {designedBoard} from './board-design.js';
 import {designImage,DESIGN_ASSETS,DISTRICT_IDS,CITY_ICON_ASSETS,CITY_THUMBNAILS,AVATAR_ASSETS} from './design-assets.js';
 import {boardEmblems,emblem,DISTRICT_STYLE} from './emblems.js';
@@ -211,7 +211,6 @@ function playMap(s,selected,zoom,busy,stagedDice,ui){
     ${expanded?'':'<button data-action="expandBoard" aria-label="Развернуть поле" title="Развернуть поле">'+icon('mapOpen')+'</button>'}
    </div>
   </div>
-  ${ui.forecast?forecastPanel(s,ui.forecastSum):''}
  </section>`;
 }
 
@@ -288,6 +287,38 @@ export function updateDestinationPreview(app,s,position){
  if(step)app.querySelector('.airport-pick [data-step="'+step+'"]')?.focus({preventScroll:true});
 }
 
+const crestOrder=['cfo','szfo','pfo','yufo','skfo','ufo','sfo','dfo'];
+function goalMeter(symbol,label,current,target,value,goal){
+ const fill=Math.max(0,Math.min(100,current/target*100));
+ return `<div class="rp-goal"><span>${icon(symbol)} ${label}</span><b>${value}</b> <small>/ ${goal}</small><i aria-hidden="true"><i style="width:${fill}%"></i></i></div>`;
+}
+function turnHome(s,{title,caption,detail,summary,busy}){
+ const p=s.players[s.current],votes=getVotes(s,p.id),target=voteTarget(s);
+ const district=crestOrder.indexOf(DISTRICT_IDS[CITY_BY_ID[p.position]?.district_on_board]);
+ const crest=district<0?'':`<i class="rp-crest" aria-hidden="true" style="--dx:${district%4*100/3}%;--dy:${district>=4?100:0}%"></i>`;
+ return `<section class="rp-home">
+  <button class="rp-hero" style="--scene:url(${routeArt(p.position)})" ${detail} ${busy?'disabled':''} aria-label="Подробнее — ${esc(title)}">
+   <span class="rp-art" aria-hidden="true"></span>
+   <i class="rp-info">${icon('info')}</i>
+   <span class="rp-address">${crest}<span><small>${esc(caption)}</small><b class="rp-name" data-long="${title.length>12}">${esc(title)}</b></span></span>
+  </button>
+  ${summary?`<div class="rp-notice" role="status">${summary}</div>`:`<div class="rp-goals">
+   <div class="rp-rule">Два пути к победе</div>
+   ${goalMeter('people','Голоса',votes,target,votes+'%',target+'%')}
+   ${goalMeter('coins','Бюджет',p.cash,15000,(p.cash/1000).toLocaleString('ru-RU'),'15 млрд ₽')}
+  </div>`}
+ </section>`;
+}
+function readyBrief(s,ui,content){
+ const show=!!ui.forecast;
+ const toggle=ui.forecastEnabled===true?actionButton(show?'Скрыть<em> маршруты</em>':'Маршруты<em> броска</em>','forecast',content.busy,true,
+  `aria-label="${show?'Скрыть маршруты':'Маршруты броска'}" aria-pressed="${show}"`):'';
+ return `<div class="brief standard-brief turn-ready rp-panel">
+  ${show?forecastPanel(s,ui.forecastSum):turnHome(s,content)}
+  <div class="turn-actions main-command rp-commands">${content.actions}${toggle}</div>
+ </div>`;
+}
+
 function standardBrief(s,busy,rolling,ui,completed){
  const pos=s.players[s.current].position,c=CITY_BY_ID[pos],d=s.decision,kind=AIRPORTS.includes(pos)?'airport':TILE_BY_ID[pos]?.kind;
  const hasCard=['cardChoice','swan','travel'].includes(d?.kind),deck=hasCard&&(d.deck||d.kind);
@@ -313,14 +344,14 @@ function standardBrief(s,busy,rolling,ui,completed){
   }
   summary=recipient+'<span>'+esc(d.text)+'</span>'+(note?'<small>'+esc(note)+'</small>':'');
  }
- const extra=s.phase==='ready'&&!s.airportDice&&!busy?actionButton(ui.forecast?'Скрыть маршруты':'Маршруты броска','forecast',false,true,`aria-pressed="${!!ui.forecast}"`):'';
- const intro=summary||`<strong>${s.phase==='ready'?(busy?'Ход в процессе':'Бросок кубиков'):'Ваша кампания'}</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
- return `<div class="brief standard-brief${s.phase==='ready'&&!s.airportDice&&!busy?' turn-ready':''}">
+ if(s.phase==='ready'&&!s.airportDice)return readyBrief(s,ui,{actions,title,caption,detail,summary,busy});
+ const intro=summary||`<strong>Ваша кампания</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
+ return `<div class="brief standard-brief">
   <button class="picture" ${!card&&kind==='start'?'data-opening':''} style="--art:url(${art})" ${detail} data-motif="${esc(card?.id||kind)}" aria-label="Подробнее — ${esc(title)}" ${busy?'disabled':''}>
    ${turnTrim}<span class="credit">${esc(caption)}</span><span class="place-name">${esc(title)}</span><span class="brief-info">${icon('info')}</span>
   </button>
   <div class="turn-copy" aria-live="polite">${intro}</div>
-  <div class="turn-actions main-command">${actions}${extra}</div>
+  <div class="turn-actions main-command">${actions}</div>
  </div>`;
 }
 
@@ -360,6 +391,7 @@ function decisionNav(s){
 }
 
 function turnBody(s,selected,zoom,busy,stagedDice,ui){
+ if(ui.forecast&&(ui.forecastEnabled!==true||s.phase!=='ready'||s.airportDice||busy))ui={...ui,forecast:false};
  const training=s.scenario?`<div class="scenario-ribbon"><span>Сценарий: ${{debate:'дебаты',catherine_i:'поворот судьбы Екатерины I',anna:'защита Анны',witte:'ответное развитие Витте',stolypin:'два проекта Столыпина',kirov:'защита Кирова',trotsky:'перехват Троцкого','court-visit':'остановка на судебной клетке','lawyer-deck':'карты «Юрист»','swan-deck':'карты «Чёрный лебедь»','swan-blizzard':'Метель','travel-deck':'карты «Командировка»',kolchak:'манёвр Колчака',milyukov:'событие Милюкова',khrushchev:'иски Хрущёва',kerensky:'ответ Керенского',airport:'аэропорт',yaroslavl:'штаб в Ярославле',rent:'платёж сопернику',infrastructure:'инфраструктура и перехват',multiplayer:'партия на четверых'}[s.scenario]}</span><button data-action="restore">Вернуться к партии ↗</button></div>`:'';
  const scene=decisionScene(s,busy,ui);
  return `${training}

@@ -14,7 +14,7 @@
  box-shadow:inset 0 0 0 2px #75502c,inset 0 0 0 4px #ddab62;
  border-radius:inherit;isolation:isolate;
 }
-.edition-settings-shell>.reference-corners{pointer-events:none;opacity:.5}
+.edition-settings-shell>.reference-corners{inset:2px;pointer-events:none;opacity:.5}
 .edition-settings-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d7aa6a;padding:0 4px 7px;gap:12px}
 #dialog .edition-settings-head h2{
  font:600 clamp(35px,4.7vw,64px)/.93 var(--setting-face);color:var(--setting-ink);margin:0;
@@ -127,8 +127,9 @@
  background:conic-gradient(from 15deg,#a76126,#ffd681,#9b5a25,#ffe2a3,#b6783b,#a76126);
  box-shadow:0 2px 4px #000a;
 }
-.edition-switch:is([aria-checked=true],[aria-pressed=true]){
- justify-content:flex-end;background:radial-gradient(ellipse at 30% 90%,#27ceaa,#07563e 73%);
+.edition-switch:is([aria-checked=true],[aria-pressed=true]){justify-content:flex-end}
+.edition-switch:is([aria-checked=true],[aria-pressed=true]),.game-forecast-setting[aria-checked=true] .edition-switch{
+ background:radial-gradient(ellipse at 30% 90%,#27ceaa,#07563e 73%);
 }
 .edition-audio-cues{display:grid;gap:clamp(3px,1dvh,11px);align-content:center}
 .edition-setting-label{
@@ -266,7 +267,7 @@
  .edition-secondary-effects select,.edition-secondary-effects button{min-height:clamp(27px,6.5dvh,42px)}
  .edition-done{min-height:clamp(34px,9dvh,58px);font-size:clamp(24px,5.7dvh,38px)}
  .edition-news-row{padding:3px 0}
- .edition-news-row>span,.edition-segments button{font-size:clamp(16px,5.8dvh,25px)}
+ .edition-news-row>span,.edition-segments button{font-size:clamp(16px,min(2.3vw,5.8dvh),25px)}
  .edition-segments button{min-height:clamp(25px,6.5dvh,42px)}
 }
 @media(max-height:410px) and (orientation:landscape){
@@ -325,9 +326,27 @@
  display:grid;min-height:0;min-width:0;gap:clamp(8px,1.6dvh,16px);
 }
 .chip-settings{
- grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;
+ grid-template: auto auto minmax(0,1fr) auto auto / minmax(0,1fr);justify-items:center;
  padding-block:clamp(4px,1.1dvh,12px);text-align:center;
 }
+.chip-settings .chip-heading{display:flex;width:72%}
+.game-forecast-setting{
+ display:flex;align-items:center;gap:clamp(9px,1.5vw,24px);width:92%;min-height:44px;
+ padding:clamp(8px,1.6dvh,18px) clamp(10px,2vw,24px);text-align:left;
+ background:linear-gradient(110deg,#18433b,#081d1bed);border:1px solid #aa8b55;
+ border-radius:14px 5px;color:var(--setting-ink);box-shadow:inset 0 0 0 3px #0113148c,0 3px 8px #0005;
+ cursor:pointer;touch-action:manipulation;
+}
+.game-forecast-setting:focus-visible{outline:2px solid #acf9de;outline-offset:2px}
+.game-forecast-setting>*{pointer-events:none}
+.game-forecast-setting svg{width:clamp(30px,min(5vw,7.2dvh),58px);height:auto;color:#f3c979;flex:none}
+.game-forecast-setting strong{display:block;font:650 clamp(20px,min(3.2vw,4.7dvh),38px)/1.08 var(--setting-face)}
+.game-forecast-setting small{display:block;margin-top:3px;font:450 clamp(12px,min(1.7vw,2.4dvh),18px)/1.23 var(--body);color:#ccded0}
+.game-forecast-setting .edition-switch{
+ --track:clamp(50px,6.15vw,84px);--thumb:clamp(26px,3.8dvh,42px);
+ margin-left:auto;flex:none;width:var(--track);height:var(--thumb);
+}
+.game-forecast-setting[aria-checked=true] .edition-switch>span{transform:translateX(calc(var(--track) - var(--thumb)))}
 .chip-options{
  width:92%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
  gap:clamp(9px,2vw,24px);
@@ -369,19 +388,83 @@
 }
 .chip-note{font:500 clamp(12px,2dvh,18px)/1.28 var(--body);color:#d7dcc6;text-wrap:balance}
 @media(orientation:portrait){
+ .game-forecast-setting{width:100%}
+ .game-forecast-setting strong{font-size:clamp(20px,5.9vw,33px)}
+ .game-forecast-setting small{font-size:clamp(12px,3.5vw,17px)}
  .chip-options{width:100%;grid-template-columns:100%;grid-template-rows:repeat(2,minmax(0,1fr))}
  .chip-option{padding:clamp(7px,1.25dvh,18px)}
  .chip-option-name{font-size:clamp(22px,3.65dvh,39px)}
  .chip-option-name::before,.chip-option-name::after{width:10vw}
  .chip-settings{gap:clamp(6px,1.2dvh,15px)}
 }
+@media(orientation:portrait) and (max-width:379px){
+ .game-forecast-setting svg{display:none}
+}
 @media(max-height:500px) and (orientation:landscape){
- .chip-settings{padding:0;gap:4px}
+ .chip-settings{
+  padding:0;gap:6px 12px;grid-template:auto minmax(0,1fr) auto auto / minmax(0,2fr) minmax(0,3fr);
+ }
+ .game-forecast-setting{grid-area:1/1/3;align-self:center;width:100%;padding:8px;gap:5px}
+ .game-forecast-setting svg{display:none}
+ .game-forecast-setting strong{font-size:clamp(16px,3vw,23px)}
+ .game-forecast-setting .edition-switch{--track:44px}
+ .chip-settings .chip-heading{grid-area:1/2;width:85%}
+ .chip-options{grid-area:2/2/5;width:100%;gap:8px}
+ .chip-note{grid-area:3/1}
  .chip-option{padding:6px}
- .chip-option-name{font-size:clamp(18px,5dvh,24px)}
- .chip-settings .edition-done{width:50%}
+ .chip-sample{width:93%;height:93%}
+ .chip-check{width:20px;top:7px;right:7px}
+ .chip-option-name{font-size:clamp(15px,min(3.2vw,5dvh),24px)}
+ .chip-option-name::before,.chip-option-name::after{display:none}
+ .chip-settings .edition-done{grid-area:4/1;width:90%}
 }
 @media(prefers-reduced-motion:no-preference){
  body:not(.reduce-motion) .chip-option{transition:box-shadow .2s,color .2s,border-color .2s}
  body:not(.reduce-motion) .chip-check{transition:background-color .18s}
+ body:not(.reduce-motion) .game-forecast-setting .edition-switch>span{transition:transform .23s cubic-bezier(.22,.75,.3,1)}
+}
+@media(max-width:390px) and (orientation:portrait){
+ #dialog .edition-settings-head h2{font-size:clamp(20px,6.6vw,25px);text-transform:none}
+}
+@media(max-height:374px) and (orientation:landscape){
+ .edition-settings-page{grid-template-columns:37% minmax(0,1fr);gap:10px}
+ .edition-mixing{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .edition-level{gap:4px}
+ .edition-switch{width:37px}
+ .edition-slider>label{font-size:clamp(12px,2.25vw,17px);gap:2px}
+ .edition-effect-buttons .edition-setting-button{height:42px;font-size:clamp(16px,2.65vw,20px)}
+ #dialog .edition-record-controls h3{font-size:clamp(15px,2.65vw,21px);text-align:center}
+ .edition-effect-buttons img{height:20px}
+ .edition-news-row{min-height:0;padding:0;gap:4px}
+ .edition-news-row>span,.edition-segments button{font-size:clamp(13px,2.3vw,19px)}
+ .edition-news-preview strong{font-size:14px}
+ .edition-news-options{gap:3px}
+ .edition-segments button{min-height:24px;padding:2px 6px}
+}
+
+/* Keep the interactive surfaces usable when the player image shrinks. */
+#dialog .edition-settings-head .edition-head-actions>button{
+ min-width:clamp(40px,11vw,44px);min-height:clamp(40px,11vw,44px);
+}
+#dialog .edition-settings-head .edition-head-actions>button::before{inset:0}
+#dialog .edition-settings-tabs>button,
+#dialog .edition-playback>button,
+#dialog .edition-secondary-effects :is(select,button){min-height:40px}
+#dialog .edition-playback>button{min-width:40px}
+#dialog .edition-secondary-effects button{min-width:44px}
+#dialog .edition-secondary-effects select{min-width:58%;font-size:clamp(13px,1.5vw,16px)}
+.edition-sound-page .edition-switch{position:relative;min-width:40px}
+.edition-sound-page .edition-switch::before{
+ content:"";position:absolute;inset:50% -2px auto;height:max(40px,100%);transform:translateY(-50%);
+}
+.edition-slider>input{height:40px;margin:0}
+@media (orientation:portrait) and (max-width:560px){
+ #dialog .edition-settings-shell .edition-settings-head h2{
+  font-size:clamp(17px,calc(11vw - 18px),34px);letter-spacing:0;text-transform:none;
+ }
+ .edition-effect-buttons .edition-setting-button{font-size:clamp(16px,5.1vw,22px)}
+ .edition-news-row>span,.edition-segments button{font-size:clamp(14px,4.5vw,25px)}
+}
+@media (max-height:740px){
+ .edition-slider>input{margin:-10px 0 -4px}
 }

@@ -75,10 +75,11 @@
 .grand-lobby .swapline .brass{height:100%;font-size:calc(var(--u)*1.65)}
 .grand-lobby .swapline .brass svg{width:1.26em;height:1.26em}
 .grand-lobby .instruction{height:100%;font:660 calc(var(--u)*1.37) var(--display);color:#b1ffd1;text-shadow:0 1px 5px #000,0 0 12px #000}
-.grand-lobby button.instruction:not(:has(svg)){
+.grand-lobby button.instruction{
  padding-inline:1.55em;border:1px solid #e6ca84d9;border-radius:4px;
  background:linear-gradient(#0a5d40a8,#04251d8f),var(--leather);box-shadow:inset 0 0 0 2px #011305d1,inset 0 0 0 3px #e6ca8444
 }
+.grand-lobby button.instruction:disabled{opacity:.6;cursor:not-allowed}
 
 /* Player portraits, signatures and connection states. */
 .grand-lobby .prints{display:flex;flex-flow:row wrap;align-content:stretch;justify-content:center;--gap:calc(1.12*var(--u));gap:var(--gap);min-height:0;overflow:visible}
@@ -124,7 +125,16 @@
 }
 
 /* Party settings and launch */
-.grand-lobby .conditions{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto 14.7%;gap:2%;align-self:center;min-height:0;min-width:0;height:98%;padding:5% 6.3%;filter:drop-shadow(0 6px 12px #020805a3);isolation:isolate}
+.grand-lobby .conditions{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto max(14.7%,44px);gap:2%;align-self:center;min-height:0;min-width:0;height:98%;padding:5% 6.3%;filter:drop-shadow(0 6px 12px #020805a3);isolation:isolate}
+.grand-lobby .room-wait{
+ display:flex;align-items:center;justify-content:center;gap:.55em;line-height:1.1;
+ font-size:max(14px,calc(1.69*var(--u)));color:#bcf5dc;text-align:center;
+ background:radial-gradient(ellipse at 50% 100%,#1f815163,transparent 90%),#0317167a;
+ border:1px solid #88cea16e;box-shadow:inset 0 0 0 3px #0218108c;border-radius:5px
+}
+.grand-lobby .room-wait svg{color:#86e7b6}
+.grand-lobby .room-wait.offline,.grand-lobby .room-wait.offline svg{color:#ffdc95}
+.grand-lobby .room-wait small{display:block;color:#ffefcf;font:500 max(11px,.67em)/1.15 var(--body);margin-top:.17em}
 .grand-lobby .ready-count,.grand-lobby .lights{display:flex;align-items:center;gap:.45em}
 .grand-lobby .ready-count{justify-content:space-between;line-height:1.1;font-size:max(11px,calc(1.54*var(--u)));color:#ffe4ad;font-variant-numeric:lining-nums tabular-nums}
 .grand-lobby .lights i{
@@ -141,8 +151,12 @@
 .grand-lobby .etched{display:grid;grid-template-rows:11% minmax(0,1fr);min-height:0;position:relative;isolation:isolate}
 .grand-lobby .settingshead{position:relative;padding-bottom:3%}
 .grand-lobby .settingshead h2{font-size:calc(var(--u)*2.48)}
-.grand-lobby .edit{font-size:calc(1.35*var(--u));width:1.75em;height:1.75em;min-width:24px;min-height:24px;border:1px solid #e3c18a;border-radius:4px;color:#ffdf92;background:#03130f77}
-.grand-lobby .edit:after{content:'';position:absolute;inset:-7px}
+.grand-lobby .edit{
+ --face:max(24px,1.75em);--target:max(44px,var(--face));--pad:calc((var(--target) - var(--face)) / 2);
+ font-size:calc(1.35*var(--u));width:var(--target);height:var(--target);margin:calc(-1 * var(--pad));
+ color:#ffdf92;z-index:1;flex:none
+}
+.grand-lobby .edit:before{content:'';position:absolute;inset:var(--pad);z-index:-1;border:1px solid #e3c18a;border-radius:4px;background:#03130f77}
 .grand-lobby .features{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));min-height:0}
 .grand-lobby .features>div{gap:4.7%;position:relative}
 .grand-lobby .features>div:before, .grand-lobby .features>div:last-child:after{height:1px;background:var(--linegold);content:'';position:absolute;inset:0 0 auto;opacity:.67}
@@ -159,7 +173,6 @@
 .grand-lobby .gold:before{background:radial-gradient(ellipse at 68% 17%,#fff7b0aa,transparent 53%),linear-gradient(110deg,#b0732c38,#fff4b130 42%,#c27b1c33),repeating-linear-gradient(3deg,#ffdf9a00,#d1873217 1px,#ffeba000 2px),linear-gradient(#f6cf84,#ffe3a2 25%,#ebb968 86%,#d19c4a);box-shadow:inset 0 0 0 1px #865121,inset 0 0 0 3px #f8d491,inset 0 0 0 4px #875223a6,inset 0 0 16px #90500f99}
 .grand-lobby .gold:after, .grand-lobby .brass:after{position:absolute;inset:0 0 auto;height:5px;content:'';background:radial-gradient(ellipse 20% 3px at 35% top,#fffec6,#fff6c77a 27%,transparent);pointer-events:none}
 .grand-lobby .gold svg{width:.9em;height:.9em}
-.grand-lobby .gold:disabled{opacity:.82;filter:saturate(.45) brightness(.9);cursor:not-allowed}
 .grand-lobby .gold:focus-visible, .grand-lobby .brass:focus-visible{outline-offset:-5px}
 
 @media(orientation:landscape){
@@ -198,7 +211,7 @@
  .grand-lobby .salon-art{top:11.5%;height:28%;object-fit:cover;object-position:50% top;mask-image:linear-gradient(#0000 0%,#000 9%,#000 87%,#0000 100%)}
  .grand-lobby:before{pointer-events:none;content:'';position:absolute;inset:auto 0 0;height:100%;z-index:-2;background:url('./assets/nomination/desk.jpg?room=780') center bottom/cover no-repeat;opacity:.5}
  .grand-lobby:after{inset:5.4% 0 0;mask:none;background:linear-gradient(#010c08eb,#0d090794 6%,transparent 10%,#0a0a0a22 12%,#0e0808a8 17%,#090705ed 25%,#150f08aa 78%,transparent),linear-gradient(90deg,#09090665,transparent 45%,#12080240)}
- .grand-lobby .content{margin:auto;width:min(95vw,61dvh);padding-bottom:max(2.4dvh,env(safe-area-inset-bottom));grid-template-rows:19.1% minmax(0,1fr)}
+ .grand-lobby .content{margin:auto;width:min(95vw,61dvh);padding-bottom:max(2.4dvh,env(safe-area-inset-bottom));grid-template-rows:17.6% minmax(0,1fr)}
  .grand-lobby .intro{flex-direction:column;justify-content:space-between;padding-top:1.04dvh;padding-bottom:.25dvh;gap:0}
  .grand-lobby .title{align-items:center;gap:.45dvh}
  .grand-lobby .title small{font-size:calc(3.25*var(--u));letter-spacing:.32em}
@@ -209,7 +222,7 @@
  .grand-lobby #copyBtn{height:4.3dvh}
  .grand-lobby .access .brass{height:4.44dvh;font-size:calc(4.6*var(--u));padding:0 1.05em}
  .grand-lobby .layout{grid-template-columns:100%;grid-template-rows:52% minmax(0,1fr);gap:1.26dvh}
- .grand-lobby .roster{grid-template-rows:9.1% minmax(0,1fr) 12.2%;gap:1.2dvh}
+ .grand-lobby .roster{grid-template-rows:9.1% minmax(0,1fr) max(12.2%,min(6.7dvh,44px));gap:1dvh}
  .grand-lobby .rosterhead{padding-inline:.34em;gap:4vw}
  .grand-lobby .rosterhead h2{font-size:calc(5.64*var(--u))}
  .grand-lobby .rosterhead h2 b{margin-left:.53em}
@@ -231,18 +244,21 @@
  .grand-lobby .seal{width:min(8.35cqw,4.24dvh);height:auto;aspect-ratio:1;inset:auto auto 9.5% 25.3%}
  .grand-lobby .seal:before, .grand-lobby .seal:after, .grand-lobby .swapline .line{display:none}
  .grand-lobby .swapline{justify-content:center}
- .grand-lobby .swapline .instruction{font-size:calc(4.05*var(--u));gap:.3em}
- .grand-lobby .swapline:has(.instruction) .brass{min-width:54%;padding-inline:.6em;font-size:calc(4.46*var(--u))}
- .grand-lobby .swapline .brass{font-size:calc(4.9*var(--u));min-width:68%}
- .grand-lobby .conditions{height:100%;padding:0;gap:.85dvh;grid-template-rows:minmax(0,1fr) 2.2dvh 20%;filter:drop-shadow(0 4px 8px #0006)}
- .grand-lobby .frame{bottom:calc(20% + 3.9dvh);--notch:calc(3.7*var(--u))}
+ .grand-lobby .swapline .instruction{font-size:calc(4.35*var(--u));flex:1;padding-inline:.35em}
+ .grand-lobby .swapline:has(.instruction) .brass{width:51%;padding-inline:.4em;font-size:calc(4.4*var(--u))}
+ .grand-lobby .swapline .brass{font-size:calc(4.9*var(--u));width:82%}
+ .grand-lobby .conditions{--cta-height:max(20%,44px);height:100%;padding:0;gap:.85dvh;grid-template-rows:minmax(0,1fr) 2.2dvh var(--cta-height);filter:drop-shadow(0 4px 8px #0006)}
+ .grand-lobby .frame{bottom:calc(var(--cta-height) + 3.9dvh);--notch:calc(3.7*var(--u))}
+ .grand-lobby .room-wait{font-size:calc(4.95*var(--u))}
  .grand-lobby .ready-count{justify-content:center;gap:.9em;font-size:max(12px,calc(4*var(--u)))}
  .grand-lobby .frame:before{--notch:calc(3.85*var(--u));inset:1px}
  .grand-lobby .frame:after{inset:3px;--notch:calc(3.85*var(--u));box-shadow:inset 0 0 0 1px #010f0b,inset 0 0 0 2px #ab865973,inset 0 0 20px #01060391}
  .grand-lobby .etched{padding:1dvh 4.7% .86dvh;grid-template-rows:19% minmax(0,1fr)}
  .grand-lobby .settingshead{padding-bottom:.38dvh}
  .grand-lobby .settingshead h2{font-size:calc(5.85*var(--u))}
- .grand-lobby .edit{font-size:calc(3.6*var(--u))}
+ /* On short screens extend below the pencil, clear of the ready button above. */
+ .grand-lobby .edit{font-size:calc(3.6*var(--u));--offset:max(0px,25px - 4dvh);top:var(--offset)}
+ .grand-lobby .edit:before,.grand-lobby .edit svg{transform:translateY(calc(-1 * var(--offset)))}
  .grand-lobby .features>div{gap:3.4%}
  .grand-lobby .features>div:last-child:after{display:none}
  .grand-lobby .features p{flex:1;display:flex;align-items:center;justify-content:space-between;gap:0}

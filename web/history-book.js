@@ -1,3 +1,4 @@
+import {sourceLink} from './source-link.js';
 import {PERSONAS} from './engine.js';
 import {CANDIDATE_ORDER,NOMINATION_COPY} from './nomination-copy.js';
 import {visualMotionAllowed} from './visual-director.js';
@@ -61,7 +62,7 @@ function leaf(id,profile,index,online){
      <h4>${PERSONAS[id].style}</h4><p>${safe(effects[id]||NOMINATION_COPY[id].rule)}</p>
     </div>
   </div>
-  <div class="source"><a href="${safe(item.url)}" target="_blank" rel="noopener noreferrer">${icon(id==='kolchak'?'book':'archive')}${safe(item.source)}${icon('link')}</a>
+  <div class="source">${sourceLink(safe(item.url),icon(id==='kolchak'?'book':'archive')+safe(item.source),{arrow:icon('link')})}
     ${online?'':'<b></b><button data-dossier>'+icon('dossier')+'Досье'+icon('link')+'</button>'}
   </div></div>`;
 }

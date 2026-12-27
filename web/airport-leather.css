@@ -389,6 +389,7 @@
  background:linear-gradient(112deg,transparent 11%,#f5f8ff04 25%,#fbf8dc09 28%,transparent 34%,transparent 86%,#fffcf805);
 }
 .departures-head{
+ --speaker-size:max(44px,3.2em);position:relative;
  display:flex;align-items:center;min-height:0;gap:.67em;padding-left:2.1%;color:#ffd27b;
  font:650 calc(var(--row)*.34)/1 var(--body);text-transform:uppercase;letter-spacing:.15em;
  background:linear-gradient(#28353c,#18242a);border-radius:calc(var(--row)*.13) calc(var(--row)*.13) 0 0;
@@ -408,15 +409,26 @@
  font:550 1.08em/1 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums;
  letter-spacing:.075em;color:#ffda8b;text-shadow:0 0 .58em #ffbf503b;
 }
+/* Keep the speaker's trim aligned with the row, while its native button
+   spans the full touch target even in a short VK viewport. */
+.departures-head::after{
+ content:"";align-self:stretch;width:var(--speaker-size);flex:none;pointer-events:none;
+ border-left:1px solid #fff4cf24;border-radius:0 .28em 0 0;background:linear-gradient(#fff5d70a,#0002);
+}
 #dialog .airport-direction .departures-pa{
- display:grid;place-items:center;position:relative;align-self:stretch;
- border:0;border-left:1px solid #fff4cf24;box-shadow:none;background:linear-gradient(#fff5d70a,#0002);
- border-radius:0 .28em 0 0;width:max(44px,3.2em);min-height:0;margin:0;padding:0;
- color:#ffda8b;font:inherit;cursor:pointer;touch-action:manipulation;
+ display:grid;place-items:center;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:1;
+ width:var(--speaker-size);height:max(44px,100%);min-height:0;margin:0;padding:0;
+ border:0;box-shadow:none;background:transparent;color:#ffda8b;font:inherit;cursor:pointer;touch-action:manipulation;
 }
 #dialog .airport-direction .departures-pa svg{width:1.32em;height:1.32em;pointer-events:none}
-#dialog .airport-direction .departures-pa:hover:not(:disabled){background-color:#ffdb8d22;color:#fff4d4}
-#dialog .airport-direction .departures-pa:active{color:#fff3c1;background-color:#ffbe4a30}
+.departures-head:has(.departures-pa:hover:not(:disabled))::after{background-color:#ffdb8d22}
+.departures-head:has(.departures-pa:active)::after{background-color:#ffbe4a30}
+/* A tap along the lower edge must not snap to the split-flap digits. */
+@media (any-pointer:coarse){
+ .departures-head + .flight-row strong{pointer-events:none}
+}
+#dialog .airport-direction .departures-pa:hover:not(:disabled){color:#fff4d4}
+#dialog .airport-direction .departures-pa:active{color:#fff3c1}
 #dialog .airport-direction .departures-pa:focus-visible{outline:2px solid #ffdc91;outline-offset:-3px}
 #dialog .airport-direction .departures-pa:disabled{cursor:default;opacity:.52}
 .departures-pa:disabled .pa-wave,.departures-pa:not(:disabled) .pa-muted{display:none}

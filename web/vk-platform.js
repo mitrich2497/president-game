@@ -28,6 +28,9 @@ export function isVkLaunch(url,options){
  const {directory,entry}=launchPaths(options);
  return url.pathname===entry?(id===null||id===VK_APP_ID):url.pathname===directory&&id===VK_APP_ID;
 }
+export function isLocalTest(url){
+ return ['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&url.searchParams.get('test')==='1';
+}
 export function readRoomInvitation(url,options){
  const queryCode=roomCode(url.searchParams.get('room')?.trim());
  return isVkLaunch(url,options)?codeFromFragment(url.hash)||queryCode:queryCode;
@@ -70,6 +73,7 @@ export function startVkBridge(sdk,host){
  if(host)host.presidentVkSession=session;
  sdk.subscribe(({detail})=>{
   if(!detail)return;
+  if(detail.type==='VKWebAppViewHide'||detail.type==='VKWebAppViewRestore')session.hidden=detail.type==='VKWebAppViewHide';
   if(session.onEvent)session.onEvent(detail);
   else if(detail.type==='VKWebAppChangeFragment'||detail.type==='VKWebAppLocationChanged'){
    session.pendingLocation=detail;
@@ -103,19 +107,21 @@ export function startVkBridge(sdk,host){
  return session;
 }
 
-export function createVkPlatform({url,basePath='/',loadBridge=loadVkBridge,onRoomInvitation,onRestore}){
+export function createVkPlatform({url,basePath='/',loadBridge=loadVkBridge,onRoomInvitation,onRestore,onHide}){
  const options={basePath},enabled=isVkLaunch(url,options);
  let bridge=null,latestRoom=readRoomInvitation(url,options);
  const ready=enabled?loadBridge().then(async sdk=>{
   const session=startVkBridge(sdk,typeof window==='undefined'?null:window);
   if(!session)return;
   session.onEvent=detail=>{
+   if(detail?.type==='VKWebAppViewHide')onHide?.();
    if(detail?.type==='VKWebAppViewRestore')onRestore?.();
    if(detail?.type==='VKWebAppChangeFragment'||detail?.type==='VKWebAppLocationChanged'){
     const code=codeFromFragment(detail.data?.location);
     if(code&&code!==latestRoom)onRoomInvitation?.(code);
    }
   };
+  if(session.hidden)onHide?.();
   if(session.pendingLocation){
    session.onEvent(session.pendingLocation);
    session.pendingLocation=null;
