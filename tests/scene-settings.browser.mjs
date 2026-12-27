@@ -13,6 +13,9 @@ try{
  const state=newGame({players:['catherine','nicholas'].map(persona=>({persona,bot:false}))});
  state.players[0].cash=2300;
  state.players[0].bonusVotes=6;
+ const turn=text=>({id:++state.serial,turn:state.round,player:0,text});
+ state.log.unshift(...Array.from({length:8},()=>turn('Екатерина II: 3 + 2 = 5.')).reverse());
+ state.log.unshift(turn('Николай II → Екатерина II: 250 млн ₽ за остановку в Омск.'));
  await page.addInitScript(saved=>{
   Object.defineProperty(document,'fullscreenEnabled',{value:false});
   localStorage.setItem('president.campaign.v1',saved);
@@ -49,7 +52,25 @@ try{
  await page.keyboard.press('Escape');
  await page.locator('.table-menu-dialog').waitFor();
  await tap('log');
+ const journal=page.locator('#dialog .salon-journal');
+ await journal.locator('.salon-pages:visible').waitFor();
+ await page.evaluate(()=>document.fonts.ready);
+ assert.equal(await journal.locator('.neutral:visible').first().textContent(),'250 млн ₽');
+ const next=journal.locator('[data-step="1"]'),prev=journal.locator('[data-step="-1"]');
+ const initial=await next.boundingBox();
+ let pages=1;
+ while(await next.isEnabled()){
+  await next.tap();
+  assert.ok(++pages<=state.log.length);
+  const rect=await next.boundingBox();
+  assert.ok(Math.abs(rect.y-initial.y)<1 && Math.abs(rect.x-initial.x)<1,'Page arrows moved');
+  assert.ok(rect.y+rect.height<=480,'Page arrow is offscreen');
+ }
+ assert.match(await journal.locator('article:visible').last().innerText(),/Начало кампании/);
+ await prev.tap();
+ assert.ok(await next.isEnabled());
  await page.locator('[data-tab="news"]').tap();
+ await journal.locator('.journal-empty').waitFor();
  await tap('newsSettings');
  await page.locator('#dialog .edition-done').tap();
  await page.locator('#dialog .salon-journal [data-tab="news"][aria-pressed="true"]').waitFor();

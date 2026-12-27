@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,reduce,campaignHistory,voteTarget} from '../web/engine.js';
 import {electionResult,finaleMarkup} from '../web/finale.js';
-import {chartScale,resultBudget} from '../web/round-chart.js';
+import {chartScale,resultBudget,roundRanking} from '../web/round-chart.js';
 import {parseCampaign} from '../web/storage.js';
 
 const endByVotes=()=>{
@@ -55,4 +55,14 @@ test('Chart scales cover deficits, the actual target and a single legacy snapsho
  rows[0].cash=[-3400,15850];
  const scale=chartScale(rows,'cash',51);
  assert.ok(scale.low<=-3400&&scale.high>=15850&&scale.step>0);
+});
+
+test('Standings use the selected metric, preserve seats and share tied places',()=>{
+ const votes=[21,16,15,12,8,7],cash=[14325,15125,6700,3750,6200,2950];
+ assert.deepEqual(roundRanking(votes).places,[1,2,3,4,5,6]);
+ assert.deepEqual(roundRanking(cash),{order:[1,0,2,4,3,5],places:[2,1,3,5,4,6]});
+ assert.deepEqual(roundRanking([2,5,2,5,-1,0]),{order:[1,3,0,2,5,4],places:[3,1,3,1,6,5]});
+ assert.deepEqual(roundRanking([0,0,0]).places,[1,1,1]);
+ assert.equal(resultBudget(cash[1]-cash[0]),'800 млн ₽');
+ assert.equal(resultBudget(cash[1]),'15,125 млрд ₽');
 });

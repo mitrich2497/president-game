@@ -32,6 +32,10 @@ test('Свобода • по шесть клеток и без действия
  assert.match(html,/data-fr-page="1"/);
  assert.match(html,/data-fr-way="forward"/);
  assert.match(html,/data-fr-way="backward"/);
+ assert.match(html,/Вы на клетке 22/);
+ assert.match(html,/data-fr-way="forward" aria-pressed="false" disabled/);
+ assert.match(html,/class="fr-go"\s+disabled/);
+ assert.doesNotMatch(html,/class="fr-directions"\s+hidden/);
  assert.match(html,/Имя &lt;пользователя&gt;/);
  assert.doesNotMatch(html,/data-action="cardChoice"/);
  assert.deepEqual(s,before);

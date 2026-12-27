@@ -66,3 +66,160 @@
  .lawyer-swap-panel{gap:3px}
  .lawyer-swap-result .lawyer-swap-art{height:24dvh}
 }
+
+/* A defendant and the two concealed cards share one frame and one public score line. */
+#dialog[open]:has(>.lawsuit-dialog){
+ width:min(1380px,96vw);max-width:none;max-height:97dvh;
+ padding:0;border:1px solid #d5ac69;border-radius:20px;overflow:hidden;
+ background:#081d18;box-shadow:0 12px 50px #000b,0 0 0 3px #44321e;
+}
+#dialog[open]:has(>.lawsuit-dialog)::backdrop{background:#010d11bf;backdrop-filter:blur(5px)}
+#dialog:has(.lawsuit-dialog)>.metal-frame,#dialog .lawsuit-dialog>.modal-top{display:none}
+#dialog[open]>.modal-body.lawsuit-dialog{
+ --gap:clamp(7px,1.55dvh,15px);--edge:clamp(14px,3.8vmin,38px);
+ --control:clamp(44px,5.6vmin,53px);--line:#ba9253;
+ position:relative;display:grid;grid-template-columns:36% minmax(0,1fr);
+ margin:0;padding:0;max-height:none;overflow:visible;
+ color:#fff1cf;background:#041d18;font-family:var(--display);
+}
+.lawsuit-dialog::before{
+ content:'';background:linear-gradient(90deg,transparent 90%,#00100e80),url('./assets/edition/lawyer.webp?width=1280') 58% center/cover;
+}
+.suit-sheet{
+ display:grid;gap:var(--gap);position:relative;
+ padding:calc(var(--edge)*.66) var(--edge) var(--edge);
+ border-radius:17px;border-left:2px solid #d0a063;
+ box-shadow:inset 0 0 0 3px #383022,inset 0 0 0 4px #d5a862,inset 0 0 50px #020f0cbc,-8px 0 25px #0008;
+ background:radial-gradient(ellipse at 10% 12%,#bc975a25,transparent 56%),linear-gradient(155deg,#092a2288,#001713b5),url('./assets/board-tiles/emerald-hide.webp') center/cover;
+ text-shadow:0 2px 3px #000b;min-width:0;
+}
+#dialog .suit-sheet>.reference-corners{inset:4px;pointer-events:none;color:#edc482}
+#dialog .suit-sheet>.reference-corners .ref-corner{width:calc(var(--edge) * 1.4);height:auto}
+#dialog .suit-sheet button{
+ appearance:none;cursor:pointer;margin:0;padding:0;min-width:0;min-height:0;
+ color:inherit;border:1px solid var(--line);border-radius:11px;
+ font:inherit;letter-spacing:normal;text-shadow:inherit;
+ background:linear-gradient(165deg,#104837,#021815 88%);
+ box-shadow:inset 0 2px 4px #fff3bd1a,inset 0 0 0 2px #02150f98,0 4px 9px #0007;
+ touch-action:manipulation;
+}
+#dialog .suit-sheet button:focus-visible{outline:2px solid #b1ffdc;outline-offset:1px}
+.suit-head{position:relative;display:grid;justify-items:center;gap:calc(.55 * var(--gap))}
+#dialog .suit-head .edition-head-actions{display:flex;position:absolute;top:0;right:0;gap:7px;align-items:center}
+#dialog .suit-head button{
+ display:flex;align-items:center;justify-content:center;position:relative;inset:auto;transform:none;
+ width:var(--control);height:var(--control);color:#ffdc91;
+}
+#dialog .suit-head .suit-back{position:absolute;left:0;top:0;width:auto;padding-inline:9px 16px;font:700 15px/1 var(--body)}
+#dialog .suit-sheet .dl-ico{width:24px;height:24px;color:#ffdd97;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.suit-step{min-height:var(--control);display:flex;align-items:center;justify-content:center;gap:18px}
+.suit-step span{
+ display:block;border-radius:30px;background:#011610ac;box-shadow:inset 0 1px 5px #0007;border:1px solid #a87f46ab;
+ color:#ffd98c;padding:.45em 1.65em;white-space:nowrap;letter-spacing:.08em;text-transform:uppercase;
+ font:700 clamp(12px,1.15vw,16px)/1 var(--body);
+}
+.suit-step i{display:flex;align-items:center;justify-content:space-between;width:clamp(52px,7vw,100px);height:3px;background:linear-gradient(#ffe49b,#ad7735)}
+.suit-step i::before,.suit-step i::after{content:'';width:14px;height:14px;border:2px solid #d6a959;border-radius:50%;background:#03150e;box-shadow:0 1px 4px #000}
+.suit-sheet:not(:has(.suit-cards)) .suit-step i::before,.suit-sheet:has(.suit-cards) .suit-step i::after{
+ background:radial-gradient(#fffdd7,#a8ff9d 36%,#2c7d42 76%);box-shadow:0 0 9px #b6fc799d;
+}
+#dialog .suit-head h2{
+ text-align:center;margin:0;color:#ffefc9;font:700 clamp(27px,min(4.3vw,6.7dvh),60px)/1.14 var(--display);
+ letter-spacing:normal;text-shadow:0 3px 4px #000b;
+}
+.suit-rule{display:flex;align-items:center;gap:14px;width:74%}
+.suit-rule::before,.suit-rule::after{
+ content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#ebb962);
+}
+.suit-rule::after{transform:rotate(180deg)}
+#dialog .suit-rule .folio-mark{display:grid;place-items:center;width:clamp(20px,3.4vmin,34px);height:auto;color:#eabb6a}
+#dialog .suit-rule svg{width:100%;height:auto}
+.suit-roster{display:grid;gap:var(--gap)}
+#dialog .suit-sheet .suit-row{
+ display:grid;grid-template-columns:auto minmax(0,1fr) 13% 24% auto;align-items:center;text-align:left;
+ gap:clamp(7px,.86vw,14px);height:clamp(55px,10.6dvh,96px);border:1px solid var(--line);border-radius:14px;
+ font:600 clamp(13px,1.4vw,20px)/1.04 var(--body);padding-inline:clamp(10px,1.3vw,20px);
+ background:linear-gradient(110deg,#133a2de8,#001d18ad 67%),linear-gradient(172deg,#33775b,#021714 62%);
+ box-shadow:inset 0 2px 4px #ffdb932a,inset 0 -7px 12px #0003,0 4px 8px #0007;
+}
+#dialog .suit-row strong{font:700 clamp(18px,2vw,30px)/1 var(--display);overflow-wrap:normal;word-break:normal;text-wrap:balance}
+.suit-row .suit-portrait{
+ width:clamp(42px,8.5dvh,77px);aspect-ratio:1;border:2px solid #0e190f;border-radius:50%;
+ outline:1px solid #efbc6a;box-shadow:0 0 0 3px #855628,0 4px 7px #000a;object-fit:cover;object-position:center 19%;
+}
+.suit-row span{display:flex;align-items:center;gap:.32em;white-space:nowrap}
+.suit-row span svg{flex-shrink:0;width:1.15em;height:1.15em;fill:#ffd47d;filter:drop-shadow(0 1px 1px #0009)}
+.suit-cash{border-left:1px solid #b28a52;padding-left:.66em}
+#dialog .suit-row .dl-ico{width:1.14em;height:1.14em}
+.suit-cards{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3.8vmin,42px)}
+#dialog .suit-cards button{
+ width:min(46%,25dvh,226px);padding:4px;border-radius:12px;
+ background:linear-gradient(#753c26,#3d1313 91%,#662d1a);box-shadow:0 8px 16px #0008,inset 0 0 0 2px #320d0c;
+}
+#dialog .suit-cards .folio-back-picture{display:block;width:100%;height:auto;position:static;aspect-ratio:2/3;border-radius:7px;object-fit:cover}
+.suit-cards span{display:block;padding:.29em 0 .11em;font:700 clamp(14px,2.1vmin,21px)/1.2 var(--body)}
+.suit-note{text-align:center;font:500 clamp(13px,1.8vmin,17px)/1.18 var(--body);color:#e6d9ba}
+#dialog .suit-sheet button:is(:active,:focus-visible),#dialog .suit-roster:not(:has(:focus-visible)) .suit-row:hover{
+ border-color:#fff39c;background:linear-gradient(168deg,#146747,#03291e 75%);
+ box-shadow:inset 0 1px 3px #fff0a9,inset 0 0 0 1px #e6bb61,0 0 15px #8bf88561;
+}
+@media (hover:hover){
+ #dialog .suit-sheet button:hover{border-color:#ffe7a4;filter:brightness(1.13)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .suit-sheet button{transition:filter .15s,box-shadow .16s,transform .15s}
+ body:not(.reduce-motion) .suit-sheet .suit-cards button:hover{transform:translateY(-3px)}
+ body:not(.reduce-motion) .suit-roster,body:not(.reduce-motion) .suit-cards{animation:suit-show .22s ease-out}
+}
+@keyframes suit-show{from{opacity:.6;transform:translateY(4px)}}
+@media (max-width:960px) and (min-height:481px),(max-width:480px) and (orientation:portrait){
+ #dialog[open]:has(>.lawsuit-dialog){width:min(97vw,590px)}
+ #dialog[open]>.modal-body.lawsuit-dialog{grid-template-columns:minmax(0,1fr);--edge:clamp(12px,4vw,25px);--gap:clamp(6px,1.4dvh,12px)}
+ .lawsuit-dialog::before,.suit-rule{display:none}
+ .suit-sheet{border:0;padding:0 var(--edge) var(--edge)}
+ .suit-head{
+  border-radius:14px 14px 0 0;margin:4px calc(4px - var(--edge)) 0;
+  padding:6px 6px 10px;height:clamp(90px,24.5dvh,226px);align-content:space-between;
+  background:linear-gradient(#000c0dc9,transparent 35%,transparent 53%,#061d18 100%),url('./assets/edition/lawyer.webp?width=1280') 75% 51%/cover;
+  border-bottom:1px solid #c4944f;
+ }
+ #dialog .suit-head .edition-head-actions{top:6px;right:6px}
+ #dialog .suit-head .suit-back{top:6px;left:6px;width:var(--control);padding:0}
+ #dialog .suit-head .suit-back span{display:none}
+ .suit-step{justify-self:start;gap:8px;margin-left:6px}
+ .suit-head:has(.suit-back) .suit-step{margin-left:calc(6px + var(--control))}
+ .suit-step span{font-size:clamp(11px,3.15vw,15px);padding:.55em .82em;background:#071e17e0}
+ .suit-step i{width:44px}
+ .suit-step i::after,.suit-step i::before{width:10px;height:10px}
+ #dialog .suit-head h2{font-size:clamp(24px,8.35vw,41px);text-shadow:0 2px 6px #000,0 1px 3px #000}
+ #dialog .suit-sheet .suit-row{
+  height:clamp(55px,11.4dvh,98px);padding:0 clamp(8px,2.7vw,16px);
+  grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto auto;
+  align-content:center;gap:5px clamp(8px,3vw,16px);font-size:clamp(13px,3.8vw,20px);
+ }
+ #dialog .suit-row strong{grid-column:2/4;font-size:clamp(17px,5.75vw,30px)}
+ .suit-row .suit-votes{grid-column:2;grid-row:2}
+ .suit-row .suit-cash{grid-column:3;grid-row:2}
+ .suit-row .suit-portrait{grid-row:1/3;width:clamp(38px,min(16vw,8.8dvh),78px)}
+ #dialog .suit-row .dl-ico{grid-row:1/3;grid-column:4}
+ #dialog .suit-cards button{width:min(47%,26dvh)}
+ .suit-cards span{font-size:clamp(14px,4.2vw,20px)}
+}
+@media (max-width:369px) and (orientation:portrait){
+ .suit-head:has(.suit-back) .suit-step i{display:none}
+}
+@media (max-height:480px) and (orientation:landscape){
+ #dialog[open]:has(>.lawsuit-dialog){width:min(98vw,780px);border-radius:11px}
+ #dialog[open]>.modal-body.lawsuit-dialog{grid-template-columns:minmax(0,1fr);--gap:clamp(3px,1.05dvh,5px);--edge:8px}
+ .lawsuit-dialog::before,.suit-rule,.suit-step,.suit-back span{display:none}
+ .suit-sheet{border:0;padding:var(--edge) 11px;border-radius:10px}
+ .suit-head{height:44px;align-items:center}
+ #dialog .suit-head .suit-back{width:44px;padding:0}
+ #dialog .suit-head h2{font-size:clamp(21px,5vw,36px)}
+ #dialog .suit-sheet .suit-row{height:clamp(44px,14.2dvh,68px);font-size:clamp(12px,2.25vw,17px);border-radius:10px}
+ #dialog .suit-row strong{font-size:clamp(15px,3.52vw,25px)}
+ .suit-row .suit-portrait{width:clamp(31px,10dvh,52px)}
+ #dialog .suit-cards button{width:min(32dvh,134px)}
+ .suit-cards span{font-size:15px}
+ .suit-note{font-size:12px}
+}

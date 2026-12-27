@@ -2,7 +2,52 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LAWYERS,newGame,reduce} from '../web/engine.js';
 import {campaignHand,lawyerBadge,lawyerOutcome} from '../web/campaign-hand.js';
-import {campaignCardCount,lawyerCards,lawyerSwapContent,lawyerSwapResultContent} from '../web/deck-ui.js';
+import {campaignCardCount,lawyerCards,lawyerSwapContent,lawyerSwapResultContent,lawsuitPanel} from '../web/deck-ui.js';
+
+function lawyerTurn(count=4){
+ const players=['khrushchev','kerensky','stalin','catherine'].slice(0,count).map(persona=>({persona,bot:false}));
+ return reduce(newGame({players}),{type:'ROLL',dice:[1,1]});
+}
+
+test('Defendant selection and back navigation expose public stats, never an opponent’s hand',()=>{
+ const s=lawyerTurn();
+ Object.assign(s.players[1],{name:'Имя <кандидата>',cash:2800,bonusVotes:19});
+ const before=structuredClone(s);
+ const first=lawsuitPanel(s);
+ assert.equal(first.body.match(/data-action="sueTarget"/g).length,3);
+ assert.match(first.body,/Имя &lt;кандидата&gt;/);
+ assert.match(first.body,/19%/);
+ assert.match(first.body,/2,8 млрд ₽/);
+ assert.doesNotMatch(first.body,/sueCard/);
+ assert.equal(lawsuitPanel(s,0),null);
+ const cards=lawsuitPanel(s,1);
+ assert.match(cards.body,/data-action="sue"/);
+ for(const i of [0,1])assert.ok(cards.body.includes(`data-action="sueCard" data-index="${i}" data-target="1"`));
+ assert.equal(cards.body.match(/back-lawyer.webp/g).length,2);
+ assert.deepEqual(lawsuitPanel(s),first);
+ assert.deepEqual(s,before);
+ Object.defineProperty(s.players[1],'hand',{get(){throw Error('Read private cards');}});
+ assert.deepEqual(lawsuitPanel(s),first);
+ assert.deepEqual(lawsuitPanel(s,1),cards);
+});
+
+test('Forced defendants skip the roster and a second lawsuit excludes the previous target',()=>{
+ const single=lawyerTurn(2);
+ assert.doesNotMatch(lawsuitPanel(single).body,/sueTarget|data-action="sue"|из 2/);
+ const s=lawyerTurn();
+ for(const kind of ['courtAccusation','reaction']){
+  s.decision={kind,actor:1,target:0};
+  assert.equal(lawsuitPanel(s,2),null);
+  const {body}=lawsuitPanel(s);
+  assert.match(body,/data-action="sueCard" data-index="1" data-target="0"/);
+  assert.doesNotMatch(body,/sueTarget|data-action="sue"|из 2/);
+ }
+ s.decision={kind:'lawyerSecond',accused:[1]};
+ assert.equal(lawsuitPanel(s,1),null);
+ assert.equal(lawsuitPanel(s).body.match(/data-action="sueTarget"/g).length,2);
+ s.decision={kind:'end'};
+ assert.equal(lawsuitPanel(s),null);
+});
 
 test('The defendant sees a signed, written verdict on every lawyer card',()=>{
  const loss=[1,2,3,4,5,6,7,8,9,10,22,24,28,29],draw=[23,25,27];

@@ -31,7 +31,7 @@ import {pauseGuide} from './pause-guide.js';
 import {presentationPlayerId} from './campaign-ui.js';
 import {createCampaignEntrance} from './campaign-entrance.js';
 import {courtHelp} from './court-choice.js';
-import {DECK_NAMES,deckEventContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,lawyerSwapContent,receivedLawyerCard,lawyerSwapResultContent} from './deck-ui.js';
+import {DECK_NAMES,deckEventContent,deckCollection,deckVerdictContent,courtResult,courtOfferContent,searchDeckCollection,matchingDeckCards,lawsuitPanel,lawyerSwapContent,receivedLawyerCard,lawyerSwapResultContent} from './deck-ui.js';
 import {botTurnAction} from './ability-actions.js';
 import {rulesContent,ruleLocation,ruleStep,ruleSearchMarkup} from './rulebook.js';
 import {adaptRuleLayout,ruleReadingLayout} from './rulebook-layout.js';
@@ -45,7 +45,7 @@ import {createSoundscape} from './sound.js';
 import {momentFor,showMoment,clearMoments,floatIncome} from './experience.js';
 import {actionSoundCues} from './audio-events.js';
 import {animateJourney,celebrateArrival,settleAnimations} from './motion.js';
-import {menuContent,newCampaignContent,lawyerHandContent,illustratedCollection} from './interface.js';
+import {menuContent,newCampaignContent,illustratedCollection} from './interface.js';
 import {parseCampaign,campaignForArchive,createCampaignStorage} from './storage.js';
 import {presentTurn,turnDice} from './turn-flow.js';
 import {CITY_THUMBNAILS} from './design-assets.js';
@@ -54,7 +54,7 @@ import {districtGuide} from './district-guide.js';
 import {CITIES,TILES} from './data.js';
 import {debateScreen} from './debate-ui.js';
 import {airportModeContent} from './airport-mode.js';
-import {cardChoice,isDieCard,CITY_BY_ID,TILE_BY_ID,AIRPORTS,airportExits,randomAirportAction,canChooseAirportTile,PERSONAS,SWAN,LAWYERS,newGame,reduce,scenario,getVotes,money,canHQ,canOffice,tileName,viewerId,cityVotes,actionPlayerId,canControl,lawsuitTargets,infrastructureTurn,canSettleSwan} from './engine.js';
+import {cardChoice,isDieCard,CITY_BY_ID,TILE_BY_ID,AIRPORTS,airportExits,randomAirportAction,canChooseAirportTile,PERSONAS,SWAN,LAWYERS,newGame,reduce,scenario,getVotes,money,canHQ,canOffice,tileName,viewerId,cityVotes,actionPlayerId,canControl,infrastructureTurn,canSettleSwan} from './engine.js';
 import {flightPlan,choosingDestination,updateDestinationPreview,renderGameInto,portrait,primary,secondary,icon,frame,point,tileRect,GATES,EXIT_GATES,cityDetails,overviewContent,candidateContent,regionPortfolio} from './view.js';
 const $=s=>document.querySelector(s),app=$('#app'),dialog=$('#dialog');
 const fullscreen=installFullscreen(document,{notify:message=>toast(message)});
@@ -768,8 +768,8 @@ function openHand(kind='view',target=null){
  soundscape.play('card');
  if(kind==='view')return openCampaignHand(state,dialog,modal,()=>soundscape.play('card'));
  if(kind==='swap'){modal('Замена карты «Юрист»',lawyerSwapContent(state),'','decision-dialog');return;}
- if(kind==='sue'&&target===null){const rivals=lawsuitTargets(state);if(rivals.length===1)return openHand('sue',rivals[0].id);modal('Выберите ответчика','<p class="dialog-lead">Выберите кандидата, затем одну из его закрытых карт.</p><div class="law-target-list">'+rivals.map(p=>'<button data-action="sueTarget" data-target="'+p.id+'">'+portrait(p.persona)+'<strong>'+p.name+'</strong><small>'+getVotes(state,p.id)+'% поддержки</small></button>').join('')+'</div>','Судебная практика');return;}
- modal('Предъявить иск',lawyerHandContent(state.players[target],kind),'Юрист · судебная практика','hand-dialog deck-dialog');
+ const suit=lawsuitPanel(state,target);
+ if(suit)modal(suit.title,suit.body,'','lawsuit-dialog');
 }
 function openInfrastructure(mode=null,position=null,target=null,page=0){
  if(screen!=='game'||busy||!infrastructureTurn(state)||!canControl(state))return;

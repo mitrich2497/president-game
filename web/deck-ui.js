@@ -6,7 +6,7 @@ import {decisionSheet,decisionIcon,decisionRule,decisionSeal} from './decision-s
 import {lawyerBadge,lawyerOutcome} from './campaign-hand.js';
 import {freedomContent} from './freedom.js';
 import {routeTickets} from './route-tickets.js';
-import {isDieCard,canSwapAfterCourt,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,cityFee,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
+import {isDieCard,canSwapAfterCourt,lawsuitTargets,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,cityFee,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
 import {AVATAR_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 import {DECK_NAMES,deckAsset,deckEscape,deckFolio,deckMark,deckBack,cardArt,chapterDivider,collectionLobby,catalogueContent,catalogueResults,catalogueSearch} from './deck-folio.js';
@@ -146,15 +146,53 @@ export function lawyerSwapResultContent(card){
   result:true
  });
 }
+function defendant(s,player,choose){
+ const name=deckEscape(player.name),votes=getVotes(s,player.id),cash=money(player.cash);
+ const row=`<img class="suit-portrait" src="${AVATAR_ASSETS[player.persona]}" alt="" draggable="false">
+  <strong>${name}</strong>
+  <span class="suit-votes"><svg viewBox="0 0 28 24" aria-hidden="true"><circle cx="14" cy="7" r="5"/><circle cx="4.5" cy="10" r="3.5"/><circle cx="23.5" cy="10" r="3.5"/><path d="M7 22v-2a7 7 0 0 1 14 0v2ZM0 22v-2a5 5 0 0 1 7-5 10 10 0 0 0-2 7ZM28 22v-2a5 5 0 0 0-7-5 10 10 0 0 1 2 7Z"/></svg>${votes}%</span>
+  <span class="suit-cash"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="4" rx="9" ry="3"/><path d="M3 7q9 4.5 18 0v3q-9 5-18 0Zm0 5q9 4.5 18 0v3q-9 5-18 0Zm0 5q9 4.5 18 0v3q-9 5-18 0Z"/></svg>${cash}</span>`;
+ const label=`Ответчик ${name}. Поддержка ${votes}%. Бюджет ${cash}`;
+ return choose?`<button class="suit-row" data-action="sueTarget" data-target="${player.id}" aria-label="${label}">${row}${decisionIcon('right')}</button>`
+  :`<div class="suit-row" role="group" aria-label="${label}">${row}</div>`;
+}
+
+export function lawsuitPanel(s,target=null){
+ if(s.phase!=='decision'||!['lawyer','lawyerSecond','courtAccusation','reaction'].includes(s.decision?.kind))return null;
+ const rivals=lawsuitTargets(s);
+ const player=target===null&&rivals.length===1?rivals[0]:rivals.find(p=>p.id===target);
+ if(!rivals.length||target!==null&&!player)return null;
+ // Court offers, reactions and single remaining rivals have no free choice of defendant.
+ const twoSteps=rivals.length>1;
+ const title=player?'Выберите карту':'Выберите ответчика';
+ const step=twoSteps?` · ${player?2:1} из 2`:'';
+ const body=`<section class="suit-sheet">${referenceCorners()}
+  <header class="suit-head">
+   ${player&&twoSteps?`<button class="suit-back" data-action="sue" aria-label="Назад к выбору ответчика">${decisionIcon('left')}<span>Назад</span></button>`:''}
+   <div class="suit-step"><span>Юрист${step}</span>${twoSteps?'<i aria-hidden="true"></i>':''}</div>
+   <div class="edition-head-actions"><button data-action="close" aria-label="Закрыть">${decisionIcon('x')}</button></div>
+   <h2>${title}</h2><div class="suit-rule">${deckMark('lawyer')}</div>
+  </header>
+  ${player?`${defendant(s,player,false)}${lawyerCards(player,'sue')}`
+    :`<div class="suit-roster">${rivals.map(p=>defendant(s,p,true)).join('')}</div>`}
+ </section>`;
+ return {title,body};
+}
+
 export function lawyerCards(player,kind='view'){
- const closed=kind==='sue',lead=closed?'Выберите одну из двух закрытых карт. Решение суда откроется после выбора.':kind==='swap'?'Выберите, какую карту заменить. Новую карту увидите только вы.':'Эти карты определяют исход судебных дел против вашей кампании.';
- return `<div class="deck-hand-intro">${deckPortrait(player)}<div><span class="deck-eyebrow">${closed?'ОТВЕТЧИК':'ЮРИСТ'}</span><h3>${deckEscape(player.name)}</h3><p>${lead}</p></div></div><div class="deck-hand ${closed?'deck-hand-closed':''}">${(closed?[null,null]:player.hand).map((id,i)=>{
-  const c=closed?null:LAWYERS.find(x=>x.id===id);
-  if(!closed&&!c)return '';
-  const action=closed?'sueCard':kind==='swap'?'swapCard':null;
-  const art=closed?`<span class="deck-back">${deckBack('lawyer')}</span>`:deckFace('lawyer',c);
+ // Only slot numbers leave the closed-hand path, even in a local pass-and-play game.
+ if(kind==='sue')return `<div class="suit-cards">${[0,1].map(i=>`
+  <button data-action="sueCard" data-index="${i}" data-target="${player.id}" aria-label="Выбрать закрытую карту ${i+1}">
+   ${deckBack('lawyer')}<span>Карта ${i+1}</span>
+  </button>`).join('')}</div><div class="suit-note">Карта ответчика определит исход дела.</div>`;
+ const lead=kind==='swap'?'Выберите, какую карту заменить. Новую карту увидите только вы.':'Эти карты определяют исход судебных дел против вашей кампании.';
+ return `<div class="deck-hand-intro">${deckPortrait(player)}<div><span class="deck-eyebrow">ЮРИСТ</span><h3>${deckEscape(player.name)}</h3><p>${lead}</p></div></div><div class="deck-hand">${player.hand.map((id,i)=>{
+  const c=LAWYERS.find(x=>x.id===id);
+  if(!c)return '';
+  const action=kind==='swap'?'swapCard':null;
+  const art=deckFace('lawyer',c);
   const tag=action?'button':'article';
-  return `<${tag} class="deck-hand-card ${closed?'is-closed':''}" ${action?`data-action="${action}" data-index="${i}" data-target="${player.id}" aria-label="${closed?'Выбрать закрытую карту':`Заменить карту «${deckEscape(c.name)}»`} ${i+1}"`:''}><span class="deck-slot">КАРТА ${i+1}</span>${art}${action?`<span class="deck-hand-caption">${closed?'Выбрать карту':'Заменить карту'} ↗</span>`:''}</${tag}>`;
+  return `<${tag} class="deck-hand-card" ${action?`data-action="${action}" data-index="${i}" data-target="${player.id}" aria-label="Заменить карту «${deckEscape(c.name)}» ${i+1}"`:''}><span class="deck-slot">КАРТА ${i+1}</span>${art}${action?'<span class="deck-hand-caption">Заменить карту ↗</span>':''}</${tag}>`;
  }).join('')}</div>`;
 }
 export function travelPreview(s,card=s.decision?.card){return travelRoute(s,card);}

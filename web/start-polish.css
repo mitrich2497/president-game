@@ -29,6 +29,11 @@
 :is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .corner:nth-child(4){bottom:0;right:0;transform:scale(-1)}
 
 /* Prologue */
+/* On rotation even a .01ms transition leaves the previous column width for a
+   frame. Keep the action labels and hit areas aligned in reduced-motion mode. */
+@media(prefers-reduced-motion:reduce){
+ #app .opening-scene,#app .opening-scene *{transition-duration:0s!important}
+}
 #app .opening-scene .protop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:10dvh;padding:0 3.2vw}
 #app .opening-scene .protop div{font:700 26px/1 var(--serif);letter-spacing:.09em;display:flex;align-items:center;gap:.58em;color:var(--light);text-shadow:0 2px 4px #000}
 #app .opening-scene .protop .crest{width:68px}

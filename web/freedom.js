@@ -30,7 +30,7 @@ export function freedomRoutes(s,to){
 }
 
 function thumbnail(n){
- if(!n)return '<svg class="fr-start" viewBox="0 0 80 50" aria-hidden="true"><path d="M6 17h36V3l32 22-32 22V33H6Z" fill="#edc677" stroke="#fff1cd"/></svg>';
+ if(!n)return '<img src="./assets/collection-decks/travel-start.webp" alt="" draggable="false">';
  const key=AIRPORTS.includes(n)?'golden-hour':TILE_BY_ID[n].kind==='city'?'city-'+n:'tile-'+TILE_BY_ID[n].kind;
  const src='./assets/board-tiles/'+key+'.webp';
  return '<img src="'+compactArt(src)+'" alt="" draggable="false">';
@@ -58,12 +58,11 @@ function directions(s,to,direction){
   </button>`;
  }).join('');
  const caption=routes.length?'№ '+number(to)+' · '+esc(label(to)):'Выберите клетку';
- const detail=routes.length?'<small>'+esc(arrivalHint(s,to,selected?.income))+'</small>':'';
- const hide=routes.length?'':'hidden';
- return `<div class="fr-caption" role="status">${caption}${detail}</div>
-  <div class="fr-directions" ${hide}>${buttons}</div>
-  <button class="fr-go" ${hide} ${selected&&canControl(s)?'data-action="cardChoice" data-value="'+selected.value+'"':'disabled'}>
-   ${!canControl(s)?'Ход соперника':!selected?'Выберите путь':'Подтвердить маршрут'}
+ const detail=routes.length?arrivalHint(s,to,selected?.income):'Затем укажите направление';
+ return `<div class="fr-caption" role="status">${caption}<small>${esc(detail)}</small></div>
+  <div class="fr-directions">${buttons}</div>
+  <button class="fr-go" ${selected&&canControl(s)?'data-action="cardChoice" data-value="'+selected.value+'"':'disabled'}>
+   ${!canControl(s)?'Ход соперника':'Подтвердить маршрут'}
   </button>`;
 }
 
@@ -71,7 +70,7 @@ export function freedomContent(s){
  const {card,actor}=s.decision,player=s.players[actor];
  return `<article class="fr-picker" data-card="freedom" data-page="0">${referenceCorners()}
   <header class="fr-head">
-   <div class="fr-owner"><img src="${AVATAR_ASSETS[player.persona]}" alt=""><span>${esc(player.name)}<small>Клетка ${number(player.position)}</small></span></div>
+   <div class="fr-owner"><img src="${AVATAR_ASSETS[player.persona]}" alt=""><span><b>${esc(player.name)}</b><small aria-label="Вы на клетке ${number(player.position)}"><span>Клетка </span>№ ${number(player.position)}</small></span></div>
    <div class="fr-title"><small>Командировка · ${deckFolio('travel',card)}</small><h2>${esc(card.name)}</h2></div>
    <div class="edition-head-actions"><button data-action="close" aria-label="Закрыть">×</button></div>
   </header>

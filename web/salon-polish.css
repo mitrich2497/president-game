@@ -12,7 +12,7 @@
 }
 #dialog:has(>.salon-network){--scene:linear-gradient(90deg,#010d1188,#00101052),url('./assets/reference-v30/menu-panorama.png') center/cover}
 #dialog:has(>.salon-regions){--scene:linear-gradient(#14242544,#030f11ba),url('./assets/reference-v16/moscow-panorama.png') center/cover}
-#dialog:has(>.salon-journal){--scene:linear-gradient(90deg,#0a121522,#01131566),url('./assets/collection-settings/press-landscape.webp') center/cover}
+#dialog:has(>.salon-journal){--scene:linear-gradient(90deg,#060d0922,#010c1160),url('./assets/collection-settings/press-landscape.webp') 23% center/cover}
 :is(#app,#dialog) .salon-sheet{
  box-sizing:border-box;position:relative;width:min(100%,940px);max-height:var(--available);padding:clamp(10px,3.2dvh,31px) clamp(12px,3vw,40px);isolation:isolate;
  border:2px solid #dcb973;border-radius:24px 6px;
@@ -51,7 +51,7 @@
 .salon-lobby{display:grid;grid-template-columns:100%;gap:var(--g)}
 .salon-code,.salon-hint,.salon-identity,.salon-status{display:flex;align-items:center;gap:.6em}
 .salon-code div,.salon-hint b,.salon-identity div:nth-child(2),.salon-names{flex:1;min-width:0}
-.salon-code div,.salon-names,.salon-identity div:nth-child(2),.salon-journal article div{display:grid;gap:.22em}
+.salon-code div,.salon-names,.salon-identity div:nth-child(2){display:grid;gap:.22em}
 .salon-code b{letter-spacing:.13em;font-size:1.45em;font-variant-numeric:tabular-nums;color:var(--gold)}
 .salon-code span,.salon-names span,.salon-identity div>span:not(.portrait){font-size:.92em;color:#c0d2c9}
 .salon-hint b{font-size:1.1em}
@@ -72,24 +72,10 @@
 .salon-tools button{padding:0;font-size:.91em}
 .salon-help p{margin:.45em 0;line-height:1.35}
 
-/* Campaign journal */
-#dialog .salon-journal{width:min(56vw,850px);margin-left:32vw}
-.salon-chapters,.salon-totals,.salon-cost{display:flex;align-items:center}
-.salon-chapters{gap:7px;margin-bottom:var(--g)}
-.salon-chapters button:not(.round-tool),.salon-cost>span{flex:1}
-.salon-chapters [aria-pressed=true]{color:#fff3c6;border-color:#ffc86b;background:linear-gradient(160deg,#206653,#0c493c 64%,#086053);box-shadow:inset 0 -3px 0 #f2bf6a}
-.salon-paper{background:radial-gradient(ellipse at 50% 30%,#fff9e6d9,#eace9bc9),url('./assets/nomination/ballot.jpg') center/160% 160%;border:1px solid #a87c34;outline:1px solid #a77a3890;outline-offset:-6px;padding:var(--g) 1.1em;color:#342312;box-shadow:0 4px 0 #b18f60,0 6px 0 #513318,0 8px 18px #0008}
-.salon-round,.salon-pages{display:flex;align-items:center;justify-content:center;gap:1em}
-.salon-round{font:700 1.46em var(--display);margin-bottom:.3em}
-.salon-journal article{display:flex;align-items:center;gap:.8em;border-top:1px solid #90602361;min-height:min(11.5dvh,102px);padding:8px 0}
-.salon-journal article i{display:grid;place-items:center;flex:none;width:2.45em;aspect-ratio:1;color:#fce5b5;background:linear-gradient(125deg,#225344,#0d3029);border-radius:50%;outline-offset:-3px;outline:1px solid #c99851}
-.salon-journal article div{flex:1}
-.salon-journal article b{font:700 1.27em/1.05 var(--display)}
-.salon-journal article span{color:#483622;font-size:.92em;line-height:1.28}
-.salon-journal strong{font-size:.94em;color:#903327;white-space:nowrap}
-.salon-journal .credit{color:#085848}
-.salon-journal article button{padding:0;width:38px;height:38px;font-size:19px;border-radius:50%}
-.salon-pages{margin-top:calc(var(--g) + 6px);font-variant-numeric:tabular-nums}
+/* Shared folio navigation */
+.salon-totals,.salon-cost{display:flex;align-items:center}
+.salon-cost>span{flex:1}
+.salon-pages{display:flex;align-items:center;justify-content:center;gap:1em;margin-top:calc(var(--g) + 6px);font-variant-numeric:tabular-nums}
 .salon-pages output{white-space:nowrap}
 .salon-pages button:disabled{opacity:.5}
 .salon-rows p{margin:0;grid-column:1/-1;text-align:center;padding:1.4em .5em;display:grid;place-items:center;gap:.5em}
@@ -121,8 +107,6 @@
  #dialog .salon-sheet{padding:clamp(10px,2.1dvh,25px) 3.75vw;border-radius:18px 5px}
  .folio-title{gap:6px}
  #dialog .folio-title h2{font-size:clamp(22px,6.7vw,34px)}
- #dialog[open]:has(>.salon-journal){align-items:end;--inset-bottom:max(2.3dvh,env(safe-area-inset-bottom))}
- #dialog .salon-journal{width:min(100%,610px);margin:0}
  .salon-roster{grid-template-columns:minmax(0,1fr);gap:clamp(3px,.67dvh,7px)}
  .salon-network{--safe-gap:max(0px,calc((var(--inset-top) + var(--inset-bottom) - 12px) / 10))}
  .salon-lobby{gap:max(4px,calc(1.15dvh - var(--safe-gap)))}
@@ -134,11 +118,6 @@
  .salon-names{gap:.15em}
  .salon-tools{grid-template-columns:repeat(2,1fr);gap:6px}
  .salon-code button:not(.round-tool){padding:0 .7em}
- #dialog:has(>.salon-journal){--scene:linear-gradient(180deg,#00151f00 20%,#00151a 56%),url('./assets/collection-settings/press.webp') center top/100% auto no-repeat}
- .salon-journal article{gap:.45em;min-height:10.4dvh}
- .salon-journal article b{font-size:1.26em}
- .salon-journal strong{font-size:.87em}
- .salon-paper{padding:1em .94em}
  .salon-regions .salon-rows{grid-template-columns:minmax(0,1fr)}
  .salon-panorama{min-height:16.5dvh;align-items:center;padding:.7em;justify-content:flex-start;background:linear-gradient(0deg,#02191dda,#031a1d70),var(--city) center/cover}
  .salon-panorama img{position:static;width:27%;height:14dvh;margin-right:1vw}
@@ -165,9 +144,6 @@
  .salon-tools button{height:40px}
  .salon-lobby{gap:4px}
  .salon-lobby .salon-gold,.salon-code button{height:40px}
- .salon-paper{padding:8px 11px}
- .salon-journal article span,.salon-journal strong{font-size:12px}
- .salon-journal article i{width:2em}
  .salon-panorama{min-height:15.5dvh;padding:.42em}
  .salon-panorama img{height:12dvh}
  .salon-cost,.salon-totals{padding:.48em 0}
@@ -177,10 +153,6 @@
  #dialog[open]:has(>.salon-sheet){--g:4px}
  .salon-roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .salon-tools{gap:4px}
- .salon-journal article{min-height:55px;padding:4px 0}
- .salon-journal article b{font:650 13px var(--body)}
- .salon-round{margin-bottom:3px;font-size:1.28em}
- .salon-journal article i{display:none}
  .salon-panorama{min-height:14.5dvh}
 }
 
@@ -208,16 +180,8 @@
  .salon-code span{font-size:11px}
  .salon-code button:not(.round-tool){padding:0 .6em}
  .salon-hint button{height:32px;font-size:12px}
- #dialog .salon-journal{width:min(72vw,770px);margin-left:22vw;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--g)}
- .salon-journal .folio-title,.salon-regions .folio-title,.salon-regions .salon-rows,.salon-regions .salon-pages{grid-column:1/-1}
- .salon-paper{grid-column:1/-1;grid-row:3;padding:6px 12px}
- .salon-pages,.salon-chapters{margin:0;gap:.5em}
- .salon-journal article{min-height:11.5dvh;padding:4px 0;gap:.6em}
- .salon-journal article div{display:flex;align-items:center;gap:.7em}
- .salon-journal article b{font:600 1em var(--body)}
- .salon-journal article span,.salon-journal strong{font-size:12px}
- .salon-round{font-size:1.3em;margin:0 0 2px}
- .salon-journal article i{width:2.1em}
+ .salon-regions .folio-title,.salon-regions .salon-rows,.salon-regions .salon-pages{grid-column:1/-1}
+ .salon-pages{margin:0;gap:.5em}
  #dialog .salon-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g) 1vw}
  .salon-identity b{font-size:1.15em}
  .salon-identity{gap:.65em}
@@ -237,7 +201,6 @@
  .salon-code span{font-size:10px}
  .salon-code button:not(.round-tool),.salon-tools button,.salon-hint b,.salon-hint button{font-size:11px}
  .salon-code b{letter-spacing:.04em}
- #dialog .salon-journal{width:87vw;margin-left:9vw}
 }
 @media (orientation:landscape) and (max-height:355px){
  #dialog .salon-network{grid-template-columns:1fr 40%}
@@ -253,4 +216,132 @@
  .salon-person:has(strong) .salon-names{margin-top:-11px}
  .salon-names{gap:2px}
  .salon-person em{position:absolute;bottom:4px;right:5px}
+}
+
+/* Campaign journal. Keep the press on the left and the figures on the right. */
+#dialog .salon-journal{
+ --g:clamp(8px,1.65dvh,17px);
+ --medal:clamp(42px,7.8dvh,82px);
+ width:min(62vw,955px);margin-left:27vw;
+ padding:clamp(16px,2.95dvh,36px) clamp(18px,2.35vw,40px);
+ background:radial-gradient(ellipse at 38% 30%,#15624a3b,transparent 58%),linear-gradient(180deg,#061712a6,#00110fd4),url('./assets/reference-v45/emerald-grain.jpg') center/auto 100%;
+ border:2px solid #e8bc70;border-radius:clamp(18px,3vw,42px);
+ box-shadow:0 12px 55px #000d,0 0 0 2px #30240f,inset 0 0 0 4px #071914,inset 0 0 0 5px #ce975ab3,inset 0 0 40px #0007
+}
+.salon-journal:before{
+ content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:18%;height:min(2.6dvh,28px);
+ background:url('./assets/collection-airport/crest.webp') center top/contain no-repeat;pointer-events:none
+}
+.salon-journal .folio-title{padding:0;gap:10px}
+.salon-journal .folio-title:after{position:static;order:1;flex:1;background:linear-gradient(90deg,transparent 4%,#eac182 50%,transparent)}
+#dialog .salon-journal .folio-title h2{flex:none;font-size:clamp(25px,3.8vw,60px);letter-spacing:-.02em;line-height:1.16}
+.salon-journal .round-tool,.salon-journal article button{
+ background:radial-gradient(ellipse at 50% 0,#294b3cbf,transparent 65%),linear-gradient(160deg,#083027,#00100f 87%);
+ border-color:#daad62;box-shadow:0 3px 6px #0007,inset 0 1px 3px #ffdca47a,inset 0 -3px 4px #0009
+}
+.salon-journal .folio-title button{order:2}
+.salon-chapters{display:flex;align-items:center;gap:9px;margin:0 0 var(--g)}
+.salon-chapters button:not(.round-tool){flex:1;font-size:1.04em;border-radius:10px 5px;background:linear-gradient(175deg,#0e382d,#031411 78%);border-color:#ce9b58}
+.salon-chapters button[aria-pressed=true]:not(.round-tool){
+ color:#fff3c6;border-color:#ffcd76;background:linear-gradient(163deg,#147354,#034535 60%,#086053);
+ box-shadow:inset 0 0 0 2px #5237188c,inset 0 -3px 0 #f2bf6a,inset 0 0 10px #fae29566,0 0 13px #18e5a721
+}
+.salon-journal button:enabled:hover{border-color:#ffe7a0;filter:brightness(1.16)}
+.salon-journal button:enabled:active{transform:none;filter:brightness(.91);box-shadow:inset 0 2px 6px #000b}
+.salon-paper{
+ background:radial-gradient(ellipse at 48% 43%,#fff9e6d9,#f2d9abd1 75%,#ecc48bd4),url('./assets/nomination/ballot.jpg') center/110% 135%;
+ border:2px solid #ffe4ab;border-radius:18px 10px;outline:1px solid #9a6b30a8;outline-offset:-6px;padding:.65em 1.65em .9em;
+ color:#251b12;box-shadow:0 3px 0 #88521f,0 5px 0 #e7b46b,0 9px 22px #000a,inset 0 0 18px #9a601247
+}
+.salon-round{font:700 1.7em/1.18 var(--display);font-variant-numeric:lining-nums;color:#142d25;margin:0 0 .23em;display:flex;align-items:center;justify-content:center;gap:.66em}
+.salon-round:before,.salon-round:after,.salon-journal .salon-pages:before,.salon-journal .salon-pages:after{
+ content:'';height:5px;flex:1;max-width:23%;background:linear-gradient(90deg,transparent,#a06a28) left center/100% 1px no-repeat,linear-gradient(45deg,transparent 35%,#ad742c 36% 64%,transparent 65%) right center/6px 6px no-repeat
+}
+.salon-round:after,.salon-journal .salon-pages:after{transform:rotate(180deg)}
+.salon-journal article{
+ display:grid;grid-template-columns:var(--medal) minmax(0,1fr) auto;grid-template-rows:auto auto;
+ align-items:center;align-content:center;gap:.17em 1em;
+ border-top:1px solid #9763296b;min-height:min(10.55dvh,111px);padding:.5em 0;word-break:normal;overflow-wrap:normal;hyphens:none
+}
+.salon-journal article i{
+ grid-area:1/1/3/2;display:grid;place-items:center;width:var(--medal);aspect-ratio:1;
+ color:#fce5b5;background:linear-gradient(125deg,#225344,#0d3029);
+ box-shadow:0 0 0 1px #684211,0 0 0 2px #f7d998,0 2px 6px #5c360f55;border:2px solid #eebc63;border-radius:50%
+}
+.salon-journal article i img{width:100%;height:100%;min-height:0;aspect-ratio:1;object-fit:cover;object-position:center 21%;border-radius:50%}
+.salon-journal article b{grid-area:1/2/2/3;align-self:end;font:700 1.37em/1.03 var(--display);text-wrap:pretty}
+.salon-journal article span{grid-area:2/2/3/3;align-self:start;color:#493722;font-weight:450;font-size:.95em;line-height:1.25;text-wrap:pretty}
+.salon-journal article:not(:has(strong,button)) :is(b,span){grid-column-end:-1}
+.salon-journal article :is(strong,button){grid-area:1/3/3/4}
+.salon-journal strong{font:700 1.12em/1.12 var(--body);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#1b2c47;white-space:nowrap;text-align:right}
+.salon-journal .debit{color:#8e2719}
+.salon-journal .credit{color:#07583e}
+.salon-journal article button{padding:0;width:44px;height:44px;font-size:22px;border-radius:50%;color:#ffe5a0}
+.salon-journal .salon-pages{gap:1.2em;margin-top:calc(var(--g) + 5px)}
+.salon-journal .salon-pages .round-tool{width:var(--h);height:var(--h);font-size:clamp(30px,4dvh,42px)}
+.salon-journal .salon-pages output{min-width:5.2em;text-align:center;font-size:1.13em}
+.salon-journal .journal-empty{align-content:center;min-height:min(35dvh,365px);border-top:1px solid #9763296b}
+.journal-empty svg{width:3.4em;height:3.4em;color:#986a2b}
+.journal-empty b{font:700 1.65em/1.1 var(--display)}
+.journal-empty span{max-width:33em;line-height:1.42;text-wrap:balance}
+
+@media (orientation:portrait){
+ #dialog[open]:has(>.salon-journal){
+  --scene:linear-gradient(180deg,#00151000 12%,#021611 46%),url('./assets/collection-settings/press.webp') center top/100% auto no-repeat,#021611;
+  --inset-bottom:max(1.8dvh,env(safe-area-inset-bottom));align-items:end
+ }
+ #dialog .salon-journal{width:min(100%,660px);margin:0;padding:clamp(10px,2.1dvh,22px) 2.95vw;--medal:clamp(34px,11.3vw,60px);--g:clamp(5px,1.5dvh,16px)}
+ #dialog .salon-journal .folio-title h2{font-size:clamp(20px,6.45vw,38px);margin-right:auto}
+ .salon-journal:before{display:none}
+ .salon-journal .salon-rows article:only-child{min-height:32dvh}
+ .salon-journal .folio-title{gap:6px}
+ .salon-paper{padding:.75em .95em}
+ .salon-round{font-size:1.53em;gap:.4em}
+ .salon-journal article{min-height:10.9dvh;gap:.22em .66em;padding:.6em 0}
+ .salon-journal article b{font-size:1.27em}
+ .salon-journal article:has(strong) b{grid-column-end:-1}
+ .salon-journal article strong{grid-row:2/3;align-self:start;font-size:.97em}
+ .salon-journal article span{font-size:.92em}
+ .salon-journal .salon-pages{gap:1em}
+ .salon-chapters button:not(.round-tool){padding:0 .24em}
+ .salon-journal .journal-empty{min-height:40dvh;padding:1em}
+}
+@media (orientation:portrait) and (max-height:730px){
+ #dialog .salon-journal{--g:6px}
+ .salon-journal article{min-height:max(54px,9.95dvh);padding:.47em 0}
+ .salon-journal article b{font-size:17px}
+ .salon-journal article span,.salon-journal article strong{font-size:13px}
+}
+@media (orientation:portrait) and (max-width:360px){
+ .salon-journal .folio-title:after{display:none}
+ .salon-journal article{column-gap:7px}
+ .salon-journal article b{font-size:16px}
+ .salon-paper{padding:8px 10px}
+ .salon-journal .salon-pages{gap:.65em}
+}
+@media (orientation:landscape) and (max-height:650px){
+ #dialog .salon-journal{
+  width:min(72vw,835px);margin-left:22vw;padding:10px 2vw;border-radius:18px;
+  --medal:clamp(34px,7.5dvh,54px);--g:clamp(4px,1.45dvh,10px);--h:clamp(40px,10.5dvh,46px);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--g) 1.8em
+ }
+ #dialog .salon-journal .folio-title h2{font-size:clamp(24px,3.65vw,36px)}
+ .salon-journal:before{display:none}
+ .salon-journal .folio-title{grid-column:1/-1}
+ .salon-journal .salon-pages,.salon-journal .salon-chapters{margin:0;gap:.6em}
+ .salon-journal .salon-pages:before,.salon-journal .salon-pages:after{display:none}
+ .salon-journal .salon-pages output{min-width:4.7em;font-size:1em}
+ .salon-journal .salon-chapters:has(+.salon-paper+.salon-pages[hidden]){grid-column:1/-1}
+ .salon-paper{grid-column:1/-1;grid-row:3;padding:6px 14px}
+ .salon-round{font-size:1.47em;margin:0 0 3px}
+ .salon-journal article{padding:.4em 0;min-height:12.3dvh;gap:.1em .82em}
+ .salon-journal article b{font-size:1.31em}
+ .salon-journal article span{font-size:1em}
+ .salon-journal article button{width:40px;height:40px}
+ .salon-journal .journal-empty{padding:.55em;min-height:min(31dvh,200px)}
+ .journal-empty svg{width:2.1em;height:2.1em}
+ .salon-chapters button:not(.round-tool){padding:0 .5em}
+}
+@media (orientation:landscape) and (max-width:730px){
+ #dialog .salon-journal{width:94vw;margin-left:1vw;column-gap:1.2em}
 }

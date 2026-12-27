@@ -4,7 +4,7 @@ import {deckEscape as esc} from './deck-folio.js';
 import {PERSONAS} from './engine.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 
-const template=`<link rel="stylesheet" href="./round-chart.css?v=4">
+const template=`<link rel="stylesheet" href="./round-chart.css?v=5">
 <svg aria-hidden="true" width="0" height="0" class="vault">
  <defs>
   <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
@@ -14,6 +14,11 @@ const template=`<link rel="stylesheet" href="./round-chart.css?v=4">
    <path d="M2 5 11 12 18 2 25 12 34 5 30 21Q18 19 6 21Z M6 23Q18 21 30 23V26Q18 24 6 26Z"/>
    <circle cx="2" cy="5" r="2"/><circle cx="18" cy="2" r="2"/><circle cx="34" cy="5" r="2"/>
    <path d="M18 10 21 14 18 18 15 14Z" fill="#204b37"/>
+  </g>
+  <g id="river" fill="none" stroke="url(#edge)" stroke-linejoin="round" stroke-width=".85">
+   <path d="M1 43H156M0 39H31V22L36 19L41 22V39H48V28H60V39H72V23L79 17L85 23V39H103V30L111 25L119 30V39H147M74 21V13L79 2L83 13V21M79 2V0M31 22L36 10L41 22M50 28Q54 18 58 28M54 23V19M105 29V25Q111 10 117 25V29M111 17V12"/>
+   <path d="M1 34H20V27H29M7 39V30H15V39M31 25H41M35 28V36M38 28V36M52 31V36M56 31V36M72 25H85M75 26V38M82 26V38M78 32V38M88 39V31H99V39M91 33V37M96 33V37M104 31H118M107 33V37M111 33V37M115 33V37M120 32H126V39M128 35H133V39"/>
+   <path d="M4 47H67M73 47H122M125 47H149M13 50H28M30 50H84M88 50H117M39 53H68M74 53H91M32 17L14 12H2M84 9H100M87 12H125M117 15H149M126 25H163" opacity=".6"/>
   </g>
  </defs>
 </svg>
@@ -34,22 +39,25 @@ const template=`<link rel="stylesheet" href="./round-chart.css?v=4">
    </figcaption>
    <div id="graph" role="slider" aria-label="Раунд партии" title="Нажмите на график или проведите по нему, чтобы выбрать раунд" tabindex="0">
     <svg id="chart" aria-hidden="true"></svg>
-    <div id="crosshair" hidden><span></span></div>
+    <div id="crosshair" hidden></div>
+    <div id="rail" hidden><span></span></div>
    </div>
    <div class="stepper">
+    <svg viewBox="0 0 165 55" class="skyline" aria-hidden="true"><use href="#river"/></svg>
     <button id="before" aria-label="Предыдущий раунд"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M17 2 4 13 17 24" fill="none" stroke="url(#edge)" stroke-width="3"/></svg></button>
     <h2 id="round"></h2>
     <button id="after" aria-label="Следующий раунд"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 2 16 13 3 24" fill="none" stroke="url(#edge)" stroke-width="3"/></svg></button>
+    <svg viewBox="0 0 165 55" class="skyline" aria-hidden="true"><use href="#river"/></svg>
    </div>
   </figure>
   <aside>
    <div class="recap" aria-live="polite" aria-atomic="true">
-    <div class="medal"><img alt=""><i><svg viewBox="-1 -1 38 28" aria-hidden="true"><use href="#crown"/></svg></i></div>
+    <div class="medal"><img alt=""></div>
     <div id="insight"></div>
     <div class="gap" id="difference"></div>
    </div>
    <div id="legend" role="group" aria-label="Выделить кандидата" aria-describedby="legendHint"></div>
-   <p id="legendHint"></p>
+   <p id="legendHint"><span><svg viewBox="-1 -1 38 28" aria-hidden="true"><use href="#crown"/></svg> Победитель партии</span><span id="hint"></span></p>
   </aside>
  </section>
 </main>
@@ -68,6 +76,32 @@ export function chartScale(rows,metric,goal){
  const step=[1,2,2.5,5,10].find(n=>n*unit>=rough)*unit;
  return {low:Math.floor(low/step)*step,high:Math.ceil(high/step)*step,step};
 }
+// Equal values share a place. Keep their seat order stable while scrubbing.
+export function roundRanking(values){
+ const order=values.map((_,i)=>i).sort((a,b)=>values[b]-values[a]);
+ const places=[];
+ order.forEach((seat,index)=>{
+  const previous=order[index-1];
+  places[seat]=index&&values[seat]===values[previous]?places[previous]:index+1;
+ });
+ return {order,places};
+}
+// Smooth adjacent rounds without overshooting a local high or low.
+function roundCurve(values,x,y){
+ const slopes=values.slice(1).map((v,i)=>(y(v)-y(values[i]))/(x(i+1)-x(i)));
+ const tangent=i=>{
+  const a=slopes[i-1]??slopes[i],b=slopes[i]??a;
+  return a*b>0?Math.sign(a)*Math.min(Math.abs(a),Math.abs(b)):0;
+ };
+ let path='M'+x(0)+' '+y(values[0]);
+ for(let i=1;i<values.length;i++){
+  const width=(x(i)-x(i-1))/3;
+  const control1=[x(i-1)+width,y(values[i-1])+width*tangent(i-1)];
+  const control2=[x(i)-width,y(values[i])-width*tangent(i)];
+  path+='C'+control1+' '+control2+' '+x(i)+' '+y(values[i]);
+ }
+ return path;
+}
 // The board and the two charts keep the same seat identity across reconnects.
 export function chartSeries(seats,rows,viewer){
  return seats.map(p=>({
@@ -85,7 +119,8 @@ export function mountHistory(host,seats,rows,goal,winner,viewer){
  const legend=el('legend'),chart=el('chart'),graph=el('graph');
  legend.style.setProperty('--seats',players.length);
  legend.style.setProperty('--pairs',Math.ceil(players.length/2));
- if(players.length>4)legend.classList.add('crowded');
+ if(players.length>=4)legend.classList.add('crowded');
+ let cards,standings;
  let key='support',cursor=count,focus=-1,geometry,dragging=false;
  const label=n=>key==='support'?fmt(n)+'%':resultBudget(n);
  graph.setAttribute('aria-valuemin',first);
@@ -110,39 +145,43 @@ function marker(shape,x,y,r,color,stroke='#081f1c',sw=1.2){
 function drawLegend(){
  legend.innerHTML=players.map((p,i)=>
   '<button class="candidate" aria-pressed="false" style="--color:'+p.color+'" data-key="'+i+'">'+
-  '<span class="portrait"><img src="'+p.photo+'" alt="">'+(i===winner?'<span class="winner-label" title="Победитель">'+crown+'</span>':'')+(p.mine?'<span class="self-label">Вы</span>':'')+'</span>'+
+  '<span class="rank"></span><span class="portrait"><img src="'+p.photo+'" alt="">'+(i===winner?'<span class="winner-label" title="Победитель партии">'+crown+'</span>':'')+(p.mine?'<span class="self-label">Вы</span>':'')+'</span>'+
   '<span class="person"><strong><span class="short">'+esc(p.short)+'</span><span class="full">'+esc(p.name)+'</span></strong><span class="score">'+
   '<svg viewBox="0 0 42 21" aria-hidden="true"><path d="M1 10.5H41" stroke="currentColor" stroke-width="2.5"/>'+
   marker(p.shape,21,10.5,6.7,p.color)+'</svg><span></span></span></span></button>').join('');
- [...legend.children].forEach((btn,i)=>btn.addEventListener('click',()=>selectLine(focus===i?-1:i)));
+ cards=[...legend.children];
+ cards.forEach((btn,i)=>btn.addEventListener('click',()=>selectLine(focus===i?-1:i)));
 }
 function selectLine(who){
  focus=who;
- el('legendHint').textContent=!count?'В сохранении доступен только итог партии':focus===-1?'Выберите кандидата, чтобы выделить линию':'Нажмите снова, чтобы снять выделение';
- [...legend.children].forEach((btn,i)=>{
+ el('hint').textContent=!count?'Доступен только итог партии':focus===-1?'Нажмите на имя для выделения':'Нажмите ещё раз для сброса';
+ cards.forEach((btn,i)=>{
   btn.setAttribute('aria-pressed',String(i===focus));
   btn.classList.toggle('inactive',focus!==-1&&focus!==i);
   el('line-'+i)?.setAttribute('opacity',focus===-1||focus===i?1:.17);
  });
- if(focus!==-1)el('lines')?.append(el('line-'+focus));
  recap();
 }
 let revealedMetric;
 function drawChart(){
  const w=graph.clientWidth,h=graph.clientHeight;
  if(!w||!h)return;
- const pad=Math.max(w>270&&h>165?12:10,Math.min(w*.018,h*.049,28));
+ const pad=Math.max(w>270&&h>165?12:10,Math.min(w*.022,h*.055,25));
  const {low,high,step}=chartScale(rows,key==='support'?'votes':'cash',goal);
  const tickLabel=v=>fmt(key==='support'?v:v/1000,true);
  const tickWidth=Math.max(tickLabel(low).length,tickLabel(high).length);
- const left=pad*Math.max(2.85,.75+tickWidth*.63),right=w-pad*Math.max(1.25,String(last).length*.38),top=pad*1.05,bottom=h-pad*1.86;
+ const left=pad*Math.max(2.85,.75+tickWidth*.63),right=w-pad*Math.max(1.25,String(last).length*.38),top=pad*1.05,bottom=h-pad*1.95-10;
  const x=i=>count?left+(right-left)*(rows[i].round-first)/(last-first):(left+right)/2;
  const y=v=>bottom-(bottom-top)*(v-low)/(high-low);
  geometry={left,right,top,bottom,x,y,high};
+ const rail=el('rail');
+ rail.hidden=!count;
+ rail.style.left=left+'px';
+ rail.style.width=right-left+'px';
  chart.setAttribute('viewBox','0 0 '+w+' '+h);
  const radius=Math.max(2.4,pad*.24);
- let content='<defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f8be4c" stop-opacity=".12"/><stop offset="1" stop-color="#f8be4c" stop-opacity=".01"/></linearGradient></defs>';
- const txt=(a,b,t,anchor)=>'<text x="'+a+'" y="'+b+'" fill="#dbcba7" font-size="'+pad+'" text-anchor="'+anchor+'">'+t+'</text>';
+ let content='';
+ const txt=(a,b,t,anchor)=>'<text x="'+a+'" y="'+b+'" fill="#f3e7bf" font-size="'+pad+'" text-anchor="'+anchor+'">'+t+'</text>';
  const skip=Math.max(1,Math.ceil((high-low)/step*pad*1.35/Math.max(1,bottom-top)));
  for(let v=low;v<=high;v+=step*skip){
   content+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="#bfa873" stroke-opacity="'+(v===0?.73:.24)+'"/>'+
@@ -157,15 +196,15 @@ function drawChart(){
    txt(x(r),bottom+pad*1.5,round,'middle');
  }
  const threshold=key==='support'?goal:15000;
- if(threshold<=high)content+='<path d="M'+left+' '+y(threshold)+'H'+right+'" stroke="#fddc7a" stroke-dasharray="6 6" stroke-opacity=".55"/>';
+ if(threshold<=high)content+='<path d="M'+left+' '+y(threshold)+'H'+right+'" stroke="#fddc7a" stroke-dasharray="6 6" stroke-opacity=".86"/>';
  content+='<g id="lines">';
  for(let i=players.length-1;i>=0;i--){
   const p=players[i];
-  const d=p[key].map((v,t)=>(t===0?'M':'L')+x(t)+' '+y(v)).join(' ');
+  const d=roundCurve(p[key],x,y);
   content+='<g id="line-'+i+'" stroke-linecap="round" stroke-linejoin="round" fill="none">';
-  if(i===winner&&key==='support'&&count)content+='<path d="'+d+'V'+bottom+'H'+left+'Z" fill="url(#tint)"/>';
+
   content+='<path d="'+d+'" stroke="#02170c" stroke-opacity=".82" stroke-width="'+pad*.43+'"/>'+
-   '<path d="'+d+'" stroke="'+p.color+'" stroke-width="'+pad*.61+'" opacity=".09"/>'+
+   '<path d="'+d+'" stroke="'+p.color+'" stroke-width="'+pad*.61+'" class="halo"/>'+
    '<path d="'+d+'" stroke="'+p.color+'" stroke-width="'+Math.max(1.9,pad*.174)+'"/>';
   for(const [t,v] of p[key].entries()){
    const end=t===count;
@@ -174,7 +213,6 @@ function drawChart(){
   content+='<g id="dot-'+i+'"></g></g>';
  }
  chart.innerHTML=content+'</g>';
- selectLine(focus);
  current(cursor);
  if(key!==revealedMetric){
   revealedMetric=key;
@@ -195,23 +233,33 @@ function current(t){
  el('target').innerHTML=(threshold<=geometry.high?'<i></i>':'')+(key==='support'?'Цель — '+goal+'%':'Цель — 15 млрд ₽');
  const {x,y,top,bottom}=geometry;
  const cross=el('crosshair');
- cross.hidden=cursor===count;
+ cross.hidden=!count;
  cross.style.left=x(cursor)+'px';
  cross.style.top=top+'px';
  cross.style.height=bottom-top+'px';
- cross.firstChild.textContent=round||'Старт';
+ if(count)el('rail').style.setProperty('--progress',100*(round-first)/(last-first)+'%');
+ const values=players.map(p=>p[key][cursor]);
+ standings={values,...roundRanking(values)};
+ const {order,places}=standings;
+ // Keep keyboard traversal in the same order as the displayed standings.
+ const active=root.activeElement;
+ order.forEach((i,j)=>{
+  if(legend.children[j]!==cards[i])legend.insertBefore(cards[i],legend.children[j]);
+ });
+ if(cards.includes(active)&&active!==root.activeElement)active.focus({preventScroll:true});
  players.forEach((p,i)=>{
   const v=p[key][cursor];
-  legend.children[i].querySelector('.score span').textContent=label(v);
-  legend.children[i].setAttribute('aria-label',p.name+(p.mine?', вы':'')+(i===winner?', победитель':'')+', '+label(v));
-  el('dot-'+i).innerHTML=marker(p.shape,x(cursor),y(v),Math.max(3,Math.min(7,graph.clientWidth/126)),p.color,'#fff5cd');
+  cards[i].querySelector('.rank').textContent=places[i];
+  cards[i].classList.toggle('leader',places[i]===1);
+  cards[i].querySelector('.score span').textContent=label(v);
+  cards[i].setAttribute('aria-label',places[i]+' место, '+p.name+(p.mine?', вы':'')+(i===winner?', победитель партии':'')+', '+label(v));
+  el('dot-'+i).innerHTML=marker(p.shape,x(cursor),y(v),Math.max(3.6,Math.min(7,graph.clientWidth/96)),p.color,'#fff5cd');
  });
- recap();
+ selectLine(focus);
 }
 // The overall winner (crown in the legend) can differ from this round’s leader.
 function recap(){
- const values=players.map(p=>p[key][cursor]);
- const rank=players.map((_,i)=>i).sort((a,b)=>values[b]-values[a]);
+ const {values,order:rank}=standings;
  const most=values[rank[0]],leaders=values.filter(v=>v===most).length;
  const shared=leaders>1&&focus===-1;
  const i=focus===-1?rank[0]:focus,p=players[i];
@@ -220,8 +268,10 @@ function recap(){
  const amount=key==='support'?fmt(gap)+' п. п.':resultBudget(gap);
  const medal=root.querySelector('.medal');
  const photo=shared?'./assets/interface-v24/president-crest.png':p.photo;
+ medal.classList.toggle('shared',shared);
  if(medal.firstChild.getAttribute('src')!==photo)medal.firstChild.src=photo;
- medal.lastChild.hidden=!first||shared;
+ players.forEach((_,j)=>el('line-'+j)?.classList.toggle('emphasis',!shared&&i===j));
+ if(!shared&&el('line-'+i))el('lines').append(el('line-'+i));
  const title=shared?'Лидерство делят':!first?'Выбранный кандидат':leaders>1?'Среди лидеров':key==='support'?'Лидер по влиянию':'Лидер по бюджету';
  const name=shared?leaders+(leaders>4?' кандидатов':' кандидата'):esc(p.name);
  const heading=shared||leaders>1&&first?key==='support'?'Поддержка':'Бюджет':first?'Отрыв':'До лидера';

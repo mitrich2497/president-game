@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame} from '../web/engine.js';
 import {journalContent} from '../web/salon-pages.js';
+import {AVATAR_ASSETS} from '../web/design-assets.js';
 import {regionPortfolio} from '../web/view.js';
 import {roomInfoContent,roomScreen,roomBadge} from '../web/multiplayer-ui.js';
 
@@ -21,8 +22,34 @@ test('Journal retains round boundaries, singular forms, direction and signed pay
  assert.match(panel,/class="credit">\+500 млн ₽/);
  assert.match(panel,/Николай II → Екатерина II/);
  assert.match(panel,/за остановку в Омске/);
+ assert.match(panel,/class="neutral">250 млн ₽</);
+ assert.equal((panel.match(/250 млн ₽/g)||[]).length,1);
  assert.match(panel,/Событие &lt;тест&gt;/);
  assert.doesNotMatch(journalContent(game,true),/Ярославле/);
+});
+
+test('Journal identifies the named player and preserves compound or older records',()=>{
+ const game=newGame();
+ game.log=[
+  {turn:3,player:0,text:'Николай II: 6 + 6 = 12.'},
+  {turn:3,player:1,text:'Екатерина II: 2 + 3 = 5. Прибыла в свой Ярославль.'},
+  {turn:3,player:0,text:'Николай II открывает региональное отделение в Санкт-Петербург.'},
+  {turn:3,player:1,text:'Обмен: 100 млн ₽ и 1% поддержки.'}
+ ];
+ const [roll,note,office,other]=journalContent(game).split('<article').slice(1);
+ assert.ok(roll.includes(AVATAR_ASSETS.nicholas));
+ assert.match(roll,/Бросок кубиков/);
+ assert.match(roll,/class="neutral">6 \+ 6 = 12</);
+ assert.ok(note.includes(AVATAR_ASSETS.catherine));
+ assert.match(note,/2 \+ 3 = 5\. Прибыла в свой Ярославль\./);
+ assert.match(office,/Открывает региональное отделение в Санкт‑Петербурге/);
+ assert.doesNotMatch(other,/<img|<strong/);
+ assert.match(other,/Обмен: 100 млн ₽ и 1% поддержки\./);
+ game.news=[{round:3,kind:'acquire',position:3,cost:300,actor:1,persona:'nicholas'}];
+ const news=journalContent(game,true);
+ assert.ok(news.includes(AVATAR_ASSETS.nicholas));
+ assert.match(news,/aria-label="Показать город Воронеж" data-position="3"/);
+ assert.doesNotMatch(news,/Бросок кубиков/);
 });
 
 test('Portfolio sums only this owner’s cities and distinguishes incomplete receipts',()=>{

@@ -5,8 +5,10 @@ import {roomEscape as esc} from './room-grand.js';
 import {pluralRu} from './campaign-ui.js';
 import {cityLocative} from './city-cases.js';
 import {CITY_BY_ID} from './engine.js';
+import {AVATAR_ASSETS} from './design-assets.js';
 
 const records=n=>n+' '+pluralRu(n,'запись','записи','записей');
+const keepCitiesTogether=text=>esc(text).replace(/Санкт-Петербург|Ростов[е]?-на-Дону|Улан-Удэ/g,city=>city.replaceAll('-','‑'));
 
 export function sheet(title,content,kind){
  return `<section class="salon-sheet ${kind}">
@@ -21,48 +23,56 @@ export function pageNav(){
  return '<nav class="salon-pages" aria-label="Страницы" hidden><button class="round-tool" data-action="salonPage" data-step="-1" aria-label="Предыдущая страница">‹</button><output aria-live="polite"></output><button class="round-tool" data-action="salonPage" data-step="1" aria-label="Следующая страница">›</button></nav>';
 }
 
-// Keep the original account of an action, including old saves whose records
-// only contain prose. Pull out a signed amount only for unambiguous payments.
+// Old games store prose. Only split out a figure for a complete, known entry.
+// A transfer has no sign: the payer and recipient are both named.
 function turnLine(entry,s){
  let line=entry.text,who='',sum='',mark='flag';
- const actor=s.players.find(p=>line.startsWith(p.name+' ')||line.startsWith(p.name+':'));
+ const actor=s.players.find(p=>line.startsWith(p.name)&&/^[ :,.]/.test(line.slice(p.name.length)));
  if(line.startsWith('Начало кампании. ')){
   who='Начало кампании';line=line.slice(who.length+2);
  }else if(actor){
   who=actor.name;
-  line=line.slice(who.length).replace(/^[: ·]+/,'');
-  const payment=line.match(/^(закрепляет .+|строит штаб в .+|проход «Старта»),?:? (\+?[\d\s,]+ (?:млн|млрд) ₽)\.$/);
-  if(payment){line=payment[1].replace(/:$/,'');sum=(payment[2][0]==='+'?'':'−')+payment[2];}
-  if(line.startsWith('→')&&line.includes(': ')){who+=' '+line.split(': ')[0];line=line.slice(line.indexOf(': ')+2);}
-  if(line.startsWith('строит штаб в ')||line.includes('за остановку в ')){
+  line=line.slice(who.length).replace(/^[: ·,.]+/,'');
+  const payment=line.match(/^(закрепляет .+|строит штаб в .+): ([\d\s,]+ (?:млн|млрд) ₽)\.$/);
+  const income=line.match(/^проход «Старта», (\+[\d\s,]+ (?:млн|млрд) ₽)\.$/);
+  const rent=line.match(/^(→ .+?): ([\d\s,]+ (?:млн|млрд) ₽) (за остановку в [^.]+)\.$/);
+  const roll=line.match(/^([1-6] \+ [1-6] = \d{1,2})\.$/);
+  if(payment){line=payment[1];sum='−'+payment[2];}
+  else if(income){line='Проход «Старта»';sum=income[1];}
+  else if(rent){who+=' '+rent[1];sum=rent[2];line='Плата '+rent[3];}
+  else if(roll){line='Бросок кубиков';sum=roll[1];}
+  if(/^(строит штаб|открывает региональное отделение|Плата за остановку) в /.test(line)){
    const city=Object.values(CITY_BY_ID).find(c=>line.endsWith(' в '+c.city)||line.endsWith(' в '+c.city+'.'));
    if(city)line=line.replace(' в '+city.city,' в '+cityLocative[city.position]);
   }
   line=line.charAt(0).toUpperCase()+line.slice(1);
  }
- if(line.includes('₽')||sum)mark='coins';
+ if(line.includes('₽')||sum.includes('₽'))mark='coins';
  else if(/^\d \+|брос|кубик|дубл|выпало/i.test(line))mark='dice';
  else if(/иск|суд|следств/i.test(line))mark='scales';
- return {title:who,detail:line,mark,sum};
+ return {title:who,detail:line,mark,sum,persona:actor?.persona};
 }
 function journalRow(e,s,news){
- const {title,detail,mark='book',sum}=news?newsCopy(e,s):turnLine(e,s);
- const city=news&&Number.isInteger(e.position);
+ const {title,detail,mark='book',sum,persona}=news?{...newsCopy(e,s),persona:e.persona}:turnLine(e,s);
+ const city=news&&Number.isInteger(e.position)&&CITY_BY_ID[e.position];
+ const portrait=Object.hasOwn(AVATAR_ASSETS,persona)?AVATAR_ASSETS[persona]:null;
+ const tone=sum?.startsWith('+')?'credit':sum?.startsWith('−')?'debit':'neutral';
  return `<article data-round="${Number(news?e.round:e.turn)}">
-  <i>${icon(mark)}</i><div>${title?'<b>'+esc(title)+'</b>':''}<span>${esc(detail)}</span></div>
-  ${sum?'<strong class="'+(sum.startsWith('+')?'credit':'debit')+'">'+esc(sum)+'</strong>':''}
-  ${city?'<button data-action="newsCity" aria-label="Показать город" data-position="'+e.position+'">↗</button>':''}
+  <i aria-hidden="true">${portrait?'<img alt="" draggable="false" src="'+portrait+'">':icon(mark)}</i>
+  ${title?'<b>'+keepCitiesTogether(title)+'</b>':''}<span>${keepCitiesTogether(detail)}</span>
+  ${sum?'<strong class="'+tone+'">'+esc(sum)+'</strong>':''}
+  ${city?'<button data-action="newsCity" aria-label="Показать город '+esc(city.city)+'" data-position="'+e.position+'">↗</button>':''}
  </article>`;
 }
 export function journalContent(s,news=false){
  const entries=news?s.news||[]:s.log;
  const tab=(label,kind,active)=>`<button data-action="journalTab" data-tab="${kind}" aria-pressed="${active}">${label}</button>`;
- const empty=news?'Здесь появятся покупки, постройки и перехваты городов.':'Записей пока нет.';
+ const empty=news?'Здесь появятся покупки, постройки и перехваты городов. Броски и выплаты ищите во вкладке «Все ходы».':'Первый ход появится здесь, когда начнётся партия.';
  return `<div class="salon-chapters">${tab('События','news',news)}${tab(icon('book')+'Все ходы','moves',!news)}
   ${news?'<button class="round-tool" data-action="newsSettings" aria-label="Настроить уведомления">'+icon('sliders')+'</button>':''}</div>
   <div class="salon-paper">
     <div class="salon-round">Раунд ${s.round} · ${records(entries.length)}</div>
-    <div class="salon-rows">${entries.length?entries.map(e=>journalRow(e,s,news)).join(''):'<p>'+empty+'</p>'}</div>
+    <div class="salon-rows">${entries.length?entries.map(e=>journalRow(e,s,news)).join(''):'<p class="journal-empty">'+icon('book')+'<b>'+(news?'Событий пока нет':'Записей пока нет')+'</b><span>'+empty+'</span></p>'}</div>
   </div>${pageNav()}`;
 }
 
@@ -74,6 +84,8 @@ function measurePages(panel,list,nav,items){
  const anchor=items.find(item=>!item.hidden);
  items.forEach(item=>item.hidden=false);
  panel.classList.add('measuring');
+ const journal=panel.classList.contains('salon-journal');
+ if(journal)list.style.removeProperty('min-height');
  const split=()=>{
   const free=Math.floor(available-panel.offsetHeight+list.offsetHeight)-2;
   const css=getComputedStyle(list),gap=parseFloat(css.rowGap)||0;
@@ -82,12 +94,13 @@ function measurePages(panel,list,nav,items){
   let used=0;
   for(let i=0;i<items.length;i+=columns){
    const cards=items.slice(i,i+columns),round=cards[0].dataset.round;
-   const height=Math.max(...cards.map(el=>el.offsetHeight));
+   const height=Math.max(...cards.map(el=>journal?parseFloat(getComputedStyle(el).height):el.offsetHeight));
    let page=pages.at(-1);
    if(!page||page.round!==round||used+gap+height>free){
     page={round,cards:[]};pages.push(page);used=0;
    }
    used+=height+(used?gap:0);
+   page.height=used;
    page.cards.push(...cards);
   }
   return pages;
@@ -95,6 +108,8 @@ function measurePages(panel,list,nav,items){
  nav.hidden=true;
  let pages=split();
  if(pages.length>1){nav.hidden=false;pages=split();}
+ // Keep both arrows under the finger when a round ends on a short page.
+ if(journal&&pages.length>1)list.style.minHeight=Math.max(...pages.map(page=>page.height))+'px';
  panel.classList.remove('measuring');
  const layout={pages,index:pages.findIndex(x=>x.cards.includes(anchor))};
  layouts.set(panel,layout);
