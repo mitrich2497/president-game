@@ -166,7 +166,7 @@ export function flyerMarkup(id,lazy=false){
  </article>`;
 }
 
-// Only the hidden portrait-mode sheet is lazy. A visible print must start
+// Only the folded collector’s print is lazy. A visible print must start
 // decoding immediately, including when a player rapidly turns the page in WebKit.
 // Keep this module importable by the game's server and headless rule tests.
 if(typeof customElements!=='undefined'&&!customElements.get('candidate-flyer')){
@@ -182,7 +182,7 @@ if(typeof customElements!=='undefined'&&!customElements.get('candidate-flyer')){
   render(){
    const hero=this.getAttribute('hero');
    if(this.shadowRoot.querySelector('.poster')?.dataset.id===hero)return;
-   const lazy=matchMedia('(orientation:portrait)').matches&&!this.closest('.nomination.sheet');
+   const lazy=!!this.closest('details:not([open])');
    this.shadowRoot.innerHTML='<style>'+flyerCSS+'</style>'+flyerMarkup(hero,lazy);
   }
  });

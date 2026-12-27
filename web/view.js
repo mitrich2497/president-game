@@ -12,15 +12,13 @@ import {cityOffer} from './city-offer.js';
 import {turnBrief} from './turn-brief.js';
 import {deckAsset} from './deck-folio.js';
 import {regionMarkers,infrastructureSummary,campaignFlag,ownerReceipts} from './infrastructure-ui.js';
-import {DECK_NAMES,deckTileLabel,campaignCardCount,swanTerms} from './deck-ui.js';
-import {REFERENCE_ART,moscowCrest,referenceCorners,referenceHeader} from './reference-art.js';
-import {palacePainting,palaceFlourish} from './palace-art.js';
+import {DECK_NAMES,deckTileLabel,swanTerms} from './deck-ui.js';
 import {rollForecast,forecastPanel,routeArt} from './tactics.js';
 import {designedBoard} from './board-design.js';
-import {designImage,DESIGN_ASSETS,DISTRICT_IDS,CITY_ICON_ASSETS,CITY_THUMBNAILS,AVATAR_ASSETS} from './design-assets.js';
+import {designImage,DESIGN_ASSETS,CITY_ICON_ASSETS,CITY_THUMBNAILS,AVATAR_ASSETS} from './design-assets.js';
 import {boardEmblems,emblem,DISTRICT_STYLE} from './emblems.js';
 import {premiumBoard} from './concept-board.js';
-import {CAMPAIGN_COLORS,presentationPlayerId,actorHeading,currentRoll} from './campaign-ui.js';
+import {CAMPAIGN_COLORS,pluralRu,presentationPlayerId,actorHeading,currentRoll} from './campaign-ui.js';
 import {CITY_ART} from './city-catalog.js';
 import {CITIES,TILES} from './data.js';
 import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,PERSONAS,planMove,getVotes,money,canHQ,canOffice,tileName,voteTarget,PLAYER_COLORS,cityFee,cityVotes,viewerId,actionPlayerId,infrastructureEntries,infrastructureTurn,infrastructureLimit} from './engine.js';
@@ -229,9 +227,13 @@ function turnTitle(s,stagedDice,completed){
  </header>`;
 }
 
+const pairedDice=`<svg class="paired-dice" aria-hidden="true" viewBox="0 0 52 41"><defs><linearGradient id="ebony" x2="0.5" y2="1"><stop stop-color="#177059"/><stop offset="1" stop-color="#03191a"/></linearGradient></defs>
+ <g transform="translate(2 10) rotate(-17 13 13)" fill="#fff3cd"><rect x="0" y="0" width="27" height="27" rx="6" fill="url(#ebony)" stroke="#d59f54" stroke-width="1.5"/><circle cx="6" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="6" cy="20" r="2"/><circle cx="20" cy="20" r="2"/><circle cx="13" cy="13" r="2"/></g>
+ <g transform="translate(21 3) rotate(13 14 14)" fill="#fff3cd"><rect x="0" y="0" width="28" height="28" rx="6" fill="url(#ebony)" stroke="#ffdc8c" stroke-width="1.5"/><circle cx="7" cy="7" r="2.1"/><circle cx="21" cy="21" r="2.1"/></g></svg>`;
+
 function actionButton(label,action,disabled,secondary=false,extra=''){
  const symbol={roll:'dice',airport:'airport',airportChoose:'airport',infraOpen:'hq',sue:'scales',swap:'cards',eventCard:'cards',new:'crown',forecast:'compass'}[action];
- return `<button class="${secondary?'pass':'commit'}" data-action="${action}" ${disabled?'disabled':''} ${extra}>${symbol?icon(symbol):''}<span>${label}</span></button>`;
+ return `<button class="${secondary?'pass':'commit'}" data-action="${action}" ${disabled?'disabled':''} ${extra}>${action==='roll'?pairedDice:symbol?icon(symbol):''}<span>${label}</span></button>`;
 }
 
 export const choosingDestination=s=>s.phase==='decision'&&s.decision?.kind==='airportChoice';
@@ -287,25 +289,22 @@ export function updateDestinationPreview(app,s,position){
  if(step)app.querySelector('.airport-pick [data-step="'+step+'"]')?.focus({preventScroll:true});
 }
 
-const crestOrder=['cfo','szfo','pfo','yufo','skfo','ufo','sfo','dfo'];
 function goalMeter(symbol,label,current,target,value,goal){
  const fill=Math.max(0,Math.min(100,current/target*100));
  return `<div class="rp-goal"><span>${icon(symbol)} ${label}</span><b>${value}</b> <small>/ ${goal}</small><i aria-hidden="true"><i style="width:${fill}%"></i></i></div>`;
 }
 function turnHome(s,{title,caption,detail,summary,busy}){
  const p=s.players[s.current],votes=getVotes(s,p.id),target=voteTarget(s);
- const district=crestOrder.indexOf(DISTRICT_IDS[CITY_BY_ID[p.position]?.district_on_board]);
- const crest=district<0?'':`<i class="rp-crest" aria-hidden="true" style="--dx:${district%4*100/3}%;--dy:${district>=4?100:0}%"></i>`;
  return `<section class="rp-home">
   <button class="rp-hero" style="--scene:url(${routeArt(p.position)})" ${detail} ${busy?'disabled':''} aria-label="Подробнее — ${esc(title)}">
    <span class="rp-art" aria-hidden="true"></span>
    <i class="rp-info">${icon('info')}</i>
-   <span class="rp-address">${crest}<span><small>${esc(caption)}</small><b class="rp-name" data-long="${title.length>12}">${esc(title)}</b></span></span>
+   <span class="rp-address"><span><small>${esc(caption)}</small><b class="rp-name" data-long="${title.length>12}">${esc(title)}</b></span></span>
   </button>
   ${summary?`<div class="rp-notice" role="status">${summary}</div>`:`<div class="rp-goals">
-   <div class="rp-rule">Два пути к победе</div>
+   <div class="rp-rule">Для победы</div>
    ${goalMeter('people','Голоса',votes,target,votes+'%',target+'%')}
-   ${goalMeter('coins','Бюджет',p.cash,15000,(p.cash/1000).toLocaleString('ru-RU'),'15 млрд ₽')}
+   ${goalMeter('coins','Бюджет',p.cash,15000,(p.cash/1000).toLocaleString('ru-RU',{maximumFractionDigits:2}),'15 млрд ₽')}
   </div>`}
  </section>`;
 }
@@ -337,12 +336,12 @@ function standardBrief(s,busy,rolling,ui,completed){
  let summary=context;
  if(completed){
   const recipient=player&&player.id!==s.current?'<strong>'+esc(player.name)+'</strong>':'';
-  let note=cost?'Расходы на карту · −'+money(cost):'';
+  let note=cost?(s.cardRoll.value>=completed.threshold?'Награда за ':'Нужно ')+completed.threshold+'–6 · −'+money(cost):'';
   if(player&&completed.effect==='vote-die'&&!cost){
    const range=completed.threshold+'–6';
    note=s.cardRoll.value>=completed.threshold?'Награда за '+range+' · карта сохранена':'Для награды нужно '+range+' на кубике';
   }
-  summary=recipient+'<span>'+esc(d.text)+'</span>'+(note?'<small>'+esc(note)+'</small>':'');
+  summary=recipient+'<span class="ev-check-result">'+esc(d.text)+'</span>'+(note?'<small>'+esc(note)+'</small>':'');
  }
  if(s.phase==='ready'&&!s.airportDice)return readyBrief(s,ui,{actions,title,caption,detail,summary,busy});
  const intro=summary||`<strong>Ваша кампания</strong><span>${busy?'Дождитесь завершения движения.':'Наберите '+voteTarget(s)+'% голосов или соберите 15 млрд ₽.'}</span>`;
@@ -358,17 +357,14 @@ function standardBrief(s,busy,rolling,ui,completed){
 function turnOrder(s,busy,stagedDice,ui,selected){
  const completed=s.phase==='decision'&&s.decision?.kind==='end'&&SWAN.find(c=>isDieCard(c)&&
   (s.cardRoll?c.id===s.cardRoll.cardId:c.name===s.decision.title));
- const specialized=turnBrief(s,{busy,icon,choice:ui.choice??0});
+ const offer=cityOffer(s,{icon,busy});
+ const specialized=!offer&&turnBrief(s,{busy,icon,choice:ui.choice});
  const kind=!specialized?'standard':s.decision.kind==='travel'?'journey':s.decision.kind==='cardChoice'?'exchange':'city';
  const key=arrivalIdentity(s);
  const arrival=key?`data-arrival-key="${key}" data-arrival-kind="${arrivalKind(s)}" data-arrival-position="${s.players[s.current].position}"`:'';
  return `<aside class="order ${kind}" ${arrival} aria-label="Панель хода" aria-busy="${busy}">
   ${turnTitle(s,stagedDice,completed)}
-  ${choosingDestination(s)?destinationBrief(s,selected,busy):specialized||standardBrief(s,busy,!!stagedDice,ui,completed)}
-  <nav aria-label="Моя кампания">
-   <button data-action="cards">${icon('cards')}Мои карты <b>${campaignCardCount(s.players[viewerId(s)])}</b></button><i></i>
-   <button data-action="holdings">${icon('flag')}Мои регионы</button>
-  </nav>
+  ${choosingDestination(s)?destinationBrief(s,selected,busy):offer||specialized||standardBrief(s,busy,!!stagedDice,ui,completed)}
  </aside>`;
 }
 
@@ -378,16 +374,7 @@ function decisionScene(s,busy,ui){
  if(court)return {name:'court',panel:court};
  const maneuver=maneuverPanel(s,busy||!canControl(s));
  if(maneuver)return {name:'maneuver',panel:maneuver};
- const offer=cityOffer(s,{icon,busy});
- return offer?{name:'purchase',panel:offer}:null;
-}
-
-function decisionNav(s){
- return `<nav class="scene-nav" aria-label="Моя кампания">
-  <button data-action="log">${icon('list')}Журнал</button>
-  <button data-action="cards">${icon('cards')}<span>Карты · ${campaignCardCount(s.players[viewerId(s)])}</span></button>
-  <button data-action="holdings">${icon('flag')}Регионы</button>
- </nav>`;
+ return null;
 }
 
 function turnBody(s,selected,zoom,busy,stagedDice,ui){
@@ -395,11 +382,10 @@ function turnBody(s,selected,zoom,busy,stagedDice,ui){
  const training=s.scenario?`<div class="scenario-ribbon"><span>Сценарий: ${{debate:'дебаты',catherine_i:'поворот судьбы Екатерины I',anna:'защита Анны',witte:'ответное развитие Витте',stolypin:'два проекта Столыпина',kirov:'защита Кирова',trotsky:'перехват Троцкого','court-visit':'остановка на судебной клетке','lawyer-deck':'карты «Юрист»','swan-deck':'карты «Чёрный лебедь»','swan-blizzard':'Метель','travel-deck':'карты «Командировка»',kolchak:'манёвр Колчака',milyukov:'событие Милюкова',khrushchev:'иски Хрущёва',kerensky:'ответ Керенского',airport:'аэропорт',yaroslavl:'штаб в Ярославле',rent:'платёж сопернику',infrastructure:'инфраструктура и перехват',multiplayer:'партия на четверых'}[s.scenario]}</span><button data-action="restore">Вернуться к партии ↗</button></div>`:'';
  const scene=decisionScene(s,busy,ui);
  return `${training}
-   ${s.network?'<div class="arrival-goal"></div>':''}
    <div class="playarea${scene?' focus-turn focus-'+scene.name:''}${choosingDestination(s)&&canControl(s)&&!busy?' airport-choosing':''}">
     ${turnRoster(s,{icon,focus:scene?.name})}
     ${playMap(s,selected,zoom,busy,stagedDice?.length===2?stagedDice:null,{...ui,moving:busy})}
-    ${ui.boardExpanded?'':scene?scene.panel+decisionNav(s):turnOrder(s,busy,stagedDice,ui,selected)}
+    ${ui.boardExpanded?'':scene?scene.panel:turnOrder(s,busy,stagedDice,ui,selected)}
    </div>
    ${stagedDice?.length===1?cardToss(s,stagedDice[0]):''}`;
 }
@@ -417,7 +403,7 @@ export function renderScreen(s,selected,zoom,busy,stagedDice,ui={}){
 // update. Native click handling then also cancels a drag off the button.
 export function renderGameInto(app,s,selected,zoom,busy,stagedDice,ui={}){
  const stage=app.querySelector('.game-stage');
- if(!stage||stage.querySelector('.score')?.dataset.seats!==String(s.players.length)){
+ if(!stage||!!stage.querySelector('.arrival-goal')!==!!s.network||stage.querySelector('.score')?.dataset.seats!==String(s.players.length)){
   app.innerHTML=renderScreen(s,selected,zoom,busy,stagedDice,ui);
   return;
  }
@@ -428,13 +414,6 @@ export function renderGameInto(app,s,selected,zoom,busy,stagedDice,ui={}){
  stage.querySelector('.turn-body').innerHTML=turnBody(s,selected,zoom,busy,stagedDice,ui);
 }
 
-function cityPanorama(c){
- const {position,city}=c;
- // Reuse the board's landscape on phones. A miniature on a transparent
- // background looks cropped and forces the WebView to composite another layer.
- const full=position===5?palacePainting('yaroslavl'):`<img src="${position===1?REFERENCE_ART.moscow:CITY_ICON_ASSETS[position]}" alt="${city} — художественная иллюстрация" draggable="false">`;
- return `<picture class="city-scene-painting"><source media="(max-width: 1024px), (max-height: 820px)" srcset="./assets/board-tiles/city-${position}.webp">${full}</picture>`;
-}
 function cityInfrastructureSheet(s,position){
  const entries=infrastructureEntries(s,position);
  if(!s.regions[position]||(!entries.length&&!(infrastructureTurn(s)&&canControl(s))))return '';
@@ -456,28 +435,47 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  }
  const r=s.regions[position],p=s.players[s.current];
  const plan=cityActionPlan(s,position,interactive);
- const preview=cityLevelPreview(s,position,previewLevel||(interactive?plan.next:null)||r?.level||'base',{atlas});
- const showAction=interactive&&plan.type&&plan.next===preview.level;
- const receipts=!atlas&&r&&r.level===preview.level?ownerReceipts(r):null;
+ // Browsing another cell must show its actual level, even when the owner could upgrade on a later turn.
+ const target=interactive&&(plan.allowed||(s.phase==='decision'&&p.position===position&&['owncity','city'].includes(s.decision?.kind)));
+ const preview=cityLevelPreview(s,position,previewLevel||(target?plan.next:null)||(!atlas&&r?.level)||'base',{atlas});
+ const showAction=target&&plan.type&&plan.next===preview.level;
+ const receipts=!atlas&&r?ownerReceipts(r):null;
  const beforeVotes=r?cityVotes(s,position):0;
- const afterVotes=plan.next?cityVotes(s,position,r?.owner??p.id,plan.next):beforeVotes;
  const status=atlas?'Атлас городов':r?(r.owner===viewerId(s)?'Ваша кампания':s.players[r.owner].name):'Свободный город';
  const district=DISTRICT_STYLE[c.district_on_board];
- const levelHint=preview.level==='regional_office'?'Отделение доступно в центре округа после постройки всех штабов. Николай II может открыть его раньше.':preview.level==='headquarters'?'Штаб увеличивает поддержку и плату за остановку соперника.':r?'Плату за остановку получает владелец города.':'Кампанию можно открыть при остановке в свободном городе.';
- return `<div class="reference-shell city-reference-shell ${interactive?'city-play-mode':'city-atlas-mode'}">${referenceHeader(atlas?'Атлас городов':'Развитие города',atlas?'К атласу':'К полю',atlas?'cities':'close')}${interactive?`<div class="city-campaign-bar"><span>${portrait(p.persona)}<span><small>${actorHeading(s)}</small><strong>${p.name}</strong></span></span><span>${icon('coins')} ${money(p.cash)}</span><span data-votes="${getVotes(s,p.id)}%">${icon('people')} ${getVotes(s,p.id)}% поддержки</span></div>`:''}
- <div class="city-journey"><section class="city-scene" data-cell="${String(position).padStart(2,'0')}" data-position="${position}" data-long-title="${c.city.length>12}">${cityPanorama(c)}<header class="city-scene-title">${position===1?moscowCrest():emblem(c.district_on_board)}<div><small>${district.name}</small><h2>${c.city}</h2></div><span class="city-ownership">${status}</span></header><div class="city-story">${icon('book')}<div><span>АРХИТЕКТУРА ГОРОДА</span><strong>${CITY_ART[position]?.motif||c.city}</strong></div><small>Клетка ${String(position).padStart(2,'0')}</small></div></section>
- <section class="city-development" data-actionable="${!!(showAction&&plan.allowed)}" data-interactive="${interactive}">${referenceCorners()}<h3>Развитие города</h3>${palaceFlourish()}
- <div class="palace-development-track" role="group" aria-label="Уровень развития города">${['base','headquarters','regional_office'].map((id,i)=>{
-  const exists=Object.hasOwn(c.levels,id),current=!atlas&&r?.level===id,chosen=preview.level===id;
-  return `<button type="button" data-action="cityLevel" data-position="${position}" data-level="${id}" aria-pressed="${chosen}" aria-controls="city-level-summary" aria-label="${CITY_LEVEL_NAMES[id]}${exists?'':' — в столице округа'}" ${exists?'':'disabled'} class="${current?'current':''} ${chosen?'selected':''} ${exists?'':'unavailable'}">${civicMark(id)}<i aria-hidden="true">${chosen?'✓':exists?i+1:'—'}</i><strong>${['Влияние','Штаб','Отделение'][i]}</strong><small>${exists?(current?'Сейчас · ':'')+cityLevelPreview(s,position,id,{atlas}).votes+'%':'В столице округа'}</small></button>`;
- }).join('')}</div>
- <div class="city-tier-summary" id="city-level-summary" aria-live="polite" aria-atomic="true" data-preview-level="${preview.level}"><div class="city-tier-heading"><span>${!atlas&&r?.level===preview.level?'ТЕКУЩИЙ УРОВЕНЬ':'ПРОСМОТР УРОВНЯ'}</span><h4>${preview.title}</h4></div>
- <dl class="city-tier-stats"><div><dt>${icon('people')} Голоса города</dt><dd>${showAction&&r?`<span class="city-stat-before">${beforeVotes}% → </span>`:''}${preview.votes}%</dd><small>Всего на этом уровне</small></div><div><dt>${icon('coins')} Плата соперника</dt><dd>${showAction&&r?`<span class="city-stat-before">${money(c.levels[r.level].money_million_rub)} → </span>`:''}${money(preview.payment)}</dd><small>За остановку в городе</small></div></dl>
- <div class="city-price"><span>${preview.level==='base'?'Цена кампании':preview.level==='headquarters'?'Цена штаба':'Цена отделения'}</span><strong>${money(preview.cost)}</strong></div>
- ${preview.votes!==preview.baseVotes?`<p class="city-ability-note">${esc(s.players[r?.owner??s.current].name)} удваивает ${preview.baseVotes}% поддержки города.</p>`:''}</div>
- <p class="city-tier-note">Голоса заменяют предыдущий уровень. Плата поступает владельцу только при остановке соперника.</p>
- ${showAction?`${primary(plan.label,plan.type,!plan.allowed,`data-position="${position}" data-city-command="true"`)}${plan.allowed?`<div class="city-after"><span>После ${plan.type==='buy'?'вложения':'постройки'}</span><strong>${money(p.cash-plan.cost)} <i>·</i> ${getVotes(s,p.id)+afterVotes-beforeVotes}%</strong></div>`:''}`:''}
- <p class="city-condition">${showAction?plan.hint:receipts?`${receipts.label} за остановки · ${receipts.amount}`:levelHint}</p>${atlas?'':cityInfrastructureSheet(s,position)}${secondary(atlas?'Вернуться к атласу':'Вернуться на поле',atlas?'cities':'close')}</section></div></div>`;
+ const compare=!atlas&&r&&preview.level!==r.level;
+ const current=!atlas&&r?.level===preview.level;
+ const tip=showAction?plan.hint:preview.level==='regional_office'?'Нужны штабы во всех городах округа. Николай II может открыть отделение раньше.':preview.level==='headquarters'?'Штаб повышает поддержку и плату за остановку.':r?'Плату за остановку получает владелец города.':'Откройте кампанию при остановке в этом городе.';
+ const back=atlas?'cities':'close',backLabel=atlas?'К атласу':'К полю';
+ const priceLabel=preview.level==='base'?'Цена кампании':preview.level==='headquarters'?'Цена штаба':'Цена отделения';
+ const stepLabels=['Влияние','Штаб','Отделение'];
+ const steps=Object.keys(CITY_LEVEL_NAMES).map((id,i)=>{
+  const exists=Object.hasOwn(c.levels,id),active=!atlas&&r?.level===id;
+  return `<button type="button" data-action="cityLevel" data-position="${position}" data-level="${id}" aria-pressed="${preview.level===id}" aria-controls="city-level-summary" ${exists?'':'disabled'}>${civicMark(id)}<strong>${stepLabels[i]}</strong><small>${exists?(active?'Сейчас · ':'')+cityLevelPreview(s,position,id,{atlas}).votes+'%':'В центре округа'}</small></button>`;
+ }).join('');
+ const total=getVotes(s,p.id);
+ return `<div class="civic-ledger">
+ <header class="cl-rail">
+ <button class="cl-back" data-action="${back}" aria-label="${backLabel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>${backLabel}</button>
+ <div class="cl-brand">${atlas?'Атлас городов':'Развитие города'}</div>
+ ${atlas?'':`<div class="cl-wallet"><img alt="" src="${AVATAR_ASSETS[p.persona]}"><span><small>${actorHeading(s)}</small><b>${esc(p.name)}</b></span><strong>${icon('coins')}${money(p.cash)}</strong><strong>${icon('people')}${total}%</strong></div>`}
+ <button class="cl-fit" data-action="toggleFull" aria-label="На весь экран">${icon('fit')}</button>
+ </header>
+ <div class="cl-panorama" style="--city:url(./assets/board-tiles/city-${position}.webp)" title="${esc(CITY_ART[position]?.motif||c.city)}">
+ <div class="cl-marker"><span>${c.district_on_board}</span>Клетка ${String(position).padStart(2,'0')}</div>
+ <div class="cl-location"><i class="cl-crest">${emblem(c.district_on_board)}</i><div><h2 data-long="${c.city.length>12}">${c.city}</h2><p>${district.name}</p></div></div>
+ <div class="cl-ledger"><span>${esc(status)}<b>${receipts?stepLabels[Object.keys(CITY_LEVEL_NAMES).indexOf(r.level)]:c.city}</b></span><span>${receipts?(r.rentPartial?'С обновления':'За остановки получено'):'Открытие кампании'}<b>${receipts?receipts.amount:money(c.acquisition_cost_million_rub)}</b></span></div>
+ </div>
+ <section class="cl-plan">
+ <header><span>${current?'Текущий уровень':showAction?'План развития':'Просмотр уровня'}</span><h3>${preview.title}</h3></header>
+ <div class="cl-steps" role="group" aria-label="Уровень развития города">${steps}</div>
+ <div class="cl-terms" id="city-level-summary" aria-live="polite" aria-atomic="true" data-preview-level="${preview.level}">
+ <div><span>${icon('people')}Голоса города</span><b>${compare?`<em>${beforeVotes}%</em>`:''}${preview.votes}%</b></div>
+ <div><span>${icon('coins')}За остановку</span><b>${compare?`<em>${money(c.levels[r.level].money_million_rub)}</em>`:''}${money(preview.payment)}</b></div>
+ <div><span>${icon('hq')}${priceLabel}</span><b>${money(preview.cost)}</b></div></div>
+ ${showAction&&plan.allowed?`<div class="cl-future"><span>После ${plan.type==='buy'?'вложения':'постройки'}</span><b>${icon('coins')}${money(p.cash-plan.cost)}</b><b>${icon('people')}${total+preview.votes-beforeVotes}%</b></div>`:`<p class="cl-advice">${tip}</p>`}
+ ${showAction?`<button class="cl-primary" data-city-command="true" data-action="${plan.type}" data-position="${position}" ${plan.allowed?'':'disabled'}>${icon('flag')}${plan.label}</button>`:`<button class="cl-primary" data-action="${back}">${atlas?'Вернуться к атласу':'Вернуться на поле'}</button>`}
+ </section>${atlas?'':cityInfrastructureSheet(s,position)}</div>`;
 }
 const CITY_LEVEL_NAMES={base:'Влияние',headquarters:'Предвыборный штаб',regional_office:'Региональное отделение'};
 export function cityLevelPreview(s,position,requestedLevel,{atlas=false}={}){
@@ -506,7 +504,7 @@ export function cityActionPlan(s,position,interactive=true){
 }
 
 export function overviewContent(s){return `<div class="overview-intro"><span>${icon('crown')}</span><div><strong>Путь к победе</strong><p><em>${voteTarget(s)}% поддержки</em> или <em>15 млрд ₽</em></p></div><span class="overview-round">РАУНД <b>${s.round}</b></span></div><div class="standings">${s.players.map(p=>`<button style="--seat:${CAMPAIGN_COLORS[p.id]}" class="standing ${s.current===p.id?'current':''}" data-action="candidate" data-player="${p.id}">${portrait(p.persona)}<span class="standing-main"><strong>${p.name}</strong><small>${p.bot?'Компьютер':s.mode==='manual'?'Игрок '+(p.id+1):'Ваша кампания'}${s.current===p.id?' · Сейчас ходит':''}</small><span class="race-meter" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,getVotes(s,p.id)/voteTarget(s)*100))}%"></i><i style="width:${Math.max(0,Math.min(100,p.cash/150))}%"></i></span></span><span class="standing-stat"><strong>${getVotes(s,p.id)}%</strong><small>${money(p.cash)}</small></span></button>`).join('')}</div><div class="overview-actions">${secondary(icon('list')+' Хроника','log')}${secondary(icon('book')+' Правила','rules')}${secondary(icon('crown')+' Кандидаты и гербы','miniatures')}${secondary(icon('lab')+' Сценарии','demo')}${secondary(icon('reset')+' Новая партия','new')}</div><p class="save-note">Партия автоматически сохраняется в этом браузере.</p>`;}
-function holdingRow(s,position,region){
+function holdingRow(s,position,region,panoramic=false){
  const city=CITY_BY_ID[position],receipts=ownerReceipts(region);
  const builders=infrastructureEntries(s,position).map(({player,count})=>({
   id:player,count,remaining:infrastructureLimit(s,player)-count
@@ -515,6 +513,17 @@ function holdingRow(s,position,region){
  const level={base:'Влияние',headquarters:'Штаб',regional_office:'Отделение'}[region.level];
  const progress=threat?`<small class="holding-challenge" style="--rival:${CAMPAIGN_COLORS[threat.id]}">${esc(PERSONAS[s.players[threat.id].persona].short)} · ${threat.count}/${threat.count+threat.remaining} до перехвата</small>`:'';
  const label=region.rentPartial?receipts.label:'Получено';
+ if(panoramic){
+  const scene=position===1?'./assets/reference-v16/moscow-panorama.png':position===5?'./assets/reference-v30/yaroslavl-panorama.png':'./assets/board-tiles/city-'+position+'.webp';
+  return `<button class="salon-city" data-action="cityDetails" data-position="${position}">
+   <span class="salon-panorama" style="--city:url('${scene}')">
+    <img alt="" src="${CITY_THUMBNAILS[position]}">
+    <span><b>${esc(city.city)}</b><span>${city.district_on_board} · ${level}</span></span><strong>${cityVotes(s,position)}%</strong>
+   </span>
+   ${progress}
+   <span class="salon-cost"><span>Плата за остановку <em>${money(cityFee(s,position))}</em></span><span>${label} <em>${receipts.amount}</em></span></span>
+  </button>`;
+ }
  return `<button class="city-choice holding-row" data-action="cityDetails" data-position="${position}">
   <img class="city-choice-art" src="${CITY_THUMBNAILS[position]}" alt="">
   <span><strong>${esc(city.city)}</strong><small>${city.district_on_board} · ${level}</small>${progress}</span>
@@ -533,4 +542,27 @@ export function candidateContent(s,id){
  <div class="cost-strip"><span>Бюджет <b>${money(p.cash)}</b></span><span>Поддержка <b>${getVotes(s,id)}% / ${voteTarget(s)}%</b></span></div>
  <h3 class="section-caption">Города кампании <small>${cities.length}</small></h3>
  <div class="holdings">${cities.length?cities.map(([n,r])=>holdingRow(s,+n,r)).join(''):`<p class="holdings-empty">${icon('flag')}${empty}</p>`}</div>`;
+}
+
+// The totals describe the visible candidate's entire portfolio, regardless
+// of the current page. Card bonuses and debts do not belong to a city.
+export function regionPortfolio(s,id){
+ const p=s.players[id],cities=Object.entries(s.regions).filter(([,r])=>r.owner===id);
+ const votes=cities.reduce((v,[pos])=>v+cityVotes(s,+pos),0);
+ const total=cities.reduce((sum,[,r])=>sum+(r.rentCollected??0),0);
+ const unknown=cities.some(([,r])=>r.rentCollected==null);
+ const partial=unknown||cities.some(([,r])=>r.rentPartial);
+ const income=unknown&&!total?'Нет данных':(partial?'от ':'')+(total?money(total):'0 ₽');
+ const empty=id===viewerId(s)?'Откройте кампанию в свободном городе. Здесь появятся плата за остановку и доход от соперников.':'У кандидата пока нет городов.';
+ return `<div class="salon-identity" style="--seat-color:${CAMPAIGN_COLORS[id]}">
+   <div class="salon-face"><img alt="" src="${AVATAR_ASSETS[p.persona]}"><i>${id+1}</i></div>
+   <div><b>${esc(p.name)}</b><span>Бюджет · ${money(p.cash)}</span></div>
+   <button data-action="world" data-persona="${p.persona}" aria-label="История и досье кандидата">${icon('book')}Досье</button>
+  </div>
+  <div class="salon-totals">
+   <div><b>${cities.length}</b>${pluralRu(cities.length,'город','города','городов')}</div>
+   <div><b>${votes}%</b>голосов</div>
+   <div><b>${income}</b>${partial?'учтено':'получено'}</div>
+  </div>
+  <div class="salon-rows">${cities.length?cities.map(([pos,r])=>holdingRow(s,+pos,r,true)).join(''):'<p>'+icon('flag')+empty+'</p>'}</div>`;
 }

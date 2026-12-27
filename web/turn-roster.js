@@ -2,6 +2,7 @@ import {CITY_BY_ID,getVotes,money,PERSONAS,viewerId,voteTarget} from './engine.j
 import {actorHeading,CAMPAIGN_COLORS,localSeatLabel,presentationPlayerId} from './campaign-ui.js';
 import {AVATAR_ASSETS} from './design-assets.js';
 import {heroMonogram} from './infrastructure-ui.js';
+import {campaignCardCount} from './deck-ui.js';
 import {newsCopy} from './news-ui.js';
 
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -25,15 +26,21 @@ const soundIcon=on=>on?'sound':'muted';
 export function turnIdentity(s,full=false){
  const actor=s.players[presentationPlayerId(s)],hero=PERSONAS[actor.persona];
  const name=full||compactNames[actor.persona]?hero.name:hero.short;
+ const heading=actorHeading(s);
  return `<span class="turn-identity" data-actor="${actor.id}" style="--seat-color:${CAMPAIGN_COLORS[actor.id]}">
   <span class="turn-likeness" aria-hidden="true"><img src="${AVATAR_ASSETS[actor.persona]}" alt="" draggable="false"><span>${actor.id+1}</span></span>
-  <span class="turn-byline"><span class="kicker">${actorHeading(s)}</span><strong>${escapeText(name)}</strong></span>
+  <span class="turn-byline" data-long="${heading.length>11}"><span class="kicker">${heading}</span><strong>${escapeText(name)}</strong></span>
  </span>`;
 }
 
 export function updateTurnMast(mast,s,ui,{icon}){
  mast.querySelector('.round b').textContent=s.round;
  mast.querySelector('.scene-actor').innerHTML=turnIdentity(s);
+ const cards=mast.querySelector('.mast-cards');
+ const count=campaignCardCount(s.players[viewerId(s)]);
+ cards.querySelector('b').textContent=count;
+ cards.setAttribute('aria-label','Мои карты · '+count);
+ cards.title='Мои карты · '+count;
  const sound=mast.querySelector('.mast-sound'),on=ui.sound!==false;
  if(sound.getAttribute('aria-pressed')!==String(on)){
   sound.setAttribute('aria-pressed',String(on));
@@ -45,19 +52,21 @@ export function updateTurnMast(mast,s,ui,{icon}){
 
 export function turnMast(s,ui,{icon}){
  const soundOn=ui.sound!==false;
- const tool=(action,image,label,extra='')=>`<button type="button" class="mast-tool mast-${action}" data-action="${action}" aria-label="${label}" title="${label}" ${extra}>${icon(image)}${action==='menu'?'<span>Меню</span>':''}</button>`;
+ const count=campaignCardCount(s.players[viewerId(s)]);
+ const tool=(action,image,label,extra='',body='')=>`<button type="button" class="mast-tool mast-${action}" data-action="${action}" aria-label="${label}" title="${label}" ${extra}>${icon(image)}${body}</button>`;
  return `<header class="mast" aria-label="Кампания">
   <div class="wordmark"><img src="${crest}" alt="" draggable="false"><b>Президент</b></div>
   <div class="round">Раунд <b>${s.round}</b></div>
   <span class="scene-actor">${turnIdentity(s)}</span>
   <div class="goal">${icon('crown')}<span>Для победы</span><b>${voteTarget(s)}%</b> голосов <i>или</i><b>${money(15000)}</b></div>
+  ${s.network?'<div class="arrival-goal" role="status" aria-live="polite"></div>':''}
   <nav class="tools" aria-label="Управление игрой">
-   ${tool('rules','book','Правила игры')}
+   ${tool('log','book','Журнал','','<span>Журнал</span>')}
+   ${tool('holdings','flag','Мои регионы','','<span>Мои регионы</span>')}
+   ${tool('cards','cards','Мои карты · '+count,'','<span>Мои карты</span><b>'+count+'</b>')}
    ${tool('sound',soundIcon(soundOn),soundLabel(soundOn),`aria-pressed="${soundOn}"`)}
    ${tool('toggleFull','fit','Полноэкранный режим','aria-pressed="false"')}
-   ${tool('holdings','flag','Мои регионы')}
-   ${tool('cards','cards','Мои карты')}
-   ${tool('menu','menu','Меню партии')}
+   ${tool('menu','menu','Меню партии','','<span>Меню</span>')}
   </nav>
  </header>`;
 }
@@ -113,14 +122,14 @@ function milestones(s,icon){
  </div>`;
 }
 
-function cityTally(s){
+function cityTally(s,showOwned=false){
  const places=Object.keys(CITY_BY_ID);
  const owned=places.filter(pos=>s.regions[pos]);
  const bars=places.map(pos=>{
   const region=s.regions[pos];
   return region?`<i style="background:${CAMPAIGN_COLORS[region.owner]}"></i>`:'<i></i>';
  }).join('');
- return `<div class="city-tally"><span>Свободные города</span><b>${places.length-owned.length} из ${places.length}</b><span class="city-strip" aria-hidden="true">${bars}</span></div>`;
+ return `<div class="city-tally"><span>Свободные города</span><b>${places.length-owned.length} из ${places.length}</b><span class="city-strip" aria-hidden="true">${bars}</span>${showOwned?'<span>Ваши города</span><b>'+owned.filter(pos=>s.regions[pos].owner===viewerId(s)).length+'</b>':''}</div>`;
 }
 
 function campaignTargets(s,icon){
@@ -138,14 +147,17 @@ function campaignTargets(s,icon){
 
 export function turnRoster(s,{icon,focus}){
  const news=(s.news||[]).slice(0,2);
+ const overview=!focus&&(s.phase==='ready'||s.decision?.kind==='city');
  return `<aside class="score" aria-label="Участники и сводка" data-seats="${s.players.length}" style="--seat-count:${s.players.length}">
   <div class="cap" aria-hidden="true">Кандидаты ${divider}</div>
   <div class="roster">${s.players.map(player=>candidate(s,player,icon)).join('')}</div>
-  <section class="report" aria-label="Сводка кампании">
+  ${overview?`<section class="report report-regions" aria-label="Сводка по городам">
+   <div class="cap" aria-hidden="true">Регионы ${divider}</div>
+   ${cityTally(s,true)}${skyline}
+  </section>`:`<section class="report" aria-label="Сводка кампании">
    ${focus?campaignTargets(s,icon):milestones(s,icon)}
    <div class="kicker">${icon('list')} Сводка</div>
    ${news.length?'<ul class="report-lines">'+news.map(event=>reportLine(event,s)).join('')+'</ul>':cityTally(s)+skyline}
-   <button type="button" class="journal-button" data-action="log">Весь журнал ${icon('book')}</button>
-  </section>
+  </section>`}
  </aside>`;
 }

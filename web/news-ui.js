@@ -1,3 +1,4 @@
+import {cityLocative} from './city-cases.js';
 import {PERSONAS,CITY_BY_ID,money} from './engine.js';
 import {PORTRAIT_ASSETS,CITY_ICON_ASSETS} from './design-assets.js';
 import {SELECTION_ART} from './character-selection.js';
@@ -8,9 +9,8 @@ import {palaceFlourish} from './palace-art.js';
 import {createNewsQueue} from './campaign-news.js';
 
 const newsEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const newsLocative={1:'Москве',3:'Воронеже',5:'Ярославле',7:'Тюмени',9:'Челябинске',11:'Екатеринбурге',13:'Архангельске',15:'Санкт-Петербурге',17:'Калининграде',19:'Омске',21:'Новосибирске',23:'Красноярске',25:'Улан-Удэ',27:'Хабаровске',29:'Владивостоке',31:'Махачкале',33:'Грозном',35:'Пятигорске',37:'Севастополе',39:'Ростове-на-Дону',41:'Волгограде',43:'Самаре',45:'Казани',47:'Нижнем Новгороде'};
 export function newsCopy(e,s={players:[]}){
- const person=PERSONAS[e.persona]?.name||'Кандидат',place=newsLocative[e.position]||CITY_BY_ID[e.position]?.city||'',female=['catherine','catherine_i','elizabeth','anna'].includes(e.persona);
+ const person=PERSONAS[e.persona]?.name||'Кандидат',place=cityLocative[e.position]||CITY_BY_ID[e.position]?.city||'',female=['catherine','catherine_i','elizabeth','anna'].includes(e.persona);
  const owner=s.players[e.previousOwner]?.name||'соперник',target=s.players[e.target]?.name||'соперник';
  const cost=e.cost===null||e.cost===undefined?'':e.cost===0?'Без расходов':`Инвестиция — ${money(e.cost)}`;
  const texts={
@@ -33,7 +33,7 @@ export const NEWS_SAMPLE={id:'sample',actor:1,persona:'nicholas',kind:'acquire',
 export function newsEventOwner(e){return e.kind==='infrastructure'?e.previousOwner:['acquire','capture','hq','office','defense'].includes(e.kind)?e.actor:null;}
 export function newsStoryCard(e,s,{preview=false}={}){
  const person=PERSONAS[e.persona],city=CITY_BY_ID[e.position],ownerId=newsEventOwner(e),owner=preview?{persona:e.persona,name:person.name}:s.players[ownerId],copy=newsCopy(e,s);
- const heading={infrastructure:'Новый шаг в '+newsLocative[e.position],capture:'Город меняет лидера',acquire:'Новая кампания в '+newsLocative[e.position],hq:'Открытие предвыборного штаба',office:'Влияние на весь округ',defense:'Город защищает своё влияние',victory:'У кампании есть победитель'}[e.kind]||'Новый поворот кампании';
+ const heading={infrastructure:'Новый шаг в '+cityLocative[e.position],capture:'Город меняет лидера',acquire:'Новая кампания в '+cityLocative[e.position],hq:'Открытие предвыборного штаба',office:'Влияние на весь округ',defense:'Город защищает своё влияние',victory:'У кампании есть победитель'}[e.kind]||'Новый поворот кампании';
  const art=e.position===5?WORLD_ART.yaroslavl:e.position===1?'./assets/reference-v16/moscow-panorama.png':CITY_ICON_ASSETS[e.position]||WORLD_ART.desktop;
  const progress=e.kind==='infrastructure'||e.kind==='capture'&&e.count;
  const outcome=e.kind==='infrastructure'?'Контроль над городом не изменился.':e.kind==='capture'?(e.level==='regional_office'?'Региональное отделение сохранено.':e.level==='headquarters'?'Предвыборный штаб сохранён.':'Город перешёл новому владельцу.'):e.kind==='acquire'?'Теперь город поддерживает нового кандидата.':e.kind==='defense'?'Чужое влияние в городе уменьшилось.':e.kind==='victory'?'Поздравляем победителя кампании.':'Город получил новый уровень развития.';
@@ -43,7 +43,6 @@ export function newsSettingsContent(settings,s){
  const toggle=(key,on,label)=>`<button class="news-switch" role="switch" aria-checked="${on}" aria-label="${label}" data-action="newsOption" data-key="${key}"><span></span></button>`;
  return `<div class="news-settings-content">${referenceCorners()}<section class="news-setting-master"><div><h3>Всплывающие уведомления</h3><p>Поверх игры, без сдвига поля</p></div>${toggle('enabled',settings.enabled,'Всплывающие уведомления')}</section><fieldset class="news-format"><legend>Вид сводки</legend><div>${[['full','Полная','Сюжетная сцена'],['compact','Компактная','Короткая карточка']].map(([v,title,hint])=>`<button data-action="newsOption" data-key="format" data-value="${v}" aria-pressed="${settings.format===v}"><strong>${title}</strong><small>${hint}</small></button>`).join('')}</div></fieldset><fieldset class="news-event-filter"><legend>Что показывать</legend>${[['all','Все действия','Покупки, постройки, защита и смена контроля'],['important','Только важное','Перехват города и победа']].map(([v,title,hint])=>`<label><input type="radio" name="news-filter" value="${v}" ${settings.filter===v?'checked':''}><span class="news-radio" aria-hidden="true"></span><span><strong>${title}</strong><small>${hint}</small></span></label>`).join('')}</fieldset><fieldset class="news-duration"><legend>Время показа</legend><div role="group" aria-label="Время показа уведомления">${[3,6,10].map(n=>`<button data-action="newsOption" data-key="duration" data-value="${n}" aria-pressed="${settings.duration===n}">${n} с</button>`).join('')}</div></fieldset><section class="news-setting-sound"><div><h3>Звук уведомлений</h3><p>Учитывает общую громкость эффектов</p></div>${toggle('sound',settings.sound,'Звук уведомлений')}</section><div class="news-settings-preview">${newsCard(NEWS_SAMPLE,s,{preview:true})}</div><p class="news-setting-hint">Наведение и фокус приостанавливают таймер. Смахните, чтобы закрыть. События остаются в журнале.</p><div class="news-settings-actions"><button data-action="newsPreview">Пример</button><button class="news-done" data-action="close">Готово</button></div></div>`;
 }
-export function newsJournalContent(s){return `<div class="news-journal-tools"><p>Публичные действия всех участников. Последние 60 событий.</p><button data-action="newsSettings">Настроить уведомления</button></div><div class="news-journal-records">${(s.news||[]).length?s.news.map(e=>newsCard(e,s,{journal:true})).join(''):`<div class="news-empty">${palaceFlourish()}<h3>История начинается здесь</h3><p>Покупки, постройки и перехваты появятся после действий участников.</p></div>`}</div><button class="news-full-log" data-action="fullLog">Открыть полную хронику ходов</button>`;}
 
 export function createNewsOverlay({document:doc,initial=[],onSound=()=>{}}){
  const host=doc.createElement('aside');host.id='campaign-news';host.setAttribute('aria-label','Сводка кампании');doc.body.append(host);

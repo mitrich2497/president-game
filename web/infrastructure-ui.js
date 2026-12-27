@@ -1,6 +1,8 @@
+import {cityLocative} from './city-cases.js';
+import {decisionSheet,decisionIcon,decisionPortrait,decisionSeal} from './decision-sheet.js';
 import {CITIES} from './data.js';
-import {cityFee,cityVotes,getVotes,money,canControl,infrastructureEntries,infrastructureLimit,infrastructureTurn,infrastructureProtected,canPlaceInfrastructure,canRemoveInfrastructure,canHQ} from './engine.js';
-import {AVATAR_ASSETS} from './design-assets.js';
+import {cityFee,cityVotes,money,canControl,infrastructureEntries,infrastructureLimit,infrastructureTurn,infrastructureProtected,canPlaceInfrastructure,canRemoveInfrastructure,canHQ} from './engine.js';
+import {DISTRICT_IDS,CITY_THUMBNAILS} from './design-assets.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 import {compactArt} from './asset-variants.js';
 
@@ -92,18 +94,6 @@ function optionsFor(s){
   headquarters:CITIES.filter(c=>canHQ(s,c.position)).map(c=>({c}))
  };
 }
-function tabs(choices,mode){
- return `<div class="infra-tabs" role="group" aria-label="Действие инфраструктуры">${Object.entries(projects).map(([id,project])=>
-  `<button type="button" class="works-bevel" data-action="infraMode" data-mode="${id}" aria-pressed="${id===mode}" ${choices[id].length?'':'disabled'} aria-label="${project.label}${choices[id].length?'':' · недоступно'}">
-   <i>${infrastructureEmblem(id)}</i><span>${project.tab}</span>
-  </button>`).join('')}</div>`;
-}
-function cityImage(c,thumbnail=false){
- const panorama={1:'./assets/reference-v16/moscow-panorama.png',5:'./assets/reference-v30/yaroslavl-panorama.png'}[c.position];
- if(panorama&&!thumbnail)return `<img class="works-panorama" src="${panorama}" alt="" draggable="false">`;
- const url='./assets/board-tiles/city-'+c.position+'.webp';
- return `<img src="${thumbnail?compactArt(url):url}" alt="" draggable="false" ${thumbnail?'loading="lazy"':''}>`;
-}
 const cityTiers={base:'Без штаба',headquarters:'Штаб',regional_office:'Региональное отделение'};
 export function cityTierShort(region){
  return region.level==='regional_office'?'Отделение':cityTiers[region.level];
@@ -115,39 +105,10 @@ export function ownerReceipts(region){
 }
 function cityEconomy(s,pos){
  const {label,amount}=ownerReceipts(s.regions[pos]);
- return `<dl class="works-income" aria-label="Платежи соперников за остановки в городе">
+ return `<dl class="dl-metrics" aria-label="Платежи соперников за остановки в городе">
   <div><dt>Плата за остановку</dt><dd>${money(cityFee(s,pos))}</dd></div>
   <div><dt>${label}</dt><dd>${amount}</dd></div>
  </dl>`;
-}
-function cityOption(s,mode,option,selected){
- const {c,target}=option,r=s.regions[c.position],builder=target??s.current;
- const hq=mode==='headquarters';
- const count=r.infrastructure?.[builder]||0,limit=infrastructureLimit(s,builder);
- const detail=hq?'Поддержка · '+cityVotes(s,c.position)+'%':mode==='remove'?infraEscape(s.players[target].name):
-  cityTierShort(r)+' · '+money(cityFee(s,c.position));
- const metric=hq?money(c.headquarters_cost_million_rub):count+'/'+limit;
- const info=hq?'Стоимость штаба':mode==='remove'?'Объекты соперника':'Ваши объекты';
- return `<button class="infra-target works-bevel${selected?' selected':''}" aria-pressed="${selected}" data-action="infraTarget" data-mode="${mode}" data-position="${c.position}"${target!=null?` data-target="${target}"`:''}>
-  ${mode==='remove'?`<img class="works-rival" src="${AVATAR_ASSETS[s.players[target].persona]}" style="--rival:${CAMPAIGN_COLORS[target]}" draggable="false" alt="">`:cityImage(c,true)}
-  <span><strong>${c.city}</strong><small>${detail}</small></span>
-  <b aria-label="${info} · ${metric}">${metric}</b>
- </button>`;
-}
-function campaignSummary(s){
- const p=s.players[s.current];
- return `<aside class="works-campaign">
-  <img src="${AVATAR_ASSETS[p.persona]}" alt="" loading="lazy">
-  <div><small>Ваша кампания</small><strong>${infraEscape(p.name)}</strong>
-   <span>${money(p.cash)} · ${getVotes(s,p.id)}% поддержки</span>
-  </div>
- </aside>`;
-}
-function progress(mode,count,limit){
- if(mode==='headquarters')return `<div class="infra-progress" aria-hidden="true">${infrastructureEmblem('headquarters')}</div>`;
- const changing=mode==='place'?count:count-1;
- return `<div class="infra-progress" aria-hidden="true">${Array.from({length:limit},(_,i)=>
-  `<i class="${i===changing?'works-'+mode:i<count?'':'works-vacant'}">${infrastructureEmblem('place')}</i>`).join('<b></b>')}</div>`;
 }
 function projectNotes(s,mode){
  const hero=s.players[s.current].persona;
@@ -155,82 +116,102 @@ function projectNotes(s,mode){
  if(s.cardChain?.used?.travel?.at(-1)==='skepticism')return 'В ваших городах нет чужих объектов. Выберите другое действие.';
  if(mode==='place'){
   if(hero==='stolypin')return 'Разместите бесплатно по одному объекту в двух разных городах соперников.';
-  return 'Выберите город соперника. '+(infrastructureLimit(s)===2?'Второй':'Третий')+' ваш объект даст вам контроль над городом.';
+  return 'Разместите '+(infrastructureLimit(s)===2?'два':'три')+' объекта, чтобы получить город соперника.';
  }
  if(mode==='remove'){
   if(hero==='anna')return 'Уберите бесплатно по одному чужому объекту из двух разных своих городов.';
   if(hero==='witte')return 'Уберите чужой объект бесплатно, затем поставьте свой в городе соперника.';
-  return 'Выберите, чей объект убрать из своего города. Объекты других соперников останутся на месте.';
+  return 'Уберите один объект соперника из своего города.';
  }
- return 'Штаб повышает поддержку и плату за остановку. Выберите свой город без чужих объектов.';
+ return 'Штаб увеличит поддержку и плату за остановку.';
 }
-function overview(s,mode){
- const budget=mode==='headquarters'?'Бюджет · '+money(s.players[s.current].cash):'Бесплатно';
- return `<div class="infra-select-prompt">
-  <div class="works-plan"><img src="${compactArt('./assets/edition/infra.webp')}" alt=""></div>
-  <div class="works-instruction">
-   ${infrastructureEmblem(mode)}
-   <div><small>${budget}</small><h3>${projects[mode].label}</h3><p>${projectNotes(s,mode)}</p></div>
-  </div>
- </div>`;
+const citiesPerPage=3;
+function cityOption(s,mode,{c,target},selected){
+ const region=s.regions[c.position],builder=target??s.current,hq=mode==='headquarters';
+ const count=region.infrastructure?.[builder]||0;
+ const detail=hq?cityVotes(s,c.position)+'% голосов':mode==='remove'?infraEscape(s.players[target].name):
+  cityTierShort(region)+' · '+money(cityFee(s,c.position));
+ const metric=hq?money(c.headquarters_cost_million_rub):count+' / '+infrastructureLimit(s,builder);
+ const info=hq?'Стоимость штаба':mode==='remove'?'Объекты соперника':'Ваши объекты';
+ const art=compactArt('./assets/board-tiles/city-'+c.position+'.webp');
+ return `<button type="button" class="dl-city" aria-pressed="${selected}" data-action="infraTarget" data-mode="${mode}" data-position="${c.position}"${target!=null?` data-target="${target}"`:''}>
+  <img src="${art}" alt="" draggable="false">
+  <span class="dl-cityname"><strong class="dl-serif">${c.city}</strong><small>${detail}</small></span>
+  <b aria-label="${info} · ${metric}">${metric}</b>
+  <span class="dl-badge">${decisionSeal}${decisionIcon('right')}</span>
+ </button>`;
 }
 function proposal(s,mode,{c,target}){
- const r=s.regions[c.position],pos=c.position,builder=target??s.current;
+ const pos=c.position,r=s.regions[pos],builder=target??s.current,owner=s.players[r.owner];
  const count=r.infrastructure?.[builder]||0,limit=infrastructureLimit(s,builder);
- const after=count+(mode==='remove'?-1:1),capture=mode==='place'&&after===limit;
- const hq=mode==='headquarters',owner=infraEscape(s.players[r.owner].name);
- const heading=hq?'Поддержка города':mode==='remove'?'Защита города':capture?'Перехват города':'Ваши объекты';
- const metric=hq?cityVotes(s,pos)+'% → '+cityVotes(s,pos,s.current,'headquarters')+'%':count+'/'+limit+' → '+after+'/'+limit;
- const budget=s.players[s.current].cash;
- const subject=hq?'Бюджет · '+money(budget)+' → '+money(budget-c.headquarters_cost_million_rub):
-  mode==='remove'?'Застройщик · '+infraEscape(s.players[target].name):'Владелец · '+owner;
+ const after=count+(mode==='remove'?-1:1),capture=mode==='place'&&after===limit,hq=mode==='headquarters';
+ const heading=hq?'Поддержка':mode==='remove'?'Чужие объекты':'Ваши объекты';
+ const metric=hq?cityVotes(s,pos)+'% '+decisionIcon('arrow')+' '+cityVotes(s,pos,s.current,'headquarters')+'%':
+  count+' '+decisionIcon('arrow')+' '+after+' из '+limit;
  let note;
- if(hq)note='За остановку соперника вы получите '+money(c.levels.headquarters.money_million_rub)+'.';
- else if(mode==='remove')note=after?'У соперника останется один объект.':'У соперника не останется объектов в городе.';
+ if(hq)note='Бюджет · '+money(s.players[s.current].cash)+' → '+money(s.players[s.current].cash-c.headquarters_cost_million_rub);
+ else if(mode==='remove')note='Застройщик · '+infraEscape(s.players[target].name);
  else if(capture)note=({regional_office:'Город и отделение перейдут к вам.',headquarters:'Город и штаб перейдут к вам.',base:'Город перейдёт к вам.'})[r.level];
  else note='До перехвата '+(limit-after===1?'останется один объект.':'останутся два объекта.');
+ const selectedAction=capture?'Перехватить · '+c.city:mode==='remove'?'Убрать · '+c.city:(hq?'Штаб':'Разместить')+' в '+cityLocative[pos];
+ const panorama=compactArt('./assets/federal/'+DISTRICT_IDS[c.district_on_board]+'.webp');
+ const art=hq?infrastructureEmblem(mode):Array.from({length:limit},(_,n)=>{
+  const change=n===(mode==='remove'?after:count);
+  return `<img src="./assets/works/pavilion.webp" alt="" class="dl-${change?mode==='remove'?'removed':'next':n<count?'built':'future'}">`;
+ }).join('');
  return `<div class="infra-city-hero">
-  ${cityImage(c)}
-  <span>${c.district_on_board} · ${String(pos).padStart(2,'0')} <b>${cityTiers[r.level]}</b></span>
-  <h3>${c.city}</h3>
-  <small>${subject}</small>
- </div>
- ${cityEconomy(s,pos)}
- <div class="infra-outcome${capture?' capture':''}">
-  ${progress(mode,count,limit)}
-  <div><h4>${heading}</h4><strong>${metric}</strong><p>${note}</p></div>
- </div>
- <div class="infra-confirm">
-  <button type="button" class="works-plaque" data-action="${projects[mode].action}" data-position="${pos}"${target!=null?` data-target="${target}"`:''} data-city-command="true">
-   <strong>${capture?'Перехватить город':projects[mode].label}</strong>
-   <small>${hq?money(c.headquarters_cost_million_rub):'Бесплатно'}</small>
-  </button>
- </div>`;
+   <div class="dl-cityview" style="--city:url('${panorama}')">
+    <img class="dl-monument" src="${CITY_THUMBNAILS[pos]}" alt="" draggable="false">
+    <div class="dl-kicker">${c.district_on_board} · <b>${cityTiers[r.level]}</b></div>
+    <h2 class="${c.city.length>12?'dl-long':''}">${c.city}</h2>
+    <div class="dl-owner dl-flex">${decisionPortrait(owner.persona)}<span><small>Владелец</small><strong>${infraEscape(owner.name)}</strong></span></div>
+   </div>
+  </div>
+  ${cityEconomy(s,pos)}
+  <div class="dl-progress dl-flex">
+   <div class="dl-monuments" aria-hidden="true">${art}</div>
+   <div class="dl-stat"><strong>${heading}<span>${metric}</span></strong><small>${note}</small></div>
+  </div>
+  <button type="button" class="dl-gold dl-place infra-confirm" data-action="${projects[mode].action}" data-position="${pos}"${target!=null?` data-target="${target}"`:''} data-city-command="true">
+   <strong>${selectedAction}</strong><small>${hq?money(c.headquarters_cost_million_rub):'Бесплатно'}</small>
+  </button>`;
 }
-export function infrastructurePanel(s,mode=null,position=null,target=null){
+
+export function infrastructurePanel(s,mode=null,position=null,target=null,page=0){
  const choices=optionsFor(s),p=s.players[s.current],followup=s.decision?.followup;
  if(followup)mode=followup.mode;
- if(!Object.hasOwn(choices,mode)||!choices[mode].length)mode=Object.keys(choices).find(id=>choices[id].length);
+ if(!choices[mode]?.length)mode=Object.keys(choices).find(id=>choices[id].length);
  const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
+ const tag=followup?'Способность кандидата':s.cardChain?.used?.travel?.length?'Командировка':'Градостроительство';
+ const title={kind:'infra',art:'works/bridge.webp',title:'Инфраструктура',tag,persona:p.persona,name:infraEscape(p.name),round:s.round};
  if(!mode){
   const reason=Object.keys(s.regions).length?'Сейчас нет городов, где можно разместить объект, убрать чужой или построить штаб.':'Пока никто не открыл кампанию в городе. Объекты и штабы станут доступны позже.';
-  return `<div class="infra-unavailable">
-   ${infrastructureEmblem('place')}<h3>Нет доступных действий</h3><p>${reason}</p>
-   <button class="works-plaque" data-action="end"><strong>${endLabel}</strong></button>
-  </div>`;
+  return decisionSheet({...title,description:'',body:`<div class="dl-idle dl-unavailable"><div class="dl-blueprint">${infrastructureEmblem('place')}</div>
+   <h2>Нет доступных действий</h2><p>${reason}</p>
+   <button class="dl-gold dl-place" data-action="end"><strong>${endLabel}</strong></button>
+  </div>`});
  }
- const options=choices[mode];
- const chosen=options.find(x=>x.c.position===position&&(mode!=='remove'||x.target===target));
- return `<div class="infrastructure-workshop" data-mode="${mode}">
-  ${tabs(choices,mode)}
-  <div class="infra-workspace">
-   <section class="works-cities works-bevel">
-    <h3>${projects[mode].heading}</h3>
-    <div class="infra-targets">${options.map(x=>cityOption(s,mode,x,x===chosen)).join('')}</div>
-    ${options.length<=3?campaignSummary(s):''}
+ const options=choices[mode],pages=Math.ceil(options.length/citiesPerPage);
+ const index=options.findIndex(x=>x.c.position===position&&(mode!=='remove'||x.target===target));
+ const current=index>=0?Math.floor(index/citiesPerPage):Math.max(0,Math.min(pages-1,page));
+ const rows=options.slice(current*citiesPerPage,(current+1)*citiesPerPage),chosen=options[index];
+ const pageButton=(offset,title)=>`<button type="button" aria-label="${title}" data-action="infraPage" data-mode="${mode}" data-page="${current+offset}" ${current+offset<0||current+offset>=pages?'disabled':''}>${decisionIcon(offset<0?'left':'right')}</button>`;
+ const modes=followup?`<div class="dl-followup dl-flex"><strong>Дополнительное действие</strong><button class="dl-outline" data-action="end">${endLabel}</button></div>`:
+  `<div class="dl-modes" role="group" aria-label="Действие инфраструктуры">${Object.entries(projects).map(([id,project])=>
+   `<button type="button" class="dl-mode${id===mode?' dl-chosen':''}" data-action="infraMode" data-mode="${id}" aria-pressed="${id===mode}" ${choices[id].length?'':'disabled'} aria-label="${project.label}">
+    ${infrastructureEmblem(id)}<span>${id==='headquarters'?'<em>Построить штаб</em><span class="dl-hq-short">Штаб</span>':project.tab}</span>
+   </button>`).join('')}</div>`;
+ const empty=`<div class="dl-idle"><div class="dl-blueprint"><img src="${compactArt('./assets/design/infrastructure.png')}" alt=""></div>
+  <h2>Выберите город</h2><p>${mode==='place'?'Здесь появятся данные о владельце, доходе и ваших объектах.':projectNotes(s,mode)}</p>
+ </div><button class="dl-gold dl-place" disabled><strong>${projects[mode].label}</strong>${mode==='headquarters'?'':'<small>Бесплатно</small>'}</button>`;
+ return decisionSheet({...title,description:projectNotes(s,mode),body:`${modes}
+  <div class="dl-citypane" data-mode="${mode}">
+   <section class="dl-cities">
+    <div class="dl-cityhead dl-flex"><h2>${projects[mode].heading}</h2>
+     ${pages>1?`<nav class="dl-flex" aria-label="Страницы городов">${pageButton(-1,'Назад')}<span aria-live="polite">${current+1} / ${pages}</span>${pageButton(1,'Далее')}</nav>`:''}
+    </div>
+    <div class="dl-list">${rows.map(x=>cityOption(s,mode,x,x===chosen)).join('')}</div>
    </section>
-   <section class="infra-preview works-bevel" aria-live="polite" aria-atomic="true">${chosen?proposal(s,mode,chosen):overview(s,mode)}</section>
-  </div>
-  ${followup?`<div class="works-followup"><span>Дополнительное действие</span><button data-action="end">${endLabel}</button></div>`:''}
- </div>`;
+   <section class="dl-details" aria-live="polite" aria-atomic="true">${chosen?proposal(s,mode,chosen):empty}</section>
+  </div>`});
 }

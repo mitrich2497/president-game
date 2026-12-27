@@ -37,3 +37,8 @@ export function currentRoll(s){
 }
 export function developmentPreview(s){const p=s.players[s.current],c=CITY_BY_ID[p.position],r=s.regions[p.position];if(s.phase!=='decision'||s.decision?.kind!=='owncity'||!c||r?.level!=='base')return null;const factor=p.persona==='elizabeth'&&c.district_on_board==='СФО'?2:1;return {votes:[c.levels.base.votes_percent*factor,c.levels.headquarters.votes_percent*factor],payment:[c.levels.base.money_million_rub,c.levels.headquarters.money_million_rub],cost:c.headquarters_cost_million_rub};}
 export function rosterSummary(s){return s.players.map(p=>({id:p.id,name:PERSONAS[p.persona].name,cash:money(p.cash),votes:getVotes(s,p.id),active:p.id===presentationPlayerId(s),local:p.id===viewerId(s),label:localSeatLabel(s,p.id),target:voteTarget(s)}));}
+
+const forms=new Intl.PluralRules('ru');
+export function pluralRu(n,one,few,many){
+ return {one,few}[forms.select(n)]||many;
+}

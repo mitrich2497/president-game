@@ -1,0 +1,286 @@
+/* Kept local to the pause and preferences dialogs. All artwork is shared
+   with the existing edition, including the small switch cap and gramophone. */
+#dialog .edition-settings-shell{
+ container-type:size;-webkit-text-size-adjust:100%;text-size-adjust:100%;--ink:#ffebc5;--rule:#e4bb726e;--gold:#ffdf92;
+ background:radial-gradient(ellipse at 38% 17%,#15503b66,transparent 71%),
+ linear-gradient(110deg,#04241be6,#011615ee),url(./assets/board-tiles/emerald-hide.webp) 50%/520px;
+ gap:clamp(5px,1.3dvh,12px);padding:clamp(12px,1.9vw,22px);
+ border-radius:12px;box-shadow:inset 0 0 0 2px #533414,inset 0 0 0 3px #ddaf6b99
+}
+#dialog .edition-settings-shell .edition-settings-head{
+ border-bottom:1px solid var(--rule);padding:0 6px clamp(4px,.9dvh,10px);gap:2px
+}
+#dialog .edition-settings-shell .edition-settings-head h2{
+ font:600 clamp(25px,min(7.5cqi,7.6cqh),60px)/1 var(--display);
+ letter-spacing:0;text-transform:none;color:#fff0d0
+}
+#dialog .edition-settings-head .edition-head-actions>button{
+ border-radius:50%;border:1px solid #eac57b9e;box-shadow:inset 0 0 0 2px #152b1d;
+ background:#041914;color:var(--gold);width:clamp(40px,5cqi,48px);height:clamp(40px,5cqi,48px);
+ min-height:40px;min-width:40px;display:grid;place-items:center;position:relative;padding:0;
+ font:500 26px/1 var(--body)
+}
+#dialog .edition-settings-tabs{
+ width:100%;margin:0;gap:0;grid-template-columns:.87fr 1fr 1.24fr .82fr;
+ border-bottom:1px solid var(--rule)
+}
+#dialog .edition-settings-shell .edition-settings-tabs>button{
+ min-height:clamp(40px,6.6cqh,60px);padding:0;position:relative;border:0;border-radius:0;
+ color:#f0dfc0;font:600 clamp(14px,min(4.5cqi,4.7cqh),31px)/1.13 var(--display);
+ box-shadow:none;background:none;min-width:0
+}
+#dialog .edition-settings-shell .edition-settings-tabs>button[data-action]:not(:disabled)::after{display:none}
+#dialog .edition-settings-shell .edition-settings-tabs button[aria-pressed=true]{
+ --button-light-opacity:0;color:#ffefb8;background:radial-gradient(ellipse at bottom,#16ac7866,transparent 71%)
+}
+#dialog .edition-settings-shell .edition-settings-tabs button[aria-pressed=true]::before{
+ content:"";position:absolute;inset:auto 0 -1px;width:100%;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,transparent 1%,#f3cc72 24%,#fff5b4 50%,#f3cc72 76%,transparent);
+ filter:drop-shadow(0 -3px 4px #44efb6a1)
+}
+#dialog .edition-settings-shell button:is(:hover,:focus-visible):enabled{filter:brightness(1.16)}
+#dialog .edition-settings-shell .edition-done{
+ width:100%;min-height:clamp(43px,8cqh,68px);font:700 clamp(20px,min(6.7cqi,5cqh),40px)/1.1 var(--display);
+ border-radius:8px
+}
+#dialog .edition-sound-page{
+ display:grid;grid-template-columns:1.13fr 1fr;grid-template-rows:minmax(0,1fr);
+ gap:clamp(7px,1.6cqi,20px);min-height:0
+}
+#dialog .edition-settings-shell .edition-record-player{
+ min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;
+ border:1px solid #dfb871a3;border-radius:10px;background:#041e19
+}
+#dialog .edition-record-player picture{min-height:0;height:100%}
+#dialog .edition-settings-shell .edition-record-controls{
+ padding:0 4px 8px;gap:4px;background:linear-gradient(140deg,#062a20,#031915);min-width:0
+}
+#dialog .edition-record-controls::before{height:30px;background:linear-gradient(transparent,#06251e)}
+#dialog .edition-record-controls h3{
+ display:flex;align-items:center;justify-content:center;gap:.45em;color:var(--ink);
+ margin:.17em 0;white-space:nowrap;font:600 clamp(18px,min(5.7cqi,4.7cqh),38px)/1.14 var(--display)
+}
+#dialog .edition-record-controls h3::before,#dialog .edition-record-controls h3::after{
+ content:"";width:1.5em;height:1px;background:linear-gradient(90deg,transparent,#ecc47d)
+}
+#dialog .edition-record-controls h3::after{transform:scaleX(-1)}
+#dialog .edition-settings-shell .edition-playback{gap:clamp(14px,2.1cqi,28px)}
+#dialog .edition-settings-shell .edition-playback button{
+ width:clamp(42px,6.9cqh,55px);height:clamp(42px,6.9cqh,55px);background:#041710;
+ color:#efce87;box-shadow:inset 0 0 0 2px #493015,0 2px 6px #000b;border:1px solid #e9c483;
+ font:600 clamp(14px,2.5cqh,21px)/1 var(--body);letter-spacing:-.08em
+}
+#dialog .edition-settings-shell .edition-playback .edition-play{
+ width:clamp(44px,8.5cqh,70px);height:clamp(44px,8.5cqh,70px);font-size:clamp(18px,3.8cqh,28px);
+ background:linear-gradient(135deg,#fff1ad,#e6b35a,#f3d996);color:#32220c;text-shadow:0 1px #fff5c1
+}
+#dialog .edition-settings-shell #music-track-status{
+ min-height:0;padding:0;color:#d4d8c6;font:500 clamp(11px,1.8cqh,14px)/1.1 var(--body)
+}
+#dialog .edition-sound-page .edition-settings-controls{
+ display:grid;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr auto;
+ padding:clamp(7px,1.7cqh,18px) clamp(9px,1.8cqi,22px);gap:clamp(4px,1.65cqh,15px);
+ background:linear-gradient(144deg,#0b352857,#011913bc);
+ border:1px solid var(--rule);border-radius:10px;box-shadow:inset 0 0 0 3px #041610, inset 0 0 0 4px #d8b57635
+}
+#dialog .edition-mixing{
+ display:grid;align-content:space-evenly;grid-template-rows:auto repeat(2,1fr);
+ gap:clamp(3px,.7cqh,8px);min-height:0
+}
+#dialog .studio-master{
+ display:flex;align-items:center;gap:.52em;min-height:44px;background:transparent;
+ border:0;border-bottom:1px solid var(--rule);border-radius:0;color:var(--ink);
+ padding:0 0 clamp(4px,.7cqh,8px);
+ font:600 clamp(19px,min(5.7cqi,4.5cqh),36px)/1 var(--display)
+}
+.studio-master img{
+ width:clamp(34px,7cqh,65px);aspect-ratio:1;object-fit:contain;display:block;
+ border-radius:50%;background:#031509;border:1px solid #fedb88;box-shadow:inset 0 0 0 2px #603c18;padding:.14em
+}
+.studio-state{margin-left:auto;color:#bfcebe;font:500 clamp(12px,2cqh,16px)/1 var(--body)}
+.studio-master[aria-pressed=true] .studio-state{color:#8eecbb}
+#dialog .studio-master[aria-pressed=true] .edition-switch{
+ justify-content:flex-end;
+ background:radial-gradient(ellipse at 30% 90%,#27d989,#035b3b 76%);box-shadow:inset 0 2px 5px #0007,0 0 11px #18c0884d
+}
+#dialog .edition-settings-shell :is(.edition-mixing,.edition-news-row) .edition-switch{
+ width:clamp(54px,7.7cqi,88px);height:clamp(36px,5.25cqh,43px);
+ min-height:0;border:1px solid #dcb365;box-shadow:inset 0 2px 6px #000c;padding:3px
+}
+#dialog .edition-settings-shell .edition-switch>span{
+ background:radial-gradient(ellipse at top left,#fff8c6,#f2d394 57%,#c18a41);border:1px solid #fff3c9
+}
+#dialog .edition-settings-shell .edition-level{min-height:0;gap:clamp(6px,1.6cqi,23px)}
+#dialog .edition-slider label{
+ font:600 clamp(17px,min(5.2cqi,3.6cqh),29px)/1.12 var(--display)
+}
+#dialog .edition-settings-shell .edition-slider label output{
+ color:var(--ink);font:500 clamp(13px,2.3cqh,18px)/1 var(--body)
+}
+#dialog .edition-slider input{height:clamp(34px,5.2cqh,44px);margin:0;touch-action:pan-y}
+#dialog .edition-slider>input::-webkit-slider-runnable-track{height:8px}
+#dialog .edition-slider>input::-webkit-slider-thumb{
+ margin-top:-9px;width:24px;height:24px;background:radial-gradient(ellipse at 35% 22%,#fff6b8,#e7b960 50%,#9f6b2b 71%,#fbc179)
+}
+#dialog .edition-audio-cues{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:clamp(5px,1.3cqh,11px)
+}
+#dialog .edition-audio-cues .edition-setting-label{display:flex;gap:8px;min-width:0}
+#dialog #audio-muted-note{
+ font:600 clamp(14px,min(4.7cqi,3.25cqh),26px)/1.12 var(--display);min-height:0;color:var(--ink)
+}
+#dialog .edition-effect-buttons{gap:clamp(5px,1cqi,14px);min-height:0}
+#dialog .edition-settings-shell .edition-effect-buttons button{
+ height:auto;min-height:0;grid-template-rows:minmax(0,1fr) auto;position:relative;
+ padding:4px 3px 0;gap:2px;box-shadow:inset 0 0 0 2px #684e2e4d;
+ border:1px solid #d9b677b0;border-radius:7px;
+ background:linear-gradient(135deg,#20452e9e,#07251e);overflow:hidden;
+ font:600 clamp(16px,min(4.7cqi,3.4cqh),27px)/1.15 var(--display)
+}
+#dialog .edition-effect-buttons button img{width:93%;height:100%;min-height:0;object-fit:contain}
+#dialog .edition-effect-buttons button span:not(.vfx-press){
+ display:block;text-align:center;width:100%;background:#041a16a6;border-top:1px solid var(--rule);padding:.13em 0
+}
+#dialog .edition-sound-page button:disabled{opacity:.68;cursor:default}
+#dialog .edition-sound-page .edition-secondary-effects{display:flex}
+#dialog .edition-secondary-effects :is(select,button){
+ height:clamp(40px,6cqh,48px);min-height:40px;background:#041d16;
+ border:1px solid #be9b64;box-shadow:none;padding-inline:.65em
+}
+#dialog .edition-secondary-effects select{
+ flex:1;min-width:0;font:500 clamp(14px,min(4.3cqi,2.6cqh),20px)/1.2 var(--body)
+}
+#dialog .edition-secondary-effects button{width:clamp(47px,9cqh,74px)}
+#dialog .edition-news-row{min-height:0;padding:0}
+#dialog .edition-settings-shell .edition-segments button{
+ min-height:clamp(37px,5.5cqh,49px);padding:2px 3px
+}
+@media (orientation:portrait){
+ #dialog[open]:has(.edition-settings-dialog){width:min(720px,calc(100vw - 12px));height:min(1100px,calc(100dvh - 12px))}
+ #dialog .edition-sound-page{
+  grid-template-columns:100%;grid-template-rows:minmax(0,1fr) clamp(342px,55cqh,540px)
+ }
+ #dialog .edition-sound-page .edition-settings-controls{gap:1cqh;padding:1cqh 3cqi}
+ #dialog .edition-settings-shell .edition-record-controls{gap:2px;padding:0 0 5px}
+ #dialog .edition-settings-shell .edition-playback button{height:42px;width:42px}
+ #dialog .edition-settings-shell .edition-playback .edition-play{height:48px;width:48px;font-size:21px}
+ #dialog .edition-settings-shell .edition-playback{gap:24px}
+ #dialog .edition-sound-page .edition-record-player picture img{object-position:center 36%}
+ #dialog .edition-record-player:has(button:disabled) #music-track-status{display:none}
+ #dialog .edition-settings-shell .edition-slider input{height:35px;margin:-2px 0}
+ #dialog .studio-master img{width:clamp(34px,5.7cqh,48px)}
+ #dialog .edition-mixing .edition-switch{width:60px}
+ #dialog .edition-settings-shell .edition-settings-tabs>button{min-height:clamp(40px,5.4cqh,54px);font-size:clamp(14px,4.73cqi,23px)}
+ #dialog .edition-settings-shell .edition-settings-head h2{font-size:clamp(24px,8.35cqi,48px)}
+ #dialog .edition-settings-shell .edition-settings-head{padding-bottom:4px}
+ #dialog .edition-news-options{gap:5px}
+ #dialog .edition-news-page>.edition-settings-controls{gap:7px}
+}
+@media (max-height:740px) and (orientation:portrait){
+ #dialog .edition-settings-shell{gap:5px;padding:9px}
+ #dialog .edition-sound-page{grid-template-rows:minmax(0,1fr) max(320px,57cqh);gap:5px}
+ #dialog .edition-sound-page .edition-settings-controls{padding:4px 9px;gap:5px}
+ #dialog .edition-record-controls h3{margin:0}
+ #dialog .edition-record-player #music-track-status{font-size:11px}
+ #dialog .edition-slider input{margin:-3px 0}
+ #dialog .edition-settings-shell .edition-playback button,#dialog .edition-settings-shell .edition-playback .edition-play{height:40px;width:40px}
+ #dialog .edition-settings-shell .edition-audio-cues .edition-setting-label{font-size:14px}
+ #dialog .edition-settings-shell .edition-record-player #music-track-status{display:none}
+ #dialog .edition-settings-shell .edition-record-controls{gap:1px}
+ #dialog .edition-sound-page .edition-record-controls h3{font-size:17px}
+ #dialog .edition-sound-page .edition-record-player picture img{object-position:center 28%}
+ #dialog .edition-mixing{gap:1px}
+ #dialog .edition-audio-cues{gap:4px}
+}
+@media (max-height:580px) and (orientation:portrait){
+ #dialog .edition-sound-page{grid-template-rows:minmax(0,1fr) max(288px,62cqh)}
+ #dialog .edition-record-player picture{position:absolute;inset:0;z-index:-1}
+ #dialog .edition-settings-shell .edition-record-controls{
+  grid-row:1/-1;background:linear-gradient(90deg,#021b13c7,#041c15ab);gap:1px;padding:0
+ }
+ #dialog .edition-record-player #music-track-status{display:none}
+ #dialog .edition-settings-shell .edition-done{min-height:39px}
+ #dialog .edition-sound-page .edition-settings-controls{gap:3px}
+ #dialog .edition-settings-shell .studio-master{min-height:36px;padding:0 0 1px}
+ #dialog .edition-settings-shell .studio-master img{width:29px}
+ #dialog .edition-settings-shell .edition-audio-cues{gap:3px}
+ #dialog .edition-settings-shell .edition-level .edition-slider input{height:34px;margin:0}
+ #dialog .edition-settings-shell .edition-mixing .edition-switch{height:33px;width:51px}
+ #dialog .edition-settings-shell .edition-record-controls{display:flex;justify-content:center;align-items:center;gap:8px}
+ #dialog .edition-settings-shell .edition-playback{gap:3px}
+ #dialog .edition-record-controls h3{white-space:normal;text-align:center;text-wrap:balance;max-width:7em}
+ #dialog .edition-record-controls h3::before, #dialog .edition-record-controls h3::after{display:none}
+ #dialog .edition-news-page .edition-news-options{gap:3px}
+ #dialog .edition-settings-shell .edition-segments button{min-height:35px}
+ #dialog .edition-newspaper .edition-news-preview{bottom:4%;min-height:0;padding:3px}
+}
+@media (max-height:590px) and (orientation:landscape),(max-width:820px) and (orientation:landscape){
+ #dialog[open]:has(.edition-settings-dialog){width:min(1160px,calc(100vw - 14px));height:calc(100dvh - 14px)}
+ #dialog .edition-settings-shell{padding:8px;gap:4px}
+ #dialog .edition-settings-shell .edition-settings-head{padding-bottom:0}
+ #dialog .edition-settings-head .edition-head-actions>button{width:36px;height:36px;min-height:36px;min-width:36px}
+ #dialog .edition-settings-shell .edition-settings-tabs>button{min-height:34px;font-size:clamp(16px,4.6cqh,25px)}
+ #dialog .edition-sound-page{
+  grid-template-columns:36% minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+  gap:clamp(4px,1.6cqh,10px) 2cqi
+ }
+ #dialog .edition-sound-page :is(.edition-settings-controls,.edition-mixing,.edition-audio-cues){display:contents}
+ #dialog .edition-settings-shell .ref-corner{width:18px}
+ #dialog .edition-settings-shell .edition-record-controls{gap:2px;padding:0 0 3px}
+ #dialog .edition-record-controls h3{font-size:clamp(16px,4.7cqh,23px);margin:0}
+ #dialog .edition-record-controls h3::before,#dialog .edition-record-controls h3::after{display:none}
+ #dialog .studio-master{grid-area:4/1;min-width:0;gap:3px;padding:0 3%;min-height:36px;font-size:clamp(15px,4.6cqh,22px);border:1px solid var(--rule);border-radius:6px}
+ #dialog .studio-master img{width:27px}
+ #dialog .studio-master .studio-state{font-size:11px}
+ #dialog .edition-record-player{grid-area:1/1/4/2}
+ #dialog .edition-level .edition-slider label{gap:2px}
+ #dialog .edition-audio-cues .edition-setting-label{grid-area:2/2/3/4}
+ #dialog .edition-effect-buttons{grid-area:3/2/4/4}
+ #dialog .edition-secondary-effects{grid-area:4/2/5/3;gap:3px}
+ #dialog .edition-secondary-effects select{padding-inline:3px;font-size:13px}
+ #dialog .edition-secondary-effects button{padding:0;width:38px;min-width:38px}
+ #dialog .edition-sound-page .edition-done{grid-area:4/3/5/4}
+ #dialog .edition-settings-shell .edition-done{font-size:clamp(16px,4.9cqh,22px);padding:0 3px;min-height:38px}
+ #dialog .edition-settings-shell .edition-level{gap:4px}
+ #dialog .edition-slider input{height:34px;margin:-3px 0 0}
+ #dialog .edition-slider label{font-size:clamp(14px,4cqh,20px)}
+ #dialog .edition-slider label output{font-size:12px}
+ #dialog .edition-settings-shell :is(.edition-mixing,.edition-news-row) .edition-switch{width:47px;height:32px}
+ #dialog .edition-settings-shell .edition-segments button{min-height:32px}
+ #dialog .edition-news-page>.edition-settings-controls{gap:4px}
+ #dialog .edition-settings-shell .edition-news-options{gap:3px}
+}
+@media (max-height:580px) and (orientation:portrait){
+ #dialog .edition-mixing .edition-slider{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px}
+ #dialog .edition-mixing .edition-slider label{font-size:15px;min-width:95px}
+ #dialog .edition-mixing .edition-slider input{height:35px;margin:0}
+ #dialog .edition-sound-page .edition-settings-controls{grid-template-rows:auto minmax(0,1fr) auto}
+ #dialog .edition-effect-buttons button span:not(.vfx-press){padding:.08em 0}
+}
+@media (max-height:510px) and (orientation:landscape){
+ #dialog .edition-mixing .edition-slider label{min-width:0;font-size:14px}
+ #dialog .edition-mixing .edition-slider label output{font-size:11px}
+ #dialog .edition-mixing .edition-slider input{margin:-3px 0}
+ #dialog .edition-settings-shell .edition-playback button{width:40px;height:40px}
+ #dialog .edition-settings-shell .edition-playback{gap:9px}
+ #dialog .edition-record-player #music-track-status{font-size:11px}
+ #dialog .edition-news-page .edition-news-row>span{font-size:clamp(14px,2.8cqi,20px)}
+ #dialog .edition-settings-shell .edition-news-page .edition-segments button{font-size:clamp(14px,2.65cqi,18px)}
+}
+#dialog .edition-motion-demo>b{
+ width:clamp(42px,8cqh,76px);height:auto;aspect-ratio:1;border:0;left:16.667%;
+ transform:translateX(-50%);background:transparent;box-shadow:none
+}
+.edition-motion-demo>b>svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px #000b)}
+#dialog .edition-settings-shell .edition-motion-options p{font:500 clamp(13px,min(4.1cqi,3.55cqh),20px)/1.32 var(--body);color:#e2e2cf}
+#dialog .edition-settings-shell .edition-motion-options button[data-action="settingsMotionPreview"]{min-height:42px}
+#dialog .edition-settings-shell .edition-mixing:has(.studio-master[aria-pressed=false]) .edition-level{filter:saturate(.25)}
+#dialog .edition-mixing .edition-level button.edition-switch::before{inset:0;transform:none;height:100%}
+@media (min-height:590px) and (max-width:1100px) and (orientation:landscape){
+ #dialog[open]:has(.edition-settings-dialog){width:calc(100vw - 20px)}
+ #dialog .edition-sound-page{grid-template-columns:1fr 1.14fr}
+}
+@media (max-width:360px) and (max-height:520px) and (orientation:portrait){
+ #dialog .edition-settings-shell .edition-effect-buttons button{padding-top:2px}
+ #dialog .edition-settings-shell .edition-settings-head{padding-bottom:0}
+}

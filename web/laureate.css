@@ -276,21 +276,6 @@
 #dialog .turn-menu button.pause-resume span:not(.vfx-press){
  color:#102724;text-shadow:0 1px #ffefce85;filter:none
 }
-#dialog .table-menu-dialog .pause-key:not(.pause-resume):after{
- background:linear-gradient(125deg,#174037b5,#061b24e8 91%),var(--pause-leather) center/405px;
- box-shadow:inset 0 1px #f4d3924d,inset 0 0 6px #000a
-}
-#dialog .table-menu-dialog .pause-key:not(.pause-resume) .pause-rim{background:linear-gradient(125deg,#edcf91,#856335 51%,#bf9357)}
-#dialog .table-menu-dialog .turn-menu .pause-resume:after{
- background:var(--desk-brass);box-shadow:inset 0 0 0 1px #75502a,inset 0 0 0 2px #fff1ba,inset 0 -4px 7px #c2864455
-}
-#dialog .table-menu-dialog .turn-menu .pause-resume{background:none;box-shadow:none}
-#dialog .table-menu-dialog .menu-owner{background:linear-gradient(105deg,#114637fa,#061d22f7);border-color:#e4c384}
-#dialog .table-menu-dialog .turn-menu .menu-owner strong{color:#fff3d7}
-#dialog .table-menu-dialog .pause-key .pause-art{filter:drop-shadow(0 1px 3px #0009)}
-#dialog .table-menu-dialog .pause-key:not(.pause-resume):hover:after{
- background:linear-gradient(128deg,#287057d1,#06212aef),var(--pause-leather) center/400px
-}
 #dialog .edition-settings-shell{background:radial-gradient(ellipse at 10% 12%,#227c643d,transparent 53%),var(--desk-night)}
 #dialog .edition-settings-head h2{color:#ffebbe;letter-spacing:.015em;font-weight:650}
 #dialog .edition-settings-tabs>button,#dialog .edition-effect-buttons button,#dialog .edition-segments button{

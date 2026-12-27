@@ -1,0 +1,711 @@
+/* Story, ballot, seat assignments and ability. All controls share the same type and engraved gold. */
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) *{box-sizing:border-box;margin:0;padding:0}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog){--gold:#edc37c;--light:#ffedc3;--butter:#fff4db;--base:#031615;--felt:url(./assets/reference-v45/emerald-grain.jpg);--line:#cba46175;--serif:Corm,Georgia,serif;--ink:#271806}
+:is(#app .nomination,#app .opening-scene){position:fixed;inset:0;max-width:none;max-height:none;overflow:hidden;padding:0;margin:0;isolation:isolate;color:var(--butter);width:100%;height:100dvh;background:#021311;font:500 16px/1.26 Golos,sans-serif}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) button{color:inherit;font:inherit;line-height:1.04;display:flex;align-items:center;justify-content:center;gap:.58em;border:none;background:none;min-height:44px;min-width:44px;cursor:pointer;border-radius:0;text-shadow:none;box-shadow:none}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) a,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) button{touch-action:manipulation}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) button .i{pointer-events:none}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .i{display:block;width:1.27em;height:1.27em;flex:none}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) :is(.nom-prev,.nom-next,.icon-button,.dialog-fullscreen){color:var(--light);width:48px;height:48px;display:grid;place-items:center;border:1px solid #d5aa668c;border-radius:50%;background:linear-gradient(180deg,#153f3c,#021715);box-shadow:inset 0 0 0 3px #01131477,0 1px 5px #0005;font-size:17px}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) h1,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) h2,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) h3{font:700 40px/.98 var(--serif);color:var(--light)}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) :is(small,.eyebrow){text-transform:uppercase;letter-spacing:.18em;color:var(--gold);font:700 12px/1.12 Golos}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .crest{width:82px;filter:drop-shadow(0 1px 2px #000)}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .seal{display:grid;flex:none;width:52px;aspect-ratio:1;border-radius:50%;position:relative;box-shadow:0 2px 6px #0006;outline:1px solid #a87b3a}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .icon .i-down,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .i-down{width:.9em;height:.9em;color:var(--gold)}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) :is(.gold,.nom-final),:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .glass{position:relative;isolation:isolate;color:var(--ink);height:64px;font-weight:720;font-size:20px;box-shadow:0 3px 4px #010400b3,0 4px 15px #18110152;border-radius:7px;background:linear-gradient(90deg,#7e492681,transparent 11% 89%,#7e492681),linear-gradient(180deg,#fff1c1,#efc778 61%,#e0b268 92%,#a67a42);border:1px solid #ffedb9;text-shadow:0 1px #ffedb065}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) :is(.gold,.nom-final):after,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .glass:after{content:'';position:absolute;inset:3px;border:1px solid #7442178f;border-radius:4px;box-shadow:0 1px 0 #fff0ae80,inset 0 1px 1px #fff3b473;pointer-events:none}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .glass{color:var(--light);background:linear-gradient(#164a3eaa,#061e1ad4),var(--felt) center/cover;border-color:#c49c64ab;font-size:18px;font-weight:620;text-shadow:0 2px 3px #0009}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .glass:after{border-color:#e4c07835;box-shadow:none}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .sprig{width:53px;height:auto;color:#e5b970}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .sprig:last-child{transform:scaleX(-1)}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .rule{display:flex;align-items:center;justify-content:center;gap:12px;width:90%;color:var(--gold);font-size:11px}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .rule:before,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .rule:after{content:"";height:1px;background:linear-gradient(90deg,transparent,#e0af69);flex:1}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .rule:after{transform:scaleX(-1)}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .corners{position:absolute;inset:8px;pointer-events:none;z-index:3;opacity:.96;box-shadow:inset 0 0 0 1px #dca9666b}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .corner{position:absolute;width:60px;height:60px;color:#edc686}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .corner:nth-child(1){top:0;left:0}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .corner:nth-child(2){top:0;right:0;transform:scaleX(-1)}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .corner:nth-child(3){bottom:0;left:0;transform:scaleY(-1)}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .corner:nth-child(4){bottom:0;right:0;transform:scale(-1)}
+
+/* Prologue */
+#app .opening-scene .protop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:10dvh;padding:0 3.2vw}
+#app .opening-scene .protop div{font:700 26px/1 var(--serif);letter-spacing:.09em;display:flex;align-items:center;gap:.58em;color:var(--light);text-shadow:0 2px 4px #000}
+#app .opening-scene .protop .crest{width:68px}
+#app .opening-scene .protop .menu{justify-self:start;font-size:17px;color:var(--light)}
+#app .opening-scene kbd{font:500 12px/1 Golos;padding:5px 8px;border:1px solid #ecc2815c;border-radius:5px;color:#e7ca9e}
+#app .opening-scene .lore{position:absolute;top:52%;left:4.8%;transform:translateY(-50%);width:min(43%,675px);display:flex;flex-direction:column;align-items:center;gap:min(2.2dvh,26px);text-align:center;text-shadow:0 2px 6px #000c}
+#app .opening-scene .rubric{display:flex;gap:18px;align-items:center;letter-spacing:.35em;color:#eac383;font-size:14px}
+#app .opening-scene .lore h1{font-size:min(5.34vw,8.2dvh);line-height:.98;font-weight:620;letter-spacing:-.037em;color:#fff4d7}
+#app .opening-scene .lore em{font-size:1.12em;font-style:normal;color:var(--gold)}
+#app .opening-scene .lore .rule{width:80%;margin-top:0}
+#app .opening-scene .lore p{max-width:85%;color:#e9e9dc;font:470 min(1.43vw,2.4dvh)/1.46 Golos;text-wrap:pretty}
+#app .opening-scene .lore .numbers{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;width:86%;margin:-8px 0 1.7dvh}
+#app .opening-scene .numbers div{font:580 min(1.1vw,1.8dvh)/1.2 Golos;color:#f5e6ca;position:relative}
+#app .opening-scene .numbers div+div:before{content:'';position:absolute;left:0;bottom:2px;height:65%;width:1px;background:linear-gradient(transparent,#f3c476aa,transparent)}
+#app .opening-scene .numbers b{font:700 min(2.1vw,3.8dvh)/1 var(--serif);margin-right:.22em;color:#ffdd9e}
+#app .opening-scene .artifact{display:block;background:url('./assets/world-v40/objects.png') 33.3% 0/400% auto;width:min(8.5vw,13.2dvh);aspect-ratio:1/1.12;margin:0 auto -.6em;filter:drop-shadow(0 7px 4px #0009)}
+#app .opening-scene .a1{background-position:0 100%}
+#app .opening-scene .a2{background-position:33.3% 100%}
+#app .opening-scene .lore footer{display:grid;gap:12px;width:76%}
+#app .opening-scene .lore .gold{height:min(7.5dvh,76px)}
+#app .opening-scene .lore .gold b{font-weight:630;line-height:1.15;font-size:.73em;padding-left:1em;border-left:1px solid #623a17a3}
+#app .opening-scene .lore .gold .i-next,#app .opening-scene .lore .glass .i{width:1em;position:absolute;right:6%}
+#app .opening-scene .lore .glass{height:min(6.6dvh,62px)}
+@media(orientation:portrait){
+#app .opening-scene{background:radial-gradient(ellipse at 50% 70%,#0f483c80,transparent 70%),#021816}
+#app .opening-scene:before{content:'';position:absolute;inset:0 0 48%;z-index:-1;background:linear-gradient(180deg,#031311aa,transparent 22% 55%,#021816),url('./assets/world-v40/prologue-mobile.png') center 64%/cover}
+#app .opening-scene .protop{height:max(56px,8dvh);padding:0 4vw}
+#app .opening-scene .protop div{font-size:5vw}
+#app .opening-scene .protop .crest,#app .opening-scene kbd{display:none}
+#app .opening-scene .protop .menu{font-size:14px;gap:6px}
+#app .opening-scene :is(.nom-prev,.nom-next,.icon-button,.dialog-fullscreen){width:44px;height:44px;font-size:16px}
+#app .opening-scene .lore{width:100%;left:0;top:auto;bottom:3.5dvh;transform:none;gap:min(2.15dvh,20px)}
+#app .opening-scene .rubric{font-size:11px;gap:12px}
+#app .opening-scene .lore h1{font-size:min(11vw,5.5dvh)}
+#app .opening-scene .lore .rule{margin:-1.35dvh 0}
+#app .opening-scene .lore p{font-size:min(4vw,1.9dvh);max-width:90%}
+#app .opening-scene .lore .numbers{width:93%;margin:-10px 0 4px}
+#app .opening-scene .numbers div{font-size:3.18vw}
+#app .opening-scene .numbers b{font-size:5.7vw}
+#app .opening-scene .artifact{width:min(21vw,9.7dvh)}
+#app .opening-scene .lore footer{gap:9px;width:90%}
+#app .opening-scene .lore .gold{font-size:17px;height:6.7dvh}
+#app .opening-scene .lore .glass{font-size:15px;height:6dvh}
+}
+@media(orientation:portrait) and (max-height:640px){
+#app .opening-scene .lore{bottom:2.4dvh;gap:1.65dvh}
+#app .opening-scene .lore h1{font-size:5.8dvh}
+#app .opening-scene .lore .numbers{display:none}
+#app .opening-scene .lore p{font-size:13px;margin:4px 0}
+#app .opening-scene .lore .rule{display:none}
+}
+@media(orientation:landscape) and (max-height:540px){
+#app .opening-scene .protop{height:48px}
+#app .opening-scene .protop div{font-size:18px}
+#app .opening-scene .protop .menu{font-size:14px}
+#app .opening-scene .protop .crest,#app .opening-scene kbd,#app .opening-scene .lore .rule,#app .opening-scene .lore .numbers,#app .opening-scene .lore .rubric{display:none}
+#app .opening-scene .lore{top:55%;left:3%;gap:3dvh}
+#app .opening-scene .lore p{font-size:13px;max-width:100%;line-height:1.26}
+#app .opening-scene .lore h1{font-size:9dvh}
+#app .opening-scene .lore footer{width:98%;gap:6px}
+#app .opening-scene .lore .gold{font-size:15px}
+#app .opening-scene .lore .glass{font-size:14px}
+}
+#app .opening-scene .artifact{clip-path:inset(5% 0 0)}
+#app .opening-scene .a1,#app .opening-scene .a2{clip-path:inset(10% 0 0)}
+#app .opening-scene .lore .numbers{margin-top:-1.3dvh}
+#app .opening-scene .lore h1{line-height:1.04}
+@media(orientation:landscape){
+#app .opening-scene{background:linear-gradient(90deg,#021313 0%,#021313fa 19%,#0314148c 38%,transparent 55%),linear-gradient(0deg,#020b0dcc,transparent 25%,transparent 80%,#040c0b9e),url('./assets/world-v40/prologue-desktop.png') right 40%/92% 100% no-repeat,#021313}
+#app .opening-scene .lore{left:1.9%;width:41%}
+#app .opening-scene .lore p{width:85%;text-wrap:balance}
+}
+@media(orientation:portrait){
+#app .opening-scene:before{inset:calc(7dvh - 8px) 0 54%;background:linear-gradient(180deg,#03131192,transparent 18% 55%,#021816),url('./assets/world-v40/prologue-mobile.png') center 50%/100% auto no-repeat;mask-image:linear-gradient(#000 75%,transparent)}
+#app .opening-scene .protop{background:linear-gradient(#041613,#031914);border-bottom:1px solid #efb15b77;height:7dvh;min-height:48px}
+}
+@media(orientation:portrait) and (max-height:640px){
+#app .opening-scene:before{inset:48px 0 55%;background-position:center 45%}
+#app .opening-scene .protop{height:48px}
+#app .opening-scene .lore .numbers{display:grid;margin:-4px 0 2px}
+#app .opening-scene .numbers div{font-size:11px}
+#app .opening-scene .numbers b{font-size:17px}
+#app .opening-scene .artifact,#app .opening-scene .lore .rubric{display:none}
+}
+@media(orientation:landscape) and (max-height:540px){
+#app .opening-scene .lore{width:46%;left:1.2%}
+#app .opening-scene .lore p{font-size:12px;width:95%;line-height:1.27}
+#app .opening-scene .lore .numbers{display:grid;width:100%;margin:0}
+#app .opening-scene .numbers div{font-size:11px}
+#app .opening-scene .numbers b{font-size:16px}
+#app .opening-scene .artifact{display:none}
+#app .opening-scene .lore h1{font-size:8.2dvh}
+#app .opening-scene .lore{gap:2.5dvh}
+}
+
+/* Participants */
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog){background:radial-gradient(ellipse at 40% -60%,#147760af,transparent 69%),linear-gradient(165deg,#06352fb0,#041819f5 75%),var(--felt) center/cover;border-radius:12px;box-shadow:0 12px 80px #000b,0 1px 5px #000,inset 0 0 0 3px #01100f,inset 0 0 28px #0006;outline:1px solid #f4c578b3;position:relative;padding:32px 42px;font:500 16px/1.26 Golos,sans-serif;color:var(--butter);max-width:100%;margin:auto}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top{display:flex;align-items:center;gap:12px;padding:8px 0 24px;border-bottom:1px solid var(--line);margin-bottom:20px}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top>div,#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top h2{flex:1}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top h2{font-size:42px}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top .eyebrow{display:block;margin-bottom:8px}
+#dialog[open]>.modal-body.setup-roster-dialog{width:min(720px,94vw);padding-bottom:26px}
+#dialog[open]>.modal-body.setup-roster-dialog .count{display:flex;align-items:center;gap:7px;margin:0 0 14px}
+#dialog[open]>.modal-body.setup-roster-dialog .count b{margin-right:auto;flex:.96;font-size:16px;font-weight:600;color:#f9e3bc}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .count button,#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .switch button,#app .nomination .info{border:1px solid #d5bd8459;border-radius:5px;background:linear-gradient(#1b403eb0,#071d1c9e);color:#f2e7d2;box-shadow:0 2px 6px #03090959,inset 0 1px 1px #fff3d211}
+#dialog[open]>.modal-body.setup-roster-dialog .count button{flex:.65;font-size:19px;font-weight:640}
+#dialog[open]>.modal-body.setup-roster-dialog button[aria-pressed=true]{background:linear-gradient(#ffeebe,#e2b875);box-shadow:inset 0 0 0 2px #84572054,0 2px 9px #1e160d6b;color:#051919;border-color:#f6cb81}
+#dialog[open]>.modal-body.setup-roster-dialog .entries{display:grid;gap:6px}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article{width:100%;display:flex;align-items:center;gap:14px;position:relative;padding:9px 12px 9px 16px;border:1px solid #e8ba6e40;box-shadow:inset 0 1px 0 #f6f6f30e;background:linear-gradient(90deg,color-mix(in srgb,var(--clr) 9%,transparent),#0001 68%);border-radius:5px}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article:before{content:'';position:absolute;inset:8px auto 8px 0;width:3px;background:var(--clr);border-radius:2px;box-shadow:0 0 7px color-mix(in srgb,var(--clr) 35%,transparent)}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article[aria-current=true]{border-color:#67e7c2ac;background:linear-gradient(90deg,#1d78626e,#0323247d)}
+#dialog[open]>.modal-body.setup-roster-dialog .rnum{color:var(--clr);font:650 13px/1 Golos;margin-right:2px}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .thumb{width:52px;height:52px;object-fit:cover;object-position:50% 24%;border-radius:50%;box-shadow:0 2px 4px #0006;outline:1px solid #ffe6ae80;outline-offset:1px}
+#dialog[open]>.modal-body.setup-roster-dialog .identity{flex:1;min-width:0}
+#dialog[open]>.modal-body.setup-roster-dialog .identity b{display:block;font:690 22px/1.05 var(--serif)}
+#dialog[open]>.modal-body.setup-roster-dialog .identity small{display:block;color:#cadbd3;margin-top:3px;text-transform:none;font-weight:530;letter-spacing:normal}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article[aria-current=true] small{color:#9ffbdf}
+#dialog[open]>.modal-body.setup-roster-dialog .switch{display:flex;gap:4px}
+#dialog[open]>.modal-body.setup-roster-dialog .switch button{font:550 14px/1 Golos;padding:0 16px;color:#dfebea;gap:7px}
+#dialog[open]>.modal-body.setup-roster-dialog .switch [aria-pressed=true]{color:#fff2cc;border-color:#e4bb70be;background:linear-gradient(#5b4c29,#312f1e);box-shadow:inset 0 1px 4px #f4c46830}
+#dialog[open]>.modal-body.setup-roster-dialog .switch :disabled{opacity:.41}
+#dialog[open]>.modal-body.setup-roster-dialog .switch [aria-pressed=true] .i{color:#ffd69a}
+#dialog[open]>.modal-body.setup-roster-dialog .switch .i{font-size:16px}
+#dialog[open]>.modal-body.setup-roster-dialog footer{display:flex;align-items:center;justify-content:center;gap:17px;margin-top:19px;font-size:14px;line-height:1.38;color:#d4dfd9}
+#dialog[open]>.modal-body.setup-roster-dialog footer .i{font-size:24px;color:var(--gold)}
+@media(max-width:730px),(max-height:776px){
+#dialog[open]>.modal-body.setup-roster-dialog{width:min(530px,100% - 24px);padding:19px}
+#dialog[open]>.modal-body.setup-roster-dialog .corners{inset:5px}
+#dialog[open]>.modal-body.setup-roster-dialog .corner{width:32px;height:32px}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top{gap:6px;margin-bottom:14px;padding:4px 0 16px}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top .eyebrow{font-size:10px;letter-spacing:.15em;margin-bottom:4px}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top h2{font-size:28px}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top h2 span,#dialog[open]>.modal-body.setup-roster-dialog .rnum,#dialog[open]>.modal-body.setup-roster-dialog .switch span{display:none}
+#dialog[open]>.modal-body.setup-roster-dialog .count{margin-bottom:12px;gap:5px}
+#dialog[open]>.modal-body.setup-roster-dialog .count b{font-size:13px;font-weight:550;margin-right:3px}
+#dialog[open]>.modal-body.setup-roster-dialog .count button{font-size:16px}
+#dialog[open]>.modal-body.setup-roster-dialog .switch button{padding:0}
+#dialog[open]>.modal-body.setup-roster-dialog .switch .i{font-size:15px}
+#dialog[open]>.modal-body.setup-roster-dialog .entries{gap:5px}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article{gap:11px;padding:8px 5px 8px 11px}
+#dialog[open]>.modal-body.setup-roster-dialog .entries .thumb{width:37px;height:37px}
+#dialog[open]>.modal-body.setup-roster-dialog .identity b{font-size:17px}
+#dialog[open]>.modal-body.setup-roster-dialog .identity small{font-size:11.5px}
+#dialog[open]>.modal-body.setup-roster-dialog footer{font-size:12px;gap:10px;margin-top:14px}
+#dialog[open]>.modal-body.setup-roster-dialog footer .i{font-size:19px}
+}
+@media(max-width:360px) and (orientation:portrait),(max-height:649px) and (orientation:portrait){
+#dialog[open]>.modal-body.setup-roster-dialog{width:100%;height:min(100%,560px);padding:10px;border:none;outline:none;border-radius:0;box-shadow:inset 0 0 0 1px #c0995c5a;display:grid;grid-template-rows:auto auto 1fr auto}
+#dialog[open]>.modal-body.setup-roster-dialog .corners,#dialog[open]>.modal-body.setup-roster-dialog .modal-top .eyebrow{display:none}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top h2{font-size:24px}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top{margin:0 0 8px;padding:0 0 6px}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top .icon-button{border-radius:6px}
+#dialog[open]>.modal-body.setup-roster-dialog .count{margin-bottom:8px}
+#dialog[open]>.modal-body.setup-roster-dialog .count b{font-size:12px;margin:0}
+#dialog[open]>.modal-body.setup-roster-dialog .entries{gap:3px}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article{padding:0 1px 0 9px;gap:9px;border:none;box-shadow:inset 0 0 0 1px #ffcf6e35}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article[aria-current=true]{box-shadow:inset 0 0 0 1px #64e6c6a9}
+#dialog[open]>.modal-body.setup-roster-dialog .switch{gap:2px}
+#dialog[open]>.modal-body.setup-roster-dialog .switch button{border:none;box-shadow:none}
+#dialog[open]>.modal-body.setup-roster-dialog .entries .thumb{width:30px;height:30px}
+#dialog[open]>.modal-body.setup-roster-dialog .identity b{font-size:16px;letter-spacing:-.03em}
+#dialog[open]>.modal-body.setup-roster-dialog .identity small{font-size:11px;margin-top:1px}
+#dialog[open]>.modal-body.setup-roster-dialog footer{margin-top:7px;font-size:12px;line-height:1.15}
+}
+@media(orientation:landscape) and (max-height:660px){
+#dialog[open]>.modal-body.setup-roster-dialog{width:min(860px,100%);height:min(100%,402px);padding:clamp(7px,2dvh,15px) clamp(9px,2vw,20px);display:grid;grid-template-rows:auto auto 1fr auto;border-radius:0}
+#dialog[open]>.modal-body.setup-roster-dialog .corners,#dialog[open]>.modal-body.setup-roster-dialog .modal-top .eyebrow{display:none}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top h2 span{display:inline}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top{margin:0 0 6px;padding:0 0 3px}
+#dialog[open]>.modal-body.setup-roster-dialog .count{margin:0 auto 6px;width:80%}
+#dialog[open]>.modal-body.setup-roster-dialog .entries{grid-template-columns:repeat(2,1fr)}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article{gap:8px;padding:3px 4px 3px 9px}
+#dialog[open]>.modal-body.setup-roster-dialog .entries .thumb{width:34px;height:34px}
+#dialog[open]>.modal-body.setup-roster-dialog footer{margin:7px 0 0;font-size:12px}
+#dialog[open]>.modal-body.setup-roster-dialog footer br{display:none}
+#dialog[open]>.modal-body.setup-roster-dialog footer br:after{content:" "}
+}
+@media(orientation:landscape) and (max-width:680px){
+#dialog[open]>.modal-body.setup-roster-dialog .thumb{width:29px;height:29px}
+#dialog[open]>.modal-body.setup-roster-dialog .identity b{font-size:15px;letter-spacing:-.03em}
+#dialog[open]>.modal-body.setup-roster-dialog .switch{gap:2px}
+#dialog[open]>.modal-body.setup-roster-dialog footer .i{display:none}
+#dialog[open]>.modal-body.setup-roster-dialog .entries article{gap:7px;padding-left:7px}
+}
+#app .opening-scene .artifact.a0{clip-path:inset(5% 0 11%)}
+@media(orientation:portrait){
+#app .opening-scene:before{top:max(48px,7dvh);background-position:top center;background-size:cover,100% auto}
+}
+@media(orientation:landscape) and (max-height:540px){
+#app .opening-scene{background-size:cover,cover,89% auto;background-position:top,top,right 12%}
+#app .opening-scene .lore{width:min(46%,310px)}
+#app .opening-scene .lore p{width:93%}
+}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top h2{line-height:1.07}
+
+/* Ballot */
+#app .nomination{display:grid;grid-template-rows:auto auto 1fr auto;--w:min(72vw,111dvh,1180px);background:linear-gradient(180deg,#040b07a1,transparent 56%,#010b0966),url('./assets/nomination/desk.jpg') center bottom/100% 89% no-repeat,#061b13}
+#app .nomination .btop,#app .nomination nav,#app .nomination .select{display:flex;align-items:center;color:var(--light);background:linear-gradient(180deg,#05221eeb,#021715e0),var(--felt) center/cover}
+#app .nomination .btop{display:grid;grid-template-columns:1fr auto 1fr;min-height:9.2dvh;padding:0 2.8vw;border-bottom:1px solid var(--line);color:#ffeac2}
+#app .nomination .btop>div,#app .nomination .btop h1{display:flex;align-items:center;gap:22px}
+#app .nomination .btop>div:last-child{justify-content:flex-end}
+#app .nomination .btop h1{font-size:min(3.2vw,5.3dvh);letter-spacing:-.03em}
+#app .nomination .btop :is(button,.era){font:580 16px/1 Golos}
+#app .nomination .btop .i,#app .nomination nav .i,#app .nomination .nom-sheet-history .i,#app .nomination .info .i{color:var(--gold)}
+#app .nomination .btop .era{display:none}
+#app .nomination .airport-mode,#app .nomination .players,#app .nomination .era{border:1px solid #dcb77169;border-radius:6px;padding:0 14px;background:linear-gradient(#2c594f50,#02171345)}
+#app .nomination .btop .menu{padding-right:7px}
+#app .nomination .btop .menu .i{width:1.12em}
+#app .nomination nav{justify-content:center;height:max(44px,6.45dvh);background:linear-gradient(#0b3028cc,#041b18d4),var(--felt) center/cover;border-bottom:1px solid var(--line);box-shadow:0 6px 12px #020e0866;position:relative}
+#app .nomination nav button{min-width:20%;height:100%;font:600 min(1.42vw,2.2dvh)/1 Golos;color:#dae4dc;border-right:1px solid #d3b0753d}
+#app .nomination nav button:first-child{border-left:1px solid #d3b0753d}
+#app .nomination nav [aria-pressed=true]{color:#ffebbd;background:radial-gradient(ellipse at 50% 140%,#ca983f57,transparent 73%),#9c793a14;position:relative;box-shadow:inset 0 -2px 0 #f7c277}
+#app .nomination nav [aria-pressed=true]:after{content:'';position:absolute;bottom:-4px;left:calc(50% - 5px);height:9px;width:9px;transform:rotate(45deg);background:#ffd287;box-shadow:0 0 9px #f4bf6c}
+#app .nomination .ballot{justify-self:center;align-self:stretch;width:var(--w);display:grid;grid-template-columns:.94fr 1fr;gap:min(3vw,4dvh);padding:3.1dvh 0;min-height:0}
+#app .nomination .list,#app .nomination .poster{position:relative;min-width:0;box-shadow:0 5px 16px #0f07069e}
+#app .nomination .list{background:url('./assets/nomination/ballot.jpg') center/100% 100% no-repeat;color:#291c0e;display:grid;grid-template-rows:1.05fr repeat(4,1fr) .95fr;padding:16.5% 6.7% 7%;box-shadow:2px 3px 0 #ae8960,4px 5px 0 #c6a678,5px 6px 0 #715733,0 6px 17px #0009}
+#app .nomination .list>div:first-child,#app .nomination .list button{display:flex;align-items:center;justify-content:center}
+#app .nomination .list>div:first-child{flex-direction:column;gap:6px}
+#app .nomination .list h2,#app .nomination .list>div:first-child small{color:#342414}
+#app .nomination .list h2{font-size:min(4vw,6.3dvh);letter-spacing:-.05em}
+#app .nomination .list>div:first-child small{display:flex;gap:10px;align-items:center;letter-spacing:.13em;color:#704522}
+#app .nomination .list>div:first-child small:before,#app .nomination .list>div:first-child small:after{content:"";width:64px;height:1px;background:#57391673}
+#app .nomination .list button:not(.nom-sheet-history){gap:min(1vw,1.3dvh);padding:0 3%;border-bottom:1px solid #663a1e44}
+#app .nomination .list .thumb{width:min(4.4vw,6.25dvh);height:min(4.4vw,6.25dvh);box-shadow:0 0 0 2px #bd936d;outline:1px solid #371902aa;outline-offset:2px}
+#app .nomination .list button:not([aria-pressed=true]) .thumb{filter:sepia(.52) saturate(.58)}
+#app .nomination .list button div{display:flex;flex-direction:column;text-align:left;gap:6px;flex:1}
+#app .nomination .list button div b{font:720 min(1.8vw,2.76dvh)/1.01 var(--serif);letter-spacing:-.04em}
+#app .nomination .list button div span{display:flex;align-items:baseline;color:#694324;font:520 min(1.02vw,1.62dvh)/1.18 Golos}
+#app .nomination .list button div span:before{content:'';order:1;flex:1;margin:0 7px;border-bottom:1px dotted #75583b9e}
+#app .nomination .list button em{font-weight:750;color:#853710;font-style:normal;order:2}
+#app .nomination .list button .seal{width:min(3vw,4.35dvh);box-shadow:0 1px 3px #301c0e61}
+#app .nomination .nom-box{width:min(2.2vw,3.3dvh);aspect-ratio:1;border:1px solid #75543293;color:#fff4d9;display:grid;place-items:center}
+#app .nomination .nom-box .i-check{width:90%;height:auto}
+#app .nomination .list button[aria-pressed=true]{color:#073d33;background:linear-gradient(90deg,transparent,#1887691a 20% 75%,transparent);box-shadow:inset 0 1px 0 #1f685650}
+#app .nomination [aria-pressed=true] .nom-box{background:#0d5749;border-color:#0a3f32}
+#app .nomination .list button[aria-pressed=true] div span,#app .nomination .list button[aria-pressed=true] div span em{color:#075646}
+#app .nomination .list .nom-sheet-history{margin-left:12%;color:#573719;font-weight:600;font-size:min(1.23vw,1.88dvh);gap:.32em}
+#app .nomination .list .nom-sheet-history .i{color:#714326;margin-right:.2em}
+#app .nomination .poster{border:1px solid #e4b571;background:radial-gradient(ellipse at 34% 50%,#163d7b 4%,transparent 80%),linear-gradient(125deg,#0e2545ef,#081530f0),var(--felt) center/cover;display:grid;grid-template-rows:minmax(0,1.24fr) 1fr;box-shadow:1px 2px 0 #ad8653,3px 4px 0 #e0be94,4px 5px 0 #7f532a,0 6px 18px #0009}
+#app .nomination .nom-art{position:relative;isolation:isolate;display:grid;place-items:end center;text-align:center;padding:0 10px 4.5%;background:linear-gradient(transparent 45%,#091e3c66 66%,#0b2148 100%),var(--art) center 23%/cover}
+#app .nomination .nom-art small{color:#ffe7b0;font-size:min(.97vw,1.47dvh);letter-spacing:.24em;text-shadow:0 1px 4px #000f}
+#app .nomination .nom-art h2{font-size:min(4.4vw,7.3dvh);color:#fff3d4;text-shadow:0 2px 6px #031328,0 6px 16px #021023;letter-spacing:-.045em}
+#app .nomination .ability{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1.6dvh;padding:1.8dvh 8% 2.4dvh;position:relative;border-top:1px solid #cfaa6b8a}
+#app .nomination .title{display:flex;align-items:center;gap:16px}
+#app .nomination .title .seal{width:min(4.3vw,6.1dvh)}
+#app .nomination .title small{display:block;color:#ffdc91;font-size:min(.84vw,1.23dvh);margin-bottom:3px}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .title h3,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .story h3{font-size:min(2.3vw,3.5dvh);color:#ffebbc;letter-spacing:-.04em;line-height:1.05}
+:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .ability p,:is(#app,#dialog[open])>:where(.nomination,.opening-scene,.hero-meaning-dialog,.setup-roster-dialog) .story p{font-size:min(1.23vw,1.91dvh);line-height:1.36;letter-spacing:-.01em;color:#ecf0f7;text-wrap:pretty;font-weight:470}
+#app .nomination .example{display:grid;gap:8px;padding:0 2%}
+#app .nomination .example small{display:flex;align-items:center;text-align:center;gap:9px;color:#edce95;font-size:min(.84vw,1.22dvh);letter-spacing:.14em}
+#app .nomination .example small:before,#app .nomination .example small:after{content:'';height:1px;flex:1;background:#e6c7896e}
+#app .nomination .compare{display:flex;justify-content:space-evenly;align-items:center;text-align:center}
+#app .nomination .compare .i{color:#dfbf84;width:2em}
+#app .nomination .compare div{display:flex;flex-direction:column;gap:2px;color:#ede8df}
+#app .nomination .compare b{font-size:min(1.43vw,2.2dvh);font-weight:660;letter-spacing:-.02em}
+#app .nomination .compare em{font:510 min(1.06vw,1.55dvh)/1.23 Golos}
+#app .nomination .compare div:last-child{color:#ffe4aa}
+#app .nomination .compare div:last-child em{color:#a7f1cf}
+#app .nomination .info{width:100%;color:#ffe9bb;background:linear-gradient(#19376ea1,#06172fbb);border-color:#e4b86a94;font-size:min(1.15vw,1.7dvh);font-weight:580;gap:10px}
+#app .nomination .info .i-next{width:1em}
+#app .nomination .select{padding:1.6dvh max(calc((100vw - var(--w))/2),16px);min-height:10dvh;gap:2vw;justify-content:space-between;border-top:1px solid #c296578a;background:linear-gradient(180deg,#092c26d9,#011815ef),var(--felt) center/cover}
+#app .nomination .select>div{display:flex;align-items:center;gap:20px}
+#app .nomination .select .nom-sheet-history{display:none}
+#app .nomination .select b{font-size:20px;letter-spacing:.04em}
+#app .nomination .select .nom-final{width:49%;height:min(7.2dvh,70px)}
+@media(max-width:1090px),(max-height:732px){
+#app .nomination{grid-template-rows:auto 1fr auto;--w:min(calc(100vw - 30px),141dvh,1070px);background-size:cover,cover,auto}
+#app .nomination .btop{min-height:56px;padding:0 12px}
+#app .nomination .btop>div{gap:10px}
+#app .nomination .btop h1,#app .nomination nav,#app .nomination .btop .menu span{display:none}
+#app .nomination .btop .era{display:flex}
+#app .nomination .btop{grid-template-columns:1fr auto}
+#app .nomination .btop :is(button,.era){font-size:14px}
+#app .nomination .btop .menu{padding-right:0}
+#app .nomination .ballot{grid-template-columns:35% 1fr;gap:14px;padding:12px 0}
+#app .nomination .list{background-size:145% 146%;background-position:50% 49%;padding:6px;grid-template-rows:repeat(4,1fr);box-shadow:0 0 0 1px #90612e,inset 0 0 0 4px #f4dfbb,inset 0 0 0 5px #ad834ebd,0 6px 12px #0009}
+#app .nomination .list>div:first-child,#app .nomination .list .nom-sheet-history,#app .nomination .list button div span,#app .nomination .nom-box{display:none}
+#app .nomination .list button:not(.nom-sheet-history){gap:10px;padding:0 5%}
+#app .nomination .list .thumb{width:min(4.5vw,46px);height:min(4.5vw,46px)}
+#app .nomination .list button div b{font-size:min(2.4vw,25px);line-height:1.04;letter-spacing:-.03em}
+#app .nomination .list button .seal{width:min(4vw,40px)}
+#app .nomination .list button[aria-pressed=true]{background:linear-gradient(90deg,#0e594a,#053332);box-shadow:inset 0 0 0 1px #c0995c;color:#fff4d8}
+#app .nomination .poster{grid-template-columns:42% 1fr;grid-template-rows:1fr;box-shadow:0 2px 6px #000a}
+#app .nomination .poster .corner{width:37px}
+#app .nomination .poster .corners{inset:5px}
+#app .nomination .nom-art{padding:0 4px 16px;background-position:54% 26%}
+#app .nomination .nom-art h2{font-size:min(3.75vw,39px)}
+#app .nomination .nom-art small{font-size:min(1.16vw,12px)}
+#app .nomination .ability{border-top:none;border-left:1px solid var(--line);padding:11px 16px;gap:2.5dvh}
+#app .nomination .title{gap:9px}
+#app .nomination .title h3{font-size:min(2.65vw,28px)}
+#app .nomination .title .seal{width:min(4.9vw,54px)}
+#app .nomination .title small{font-size:10px}
+#app .nomination .ability p{font-size:min(1.8vw,18px)}
+#app .nomination .example small{font-size:10px;letter-spacing:.085em}
+#app .nomination .compare b{font-size:min(2.13vw,21px)}
+#app .nomination .compare em{font-size:min(1.55vw,16px)}
+#app .nomination .info{font-size:14px}
+#app .nomination .select{padding:8px max(calc((100vw - var(--w))/2),10px)}
+#app .nomination .select .nom-sheet-history{display:flex;gap:5px;font-size:15px}
+#app .nomination .select .nom-sheet-history span{display:none}
+#app .nomination .select .nom-final{height:48px;width:42%;font-size:17px}
+#app .nomination .select b{font-size:17px}
+#app .nomination .select>div{gap:14px}
+#app .nomination .select :is(.nom-prev,.nom-next){width:44px;height:44px}
+}
+@media(orientation:landscape) and (max-height:490px){
+#app .nomination{--w:calc(100vw - 24px)}
+#app .nomination .btop{min-height:52px;padding:0 12px}
+#app .nomination .ballot{padding:8px 0;gap:10px;grid-template-columns:32% 1fr}
+#app .nomination .list button:not(.nom-sheet-history){gap:9px;padding:0 4%}
+#app .nomination .list button div b{font-size:clamp(16px,2.3vw,22px)}
+#app .nomination .list button .seal{width:min(3.9vw,32px)}
+#app .nomination .poster .corner{width:29px;height:29px}
+#app .nomination .nom-art h2{font-size:3.26vw}
+#app .nomination .nom-art small{font-size:10px}
+#app .nomination .ability{gap:2.5dvh}
+#app .nomination .title h3{font-size:min(2.64vw,24px)}
+#app .nomination .ability p{font-size:clamp(13px,1.7vw,17px)}
+#app .nomination .select{padding:6px 12px}
+}
+@media(orientation:landscape) and (max-width:740px),(orientation:landscape) and (max-height:360px){
+#app .nomination{--w:calc(100vw - 14px)}
+#app .nomination .btop{min-height:48px;padding:0 6px}
+#app .nomination .btop .menu,#app .nomination .btop .era,#app .nomination .btop .airport-mode,#app .nomination .btop .players{border:none;background:none;padding:0 6px;gap:5px}
+#app .nomination .btop>div{gap:4px}
+#app .nomination .btop :is(button,.era){font-size:13px}
+#app .nomination .ballot{gap:7px;grid-template-columns:31% 1fr;padding:6px 0}
+#app .nomination .list button:not(.nom-sheet-history){gap:7px;padding:0 6px}
+#app .nomination .list button div b{font:630 13px/1.17 Golos;letter-spacing:-.035em}
+#app .nomination .list .thumb{display:none}
+#app .nomination .list button .seal{order:-1;width:25px}
+#app .nomination .poster{grid-template-columns:38% 1fr}
+#app .nomination .nom-art small{display:none}
+#app .nomination .nom-art h2{font-size:min(4vw,25px);width:103px;text-wrap:balance}
+#app .nomination .nom-art{padding-bottom:12px}
+#app .nomination .ability{padding:10px 12px;gap:6px;justify-content:space-evenly}
+#app .nomination .title,#app .nomination .info{gap:6px}
+#app .nomination .title .seal{width:28px}
+#app .nomination .title small{display:none}
+#app .nomination .title h3{font-size:17px}
+#app .nomination .ability p,#app .nomination .info{font-size:13px;line-height:1.24}
+#app .nomination .example{gap:3px;padding:0}
+#app .nomination .example small{font-size:10px;font-weight:640;letter-spacing:0}
+#app .nomination .compare b{font-size:14px}
+#app .nomination .compare em{font-size:11.5px}
+#app .nomination .compare .i{width:18px}
+#app .nomination .select>div{gap:8px}
+#app .nomination .select{padding:4px 9px}
+#app .nomination .select .nom-final{height:44px;font-size:14px}
+#app .nomination .select b,#app .nomination .select .nom-sheet-history{font-size:14px}
+}
+@media(orientation:portrait){
+#app .nomination{grid-template-rows:auto 1fr auto;--w:min(100vw - 24px,580px);background-size:cover,cover,auto}
+#app .nomination .btop{grid-template-columns:1fr auto;min-height:58px;padding:0 8px}
+#app .nomination .btop h1,#app .nomination .btop .menu span,#app .nomination .btop .airport-mode span,#app .nomination .btop .airport-mode .i-down,#app .nomination nav{display:none}
+#app .nomination .btop>div{gap:0}
+#app .nomination .btop .era{display:flex}
+#app .nomination .btop :is(button,.era){font-size:13px;gap:4px;background:none;border:none;padding:0 3px}
+#app .nomination .btop .icon,#app .nomination .btop .menu{background:none;box-shadow:none;border:none}
+#app .nomination .btop .menu .i,#app .nomination .btop .airport-mode .i{width:20px;height:20px}
+#app .nomination .ballot{grid-template-columns:1fr;grid-template-rows:1fr 32%;gap:1.6dvh;padding:1.5dvh 0}
+#app .nomination .list{grid-row:2;padding:5px}
+#app .nomination .list button:not(.nom-sheet-history){padding:0 4%;gap:13px}
+#app .nomination .list .thumb{width:min(4.6dvh,40px);height:min(4.6dvh,40px)}
+#app .nomination .list button div b{font-size:min(5.3vw,2.7dvh)}
+#app .nomination .list button .seal{width:min(3.7dvh,35px)}
+#app .nomination .nom-box{display:grid;width:20px}
+#app .nomination [aria-pressed=true] .nom-box{border-color:var(--gold)}
+#app .nomination .poster{grid-template-columns:1fr;grid-template-rows:1fr auto}
+#app .nomination .nom-art{background-position:center 25%;padding-bottom:1.72dvh}
+#app .nomination .nom-art h2{font-size:min(10.3vw,5.4dvh)}
+#app .nomination .nom-art small{font-size:10px}
+#app .nomination .ability{gap:1.35dvh;padding:1.4dvh 5% 1.8dvh;border-left:none;border-top:1px solid var(--line)}
+#app .nomination .title .seal{width:40px}
+#app .nomination .title h3{font-size:23px}
+#app .nomination .ability p{font-size:15px}
+#app .nomination .compare b{font-size:18px}
+#app .nomination .compare em{font-size:13px}
+#app .nomination .select{display:grid;grid-template-columns:auto 1fr;gap:1.1dvh 15px;padding:8px max(calc((100vw - var(--w))/2),12px) 1.6dvh}
+#app .nomination .select .nom-sheet-history{justify-self:end;font-size:14px}
+#app .nomination .select>div{gap:12px}
+#app .nomination .select .nom-final{grid-column:span 2;width:100%;height:6.4dvh}
+}
+@media(orientation:portrait) and (max-height:740px){
+#app .nomination{--w:calc(100vw - 16px)}
+#app .nomination .btop{padding:0 4px;min-height:48px}
+#app .nomination .btop :is(button,.era){padding:0;font-size:12px}
+#app .nomination .btop .era .i-crown,#app .nomination .btop .players .i-down{display:none}
+#app .nomination .ballot{grid-template-rows:1fr 186px;gap:6px;padding:6px 0}
+#app .nomination .poster{grid-template-columns:37% 1fr;grid-template-rows:1fr}
+#app .nomination .nom-art h2{font-size:21px;width:100px}
+#app .nomination .nom-art small,#app .nomination .title .seal,#app .nomination .title small,#app .nomination .ability .example{display:none}
+#app .nomination .ability{padding:8px 10px;gap:6px;border-left:1px solid var(--line);border-top:none}
+#app .nomination .title h3{font-size:17px}
+#app .nomination .ability p{font-size:13px;line-height:1.22}
+#app .nomination .ability .info{font-size:12px;gap:5px}
+#app .nomination .list button:not(.nom-sheet-history){gap:12px}
+#app .nomination .list .thumb{width:30px;height:30px}
+#app .nomination .list button div b{font-size:17px}
+#app .nomination .list button .seal{width:26px}
+#app .nomination .select{padding:4px 8px 6px;gap:4px 10px}
+#app .nomination .select .nom-sheet-history{font-size:13px}
+#app .nomination .select>div{gap:9px}
+}
+@media(orientation:portrait) and (min-height:570px) and (max-height:740px){
+#app .nomination .ability .example{display:grid;padding:0}
+#app .nomination .example small{font-size:10px;letter-spacing:.03em}
+#app .nomination .compare b{font-size:14px}
+#app .nomination .compare em{font-size:11px}
+#app .nomination .nom-art h2{font-size:24px}
+#app .nomination .title h3{font-size:20px}
+#app .nomination .ability p{font-size:14px}
+#app .nomination .ballot{grid-template-rows:1fr 36%}
+}
+
+/* Ability */
+#dialog[open]>.modal-body.hero-meaning-dialog{width:min(830px,96vw)}
+#dialog[open]>.modal-body.hero-meaning-dialog article{display:grid;grid-template-columns:40% 1fr;gap:4%}
+#dialog[open]>.modal-body.hero-meaning-dialog .art{display:grid;align-items:end;justify-items:center;min-height:270px;border:1px solid #e8ba72;border-radius:4px;padding:20px 4px;background:linear-gradient(transparent 46%,#120d0bec),var(--art) center 20%/cover}
+#dialog[open]>.modal-body.hero-meaning-dialog .art h2{color:#fff3d4;text-align:center;text-shadow:0 2px 6px #000;font-size:30px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story{align-self:center;display:grid;gap:17px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story h3{display:flex;align-items:center;gap:14px;font-size:30px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story p{font-size:17px;line-height:1.45}
+#dialog[open]>.modal-body.hero-meaning-dialog .story>div{position:relative;border-top:1px solid var(--line);padding-top:17px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story small{display:block;margin-bottom:8px;font-size:12px}
+@media(orientation:portrait){
+#dialog[open]>.modal-body.hero-meaning-dialog{width:min(calc(100vw - 24px),530px);padding:24px}
+#dialog[open]>.modal-body.hero-meaning-dialog .modal-top{gap:4px;margin-bottom:12px;padding:0 0 12px}
+#dialog[open]>.modal-body.hero-meaning-dialog .modal-top h2{font-size:27px}
+#dialog[open]>.modal-body.hero-meaning-dialog article{grid-template-columns:1fr;gap:20px}
+#dialog[open]>.modal-body.hero-meaning-dialog .art{min-height:248px;padding:14px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story{gap:13px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story h3{font-size:25px;gap:11px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story .seal{width:42px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story p{font-size:15px}
+}
+@media(max-height:680px),(max-width:350px){
+#dialog[open]>.modal-body.hero-meaning-dialog{width:min(100%,850px);padding:16px;border-radius:0}
+#dialog[open]>.modal-body.hero-meaning-dialog .corners{inset:5px}
+#dialog[open]>.modal-body.hero-meaning-dialog .corner{width:27px;height:27px}
+#dialog[open]>.modal-body.hero-meaning-dialog .modal-top{padding:0 0 9px;margin-bottom:11px;gap:6px}
+#dialog[open]>.modal-body.hero-meaning-dialog .modal-top h2{font-size:25px}
+#dialog[open]>.modal-body.hero-meaning-dialog .art{min-height:160px;padding:10px}
+#dialog[open]>.modal-body.hero-meaning-dialog .art h2{font-size:24px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story h3{font-size:22px;gap:9px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story .seal{width:36px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story{gap:9px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story p{font-size:14px;line-height:1.35}
+#dialog[open]>.modal-body.hero-meaning-dialog .story>div{padding-top:8px}
+#dialog[open]>.modal-body.hero-meaning-dialog .story small{font-size:10px;margin-bottom:6px}
+}
+@media(orientation:portrait) and (max-height:520px){
+#dialog[open]>.modal-body.hero-meaning-dialog .art{min-height:134px}
+#dialog[open]>.modal-body.hero-meaning-dialog article{gap:11px}
+#dialog[open]>.modal-body.hero-meaning-dialog .modal-top h2{font-size:23px}
+}
+@media(orientation:landscape) and (max-height:500px){
+#dialog[open]>.modal-body.hero-meaning-dialog{width:100%;height:100%;display:grid;grid-template-rows:auto 1fr;padding:20px}
+#dialog[open]>.modal-body.hero-meaning-dialog article{grid-template-columns:40% 1fr;gap:3%}
+#dialog[open]>.modal-body.hero-meaning-dialog .modal-top h2{font-size:30px}
+#dialog[open]>.modal-body.hero-meaning-dialog .art{min-height:0}
+#dialog[open]>.modal-body.hero-meaning-dialog .story h3{font-size:min(3.9vw,30px)}
+#dialog[open]>.modal-body.hero-meaning-dialog .story p{font-size:min(2.5vw,17px)}
+}
+#app .nomination .btop h1,#app .nomination .list h2,#app .nomination .nom-art h2,#dialog[open]>.modal-body.hero-meaning-dialog .art h2,#app .opening-scene .lore h1{line-height:1.09}
+#app .nomination .btop button{white-space:nowrap;flex-shrink:0}
+#app .nomination .poster .corner{aspect-ratio:1;height:auto}
+@media(min-width:1091px) and (min-height:733px){
+#app .nomination{--w:min(74vw,113dvh,1180px)}
+#app .nomination .list{padding:25% 7% 9%}
+#app .nomination .list h2{font-size:min(3.2vw,4.7dvh)}
+#app .nomination .list>div:first-child{gap:4px;padding-top:0}
+#app .nomination .list button div b{font-size:min(1.75vw,2.7dvh)}
+#app .nomination .poster{grid-template-rows:minmax(0,1fr) auto}
+#app .nomination .nom-art{background-position:center 0%;padding-bottom:3.3%}
+#app .nomination .nom-art h2{font-size:min(3.9vw,6.6dvh)}
+#app .nomination .ability{padding-top:1.6dvh;padding-bottom:2.5dvh}
+}
+@media(orientation:portrait){
+#app .nomination .nom-art{background-position:center 7%}
+#app .nomination .btop .players .i-down{display:none}
+#app .nomination .btop .era .i-crown{display:none}
+#app .nomination .btop .menu{padding:0}
+#app .nomination .corner{width:26px}
+}
+@media(orientation:portrait) and (max-height:740px){
+#app .nomination .ability{padding:5px 8px;gap:4px}
+#app .nomination .ability p{font-size:12.9px;line-height:1.22}
+#app .nomination .ability .title h3{font-size:16px;line-height:1.04}
+#app .nomination .corners{display:none}
+#app .nomination .ability .info{background:none;border:none;box-shadow:none}
+#app .nomination .select{padding-top:4px;gap:3px}
+#app .nomination .nom-art h2{font-size:19.5px}
+}
+@media(orientation:portrait) and (max-width:350px){
+#app .nomination .btop .players .i-group{display:none}
+#app .nomination .list button:not(.nom-sheet-history){gap:10px}
+}
+@media(orientation:landscape) and (min-width:540px) and (max-width:730px){
+#app .nomination .nom-art h2{width:auto;font-size:19px}
+}
+@media(orientation:portrait) and (max-height:640px){
+#app .opening-scene:before{background-position:top center}
+}
+@media(orientation:portrait) and (max-height:520px){
+#dialog[open]>.modal-body.hero-meaning-dialog .art{background-position:50% 12%}
+}
+@media(orientation:portrait){
+#dialog[open]>.modal-body.hero-meaning-dialog .corner{width:26px;height:26px}
+}
+@media(orientation:portrait) and (min-height:741px){
+#app .nomination .nom-art{padding-bottom:1.55dvh;background-image:linear-gradient(transparent 48%,#07193336 65%,#051836 100%),var(--art);background-position:center 13%}
+#app .nomination .nom-art small{display:none}
+#app .nomination .nom-art h2{font-size:min(9vw,4.2dvh)}
+}
+@media(min-width:1091px) and (min-height:733px){
+#app .nomination .list .nom-sheet-history{transform:translateY(-.74dvh)}
+}
+@media(orientation:portrait) and (min-height:570px) and (max-height:740px){
+#app .nomination .ballot{grid-template-rows:minmax(0,1fr) max(186px,36%)}
+#app .nomination .ability{padding:10px;gap:12px}
+#app .nomination .ability .title h3{font-size:20px;line-height:1.04}
+#app .nomination .ability .info{border:1px solid #e4b86a94;background:linear-gradient(#19376ea1,#06172fbb)}
+#app .nomination .ability p{font-size:14px;line-height:1.28}
+}
+@media(orientation:portrait) and (min-height:741px){
+#app .nomination .ballot{grid-template-rows:minmax(0,1fr) max(186px,32%)}
+}
+@media(orientation:portrait) and (min-height:741px) and (max-height:824px){
+#app .nomination .nom-art{background-size:cover,auto 151%;background-position:center 21%}
+#app .nomination .ability{padding:8px 15px 12px;gap:8px}
+#app .nomination .ability p{font-size:14px}
+#app .nomination .ability .example{gap:4px}
+#app .nomination .nom-art h2{font-size:29px}
+}
+@media(orientation:portrait) and (min-height:741px) and (max-height:824px){
+#app .nomination .nom-art{background:linear-gradient(transparent 46%,#07193318 65%,#051836 100%),linear-gradient(90deg,#0d2850,transparent 24% 76%,#0d2850),var(--art) center 19%/auto 155% no-repeat,#0d2850}
+}
+@media(orientation:portrait) and (max-width:374px){
+#app .nomination .btop{padding:0 4px}
+#app .nomination .btop :is(button,.era){padding:0;font-size:12px}
+#app .nomination .btop .players .i-group{display:none}
+}
+@media(orientation:portrait) and (min-height:741px) and (max-height:824px){
+#app .nomination .nom-art{background:#0d2850}
+#app .nomination .nom-art:before{content:'';position:absolute;z-index:-1;inset:0 auto 0 50%;height:100%;aspect-ratio:1.55;transform:translateX(-50%);background:linear-gradient(transparent 46%,#07193318 65%,#051836 100%),linear-gradient(90deg,#0d2850,transparent 23% 77%,#0d2850),var(--art) center 19%/100% auto no-repeat;max-width:100%}
+}
+
+/* Connect the two shared game controls to the header without adding new fullscreen handlers. */
+body:has(#app :is(.nomination,.opening-scene)) #fullscreen-toggle {
+ top:calc(max(4.6dvh,24px) - 22px)!important;right:2.8vw!important;width:44px!important;height:44px!important;
+ display:grid!important;place-items:center;min-height:44px;min-width:44px;
+}
+body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(5dvh,24px) - 22px)!important}
+#app .nomination .btop>div:last-child{padding-right:56px}
+#app .nomination .btop .airport-mode{margin:0;color:var(--light);min-height:44px}
+#app .nomination .btop .era{position:relative;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#app .nomination .btop .era select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#app .nomination .btop .era:focus-within{outline:2px solid #ffdd90;outline-offset:1px}
+#app .nomination .nom-roll{display:contents}
+#app .nomination .list button small{display:inline;letter-spacing:inherit;text-transform:none;color:inherit;font:inherit}
+#app .nomination .list button strong{font-weight:inherit}
+#app .nomination .nom-sheet{position:relative;display:grid;grid-template:100% / 100%;min-height:0;min-width:0}
+#app .nomination .nom-next svg{transform:rotate(180deg)}
+#app .nomination .select :is(.nom-prev,.nom-next) svg{width:20px;height:20px}
+#app .nomination .select .nom-count{color:#d4be9e;white-space:nowrap;letter-spacing:.04em}
+#app .nomination .select .nom-count b{color:#ffeac2}
+#app .nomination .nom-final{flex-shrink:0}
+#app .nomination .list button{position:relative}
+#app .nomination .list .taken{position:absolute;bottom:5%;left:0;display:flex;align-items:center;justify-content:center;gap:1px;font:700 11px/1 Golos;background:#093026;color:#ffe5a7;border:1px solid #e8ba72;border-radius:20px;padding:2px 4px;box-shadow:0 2px 5px #0005}
+#app .nomination .list .taken svg{height:11px;width:11px}
+#app .nomination .seal,#dialog[open] .hero-meaning-dialog .seal{place-items:center}
+:is(#app .nomination,#dialog[open] .hero-meaning-dialog) .seal svg{width:75%;height:75%;color:#e6c384}
+:is(#app .nomination,#dialog[open] .hero-meaning-dialog) .seal i{position:absolute;inset:0;background-image:url('./assets/nomination/insignia.webp');background-size:400% auto;border-radius:50%}
+#app .nomination .poster{height:100%;min-height:0}
+#app .nomination .poster .ability{min-width:0}
+#app .nomination .poster .nom-art{min-width:0;min-height:0}
+#app .nomination .poster summary{display:grid;place-items:end center;cursor:zoom-in;list-style:none}
+#app .nomination .poster summary::-webkit-details-marker{display:none}
+#app .nomination .poster summary:before{content:'';position:absolute;inset:0}
+#app .nomination .poster .nom-art[open]{position:fixed;inset:0;z-index:20;background:#010f10e8;display:grid;place-items:center;padding:0}
+#app .nomination .nom-art[open]:before,#app .nomination .nom-art[open] summary>*{display:none}
+#app .nomination .nom-art[open] summary{position:absolute;inset:0;display:block;cursor:zoom-out;z-index:1}
+#app .nomination .nom-art[open] summary:after{content:'×';position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#06281e;color:#ffeac2;border:1px solid #ffeac2;font:30px/1 Golos,sans-serif}
+#app .nomination .nom-art[open] candidate-flyer{width:min(94vw,54dvh,580px);height:min(166.4vw,95.6dvh,1026px);display:block;pointer-events:none}
+#dialog[open]:has(>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog)){
+ margin:auto;position:fixed;inset:0;padding:0;display:grid;place-items:center;
+ width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
+ outline:none;box-shadow:none;background:transparent;border:none;border-radius:0;
+}
+#dialog[open]:has(>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog))::backdrop{background:#010a09a6;backdrop-filter:blur(5px)}
+#dialog[open]:has(>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog))>:not(.modal-body),
+#dialog[open]:has(>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog))::before,
+#dialog[open]:has(>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog))::after{display:none}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top{position:relative;inset:auto;min-height:44px}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top>div{display:block}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top .eyebrow:empty{display:none}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top :is(.icon-button,.dialog-fullscreen){position:static;width:44px;height:44px;display:grid;flex:none;place-items:center;padding:0}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top .icon-button{font:500 27px/1 Golos,sans-serif}
+#dialog[open]>.modal-body.setup-roster-dialog .entries .seat{min-width:0;flex:1;align-self:stretch;justify-content:start;gap:inherit;text-align:left}
+#dialog[open]>.modal-body.setup-roster-dialog .entries .thumb{flex:none}
+#dialog[open]>.modal-body.hero-meaning-dialog .story small a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1090px),(max-height:732px){
+ body:has(#app .nomination) #fullscreen-toggle{top:6px!important;right:10px!important}
+ #app .nomination .btop>div:last-child{padding-right:52px}
+}
+@media (orientation:portrait){
+ body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(4dvh,28px) - 22px)!important}
+ body:has(#app .nomination) #fullscreen-toggle{top:7px!important;right:6px!important}
+ #app .nomination .btop>div:last-child{padding-right:44px}
+ #app .nomination .btop .airport-mode i{display:none}
+ #app .nomination .btop .era{gap:3px;text-align:center;line-height:1.04}
+ #app .nomination .btop .players{white-space:nowrap}
+}
+@media (orientation:portrait) and (max-height:740px),(orientation:landscape) and (max-height:490px) {
+ body:has(#app .nomination) #fullscreen-toggle{top:2px!important;right:4px!important}
+}
+@media(hover:hover){
+ #app :is(.nomination,.opening-scene) button:enabled:hover,
+ #dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) button:enabled:hover{filter:brightness(1.15)}
+ #app .nomination .list button[aria-pressed=false]:hover{background-color:#b5802533}
+}
+
+#app .nomination .poster .nom-art:not([open]) summary{position:absolute;inset:0;padding:inherit}
+#app .nomination .poster .nom-art h2{width:auto;text-wrap:balance}
+#app .nomination .poster .nom-art summary:focus-visible{outline:2px solid #fff0ab;outline-offset:-5px}
+#app .nomination .btop .era select{min-height:44px}
+#app .nomination .btop .airport-mode svg{width:1.35em;height:1.35em}
+#app .nomination .btop .era .i-crown,#app .nomination .nom-tabs .i-crown{width:1.6em;height:1.6em}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top :is(.icon-button,.dialog-fullscreen){position:relative;inset:auto;margin:0}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top :is(.icon-button,.dialog-fullscreen):before{inset:0}
+#dialog[open]>.modal-body.setup-roster-dialog .modal-top h2:after{content:" кампании"}
+@media(max-width:730px),(max-height:776px){
+ #dialog[open]>.modal-body.setup-roster-dialog .modal-top h2:after{display:none}
+}
+@media(orientation:landscape) and (max-height:660px){
+ #dialog[open]>.modal-body.setup-roster-dialog .modal-top h2:after{display:inline}
+}
+@media(orientation:portrait){
+ body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(3.5dvh,24px) - 22px)!important;border-radius:50%!important}
+ body:has(#app .nomination) #fullscreen-toggle{border:none!important;box-shadow:none!important;background:none!important}
+ #app .nomination .btop .airport-mode svg{width:20px;height:20px}
+}
+@media(orientation:portrait) and (max-height:740px){
+ #app .nomination .poster .nom-art h2{font-size:min(19px,5.6vw)}
+}
+@media(orientation:landscape) and (max-width:740px){
+ #app .nomination .poster .nom-art h2{font-size:min(21px,3.7vw)}
+}
+#app .nomination .poster .nom-art:not([open]) summary{padding-bottom:clamp(12px,2.4dvh,26px)}
+#app .nomination .poster .nom-art h2{line-height:.98}
+#app .nomination .compare{font-size:13px;gap:4px;color:#dac193}
+#app .nomination .compare b{white-space:nowrap}
+#app .nomination .compare em{line-height:1.16}
+#app .nomination .poster .ability button.info{flex-shrink:0}
+#app .nomination .poster .ability p{text-wrap:wrap}
+#app .nomination .poster .ability .title h3{text-wrap:balance}
+@media (orientation:portrait) and (max-height:519px){
+ #app .nomination .poster .ability{padding:3px 6px;gap:0;justify-content:space-between}
+ #app .nomination .poster .ability p{font-size:12.5px;line-height:1.16}
+ #app .nomination .poster .ability .title h3{font-size:15.5px;line-height:1.04}
+ #app .nomination .poster .ability button.info{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:360px){
+ #app .nomination .poster .ability{padding:6px 9px;gap:4px;justify-content:space-evenly}
+ #app .nomination .poster .ability .title h3{font-size:16px}
+ #app .nomination .poster .ability p{font-size:12.5px;line-height:1.19}
+ #app .nomination .poster .ability .compare b{font-size:13px}
+}
+#app .nomination .btop .era select{min-width:0;max-width:100%;padding:0;appearance:none}
+body:has(.nomination .nom-art[open]) #fullscreen-toggle{visibility:hidden!important}
+#app .nomination .poster .nom-art summary{align-content:end}
+#app .nomination:not([data-preview-persona=catherine]) .poster .ability {
+ background:radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--shade) 33%,#04161b) 1%,transparent 98%),linear-gradient(155deg,color-mix(in srgb,var(--tone) 30%,#061119),#05161c);
+}
+#app .nomination:not([data-preview-persona=catherine]) .poster .info{background:linear-gradient(#fffde615,#04080e42)}
+#app .nomination .btop .era select{contain:paint}
+#dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top :is(.icon-button,.dialog-fullscreen){align-self:center;transform:none}
+#dialog[open]>.modal-body.hero-meaning-dialog .story small a:after{content:"";position:absolute;inset:0}

@@ -1,0 +1,30 @@
+/* Shared 44px targets for the verdict and the two charts. */
+#dialog[open] .election-dialog>.modal-top button,
+#dialog[open] .election-dialog>.election-back{
+ width:44px;height:44px;min-width:44px;min-height:44px
+}
+#dialog[open] .election-dialog>.modal-top button::before{inset:0}
+#dialog[open] .election-dialog .election-links button{min-height:max(44px,5.7cqh)}
+#dialog[open] .election-dialog .election-links .election-chart{min-height:max(44px,8.4cqh)}
+#dialog[open] .election-dialog.election-stats{--bar-y:3dvh;--bar-x:4vw}
+#dialog[open] .election-stats>.modal-top{top:max(env(safe-area-inset-top),var(--bar-y));left:auto;right:max(env(safe-area-inset-right),var(--bar-x));gap:8px}
+#dialog[open] .election-stats>.election-back{top:max(env(safe-area-inset-top),var(--bar-y));left:max(env(safe-area-inset-left),var(--bar-x))}
+@media (orientation:portrait){
+ #dialog[open] .election-dialog.election-stats{--bar-y:12px;--bar-x:12px}
+}
+@media (orientation:portrait) and (max-height:730px),(orientation:landscape) and (max-height:620px){
+ #dialog[open] .election-dialog.election-stats{--bar-y:7px;--bar-x:7px}
+}
+@container election (min-aspect-ratio:1/1) and (max-height:620px){
+ #dialog[open] .election-scene h1{font-size:min(5.2cqw,8.1cqh);margin-right:7cqw}
+ #dialog[open] .election-dialog:not(.election-stats)>.modal-top{top:8px;right:9px}
+}
+@container election (max-aspect-ratio:1/1){
+ #dialog[open] .election-scene{padding-top:max(58px,6.8cqh,env(safe-area-inset-top) + 48px)}
+}
+
+#dialog[open] .election-scene .election-scores .winning-metric{
+ color:#ffdf86;text-shadow:0 1px 3px #261100,0 0 8px #f4c27455;
+ background:linear-gradient(90deg,transparent,#db9a413d,transparent)
+}
+#dialog[open] .election-stats>.election-back::before{inset:0}

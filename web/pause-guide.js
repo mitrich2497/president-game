@@ -1,5 +1,5 @@
 import {PAUSE_TEXT as labels} from './edition-text.js';
-import {portrait} from './view.js';
+import {icon,portrait} from './view.js';
 import {referenceCorners} from './reference-art.js';
 
 // Action names remain stable even when the Russian labels or the order change.
@@ -31,27 +31,35 @@ function shortcut([action,index]){
  const row=Math.floor(index/5),column=index%5,edges=iconEdges[row];
  // Fullscreen sync updates the visible span as well as the accessible name.
  return `<button type="button" class="pause-key" data-action="${action}">
-  <i class="pause-rim" aria-hidden="true"></i>
   <i class="pause-art" aria-hidden="true" style="--sprite-x:${edges[column]};--sprite-w:${edges[column+1]-edges[column]};--row:${row}"></i>
   <span${action==='toggleFull'?' data-fullscreen-label':''}>${labels[action]}</span>
  </button>`;
 }
 
-export function pauseGuide({name,persona,round,network,isolatedTest,storageAvailable}){
+export function pauseGuide({name,persona,round,budget,support,network,isolatedTest,storageAvailable}){
  const player=String(name).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const destination=network?['roomInfo',9]:['launch',9];
  const note=network?labels.onlineNote:isolatedTest?labels.testNote:
   storageAvailable?labels.savedNote:labels.temporaryNote;
  const title=network?labels.onlineTitle:labels.title;
  const body=`${referenceCorners()}<div class="turn-menu${network?' is-online':''}">
-  <div class="menu-owner">
-   ${portrait(persona)}${laurel}
+  <section class="pause-scene">
+   <h2>${title}</h2>
+   <div class="menu-owner">
+   <div class="pause-seal">${portrait(persona)}${laurel}</div>
    <strong${name.length>16?' class="long-name"':''}>${player}</strong>
-   <span>${labels.round} ${round}</span>
-  </div>
+   <span class="pause-round">${labels.round} ${round}</span>
+   </div>
+   ${budget!=null&&support!=null?`<div class="pause-figures">
+    <span aria-label="Бюджет ${budget}">${icon('coins')}${budget}</span>
+    <span aria-label="Поддержка ${support}%">${icon('people')}${support}%</span>
+   </div>`:''}
+  </section>
+  <section class="pause-actions">
   <div class="table-links">${[...shortcuts,destination].map(shortcut).join('')}</div>
-  <button type="button" class="pause-key pause-resume" data-action="close"><i class="pause-rim" aria-hidden="true"></i><span>${labels.resume}</span></button>
-  <small>${note}</small>
+  <button type="button" class="pause-key pause-resume" data-action="close"><span>${labels.resume}</span></button>
+  <small>${!network&&!isolatedTest&&storageAvailable?'<b aria-hidden="true">✓</b> ':''}${note}</small>
+  </section>
  </div>`;
  return {title,body};
 }

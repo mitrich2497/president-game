@@ -101,16 +101,16 @@ function exchangeBrief(s,icon,choice,disabled){
    <span class="brief-card-description" id="brief-lawyer-${i}">${esc(held.text)}</span>
   </button>`;
  }).join('');
- return `<div class="brief">${heading}<p class="swap-note">Вы не задержаны.<span> Можно заменить одну карту «Юрист» на случайную.</span></p>
+ return `<div class="brief">${heading}<p class="swap-note">Взамен выпадет случайная карта.</p>
   <div class="hand" aria-label="Ваши карты «Юрист»">${hand}</div>
   <div class="brief-actions main-command">
-   ${button({label:'Заменить карту',action:'cardChoice',value:selected?.i,symbol:'cards',disabled:disabled||!selected},icon)}
+   ${button({label:selected?'Заменить «'+selected.card.name+'»':'Выберите карту для обмена',action:'cardChoice',value:selected?.i,symbol:'cards',disabled:disabled||!selected},icon)}
    ${button({label:'Оставить обе карты',action:'cardChoice',value:'continue',pass:true,disabled:disabled||!choices.some(entry=>entry.value==='continue'&&!entry.disabled)},icon)}
   </div>
  </div>`;
 }
 
-export function turnBrief(s,{busy=false,icon,choice=0}){
+export function turnBrief(s,{busy=false,icon,choice=null}){
  if(s.phase!=='decision')return '';
  const kind=arrivalKind(s),decision=s.decision;
  const disabled=busy||!canControl(s);

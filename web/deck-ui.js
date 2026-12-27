@@ -1,10 +1,12 @@
+import {swanCheck} from './swan-check.js';
 import {arrivalScenes,compactArt} from './asset-variants.js';
 import {cityTierShort,ownerReceipts} from './infrastructure-ui.js';
 import {folioPages} from './folio-pages.js';
-import {lawyerBadge} from './campaign-hand.js';
+import {decisionSheet,decisionIcon,decisionRule,decisionSeal} from './decision-sheet.js';
+import {lawyerBadge,lawyerOutcome} from './campaign-hand.js';
 import {freedomContent} from './freedom.js';
 import {routeTickets} from './route-tickets.js';
-import {canSwapAfterCourt,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,cityFee,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
+import {isDieCard,canSwapAfterCourt,SWAN,TRAVEL,LAWYERS,PERSONAS,AIRPORTS,EXITS,CITY_BY_ID,TILE_BY_ID,actionPlayerId,cityFee,getVotes,money,tileName,canSettleSwan,reduce,travelRoute,cardChoice,canControl,viewerId} from './engine.js';
 import {AVATAR_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {referenceCorners} from './reference-art.js';
 import {DECK_NAMES,deckAsset,deckEscape,deckFolio,deckMark,deckBack,cardArt,chapterDivider,collectionLobby,catalogueContent,catalogueResults,catalogueSearch} from './deck-folio.js';
@@ -51,31 +53,78 @@ function lawyerSwapFace(card,button=''){
   <h3${card.name.split(" ").some(word=>word.length>13)?' class="long-title"':''}>${deckEscape(card.name)}</h3><p>${deckEscape(card.text)}</p>${button}
  </article>`;
 }
+// The cards belong to the defendant. Keep the numbers from the deck and
+// address the person making the exchange rather than the other party.
+function lawyerCardText(card){
+ return card.text
+  .replace('Истец и ответчик','Оба')
+  .replace('Ответчик платит истцу','Вы платите истцу')
+  .replace('Истец платит ответчику','Истец платит вам')
+  .replace('Ответчик получает +','Вы получаете ')
+  .replace('Ответчик отправляется','Вы попадаете')
+  .replace('Истец ставит инфраструктуру в городе ответчика','Истец ставит объект в вашем городе')
+  .replace('100 млн ₽ ответчику','100 млн ₽ вам')
+  .replace('и отправляется под судебное следствие','и попадаете под следствие')
+  .replace(/(Вы платите истцу .+?) и отправляется/,'$1 и попадаете')
+  .replace('Оба переходят на «Старт». Каждый получает 1 млрд ₽ из казны и платит в неё 150 млн ₽.','Оба идут на «Старт». Каждому 1 млрд ₽, затем сбор 150 млн ₽.')
+  .replace('Оба получают по 150 млн ₽ из казны. Каждый может поставить штаб в любом городе.','Обоим по 150 млн ₽ и право поставить штаб в любом городе.')
+  .replace(/(\d+) (млн|млрд) ₽/g,'$1 $2 ₽');
+}
+
 export function lawyerSwapContent(s){
- const decision=s.decision;
- const reward=canSwapAfterCourt(s);
- const political=decision?.kind==='politicalSwap';
+ const decision=s.decision,reward=canSwapAfterCourt(s),political=decision?.kind==='politicalSwap';
  const travel=decision?.kind==='cardChoice'&&decision.deck==='travel'&&decision.purpose==='swap';
  const player=s.players[actionPlayerId(s)];
- const own=!player.bot&&viewerId(s)===player.id;
+ if(player.bot||viewerId(s)!==player.id)return lawyerSwapPanel({
+  heading:'Обмен карты',description:'Карты видит только их владелец.',cards:'',footer:''
+ });
  const choices=travel?cardChoice(s):[];
- const cards=own?player.hand.map((id,index)=>{
+ const cards=player.hand.map((id,index)=>{
   const card=LAWYERS.find(entry=>entry.id===id);
-  if(!card)return '';
+  if(!card)return null;
   const option=choices.find(entry=>entry.value===String(index));
   const disabled=!canControl(s)||(travel&&(!option||option.disabled));
-  const attrs=(travel?'data-value':'data-index')+'="'+index+'" aria-label="Заменить карту «'+deckEscape(card.name)+'»"';
-  return lawyerSwapFace(card,deckButton('Заменить',travel?'cardChoice':'swapCard',{disabled,attrs}));
- }).join(''):'';
- const stay=political?deckButton('Оставить обе карты','politicalPass',{secondary:true,disabled:!canControl(s)}):reward?deckButton(s.extraRoll?'Оставить обе и бросить ещё раз':'Оставить обе и завершить ход','end',{secondary:true,disabled:!canControl(s)}):travel?deckButton('Оставить обе карты','cardChoice',{secondary:true,disabled:!canControl(s),attrs:'data-value="continue"'}):deckButton('Отмена','close',{secondary:true});
- return lawyerSwapPanel({
-  heading:'Замена карты «Юрист»',
-  source:political?'Аэропорт · Политическая рулетка':reward?'Дело выиграно · Клетка 12':travel?'Командировка «Справедливость» · Клетка 12':'Судебная практика',
-  description:!cards?'Карты видит только их владелец.':reward?'Обменяйте одну карту на случайную из колоды или оставьте обе.':travel
-   ?'Вы не задержаны. Можно обменять одну карту «Юрист» на случайную.'
-   :'Выберите карту для обмена на случайную из колоды «Юрист».',
-  cards,footer:own?stay:''
- });
+  const tone=lawyerOutcome(card);
+  const [side,label]=({win:['plus','В вашу пользу'],loss:['minus','Против вас'],draw:['equal','Нейтрально']})[tone];
+  return {index,card,disabled,tone,side,label,number:String(card.number).padStart(2,'0'),name:deckEscape(card.name)};
+ }).filter(Boolean);
+ const hand=cards.map(({index,card,disabled,tone,side,label,number,name})=>`
+  <button type="button" class="dl-playing ch-${tone}" data-action="chooseLawyer" data-index="${index}" aria-pressed="false" ${disabled?'disabled':''}>
+   <span class="dl-art">
+    <img src="${deckAsset('lawyer-'+number)}" alt="" draggable="false">
+    <span class="dl-tag">${decisionIcon(side)} ${label}</span>
+    <span class="dl-chosenmark">${decisionSeal}</span>
+   </span>
+   <span class="dl-copy">
+    <span class="dl-kicker">Юрист · № ${number}</span>
+    <strong class="dl-serif">${name}</strong>${decisionRule}
+    <span class="dl-cardtext">${deckEscape(lawyerCardText(card))}</span>
+   </span>
+  </button>`).join('');
+ // Each confirmation is bound to the same slot as its preview. None is
+ // available before an explicit selection, even while the dialog is opening.
+ const confirm=cards.filter(c=>!c.disabled).map(({index,name})=>`
+  <button class="dl-gold dl-swap" hidden disabled data-confirm-slot="${index}" data-action="${travel?'cardChoice':'swapCard'}" ${travel?'data-value':'data-index'}="${index}" aria-label="Заменить карту «${name}»">
+   <span>Заменить <b>«${name}»</b></span>
+  </button>`).join('');
+ const keep=political?'data-action="politicalPass"':reward?'data-action="end"':travel?'data-action="cardChoice" data-value="continue"':'data-action="close"';
+ const keepDisabled=!canControl(s)||travel&&!choices.some(entry=>entry.value==='continue'&&!entry.disabled);
+ const tag=political?'Аэропорт · Политическая рулетка':reward?'Дело выиграно · Клетка 12':travel?'Командировка · Справедливость':'Судебная практика';
+ const description=travel?'Вы не задержаны. Можно заменить одну карту «Юрист».':'Можно заменить одну карту «Юрист» или оставить обе.';
+ return decisionSheet({kind:'lawyer',art:'edition/lawyer.webp',tag,title:'Обмен карты',description,persona:player.persona,name:deckEscape(player.name),round:s.round,
+  body:`<div class="dl-exchange">
+   <div class="dl-hand" role="group" aria-label="Ваши карты «Юрист»">${hand}</div>
+   <aside class="dl-decision">
+    <div class="dl-deck dl-flex">
+     <span class="dl-stack">${[1,2,3].map(()=>`<img src="${compactArt(deckAsset('back-lawyer'))}" alt="" draggable="false">`).join('')}</span>
+     <div class="dl-decktext"><h2>Колода «Юрист»</h2><p>Взамен выпадет случайная карта.</p></div>
+    </div>
+    <div class="dl-swapline">${decisionRule}</div>
+    <button class="dl-gold dl-swap" disabled data-confirm-slot="">${decisionIcon('exchange')}Выберите карту для обмена</button>
+    ${confirm}
+    <button class="dl-outline dl-keep" ${keepDisabled?'disabled':''} ${keep}>${reward?(s.extraRoll?'Оставить обе и бросить ещё раз':'Оставить обе и завершить ход'):'Оставить обе карты'}${decisionIcon('cards')}</button>
+   </aside>
+  </div>`});
 }
 export function receivedLawyerCard(before,after,action){
  const travel=action.type==='CARD_CHOICE'&&before.decision?.kind==='cardChoice'
@@ -266,6 +315,8 @@ function cardChoiceContent(s){
  </article>`;
 }
 export function deckEventContent(s){
+ const d=s.decision;
+ if((d?.kind==='swan'||d?.kind==='cardChoice'&&d.deck==='swan')&&isDieCard(d.card))return swanCheck(s);
  if(s.decision?.kind==='cardChoice'&&s.decision.purpose==='freedom')return freedomContent(s);
  if(s.decision?.kind==='travel')return travelContent(s);
  if(s.decision?.kind==='swan')return swanContent(s);

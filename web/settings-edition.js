@@ -6,7 +6,7 @@ import {chipPreview,getChipStyle} from './table-chips.js';
 
 const asset=name=>'./assets/collection-settings/'+name+'.webp';
 const tabs=[
- ['audio','Звук','speaker'],['news','Сводка','newsletter'],['motion','Анимация','motion-tab'],['chips','Игра','coins']
+ ['audio','Звук'],['news','Сводка'],['motion','Анимация'],['chips','Игра']
 ];
 export const SETTINGS_TABS=tabs.map(([id])=>id);
 const effects=[
@@ -26,33 +26,41 @@ function level({key,label,on,action,labelForToggle,value}){
  const percent=Math.round(value*100);
  return `<div class="edition-level"><div class="edition-slider"><label for="${key}-volume"><span>${label}</span><output id="${key}-volume-value">${percent}%</output></label><input id="${key}-volume" type="range" min="0" max="100" step="5" value="${percent}" style="--level:${percent}%" aria-label="Громкость ${key==='effects'?'эффектов':'музыки'}"></div>${toggle(action,labelForToggle,on)}</div>`;
 }
-function done(){return '<button class="edition-setting-button edition-done" data-action="close">Готово</button>';}
+function done(s){
+ const label=s.origin==='pause'?'Вернуться к игре':'Готово';
+ return '<button class="edition-setting-button edition-done" data-action="close">'+label+'</button>';
+}
 export function effectHint(enabled,volume){
- if(!enabled)return 'Включите звук кнопкой ♪ вверху';
+ if(!enabled)return 'Включите звук игры для проверки';
  return volume===0?'Прибавьте громкость эффектов':'';
 }
 function audioPanel(s){
  const playing=s.playing,music=s.audio.musicEnabled;
+ const mute=s.sound?'':'disabled',quiet=s.sound&&s.audio.effectsVolume>0?'':'disabled';
  return `<div class="edition-settings-page edition-sound-page">
   <section class="edition-settings-art edition-record-player">${art('phonograph')}<div class="edition-record-controls"><h3 data-setting-track>${deckEscape(s.track.title)}</h3>
     <div class="edition-playback" aria-label="Музыка кампании">
-     <button data-action="musicStep" data-direction="-1" aria-label="Предыдущая тема">◀◀</button>
-     <button class="edition-play" data-action="previewMusic" aria-label="${playing?'Приостановить тему':'Послушать тему'}" aria-pressed="${playing}">${playing?'Ⅱ':'▶'}</button>
-     <button data-action="musicStep" data-direction="1" aria-label="Следующая тема">▶▶</button>
+     <button data-action="musicStep" ${mute} data-direction="-1" aria-label="Предыдущая тема">◀◀</button>
+     <button class="edition-play" data-action="previewMusic" ${mute} aria-label="${playing?'Приостановить тему':'Послушать тему'}" aria-pressed="${playing}">${playing?'Ⅱ':'▶'}</button>
+     <button data-action="musicStep" ${mute} data-direction="1" aria-label="Следующая тема">▶▶</button>
     </div><small id="music-track-status" role="status">${deckEscape(s.status)}</small>
   </div></section>
   <section class="edition-settings-controls">
    <div class="edition-mixing">
+    <button class="studio-master" data-action="settingsSound" aria-label="Звук игры" aria-pressed="${s.sound}">
+     <img src="${asset('speaker')}" alt="">Звук игры
+     <span class="studio-state" aria-hidden="true">${s.sound?'Вкл.':'Выкл.'}</span>
+     <span class="edition-switch" aria-hidden="true"><span></span></span>
+    </button>
     ${level({key:'music',label:'Музыка',on:music,action:'settingsMusic',labelForToggle:'Музыкальный фон',value:s.audio.musicVolume})}
     ${level({key:'effects',label:'Эффекты',on:s.audio.effectsVolume>0,action:'settingsEffects',labelForToggle:'Звуковые эффекты',value:s.audio.effectsVolume})}
    </div>
-   <div class="edition-audio-cues"><div class="edition-setting-label"><span>Послушать эффекты</span></div>
+   <div class="edition-audio-cues"><div class="edition-setting-label"><span id="audio-muted-note" role="status">${effectHint(s.sound,s.audio.effectsVolume)||'Проверить звук'}</span></div>
     <div class="edition-effect-buttons" aria-label="Послушать звуки">${[
      ['roll','Кубики','dice'],['draw','Карты','cards'],['coinCount','Монеты','coins']
-    ].map(([cue,label,name])=>`<button class="edition-setting-button" data-action="previewSound" data-cue="${cue}"><img src="${asset(name)}" alt=""><span>${label}</span></button>`).join('')}</div>
+    ].map(([cue,label,name])=>`<button class="edition-setting-button" data-action="previewSound" ${quiet} data-cue="${cue}"><img src="${asset(name)}" alt=""><span>${label}</span></button>`).join('')}</div>
     <div class="edition-secondary-effects"><select aria-label="Другие звуковые эффекты" data-setting-effect><option value="">Другие звуки</option>${optionList}</select><button class="edition-setting-button" data-action="settingsCuePlay" aria-label="Послушать выбранный звук" disabled>▶</button></div>
-    <small id="audio-muted-note" role="status">${effectHint(s.sound,s.audio.effectsVolume)}</small>
-   </div>${done()}
+   </div>${done(s)}
   </section>
  </div>`;
 }
@@ -72,13 +80,13 @@ function newsPanel(s){
     <div class="edition-news-row"><span>События</span>${newsOptions(n,'filter',[['all','Все'],['important','Важные']],'События для сводки')}</div>
     <div class="edition-news-row"><span>Время показа</span>${newsOptions(n,'duration',[[3,'3 с'],[6,'6 с'],[10,'10 с']],'Время показа сводки')}</div>
     <div class="edition-news-row"><span>Звук сводки</span>${toggle('newsOption','Звук уведомлений',n.sound,'data-key="sound"',true)}</div>
-   </div>${done()}
+   </div>${done(s)}
   </section>
  </div>`;
 }
 function motionPanel(s){
- return `<div class="edition-settings-page edition-motion-page"><section class="edition-settings-art edition-motion-preview"><img src="./assets/reference-v45/blizzard-decision.jpg" alt=""><div class="edition-motion-demo"><span></span><span></span><span></span><b aria-hidden="true">◆</b></div></section>
-  <section class="edition-settings-controls"><div class="edition-motion-options"><div class="edition-news-row"><span>Спокойные анимации</span>${toggle('settingsMotion','Спокойные анимации',s.reduced)}</div><p>Переходы короче, фишка движется мгновенно. Учитываются и настройки устройства.</p><button class="edition-setting-button" data-action="settingsMotionPreview">Показать пример</button></div>${done()}</section></div>`;
+ return `<div class="edition-settings-page edition-motion-page"><section class="edition-settings-art edition-motion-preview"><img src="./assets/reference-v45/blizzard-decision.jpg" alt=""><div class="edition-motion-demo"><span></span><span></span><span></span><b aria-hidden="true">${chipPreview(getChipStyle(),s.chipPlayer)}</b></div></section>
+  <section class="edition-settings-controls"><div class="edition-motion-options"><div class="edition-news-row"><span>Спокойные анимации</span>${toggle('settingsMotion','Спокойные анимации',s.reduced)}</div><p>Переходы короче, фишка движется мгновенно. Учитываются и настройки устройства.</p><button class="edition-setting-button" data-action="settingsMotionPreview">Показать пример</button></div>${done(s)}</section></div>`;
 }
 function gamePanel(s){
  const choice=(style,label)=>`<button class="chip-option" data-action="chipStyle" data-style="${style}" aria-pressed="${getChipStyle()===style}">
@@ -99,18 +107,21 @@ function gamePanel(s){
    ${choice('cameo','Медальоны')}${choice('mint','Монеты')}
   </div>
   <span class="chip-note">Только на этом устройстве.</span>
-  ${done()}
+  ${done(s)}
  </section>`;
 }
 export function settingsContent(tab,s){
  const body=tab==='chips'?gamePanel(s):tab==='news'?newsPanel(s):tab==='motion'?motionPanel(s):audioPanel(s);
- return `<article class="edition-settings-shell">${referenceCorners()}<header class="edition-settings-head"><h2>Настройки</h2><div class="edition-head-actions"><button class="edition-setting-button edition-master" data-action="helpDesk" title="Помощь" aria-label="Помощь">?</button><button class="edition-setting-button edition-master" data-action="settingsSound" aria-label="Звуки игры" aria-pressed="${ s.sound }" title="Звуки игры"><span aria-hidden="true">${ s.sound?'♪':'♪̸' }</span></button><button class="edition-setting-button edition-close" data-action="close" aria-label="Закрыть">×</button></div></header>
-  <nav class="edition-settings-tabs" aria-label="Разделы настроек">${tabs.map(([id,label,icon])=>`<button data-action="settingsTab" data-tab="${id}" aria-pressed="${id===tab}"><img src="${asset(icon)}" alt=""><span>${label}</span></button>`).join('')}</nav>${body}</article>`;
+ return `<article class="edition-settings-shell" data-origin="${s.origin||''}">${referenceCorners()}<header class="edition-settings-head"><h2>Настройки</h2><div class="edition-head-actions"><button class="edition-setting-button edition-master" data-action="helpDesk" title="Помощь" aria-label="Помощь">?</button><button class="edition-setting-button edition-close" data-action="close" aria-label="${s.origin?'Назад':'Закрыть'}">${s.origin?'←':'×'}</button></div></header>
+  <nav class="edition-settings-tabs" aria-label="Разделы настроек">${tabs.map(([id,label])=>`<button data-action="settingsTab" data-tab="${id}" aria-pressed="${id===tab}"><span>${label}</span></button>`).join('')}</nav>${body}</article>`;
 }
 export function settingsEffect(id){return effects.find(([key])=>key===id);}
 export function animateMotionPreview(root,reduced){
  const piece=root.querySelector('.edition-motion-demo>b');
  if(!piece)return;
  for(const a of piece.getAnimations())a.cancel();
- piece.animate([{left:'7%'},{left:'86%'}],{duration:reduced?0:760,easing:'cubic-bezier(.3,.02,.25,1)',fill:'forwards'});
+ const from=piece.dataset.arrived==='yes'?5:1,to=6-from;
+ piece.dataset.arrived=to===5?'yes':'no';
+ const stops=[from,3,to].map(n=>({left:(100*n/6)+'%',transform:'translateX(-50%)'}));
+ piece.animate(stops,{duration:reduced?0:760,easing:'cubic-bezier(.3,.02,.25,1)',fill:'forwards'});
 }

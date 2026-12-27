@@ -60,20 +60,13 @@ function ink(scene,delay){
 }
 export function showNomination(before,scene,direction){
  const portrait=matchMedia('(orientation:portrait)').matches;
- const sheet=portrait&&scene.classList.contains('sheet');
- const wasSheet=portrait&&before?.classList.contains('sheet');
- const pageChanged=!!before&&sheet!==wasSheet;
  const differentHero=scene.dataset.previewPersona!==before?.dataset.previewPersona;
  const faction=scene.dataset.faction!==before?.dataset.faction;
  const changedSeat=scene.dataset.seat!==before?.dataset.seat;
  const cta=scene.querySelector('.nom-final');
  const selected='.nom-roll [aria-pressed=true]';
  if(!document.querySelector('dialog[open]')){
-  let focus;
-  if(pageChanged)focus=sheet?'.nom-list':selected;
-  else if(direction&&sheet)focus=direction>0?'.nom-next':'.nom-prev';
-  else if(direction&&!faction)focus=selected;
-  if(focus)scene.querySelector(focus)?.focus({preventScroll:true});
+  if(direction)scene.querySelector(selected)?.focus({preventScroll:true});
  }
  if(!visualMotionAllowed())return;
  const ballot=scene.querySelector('.nom-paper'),flyer=scene.querySelector('.nom-sheet');
@@ -81,29 +74,28 @@ export function showNomination(before,scene,direction){
  const ordered=faction?'.nom-tabs button':'.nom-roll button';
  const way=direction||(before&&index(scene,ordered)<index(before,ordered)?-1:1);
  // Keep all values readable while the printed sequence catches the light.
- if((!before||differentHero||pageChanged)&&(!portrait||sheet)){
-  const print=flyer.querySelector('.nom-front candidate-flyer')?.shadowRoot;
+ if(!before||differentHero){
+  const print=flyer.querySelector('.poster');
   const delay=before?290:350;
-  print?.querySelectorAll('.graphic .step').forEach((piece,i)=>{
+  print?.querySelectorAll('.compare>div').forEach((piece,i)=>{
    playVisual(piece,[{opacity:.64,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
     {duration:320,delay:delay+i*82,easing:ease});
   });
-  const enamel=print?.querySelector('.mark');
+  const enamel=print?.querySelector('.seal');
   if(enamel)gild(enamel,delay);
  }
  if(!before){
   playVisual(scene.querySelector('.nom-title'),[{opacity:0,translate:'0 -8px'},{opacity:1,translate:'0 0'}],{duration:425,easing:ease});
  }
- if(!before||faction||changedSeat||pageChanged){
-  if(!sheet)turnPaper(ballot,null,pageChanged?-1:way);
-  if(!portrait||sheet)turnPaper(flyer,before&&(!portrait||wasSheet)?before.querySelector('.nom-front candidate-flyer'):null,way,!portrait?65:0);
-  const title=scene.querySelector(portrait?'.nom-factions strong':'.nom-tabs [aria-pressed=true]');
+ if(!before||faction||changedSeat){
+  turnPaper(ballot,null,way);
+  turnPaper(flyer,before?.querySelector('.poster'),way,portrait?0:65);
+  const title=scene.querySelector(portrait?'.era span':'.nom-tabs [aria-pressed=true]');
   if(faction&&title)playVisual(title,[{opacity:.42},{opacity:1}],{duration:285});
   ink(scene,245);
-  gild(portrait&&!sheet?scene.querySelector('.nom-read'):cta,155);
+  gild(cta,155);
  }else if(differentHero){
-  if(portrait&&!sheet)turnPaper(ballot,null,way);
-  else turnPaper(flyer,before.querySelector('.nom-front candidate-flyer'),way);
+  turnPaper(flyer,before.querySelector('.poster'),way);
   ink(scene,0);
  }
 }
@@ -111,12 +103,19 @@ export function showNomination(before,scene,direction){
 export function installNominationInput(app,dialog){
  const getScene=()=>!dialog.open&&app.querySelector('.nomination');
  const step=(scene,delta)=>scene.querySelector(delta<0?'.nom-prev':'.nom-next')?.click();
+ app.addEventListener('change',event=>{
+  if(!event.target.matches('.nomination .era select'))return;
+  getScene()?.querySelector('.nom-tabs [data-faction="'+event.target.value+'"]')?.click();
+  getScene()?.querySelector('.era select')?.focus({preventScroll:true});
+ });
  document.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.altKey)return;
   const scene=getScene();
   if(!scene)return;
-  if(event.key==='Escape'&&scene.classList.contains('sheet')&&matchMedia('(orientation:portrait)').matches){
-   event.preventDefault();scene.querySelector('.nom-list').click();
+  if(event.target.matches('select'))return;
+  if(event.key==='Escape'){
+   const expanded=scene.querySelector('.nom-art[open]');
+   if(expanded){event.preventDefault();expanded.open=false;expanded.querySelector('summary').focus({preventScroll:true});}
   }
   if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
    event.preventDefault();step(scene,event.key==='ArrowRight'?1:-1);

@@ -1,0 +1,618 @@
+/* Shared full-screen decisions. Keep base dialog styles out of the studio. */
+#dialog:has(.decision-sheet){
+ width:100%;height:100%;max-width:none;max-height:none;inset:0;padding:0;
+ margin:0;border:none;border-radius:0;box-shadow:none;background:#031d1c;overflow:hidden;
+}
+#dialog:has(.decision-sheet)::before,#dialog:has(.decision-sheet)::after,
+#dialog:has(.decision-sheet)>:not(.modal-body),#dialog .modal-body:has(.decision-sheet)>.modal-top{display:none}
+#dialog .modal-body:has(>.decision-sheet){
+ position:relative;display:block;width:100%;height:100%;max-width:none;max-height:none;
+ margin:0;padding:0;overflow:hidden;
+}
+#dialog .decision-sheet{
+ width:100%;height:100%;position:relative;text-align:left;
+ padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)
+}
+#dialog .decision-sheet [hidden]{display:none!important}
+#dialog .decision-sheet :where(button,h1,h2,h3,p,strong,span,small,b,dl,dt,dd,nav,header,aside,section){
+ padding:0;margin:0;min-width:0;min-height:0;word-break:normal;overflow-wrap:normal;hyphens:none;
+ font:inherit;letter-spacing:inherit;text-transform:none;color:inherit;text-shadow:inherit
+}
+#dialog .decision-sheet button{border-radius:0;box-shadow:none;white-space:normal;transition:box-shadow .18s ease,filter .18s ease}
+#dialog .decision-sheet button:disabled{opacity:.68}
+#dialog .decision-sheet button::before,#dialog .decision-sheet button::after{content:none}
+#dialog .decision-sheet strong,#dialog .decision-sheet b{font-weight:700}
+
+/* Decision headers and actions */
+#dialog .decision-sheet{--gold:#ffda8b;--leaf:#d8aa64;--milk:#fff3d4;--honey:#ffebbe;--dark:#061e20;--muted:#c0d7cf;--mint:#84e4cf;--ruler:linear-gradient(90deg,transparent,#b58d50 18%,#ffe39d 50%,#b58d50 82%,transparent);--grain:url('./assets/reference-v45/emerald-grain.jpg');--foil:linear-gradient(170deg,#ffefb5 0,#e5af60 20%,#ffc871 40%,#fff5b4 65%,#ad7230 100%);--tan:linear-gradient(155deg,#93612d,#f9c477 8%,#fdf2b9 18%,#efc173 48%,#ffecb4 70%,#dbac5f 93%,#926330);--line:rgba(224,182,112,.51);--frame:0 6px 24px #0006,0 0 0 1px #201508,0 0 0 2px #c19a5e,inset 0 0 0 2px #070f10,inset 0 0 0 3px #8f7547;--shadow:0 2px 3px #000b,0 4px 14px #0006;--serif:Cormorant,serif}
+#dialog .decision-sheet *{box-sizing:border-box}
+#dialog .decision-sheet{margin:0;color:var(--milk);font:500 16px/1.3 Golos,sans-serif;background:#061513;letter-spacing:-.01em;isolation:isolate}
+#dialog .decision-sheet::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 30% 20%,#00424575,transparent 58%),linear-gradient(162deg,#032a28ac,#001013dc),var(--grain) center/cover}
+#dialog .decision-sheet button{text-align:inherit;font:inherit;letter-spacing:inherit;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;position:relative}
+#dialog .decision-sheet button:not(:disabled):hover{filter:brightness(1.09)}
+#dialog .decision-sheet button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#dialog .decision-sheet button:disabled{cursor:default}
+#dialog .decision-sheet strong,#dialog .decision-sheet b,#dialog .decision-sheet h1,#dialog .decision-sheet h2,#dialog .decision-sheet h3,#dialog .decision-sheet p{margin:0}
+#dialog .decision-sheet h1,#dialog .decision-sheet h2,#dialog .decision-sheet h3,#dialog .decision-sheet .dl-serif{font-family:var(--serif);font-weight:700;line-height:1;letter-spacing:-.035em}
+#dialog .decision-sheet img{display:block}
+#dialog .decision-sheet svg.dl-ico{width:1.28em;height:1.28em;flex:none;stroke-width:1.7;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#dialog .decision-sheet small{display:block;font-size:.81em}
+#dialog .decision-sheet .dl-flex{display:flex;align-items:center}
+#dialog .decision-sheet .dl-kicker{line-height:1.2;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);display:flex;align-items:center;gap:12px}
+#dialog .decision-sheet .dl-kicker i{display:block;width:6px;height:6px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 7px #ffcb7180}
+#dialog .decision-sheet .dl-round{width:48px;height:48px;border-radius:50%;border:1px solid var(--leaf);background:linear-gradient(#173c36c9,#011212e6);color:var(--gold);box-shadow:0 3px 8px #0006,inset 0 0 0 2px #041717,inset 0 0 0 3px #c29f6a52}
+#dialog .decision-sheet .dl-round svg{width:24px;height:24px}
+#dialog .decision-sheet .dl-rule{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--gold);height:14px}
+#dialog .decision-sheet .dl-rule svg{width:60px;height:100%}
+#dialog .decision-sheet .dl-rule::before,#dialog .decision-sheet .dl-rule::after{content:'';height:1px;background:linear-gradient(90deg,transparent,var(--leaf));flex:1}
+#dialog .decision-sheet .dl-rule::after{transform:rotate(180deg)}
+#dialog .decision-sheet .dl-medallion{border-radius:50%;padding:2px;background:var(--tan);width:48px;height:48px;display:block;box-shadow:0 0 0 1px #2c1f0a,0 0 0 3px #c097505c,0 3px 9px #000a;position:relative;flex:none}
+#dialog .decision-sheet .dl-medallion img{border-radius:50%;border:1px solid #2c1f0a;object-fit:cover;width:100%;height:100%}
+#dialog .decision-sheet .dl-mainhead{display:flex;flex-direction:column;justify-content:center;position:relative;text-shadow:var(--shadow);padding:0 2.5%}
+#dialog .decision-sheet ul{padding:0;margin:0}
+#dialog .decision-sheet .dl-mainhead>h1{font-size:clamp(55px,5.3vw,82px);margin:9px 0 13px;color:var(--milk)}
+#dialog .decision-sheet .dl-mainhead>p{font-size:18px;line-height:1.35;max-width:61ch;color:#fff4db}
+#dialog .decision-sheet .dl-mainhead .dl-toolbar{position:absolute;right:2%;top:38px;display:flex;align-items:center;gap:12px}
+#dialog .decision-sheet .dl-hero-profile{display:flex;align-items:center;gap:13px;margin-right:8px;padding:5px 25px 5px 6px;border-radius:42px;background:#011715b0;border:1px solid #d5ab6659;color:var(--milk)}
+#dialog .decision-sheet .dl-hero-profile small{color:var(--gold);font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+#dialog .decision-sheet .dl-hero-profile b{font:700 22px/1.1 var(--serif)}
+#dialog .decision-sheet .dl-studio{margin:auto;position:relative;height:100%;width:100%;max-width:1360px;display:grid;align-content:stretch;grid-template-rows:28% auto minmax(0,1fr);padding:16px 40px 38px}
+#dialog .decision-sheet .dl-backdrop{position:absolute;inset:0 0 auto;height:49%;pointer-events:none;z-index:-1;isolation:isolate}
+#dialog .decision-sheet .dl-backdrop::before{content:'';inset:0;position:absolute;z-index:-1;background:var(--art) center 52%/cover}
+#dialog .decision-sheet .dl-backdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#021415df 0,#051817ba 25%,#00100e1a 72%,#00120f44 100%),linear-gradient(0deg,#032324 0%,transparent 42%);z-index:0}
+#dialog .decision-sheet .dl-backdrop{mask-image:linear-gradient(black 64%,transparent 99.9%)}
+#dialog .decision-sheet .dl-scene-corners{z-index:-1;pointer-events:none;position:absolute;inset:12px;border:1px solid #d7bc735c;box-shadow:0 0 0 4px #071a1952,0 0 0 5px #ead17f36;border-radius:4px}
+#dialog .decision-sheet .dl-scene-corners::after{content:'';position:absolute;inset:-1px;border:26px solid transparent;border-image:url('./assets/works/corners.svg') 58}
+#dialog .decision-sheet .dl-gold{background:radial-gradient(ellipse at center,#ffeab3 0%,transparent 68%),repeating-linear-gradient(5deg,transparent 0px,transparent 2px,#7b48030a 2px,#7b48030a 3px),linear-gradient(180deg,#f9c370 0%,#ffe9a8 7%,#f1c47b 69%,#d19a51 92%,#efbf74 100%);border:1px solid #fcd083;color:#271a0e;text-shadow:0 1px #ffedc5;box-shadow:0 0 0 1px #53330e,0 0 0 2px #bd914f,inset 0 0 0 2px #b57d37,inset 0 0 0 3px #fff3b1b8,0 4px 20px #0007,0 0 18px #ffca6c29;border-radius:8px}
+#dialog .decision-sheet .dl-gold:disabled{background:linear-gradient(155deg,#21423f,#142f31);color:#bfcdc6;text-shadow:none;border:1px solid #887f60;box-shadow:inset 0 0 0 2px #071c1da8,inset 0 0 0 3px #bbab8233}
+#dialog .decision-sheet .dl-outline{border:1px solid #be9559;box-shadow:inset 0 0 0 2px #071c1d,inset 0 0 0 3px #bbab8244,0 2px 8px #0005;background:linear-gradient(162deg,#154844,#062324);border-radius:7px}
+#dialog .decision-sheet .dl-seal{display:grid;place-items:center;width:34px;height:34px;background:var(--tan);box-shadow:0 0 0 2px #35220d,0 0 0 3px #f4cd8a,0 3px 8px #0008;color:#24190e;border-radius:50%;flex:none}
+#dialog .decision-sheet .dl-seal svg.dl-ico{width:68%;height:68%;stroke-width:3}
+@media (min-width:901px) and (max-height:790px){
+#dialog .decision-sheet .dl-studio{grid-template-rows:25% auto minmax(0,1fr);padding:12px 36px 29px}
+#dialog .decision-sheet .dl-mainhead>h1{font-size:55px;margin:6px 0 8px}
+#dialog .decision-sheet .dl-mainhead>p{font-size:16px}
+}
+@media (max-width:900px){
+#dialog .decision-sheet{font-size:14px}
+#dialog .decision-sheet .dl-scene-corners{inset:5px;border-radius:1px;box-shadow:none}
+#dialog .decision-sheet .dl-scene-corners::after{border-width:17px}
+#dialog .decision-sheet .dl-studio{padding:12px 16px 18px;grid-template-rows:16% auto minmax(0,1fr)}
+#dialog .decision-sheet .dl-backdrop{height:25%}
+#dialog .decision-sheet .dl-backdrop::before{background-position:66% 45%}
+#dialog .decision-sheet .dl-mainhead{padding:0 5px}
+#dialog .decision-sheet .dl-mainhead>h1{font-size:clamp(30px,9.5vw,47px);margin:8px 0 6px}
+#dialog .decision-sheet .dl-mainhead>p{font-size:14px;max-width:100%;text-wrap:balance}
+#dialog .decision-sheet .dl-mainhead .dl-kicker{font-size:10px;gap:7px;letter-spacing:.12em}
+#dialog .decision-sheet .dl-mainhead .dl-kicker i{width:4px;height:4px}
+#dialog .decision-sheet .dl-mainhead .dl-toolbar{right:1px;top:7px;gap:5px}
+#dialog .decision-sheet .dl-mainhead .dl-hero-profile,#dialog .decision-sheet .dl-mainhead .dl-expand{display:none}
+#dialog .decision-sheet .dl-round{width:44px;height:44px}
+#dialog .decision-sheet .dl-round svg{width:21px;height:21px}
+}
+@media (max-width:900px) and (max-height:680px){
+#dialog .decision-sheet .dl-studio{padding:8px 11px 11px;grid-template-rows:15% auto minmax(0,1fr)}
+#dialog .decision-sheet .dl-mainhead>h1{font-size:clamp(26px,8.5vw,36px);margin:3px 0 4px}
+#dialog .decision-sheet .dl-mainhead>p{font-size:12px;line-height:1.18}
+#dialog .decision-sheet .dl-mainhead .dl-toolbar{right:0;top:2px}
+#dialog .decision-sheet .dl-mainhead .dl-kicker{font-size:9px}
+#dialog .decision-sheet .dl-scene-corners{inset:3px}
+#dialog .decision-sheet .dl-scene-corners::after{border-width:12px}
+}
+@media (orientation:landscape) and (max-height:480px){
+#dialog .decision-sheet .dl-studio{max-width:900px;padding:8px 13px 10px;grid-template-rows:20% auto minmax(0,1fr)}
+#dialog .decision-sheet .dl-mainhead{padding:0 2px}
+#dialog .decision-sheet .dl-mainhead .dl-toolbar{right:0;top:2px}
+#dialog .decision-sheet .dl-mainhead .dl-kicker{font-size:9px;display:none}
+#dialog .decision-sheet .dl-mainhead>h1{font-size:28px;line-height:1;margin:0 0 4px}
+#dialog .decision-sheet .dl-mainhead>p{font-size:12px;max-width:calc(100% - 60px)}
+#dialog .decision-sheet .dl-backdrop{height:60%}
+}
+
+
+/* Infrastructure */
+#dialog .decision-sheet .dl-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#dialog .decision-sheet .dl-mode{height:clamp(72px,10.6vh,110px);padding:4px 12px;gap:21px;font:700 29px/1 var(--serif);text-shadow:var(--shadow);border-radius:8px;box-shadow:0 6px 15px #0005,inset 0 0 0 1px #af905f95,inset 0 0 0 3px #001a1c,inset 0 0 0 4px #a0966944;background:linear-gradient(180deg,#193d37ec,#031a1bf5)}
+#dialog .decision-sheet .dl-mode img{height:86%;object-fit:contain;filter:drop-shadow(0 3px 4px #00150ec9)}
+#dialog .decision-sheet .dl-hq-short{display:none}
+#dialog .decision-sheet .dl-mode em{font-style:normal}
+#dialog .decision-sheet .dl-mode.dl-chosen{color:#ffebbf;background:radial-gradient(ellipse at 30% 10%,#1680628a,transparent 65%),linear-gradient(180deg,#04574f,#062c28);box-shadow:0 0 0 1px var(--gold),inset 0 0 1px 2px #09544a,inset 0 0 0 3px #cfb475,inset 0 0 16px #68e2b691,0 0 18px #42e7ba44}
+#dialog .decision-sheet .dl-mode.dl-chosen::before,#dialog .decision-sheet .dl-mode.dl-chosen::after{content:'';position:absolute;bottom:-1px;width:50%;height:2px;background:var(--ruler)}
+#dialog .decision-sheet .dl-mode.dl-chosen::after{width:9px;height:9px;background:var(--tan);bottom:0;transform:translateY(50%) rotate(45deg);box-shadow:0 0 10px #ffeaae}
+#dialog .decision-sheet .dl-citypane{display:grid;grid-template-columns:45% 1fr;gap:3%;margin-top:clamp(20px,4vh,44px)}
+#dialog .decision-sheet .dl-cityhead{justify-content:space-between;margin-bottom:16px}
+#dialog .decision-sheet .dl-cityhead h2{font-size:clamp(28px,2.7vw,39px)}
+#dialog .decision-sheet .dl-cityhead nav{font-weight:600;gap:11px;color:var(--gold);font-size:17px}
+#dialog .decision-sheet .dl-cityhead button{width:44px;height:44px;background:linear-gradient(155deg,#173e3c,#041d1b);border:1px solid var(--line);border-radius:6px;color:var(--gold)}
+#dialog .decision-sheet .dl-cityhead button:disabled{opacity:.42}
+#dialog .decision-sheet .dl-list{display:grid;gap:12px}
+#dialog .decision-sheet .dl-city{color:var(--milk);display:grid;position:relative;grid-template-columns:25% 1fr auto 36px;gap:4%;padding:5px 5% 5px 5px;background:linear-gradient(160deg,#183c37bd,#061e1fcc);border:1px solid #cfa75e7a;border-radius:8px;box-shadow:0 6px 16px #0003;height:clamp(87px,13.4vh,125px);text-align:left}
+#dialog .decision-sheet .dl-city img{height:100%;width:100%;object-fit:cover;border-radius:4px}
+#dialog .decision-sheet .dl-city[aria-pressed=true]{border-color:#f5d992;background:linear-gradient(120deg,#0b3835,#075747);box-shadow:inset 0 0 0 2px #0e2926,inset 0 0 0 3px #fbcb7577,0 0 0 1px #f1d082,0 0 22px #35ecb532}
+#dialog .decision-sheet .dl-city .dl-cityname{min-width:0}
+#dialog .decision-sheet .dl-city strong{display:block;font-size:clamp(20px,2.05vw,32px);line-height:1.04}
+#dialog .decision-sheet .dl-city small{font-size:16px;margin-top:7px;color:var(--muted)}
+#dialog .decision-sheet .dl-city b{font-size:18px;color:var(--gold)}
+#dialog .decision-sheet .dl-city .dl-badge{color:var(--leaf);display:grid;place-items:center}
+#dialog .decision-sheet .dl-city .dl-badge svg{width:25px;height:25px}
+#dialog .decision-sheet .dl-city .dl-seal{width:29px;height:29px}
+#dialog .decision-sheet .dl-details{display:grid;grid-template-rows:minmax(0,1.9fr) 1fr 1.05fr auto;background:linear-gradient(157deg,#0c433eda,#061c1fea),var(--grain) center/cover;border-radius:10px;box-shadow:var(--frame);padding:5px 5px 20px}
+#dialog .decision-sheet .dl-cityview{grid-row:1;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 5%;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#031818 0%,#052126b0 38%,#07262200 85%),linear-gradient(0deg,#082525 0%,transparent 55%),var(--city) center/cover;text-shadow:var(--shadow)}
+#dialog .decision-sheet .dl-cityview h2{font-size:clamp(47px,4.5vw,71px);margin:7px 0 12px}
+#dialog .decision-sheet .dl-cityview h2.dl-long{font-size:40px}
+#dialog .decision-sheet .dl-monument{position:absolute;height:106%;width:52%;right:0;bottom:-7%;object-fit:contain;z-index:-1;filter:drop-shadow(-3px 6px 7px #000b)}
+#dialog .decision-sheet .dl-owner{gap:10px}
+#dialog .decision-sheet .dl-owner .dl-medallion{width:38px;height:38px}
+#dialog .decision-sheet .dl-owner small{font-size:12px;color:#e3ddcf}
+#dialog .decision-sheet .dl-owner strong{font-size:16px}
+#dialog .decision-sheet .dl-metrics{display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;padding:0 3%;color:var(--muted);font-size:16px;position:relative}
+#dialog .decision-sheet .dl-metrics dd{display:block;font-size:26px;margin-top:2px;color:var(--honey)}
+#dialog .decision-sheet .dl-metrics div+div{border-left:1px solid var(--line)}
+#dialog .decision-sheet .dl-metrics::after{content:'';position:absolute;bottom:0;left:2%;right:2%;height:1px;background:var(--ruler)}
+#dialog .decision-sheet .dl-progress{justify-content:center;gap:5%;padding:0 4%}
+#dialog .decision-sheet .dl-monuments{display:flex;gap:7px;flex:none;width:30%;align-items:center}
+#dialog .decision-sheet .dl-monuments img{width:31%;object-fit:contain;max-height:62px}
+#dialog .decision-sheet .dl-monuments .dl-next{filter:drop-shadow(0 0 6px #55f7c290)}
+#dialog .decision-sheet .dl-future{opacity:.32;filter:grayscale(1)}
+#dialog .decision-sheet .dl-stat strong{display:flex;align-items:center;font-size:18px;gap:14px}
+#dialog .decision-sheet .dl-stat strong span{display:flex;align-items:center;color:var(--gold);gap:4px}
+#dialog .decision-sheet .dl-stat strong svg.dl-ico{width:18px}
+#dialog .decision-sheet .dl-stat small{font-size:14px;color:var(--muted);margin-top:4px}
+#dialog .decision-sheet .dl-place{grid-row:4;display:flex;align-items:center;justify-content:center;gap:19px;height:clamp(56px,8vh,78px);margin:0 3%;font-size:21px}
+#dialog .decision-sheet .dl-place small{border-left:1px solid #775f3c9e;padding-left:19px;font-size:16px;font-weight:600}
+#dialog .decision-sheet .dl-idle{grid-row:1/4;display:grid;place-items:center;text-align:center;align-content:center;gap:10px;padding:0 5%}
+#dialog .decision-sheet .dl-blueprint{display:grid;place-items:center;position:relative;background:radial-gradient(ellipse,#ccaa5239,transparent 69%);width:100%;height:20vh}
+#dialog .decision-sheet .dl-blueprint::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#d9bd9330 1px,transparent 1px) center/24px 24px,linear-gradient(0deg,#d9bd9330 1px,transparent 1px) center/24px 24px;mask-image:radial-gradient(ellipse,#000,transparent 75%)}
+#dialog .decision-sheet .dl-blueprint img{width:60%;height:100%;position:absolute;object-fit:contain;filter:drop-shadow(0 2px 6px #0009)}
+#dialog .decision-sheet .dl-idle h2{font-size:37px}
+#dialog .decision-sheet .dl-idle p{font-size:16px;color:var(--muted);max-width:37ch;text-wrap:balance}
+@media(min-width:901px) and (max-height:790px){
+#dialog .decision-sheet .dl-metrics dd{font-size:22px}
+#dialog .decision-sheet .dl-details{padding-bottom:13px}
+#dialog .decision-sheet .dl-cityview h2{margin:4px 0 7px;font-size:48px}}
+@media(max-width:900px){
+#dialog .decision-sheet.dl-infra .dl-mainhead>p{max-width:34ch}
+#dialog .decision-sheet .dl-modes{gap:7px}
+#dialog .decision-sheet .dl-mode{flex-flow:column;gap:2px;padding:5px 2px 7px;height:9.1vh;font-size:19px}
+#dialog .decision-sheet .dl-mode em{display:none}
+#dialog .decision-sheet .dl-hq-short{display:inline}
+#dialog .decision-sheet .dl-mode img{height:63%;width:100%}
+#dialog .decision-sheet .dl-citypane{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:15px;margin-top:12px}
+#dialog .decision-sheet .dl-cityhead{margin-bottom:6px}
+#dialog .decision-sheet .dl-cityhead h2{font-size:23px}
+#dialog .decision-sheet .dl-cityhead nav{font-size:14px;gap:8px}
+#dialog .decision-sheet .dl-list{gap:7px}
+#dialog .decision-sheet .dl-city{height:8.2vh;gap:4%;grid-template-columns:23% 1fr auto 23px;padding:3px 14px 3px 3px}
+#dialog .decision-sheet .dl-city strong{font-size:21px}
+#dialog .decision-sheet .dl-city small{font-size:13px;margin-top:3px}
+#dialog .decision-sheet .dl-city b{font-size:14px}
+#dialog .decision-sheet .dl-city .dl-seal{width:21px;height:21px}
+#dialog .decision-sheet .dl-city .dl-badge svg{width:17px;height:17px}
+#dialog .decision-sheet .dl-details{grid-template-rows:minmax(0,1.75fr) 1fr 1fr auto;padding:4px 4px 13px}
+#dialog .decision-sheet .dl-cityview h2{font-size:40px;margin:6px 0 9px}
+#dialog .decision-sheet .dl-cityview h2.dl-long{font-size:25px}
+#dialog .decision-sheet .dl-cityview .dl-kicker{font-size:10px}
+#dialog .decision-sheet .dl-owner{gap:8px}
+#dialog .decision-sheet .dl-owner .dl-medallion{width:30px;height:30px}
+#dialog .decision-sheet .dl-owner small{font-size:10px}
+#dialog .decision-sheet .dl-owner strong{font-size:13px}
+#dialog .decision-sheet .dl-metrics{font-size:13px;padding:0 1%}
+#dialog .decision-sheet .dl-metrics dd{font-size:19px}
+#dialog .decision-sheet .dl-progress{gap:4%;padding:0 3%}
+#dialog .decision-sheet .dl-monuments{width:29%;gap:3px}
+#dialog .decision-sheet .dl-stat strong{font-size:14px;gap:8px}
+#dialog .decision-sheet .dl-stat strong span{gap:2px}
+#dialog .decision-sheet .dl-stat strong svg.dl-ico{width:15px}
+#dialog .decision-sheet .dl-stat small{font-size:12px;max-width:28ch;margin-top:3px}
+#dialog .decision-sheet .dl-place{height:54px;font-size:17px;gap:11px}
+#dialog .decision-sheet .dl-place small{padding-left:11px;font-size:13px}
+#dialog .decision-sheet .dl-idle h2{font-size:30px}
+#dialog .decision-sheet .dl-idle p{font-size:14px}
+#dialog .decision-sheet.dl-infra:has(.dl-city:nth-child(3)) .dl-city{height:7vh}
+}
+@media (max-width:900px) and (max-height:680px){
+#dialog .decision-sheet.dl-infra .dl-mainhead>p{display:none}
+#dialog .decision-sheet.dl-infra .dl-mainhead>h1{margin-top:5px}
+#dialog .decision-sheet.dl-infra .dl-studio{grid-template-rows:12% auto minmax(0,1fr)}
+#dialog .decision-sheet .dl-modes{gap:4px}
+#dialog .decision-sheet .dl-mode{height:44px;gap:4px;flex-direction:row;font-size:14px;padding:2px}
+#dialog .decision-sheet .dl-mode img{height:65%;width:22%}
+#dialog .decision-sheet .dl-citypane{gap:9px;margin-top:4px}
+#dialog .decision-sheet .dl-cityhead h2{font-size:20px}
+#dialog .decision-sheet .dl-cityhead{margin:0}
+#dialog .decision-sheet .dl-cityhead nav{font-size:12px;gap:5px}
+#dialog .decision-sheet .dl-cityhead button{height:44px;width:44px;border:0;background:transparent}
+#dialog .decision-sheet .dl-list{gap:5px}
+#dialog .decision-sheet .dl-city,#dialog .decision-sheet.dl-infra:has(.dl-city:nth-child(3)) .dl-city{height:max(44px,9vh);gap:10px;grid-template-columns:21% 1fr auto 20px}
+#dialog .decision-sheet .dl-city strong{font-size:17px}
+#dialog .decision-sheet .dl-city small{font-size:12px;margin-top:1px}
+#dialog .decision-sheet .dl-city b{font-size:12px}
+#dialog .decision-sheet .dl-city .dl-seal{width:18px;height:18px}
+#dialog .decision-sheet .dl-city .dl-badge svg{width:14px;height:14px}
+#dialog .decision-sheet .dl-details{grid-template-rows:minmax(0,1.25fr) 1fr 1fr auto;padding:3px 3px 9px}
+#dialog .decision-sheet .dl-cityview h2,#dialog .decision-sheet .dl-cityview h2.dl-long{font-size:24px;margin:0 0 2px}
+#dialog .decision-sheet .dl-cityview .dl-kicker{display:none}
+#dialog .decision-sheet .dl-owner .dl-medallion,#dialog .decision-sheet .dl-owner small{display:none}
+#dialog .decision-sheet .dl-owner strong{font-size:12px}
+#dialog .decision-sheet .dl-owner strong::before{content:'Владелец · ';font-weight:400}
+#dialog .decision-sheet .dl-metrics{font-size:11px}
+#dialog .decision-sheet .dl-metrics dd{font-size:16px;margin:0}
+#dialog .decision-sheet .dl-monuments{width:24%}
+#dialog .decision-sheet .dl-stat strong{font-size:13px;gap:6px}
+#dialog .decision-sheet .dl-stat small{font-size:11px;max-width:none;line-height:1.15}
+#dialog .decision-sheet .dl-stat strong span{gap:1px}
+#dialog .decision-sheet .dl-place{height:44px;font-size:15px;gap:7px}
+#dialog .decision-sheet .dl-place small{padding-left:7px;font-size:12px}
+#dialog .decision-sheet .dl-idle{gap:3px}
+#dialog .decision-sheet .dl-idle h2{font-size:23px}
+#dialog .decision-sheet .dl-idle p{font-size:12px}
+#dialog .decision-sheet .dl-blueprint{height:13vh}
+}
+@media (orientation:landscape) and (max-height:480px){
+#dialog .decision-sheet.dl-infra .dl-studio{grid-template-rows:16% auto minmax(0,1fr)}
+#dialog .decision-sheet.dl-infra .dl-mainhead .dl-kicker{display:none}
+#dialog .decision-sheet.dl-infra .dl-mainhead>p{display:block;position:absolute;top:50%;transform:translateY(-50%);right:60px;width:41%;max-width:40ch}
+#dialog .decision-sheet.dl-infra .dl-mainhead>h1{margin:0;font-size:25px}
+#dialog .decision-sheet.dl-infra .dl-mainhead .dl-toolbar{top:0}
+#dialog .decision-sheet .dl-mode{height:44px;font-size:18px}
+#dialog .decision-sheet .dl-mode img{height:81%}
+#dialog .decision-sheet .dl-mode em{display:inline}
+#dialog .decision-sheet .dl-hq-short{display:none}
+#dialog .decision-sheet .dl-citypane{grid-template-rows:minmax(0,1fr);grid-template-columns:43% 1fr;gap:14px;margin-top:8px}
+#dialog .decision-sheet .dl-cityhead{margin-top:-5px}
+#dialog .decision-sheet .dl-cityhead h2{font-size:16px}
+#dialog .decision-sheet .dl-cityhead nav{gap:0}
+#dialog .decision-sheet .dl-city,#dialog .decision-sheet.dl-infra:has(.dl-city:nth-child(3)) .dl-city{grid-template-columns:20% minmax(0,1fr) auto 16px;padding-right:10px;height:max(44px,15vh);gap:7px}
+#dialog .decision-sheet .dl-city .dl-badge{display:none}
+#dialog .decision-sheet .dl-city strong{font-size:16px}
+#dialog .decision-sheet .dl-city small{font-size:11px}
+}
+#dialog .decision-sheet .dl-city{grid-template-rows:minmax(0,1fr)}
+#dialog .decision-sheet .dl-city img{min-height:0}
+@media(min-width:901px){
+#dialog .decision-sheet .dl-list:has(button:nth-child(2):last-child) .dl-city{height:min(17.6vh,153px)}}
+@media(max-width:900px) and (max-height:680px){
+#dialog .decision-sheet .dl-stat small{font-size:11.5px}
+#dialog .decision-sheet .dl-stat strong{font-size:13px}
+#dialog .decision-sheet .dl-progress{gap:3%;padding:0 2%}
+#dialog .decision-sheet .dl-city .dl-cityname{align-self:center}
+#dialog .decision-sheet .dl-city strong{font-size:16px}
+#dialog .decision-sheet .dl-city small{font-size:11.5px}
+#dialog .decision-sheet .dl-place:not(:disabled){font-size:14px}
+#dialog .decision-sheet .dl-cityview h2{margin-bottom:3px}
+#dialog .decision-sheet .dl-details{grid-template-rows:minmax(0,1.15fr) .95fr 1.15fr auto}}
+@media(max-width:900px) and (max-height:540px){
+#dialog .decision-sheet.dl-infra:has(.dl-city:nth-child(3)) .dl-progress .dl-stat small{display:none}
+#dialog .decision-sheet.dl-infra:has(.dl-city:nth-child(3)) .dl-details{grid-template-rows:1.15fr 1fr .9fr auto}
+#dialog .decision-sheet.dl-infra:has(.dl-city:nth-child(3)) .dl-cityview h2{font-size:20px}}
+@media(orientation:landscape) and (max-height:480px) and (min-width:715px){
+#dialog .decision-sheet.dl-infra .dl-mainhead>h1{font-size:34px}
+#dialog .decision-sheet.dl-infra .dl-mainhead>p{font-size:14px}
+#dialog .decision-sheet .dl-cityhead h2{font-size:21px}
+#dialog .decision-sheet .dl-cityhead nav{font-size:14px}
+#dialog .decision-sheet .dl-city strong{font-size:20px}
+#dialog .decision-sheet .dl-city small{font-size:13px}
+#dialog .decision-sheet .dl-city b{font-size:14px}
+#dialog .decision-sheet .dl-cityview h2{font-size:30px}
+#dialog .decision-sheet .dl-list:has(button:nth-child(2):last-child) .dl-city{height:22vh}
+#dialog .decision-sheet .dl-owner strong,#dialog .decision-sheet .dl-metrics,#dialog .decision-sheet .dl-stat small{font-size:13px}
+#dialog .decision-sheet .dl-stat strong,#dialog .decision-sheet .dl-place:not(:disabled){font-size:16px}
+#dialog .decision-sheet .dl-place small{font-size:13px}
+#dialog .decision-sheet .dl-city .dl-badge{display:grid}
+#dialog .decision-sheet .dl-city{grid-template-columns:22% 1fr auto 30px}
+}
+@media(min-height:610px) and (max-height:680px) and (max-width:500px){
+#dialog .decision-sheet .dl-cityhead h2{font-size:22px}
+#dialog .decision-sheet .dl-city strong{font-size:20px}
+#dialog .decision-sheet .dl-city b,#dialog .decision-sheet .dl-city small,#dialog .decision-sheet .dl-metrics,#dialog .decision-sheet .dl-stat small{font-size:13px}
+#dialog .decision-sheet .dl-stat strong{font-size:14px}
+#dialog .decision-sheet .dl-stat small{max-width:28ch}
+#dialog .decision-sheet .dl-mode{height:53px;font-size:16px}
+#dialog .decision-sheet .dl-cityview h2{font-size:32px}
+#dialog .decision-sheet .dl-metrics dd{font-size:19px}
+#dialog .decision-sheet.dl-infra .dl-mainhead>h1{font-size:32px}
+#dialog .decision-sheet .dl-place{height:49px}
+#dialog .decision-sheet .dl-place:not(:disabled){font-size:16px}
+}
+@media(orientation:landscape) and (max-width:714px) and (max-height:480px){
+#dialog .decision-sheet .dl-city{grid-template-columns:20% 1fr auto 16px}
+#dialog .decision-sheet .dl-city .dl-badge{display:grid}
+#dialog .decision-sheet .dl-city .dl-badge svg{width:12px;height:12px}
+#dialog .decision-sheet .dl-city .dl-seal{width:14px;height:14px}
+}
+
+
+
+/* Lawyer card exchange */
+#dialog .decision-sheet.dl-lawyer .dl-studio{grid-template-rows:32% minmax(0,1fr);padding-bottom:6vh}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead{justify-content:flex-end;padding-bottom:4vh}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead h1{font-size:clamp(54px,6.1vw,94px)}
+#dialog .decision-sheet.dl-lawyer .dl-backdrop{height:74%}
+#dialog .decision-sheet.dl-lawyer .dl-backdrop::before{background-position:center 36%}
+#dialog .decision-sheet.dl-lawyer .dl-backdrop::after{background:linear-gradient(90deg,#001718e0,#07191799 45%,transparent 80%),linear-gradient(0deg,#001918 0%,transparent 66%)}
+#dialog .decision-sheet .dl-exchange{display:grid;grid-template-columns:65% 1fr;gap:3%;align-items:stretch}
+#dialog .decision-sheet .dl-hand{display:grid;grid-template-columns:1fr 1fr;gap:7%;min-height:0;padding:12px}
+#dialog .decision-sheet .dl-playing{display:grid;grid-template-rows:55% minmax(0,1fr);padding:5px;border:1px solid #e3c180;box-shadow:0 10px 24px #000b,inset 0 0 0 1px #261308,inset 0 0 0 3px #a17b47;background:#142b25;border-radius:17px;text-align:center;isolation:isolate;position:relative}
+#dialog .decision-sheet .dl-playing[aria-pressed=true]{box-shadow:0 0 0 2px #221404,0 0 0 5px #ffe696,0 0 0 7px #bc8636,0 0 35px #ffc758a8,0 10px 24px #000b,inset 0 0 0 1px #261308,inset 0 0 0 3px #a17b47}
+#dialog .decision-sheet .dl-playing::after{content:'';position:absolute;inset:5px;border:31px solid transparent;border-image:url('./assets/works/corners.svg') 58;z-index:2;pointer-events:none}
+#dialog .decision-sheet .dl-art{position:relative;display:block;height:100%;min-height:0;width:100%;isolation:isolate;border-radius:13px 13px 0 0;background:#1f110b}
+#dialog .decision-sheet .dl-art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:inherit;z-index:-1}
+#dialog .decision-sheet .dl-art::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#1d120bb0,transparent 58%);pointer-events:none}
+#dialog .decision-sheet .dl-tag{position:absolute;left:50%;bottom:-1px;z-index:5;transform:translate(-50%,50%);white-space:nowrap;display:flex;align-items:center;gap:6px;border-radius:6px;padding:7px 17px;color:#fffae5;font-size:15px;line-height:1;font-weight:650;box-shadow:0 1px 5px #100f0780,inset 0 0 0 2px #17140766;border:1.5px solid #f7d893}
+#dialog .decision-sheet .ch-win .dl-tag{background:linear-gradient(165deg,#116647,#034632)}
+#dialog .decision-sheet .ch-loss .dl-tag{background:linear-gradient(165deg,#a6342b,#671619)}
+#dialog .decision-sheet .dl-tag svg.dl-ico{stroke-width:3}
+#dialog .decision-sheet .dl-chosenmark{position:absolute;top:17px;right:17px;z-index:4}
+#dialog .decision-sheet .dl-chosenmark .dl-seal{width:38px;height:38px}
+#dialog .decision-sheet [aria-pressed=false] .dl-chosenmark{display:none}
+#dialog .decision-sheet .dl-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;height:100%;color:#302116;background:radial-gradient(ellipse at 50% 24%,#fff5db,#f7e3bb 81%,#cdab72);box-shadow:inset 0 0 22px #6d370959,inset 0 0 0 1px #ba8654;border-radius:0 0 12px 12px;padding:28px 20px 19px}
+#dialog .decision-sheet .dl-copy strong{font-size:clamp(26px,2.4vw,36px);line-height:1.04}
+#dialog .decision-sheet .dl-copy .dl-kicker{color:#806036;font-size:12px;margin-bottom:8px}
+#dialog .decision-sheet .dl-copy .dl-rule{width:80%;color:#93632e;margin:10px auto}
+#dialog .decision-sheet .dl-cardtext{font-size:clamp(15px,1.21vw,19px);line-height:1.45;text-wrap:balance}
+#dialog .decision-sheet .dl-decision{display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:17px;position:relative;border-radius:12px;padding:5.5% 6% 6%;box-shadow:var(--frame);background:linear-gradient(170deg,#12312acc,#051d1eec),var(--grain) center/cover}
+#dialog .decision-sheet .dl-deck{flex-direction:column;justify-content:center;text-align:center;gap:23px}
+#dialog .decision-sheet .dl-stack{display:block;position:relative;aspect-ratio:2/3;height:min(60%,22vh);margin:8px 0 0}
+#dialog .decision-sheet .dl-stack img{position:absolute;inset:0;object-fit:fill;width:100%;height:100%;border-radius:8px;box-shadow:0 2px 12px #100705b0,0 0 0 1px var(--gold);transform-origin:50% 90%}
+#dialog .decision-sheet .dl-stack img:first-child{transform:rotate(-17deg) translateX(-6%)}
+#dialog .decision-sheet .dl-stack img:nth-child(2){transform:rotate(17deg) translateX(6%)}
+#dialog .decision-sheet .dl-decktext h2{color:var(--honey);font-size:clamp(27px,2.35vw,35px)}
+#dialog .decision-sheet .dl-decktext p{font-size:17px;line-height:1.4;max-width:29ch;margin:8px auto 0;color:var(--muted);text-wrap:balance}
+#dialog .decision-sheet .dl-swap,#dialog .decision-sheet .dl-keep{font-size:18px;font-weight:600;gap:11px;text-align:center}
+#dialog .decision-sheet .dl-swap{min-height:84px;font-size:18px;padding:0 9px}
+#dialog .decision-sheet .dl-swap span b{display:block;font-size:20px}
+#dialog .decision-sheet .dl-keep{height:62px;color:var(--honey)}
+#dialog .decision-sheet .dl-keep .dl-ico{color:var(--gold)}
+@media(min-width:901px) and (max-height:790px){
+#dialog .decision-sheet.dl-lawyer .dl-studio{grid-template-rows:31% minmax(0,1fr)}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead h1{font-size:65px}
+#dialog .decision-sheet .dl-playing{grid-template-rows:52% 1fr}
+#dialog .decision-sheet .dl-decision{gap:11px}
+#dialog .decision-sheet .dl-copy{padding:22px 14px 12px}
+#dialog .decision-sheet .dl-copy .dl-rule{margin:5px auto}
+#dialog .decision-sheet .dl-deck{gap:15px}
+#dialog .decision-sheet .dl-decktext p{font-size:15px;margin-top:5px}
+#dialog .decision-sheet .dl-swap{min-height:73px}
+#dialog .decision-sheet .dl-keep{height:56px}}
+@media(max-width:900px){
+#dialog .decision-sheet.dl-lawyer .dl-studio{grid-template-rows:23% minmax(0,1fr);padding-bottom:22px}
+#dialog .decision-sheet.dl-lawyer .dl-backdrop{height:44%}
+#dialog .decision-sheet.dl-lawyer .dl-backdrop::before{background-position:center 40%}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead{padding-bottom:17px}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>h1{font-size:44px}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>p{max-width:30ch}
+#dialog .decision-sheet .dl-exchange{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:18px}
+#dialog .decision-sheet .dl-hand{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:18px;padding:4px}
+#dialog .decision-sheet .dl-playing{grid-template-rows:minmax(0,1fr);grid-template-columns:40% 1fr;min-height:0;padding:3px;border-radius:11px;text-align:left}
+#dialog .decision-sheet .dl-playing::after{border-width:17px;inset:3px}
+#dialog .decision-sheet .dl-playing[aria-pressed=true]{box-shadow:0 0 0 1px #221404,0 0 0 3px #ffe696,0 0 0 4px #bc8636,0 0 24px #ffc75896,0 8px 14px #0007}
+#dialog .decision-sheet .dl-art{border-radius:9px 0 0 9px}
+#dialog .decision-sheet .dl-art img{object-position:44% center}
+#dialog .decision-sheet .dl-copy{border-radius:0 9px 9px 0;padding:9px 13px;align-items:flex-start}
+#dialog .decision-sheet .dl-copy strong{font-size:25px;line-height:.98}
+#dialog .decision-sheet .dl-copy .dl-kicker{font-size:10px;margin-bottom:5px}
+#dialog .decision-sheet .dl-copy .dl-rule{display:none}
+#dialog .decision-sheet .dl-cardtext{font-size:14px;line-height:1.35;margin-top:8px;text-wrap:pretty}
+#dialog .decision-sheet .dl-tag{font-size:11.5px;bottom:15px;transform:translateX(-50%);padding:5px 7px;gap:3px}
+#dialog .decision-sheet .dl-tag .dl-ico{width:13px;height:13px}
+#dialog .decision-sheet .dl-chosenmark{top:12px;right:11px}
+#dialog .decision-sheet .dl-chosenmark .dl-seal{width:25px;height:25px}
+#dialog .decision-sheet .dl-decision{background:none;box-shadow:none;padding:0 4px;grid-template-rows:auto auto auto;gap:12px}
+#dialog .decision-sheet .dl-swapline{display:none}
+#dialog .decision-sheet .dl-deck{flex-direction:row;gap:23px;text-align:left;padding:0 18px 4px}
+#dialog .decision-sheet .dl-stack{height:61px;margin:0 0 4px}
+#dialog .decision-sheet .dl-stack img{border-radius:3px}
+#dialog .decision-sheet .dl-decktext h2{display:none}
+#dialog .decision-sheet .dl-decktext p{font-size:16px;margin:0;max-width:23ch;line-height:1.28;color:var(--milk)}
+#dialog .decision-sheet .dl-swap,#dialog .decision-sheet .dl-keep{height:52px;font-size:16px}
+#dialog .decision-sheet .dl-swap{min-height:60px}
+#dialog .decision-sheet .dl-swap span b{font-size:17px}
+}
+@media(max-width:900px) and (max-height:680px){
+#dialog .decision-sheet.dl-lawyer .dl-studio{grid-template-rows:19% minmax(0,1fr);padding-bottom:13px}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead{padding-bottom:8px;justify-content:center}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>h1{font-size:29px}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>p{max-width:34ch}
+#dialog .decision-sheet .dl-hand{gap:12px;padding:3px}
+#dialog .decision-sheet .dl-exchange{gap:9px}
+#dialog .decision-sheet .dl-playing{grid-template-columns:39% 1fr}
+#dialog .decision-sheet .dl-copy{padding:6px 9px}
+#dialog .decision-sheet .dl-copy strong{font-size:20px}
+#dialog .decision-sheet .dl-cardtext{font-size:12px;margin-top:5px;line-height:1.23}
+#dialog .decision-sheet .dl-copy .dl-kicker{display:none}
+#dialog .decision-sheet .dl-tag{font-size:10px;padding:4px;bottom:8px}
+#dialog .decision-sheet .dl-chosenmark .dl-seal{width:20px;height:20px}
+#dialog .decision-sheet .dl-chosenmark{top:8px;right:8px}
+#dialog .decision-sheet .dl-decision{gap:7px}
+#dialog .decision-sheet .dl-deck{gap:10px;padding:0}
+#dialog .decision-sheet .dl-stack{display:none}
+#dialog .decision-sheet .dl-decktext p{max-width:none;font-size:13px}
+#dialog .decision-sheet .dl-swap,#dialog .decision-sheet .dl-keep{height:44px;min-height:44px;font-size:14px;line-height:1.1}
+#dialog .decision-sheet .dl-swap span b{font-size:15px}
+}
+@media(orientation:landscape) and (max-height:480px){
+#dialog .decision-sheet.dl-lawyer .dl-studio{grid-template-rows:22% minmax(0,1fr)}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead{padding:0 0 8px}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>p{max-width:none}
+#dialog .decision-sheet .dl-exchange{grid-template-columns:minmax(0,1fr) 35%;grid-template-rows:minmax(0,1fr);gap:14px}
+#dialog .decision-sheet .dl-hand{gap:12px}
+#dialog .decision-sheet .dl-playing{grid-template-columns:35% minmax(0,1fr)}
+#dialog .decision-sheet .dl-copy strong{font-size:19px}
+#dialog .decision-sheet .dl-cardtext{font-size:12px}
+#dialog .decision-sheet .dl-deck{flex-direction:column;gap:7px;text-align:center}
+#dialog .decision-sheet .dl-decktext p{font-size:13px;text-wrap:balance}
+#dialog .decision-sheet .dl-stack{display:block;height:min(16vh,67px)}
+#dialog .decision-sheet .dl-decision{gap:11px;grid-template-rows:minmax(0,1fr) auto auto}
+#dialog .decision-sheet .dl-swap,#dialog .decision-sheet .dl-keep{font-size:13px;gap:6px}
+#dialog .decision-sheet .dl-swap{min-height:55px}
+#dialog .decision-sheet .dl-swap span b{font-size:14px}
+#dialog .decision-sheet .dl-swap .dl-ico{display:none}
+}
+#dialog .decision-sheet .dl-swap span b{font-weight:680}
+@media(min-width:901px){
+#dialog .decision-sheet .dl-cardtext{min-height:4.35em}
+#dialog .decision-sheet .dl-copy strong{font-size:min(2.28vw,35px)}}
+@media(min-width:360px) and (max-width:480px) and (min-height:680px){
+#dialog .decision-sheet .dl-copy strong{font-size:23px}
+#dialog .decision-sheet .dl-copy{padding-right:7px}
+#dialog .decision-sheet .dl-tag{font-size:12px}}
+@media(orientation:landscape) and (max-height:480px) and (min-width:715px){
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>h1{font-size:35px}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>p{font-size:14px}
+#dialog .decision-sheet .dl-copy strong{font-size:24px}
+#dialog .decision-sheet .dl-copy{padding:10px 18px}
+#dialog .decision-sheet .dl-cardtext,#dialog .decision-sheet .dl-tag{font-size:14px}
+#dialog .decision-sheet .dl-swap,#dialog .decision-sheet .dl-keep,#dialog .decision-sheet .dl-swap span b,#dialog .decision-sheet .dl-decktext p{font-size:15px}
+#dialog .decision-sheet .dl-stack{height:21vh}
+#dialog .decision-sheet .dl-swap{min-height:62px}
+#dialog .decision-sheet .dl-keep{height:52px}
+}
+@media(min-height:610px) and (max-height:680px) and (max-width:500px){
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>h1{font-size:34px}
+#dialog .decision-sheet.dl-lawyer .dl-mainhead>p{font-size:14px}
+#dialog .decision-sheet .dl-copy strong{font-size:21px}
+#dialog .decision-sheet .dl-copy .dl-kicker{display:flex;font-size:10px}
+#dialog .decision-sheet .dl-tag{font-size:11.5px}
+#dialog .decision-sheet .dl-cardtext{font-size:14px;line-height:1.28}
+#dialog .decision-sheet .dl-swap,#dialog .decision-sheet .dl-keep,#dialog .decision-sheet .dl-decktext p{font-size:14px}
+#dialog .decision-sheet .dl-swap span b{font-size:16px}
+#dialog .decision-sheet .dl-swap{height:52px}
+#dialog .decision-sheet .dl-decision{gap:10px}
+#dialog .decision-sheet .dl-exchange{gap:13px}
+}
+
+/* Dynamic data and state in the live game */
+#dialog .decision-sheet .dl-mode img{width:auto;min-width:0}
+#dialog .decision-sheet .dl-mode:disabled{opacity:.5}
+#dialog .decision-sheet .dl-city[aria-pressed=false] .dl-seal,
+#dialog .decision-sheet .dl-city[aria-pressed=true] .dl-badge>.dl-ico{display:none}
+#dialog .decision-sheet .dl-city{width:100%;min-width:0}
+#dialog .decision-sheet .dl-cityname{overflow-wrap:normal}
+#dialog .decision-sheet .dl-city b{white-space:nowrap}
+#dialog .decision-sheet .dl-cityhead{min-height:44px}
+#dialog .decision-sheet .dl-cityhead nav{white-space:nowrap;flex-shrink:0}
+#dialog .decision-sheet .dl-followup{justify-content:space-between;gap:12px;padding:0 6px}
+#dialog .decision-sheet .dl-followup button{min-height:44px;padding:4px 12px;text-align:center}
+#dialog .decision-sheet .dl-idle.dl-unavailable{grid-row:2/4}
+#dialog .decision-sheet .dl-unavailable .dl-place{min-width:64%;padding:0 12px;grid-row:auto}
+#dialog .decision-sheet .infra-city-hero{display:contents}
+#dialog .decision-sheet .infra-city-hero::before{content:none}
+#dialog .decision-sheet .infra-city-hero img{animation:none;object-position:center}
+#dialog .decision-sheet .dl-monument{inset:auto 0 -7% auto}
+#dialog .decision-sheet .dl-medallion img{position:static}
+#dialog .decision-sheet .dl-monuments{justify-content:center}
+#dialog .decision-sheet .dl-monuments .works-emblem{width:44%;height:auto;max-height:58px}
+#dialog .decision-sheet .dl-monuments .dl-removed{filter:grayscale(.7) drop-shadow(0 0 4px #f17644);opacity:.6}
+#dialog .decision-sheet .dl-place{padding:0 5px;text-align:center}
+#dialog .decision-sheet .dl-place strong{text-wrap:balance}
+#dialog .decision-sheet .dl-place small{white-space:nowrap;flex:none}
+#dialog .decision-sheet .dl-details{min-height:0;min-width:0}
+#dialog .decision-sheet .dl-metrics dd{font-weight:700}
+#dialog .decision-sheet .ch-draw .dl-tag{background:linear-gradient(165deg,#9a6909,#543200)}
+#dialog .decision-sheet .dl-keep .dl-ico{order:-1}
+#dialog .decision-sheet .dl-playing{grid-template-columns:minmax(0,1fr)}
+#dialog .decision-sheet .dl-swap{line-height:1.13}
+@media(min-width:901px){
+ #dialog .decision-sheet .dl-playing{grid-template-rows:minmax(0,55%) minmax(0,1fr)}
+ #dialog .decision-sheet .dl-hand{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+ #dialog .decision-sheet .dl-citypane{grid-template-columns:45% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:900px){
+ #dialog .decision-sheet .dl-playing{grid-template-columns:40% minmax(0,1fr)}
+ #dialog .decision-sheet .dl-citypane{grid-template-columns:minmax(0,1fr)}
+ #dialog .decision-sheet .dl-exchange{grid-template-columns:minmax(0,1fr)}
+ #dialog .decision-sheet .dl-city small{line-height:1.15}
+ #dialog .decision-sheet .dl-metrics dt{text-wrap:balance}
+ #dialog .decision-sheet .dl-stat strong span{white-space:nowrap}
+ #dialog .decision-sheet .dl-monuments .works-emblem{max-height:34px}
+}
+@media(max-width:900px) and (max-height:680px){
+ #dialog .decision-sheet .dl-mode img{width:22%}
+ #dialog .decision-sheet .dl-cityname strong{font-size:clamp(16px,5vw,20px)}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #dialog .decision-sheet .dl-citypane{grid-template-columns:43% minmax(0,1fr)}
+ #dialog .decision-sheet .dl-exchange{grid-template-columns:minmax(0,1fr) 35%}
+ #dialog .decision-sheet .dl-playing{grid-template-columns:35% minmax(0,1fr)}
+ #dialog .decision-sheet .dl-cityname strong{font-size:clamp(15px,2.7vw,20px)}
+ #dialog .decision-sheet .dl-details{padding-bottom:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .decision-sheet :is(.dl-cityview,.dl-metrics,.dl-progress,.dl-seal,.dl-playing[aria-pressed=true] .dl-tag,.dl-swap:not(:disabled)){
+  animation:decision-in .23s ease-out both
+ }
+}
+@keyframes decision-in{from{opacity:.4;translate:0 4px}to{opacity:1;translate:0 0}}
+
+/* Court: the same decision remains underneath its brief rules dialog. */
+@media(orientation:portrait){
+ .study .playarea.focus-court{
+  --tray:clamp(244px,42dvh,332px);
+  --map-row:min(calc((100vw - 8px - env(safe-area-inset-left) - env(safe-area-inset-right)) * 1047 / 1037),100% - var(--seats) - 2 * var(--g) - var(--tray));
+  grid-template-rows:var(--seats) var(--map-row) minmax(0,1fr);padding-bottom:var(--g)
+ }
+ .study .playarea.focus-court>.scene-nav{display:none}
+}
+@media(orientation:landscape) and (min-width:941px) and (min-height:551px){
+ .study .playarea.focus-court>.court-choice{grid-row:1/3;grid-column:3}
+}
+#dialog:has(.court-help-dialog){
+ width:min(420px,95vw);max-width:95vw;min-height:0;height:fit-content;max-height:98dvh;overflow:hidden;padding:0;
+ background:linear-gradient(130deg,#0c3833f2,#031e1fee),url('./assets/reference-v45/emerald-grain.jpg') center/cover;
+ border:1px solid #c19a5e;border-radius:9px;box-shadow:inset 0 0 0 2px #070f10,inset 0 0 0 3px #8f7547,0 6px 24px #0006;
+ color:#fff3d4
+}
+#dialog:has(.court-help-dialog)>.metal-frame,#dialog .court-help-dialog>.modal-top{display:none}
+#dialog .modal-body.court-help-dialog{display:block;height:auto;min-height:0;padding:24px 20px;overflow:visible}
+#dialog .court-help-copy img{float:right;width:30%;margin-left:9px}
+#dialog .court-help-copy h2{font:700 29px/1 Cormorant,serif;margin:0}
+#dialog .court-help-copy p{font:480 15px/1.35 Golos,sans-serif;margin:14px auto;color:#fff4db}
+#dialog .court-help-copy button{
+ width:100%;min-height:48px;margin-top:8px;font:650 16px/1.2 Golos,sans-serif;
+ background:linear-gradient(180deg,#fbd791,#ffebba 18%,#f6d491 70%,#dfb376);color:#282010;
+ border:1px solid #fcd083;border-radius:7px;box-shadow:inset 0 0 0 2px #b57d37,inset 0 0 0 3px #fff3b1b8,0 2px 6px #0005
+}
+@media(max-height:430px){
+ #dialog .modal-body.court-help-dialog{padding:15px}
+ #dialog .court-help-copy p{font-size:14px;margin:9px auto}
+ #dialog .court-help-copy img{width:20%}
+ #dialog .court-help-copy button{margin-top:1px}
+}
+
+/* Names and prices must remain distinct on narrow screens. */
+#dialog .decision-sheet .dl-place strong{min-width:0;line-height:1.13}
+#dialog .decision-sheet .dl-place small{flex-shrink:0}
+#dialog .decision-sheet .dl-playing{line-height:1.2}
+#dialog .decision-sheet .dl-playing .dl-cardtext{font-weight:450}
+#dialog .decision-sheet .dl-city .dl-cityname small{font-weight:450}
+#dialog .decision-sheet .dl-city .dl-cityname{display:grid;align-content:center}
+#dialog .decision-sheet .dl-badge{align-self:center}
+@media (max-width:680px) and (orientation:landscape) and (max-height:480px),
+       (max-width:420px) and (orientation:portrait){
+ #dialog .decision-sheet.dl-infra .dl-citypane .dl-list .dl-city[data-mode="headquarters"]{
+  grid-template-areas:'art name name check' 'art detail price check';
+  grid-template-columns:20% minmax(0,1fr) auto 16px;grid-template-rows:1fr 1fr;
+  row-gap:0;column-gap:6px;padding-right:10px
+ }
+ #dialog .decision-sheet .dl-city[data-mode="headquarters"] .dl-cityname{display:contents}
+ #dialog .decision-sheet .dl-city[data-mode="headquarters"] img{grid-area:art}
+ #dialog .decision-sheet .dl-city[data-mode="headquarters"] strong{grid-area:name;align-self:end}
+ #dialog .decision-sheet .dl-city[data-mode="headquarters"] small{grid-area:detail;margin:0}
+ #dialog .decision-sheet .dl-city[data-mode="headquarters"] b{grid-area:price}
+ #dialog .decision-sheet .dl-city[data-mode="headquarters"] .dl-badge{grid-area:check}
+}
+@media (max-width:680px) and (orientation:landscape) and (max-height:480px){
+ #dialog .decision-sheet .dl-city[data-mode="place"] .dl-cityname small{font-size:10px}
+ #dialog .decision-sheet .dl-city[data-mode="remove"] .dl-cityname small{font-size:10px}
+}
+@media (max-width:500px) and (min-height:681px) and (max-height:735px){
+ #dialog .decision-sheet .dl-decision{gap:9px}
+ #dialog .decision-sheet .dl-stack{height:38px}
+ #dialog .decision-sheet .dl-decktext p{font-size:14px}
+ #dialog .decision-sheet .dl-hand{gap:13px}
+ #dialog .decision-sheet .dl-cardtext{font-size:13px;line-height:1.25;margin-top:6px}
+ #dialog .decision-sheet .dl-swap{min-height:52px}
+ #dialog .decision-sheet .dl-copy strong{font-size:22px}
+ #dialog .decision-sheet.dl-infra .dl-mainhead>p{font-size:13px}
+ #dialog .decision-sheet.dl-infra .dl-mainhead>h1{font-size:32px}
+}

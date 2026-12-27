@@ -108,7 +108,7 @@ export function showHistory(dialog,initial,{online,preview,play,fullscreen,dossi
  const select=selector=>root.querySelector(selector);
  const back=()=>{
   dialog.close();
-  document.querySelector('.nomination.sheet .nom-sheet-history, .nomination:not(.sheet) .nom-history')?.focus({preventScroll:true});
+  [...document.querySelectorAll('.nomination .nom-sheet-history')].find(button=>button.getClientRects().length)?.focus({preventScroll:true});
  };
  function sync(){
   const control=select('.full');

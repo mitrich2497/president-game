@@ -4,25 +4,12 @@ import {deckEscape as esc} from './deck-folio.js';
 import {PERSONAS} from './engine.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 
-const template=`<link rel="stylesheet" href="./round-chart.css?v=3">
+const template=`<link rel="stylesheet" href="./round-chart.css?v=4">
 <svg aria-hidden="true" width="0" height="0" class="vault">
  <defs>
-  <linearGradient id="glint" x1="0" y1="0" x2="0.5" y2="1">
-   <stop stop-color="#9d6423"/><stop offset=".23" stop-color="#ffec96"/><stop offset=".48" stop-color="#fff5c3"/><stop offset=".7" stop-color="#b37026"/><stop offset="1" stop-color="#ffe2a2"/>
-  </linearGradient>
   <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
    <stop stop-color="#fffce1"/><stop offset=".19" stop-color="#eab663"/><stop offset=".44" stop-color="#fae393"/><stop offset=".57" stop-color="#bf7c36"/><stop offset=".78" stop-color="#f8c975"/><stop offset="1" stop-color="#b26f1c"/>
   </linearGradient>
-  <g id="branch" fill="url(#edge)" stroke="#783e0d" stroke-width=".6">
-   <path d="M1 22Q29 23 55 18L102 9Q73 21 50 21L26 23Z" />
-   <path d="M14 23C28 25 43 23 48 32C32 32 33 29 14 23M37 22Q51 19 65 29Q54 31 37 22M50 20C71 17 74 28 84 23Q73 32 50 20M73 16C84 20 86 13 103 20Q86 24 73 16"/>
-   <path d="M29 22C42 21 46 8 55 7Q48 18 29 22M44 21C62 20 67 9 73 3Q67 17 44 21M60 18C77 6 80 7 87 2Q82 12 60 18M81 14C96 4 103 7 115 3Q101 14 81 14"/>
-  </g>
-  <g id="corner" fill="none" stroke="url(#glint)" stroke-width="1.7" stroke-linecap="round">
-   <path d="M2 91V38Q31 34 38 2H91M7 68V42Q36 38 42 7H68M14 60V47Q39 40 47 14H60M10 28C-4 17 8-7 25 6S19 34 14 24C23 29 27 9 16 10S7 22 17 18"/>
-   <path d="M38 31Q39 41 47 32T61 29Q53 23 44 28Q33 41 31 38Q21 60 29 61Q25 51 35 46Q39 40 38 31"/>
-   <path fill="url(#glint)" d="M23 51 18 59 19 52ZM51 23 59 18 52 19Z"/>
-  </g>
   <g id="crown" fill="url(#edge)" stroke="#744911" stroke-width=".8">
    <path d="M2 5 11 12 18 2 25 12 34 5 30 21Q18 19 6 21Z M6 23Q18 21 30 23V26Q18 24 6 26Z"/>
    <circle cx="2" cy="5" r="2"/><circle cx="18" cy="2" r="2"/><circle cx="34" cy="5" r="2"/>
@@ -31,15 +18,9 @@ const template=`<link rel="stylesheet" href="./round-chart.css?v=3">
  </defs>
 </svg>
 <main>
- <div class="frame" aria-hidden="true">
-  <svg viewBox="0 0 94 94"><use href="#corner"/></svg>
-  <svg viewBox="0 0 94 94"><use href="#corner"/></svg>
-  <svg viewBox="0 0 94 94"><use href="#corner"/></svg>
-  <svg viewBox="0 0 94 94"><use href="#corner"/></svg>
- </div>
  <header>
   <img src="./assets/interface-v24/president-crest.png" alt="" class="crest">
-  <h1>Статистика партии</h1>
+  <h1>Статистика<span> партии</span></h1>
   <div class="modes" role="group" aria-label="Что сравнить">
    <button id="support" aria-pressed="true"><img src="./assets/collection-candidates/reward-votes.webp" alt=""><span>Влияние</span></button>
    <button id="finance" aria-pressed="false"><img src="./assets/collection-settings/coins.webp" alt=""><span>Бюджет</span></button>
@@ -55,23 +36,22 @@ const template=`<link rel="stylesheet" href="./round-chart.css?v=3">
     <svg id="chart" aria-hidden="true"></svg>
     <div id="crosshair" hidden><span></span></div>
    </div>
-   <div class="timeline" aria-hidden="true"><span></span>Раунды<span></span></div>
-  </figure>
-  <aside>
    <div class="stepper">
     <button id="before" aria-label="Предыдущий раунд"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M17 2 4 13 17 24" fill="none" stroke="url(#edge)" stroke-width="3"/></svg></button>
     <h2 id="round"></h2>
     <button id="after" aria-label="Следующий раунд"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 2 16 13 3 24" fill="none" stroke="url(#edge)" stroke-width="3"/></svg></button>
    </div>
+  </figure>
+  <aside>
+   <div class="recap" aria-live="polite" aria-atomic="true">
+    <div class="medal"><img alt=""><i><svg viewBox="-1 -1 38 28" aria-hidden="true"><use href="#crown"/></svg></i></div>
+    <div id="insight"></div>
+    <div class="gap" id="difference"></div>
+   </div>
    <div id="legend" role="group" aria-label="Выделить кандидата" aria-describedby="legendHint"></div>
    <p id="legendHint"></p>
   </aside>
  </section>
- <div class="recap" aria-live="polite">
-   <svg viewBox="0 0 118 36" aria-hidden="true"><use href="#branch"/></svg>
-   <div id="insight"></div>
-   <svg viewBox="0 0 118 36" aria-hidden="true"><use href="#branch"/></svg>
- </div>
 </main>
 `;
 const shapes=['diamond','circle','square','triangle','star','hexagon'];
@@ -138,13 +118,14 @@ function drawLegend(){
 }
 function selectLine(who){
  focus=who;
- el('legendHint').textContent=focus===-1?'Нажмите на игрока, чтобы выделить линию':'Нажмите снова, чтобы снять выделение';
+ el('legendHint').textContent=!count?'В сохранении доступен только итог партии':focus===-1?'Выберите кандидата, чтобы выделить линию':'Нажмите снова, чтобы снять выделение';
  [...legend.children].forEach((btn,i)=>{
   btn.setAttribute('aria-pressed',String(i===focus));
   btn.classList.toggle('inactive',focus!==-1&&focus!==i);
   el('line-'+i)?.setAttribute('opacity',focus===-1||focus===i?1:.17);
  });
  if(focus!==-1)el('lines')?.append(el('line-'+focus));
+ recap();
 }
 let revealedMetric;
 function drawChart(){
@@ -157,12 +138,13 @@ function drawChart(){
  const left=pad*Math.max(2.85,.75+tickWidth*.63),right=w-pad*Math.max(1.25,String(last).length*.38),top=pad*1.05,bottom=h-pad*1.86;
  const x=i=>count?left+(right-left)*(rows[i].round-first)/(last-first):(left+right)/2;
  const y=v=>bottom-(bottom-top)*(v-low)/(high-low);
- geometry={left,right,top,bottom,x,y};
+ geometry={left,right,top,bottom,x,y,high};
  chart.setAttribute('viewBox','0 0 '+w+' '+h);
  const radius=Math.max(2.4,pad*.24);
  let content='<defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#f8be4c" stop-opacity=".12"/><stop offset="1" stop-color="#f8be4c" stop-opacity=".01"/></linearGradient></defs>';
  const txt=(a,b,t,anchor)=>'<text x="'+a+'" y="'+b+'" fill="#dbcba7" font-size="'+pad+'" text-anchor="'+anchor+'">'+t+'</text>';
- for(let v=low;v<=high;v+=step){
+ const skip=Math.max(1,Math.ceil((high-low)/step*pad*1.35/Math.max(1,bottom-top)));
+ for(let v=low;v<=high;v+=step*skip){
   content+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="#bfa873" stroke-opacity="'+(v===0?.73:.24)+'"/>'+
    txt(left-.42*pad,y(v)+pad*.34,tickLabel(v),'end');
  }
@@ -203,13 +185,14 @@ function current(t){
  if(!geometry)return;
  cursor=Math.max(0,Math.min(count,t));
  const round=rows[cursor].round;
- el('round').innerHTML=round?'Раунд '+round+' <span>/ '+last+'</span>':'Старт';
+ el('round').innerHTML=!count?'Итог · раунд '+round:round?'Раунд '+round+' <span>/ '+last+'</span>':'Старт';
  el('before').disabled=cursor===0;
  el('after').disabled=cursor===count;
  graph.setAttribute('aria-valuenow',round);
  graph.setAttribute('aria-valuetext',(round?'Раунд '+round:'Старт')+'. '+players.map(p=>p.name+' '+label(p[key][cursor])).join(', '));
  el('axis').textContent=key==='support'?'Поддержка, %':'Бюджет, млрд ₽';
- el('target').innerHTML=crown+(key==='support'?'Цель — '+goal+'%':'Цель — 15 млрд ₽');
+ const threshold=key==='support'?goal:15000;
+ el('target').innerHTML=(threshold<=geometry.high?'<i></i>':'')+(key==='support'?'Цель — '+goal+'%':'Цель — 15 млрд ₽');
  const {x,y,top,bottom}=geometry;
  const cross=el('crosshair');
  cross.hidden=cursor===count;
@@ -223,16 +206,27 @@ function current(t){
   legend.children[i].setAttribute('aria-label',p.name+(p.mine?', вы':'')+(i===winner?', победитель':'')+', '+label(v));
   el('dot-'+i).innerHTML=marker(p.shape,x(cursor),y(v),Math.max(3,Math.min(7,graph.clientWidth/126)),p.color,'#fff5cd');
  });
- const most=Math.max(...players.map(p=>p[key][cursor]));
- const leaders=players.filter(p=>p[key][cursor]===most);
- let insight;
- if(!count)insight='В сохранении есть данные только за последний раунд.';
- else if(!round)insight='Старт кампании. Выберите раунд на графике.';
- // The winner can differ from the leader in the currently selected metric.
- else if(cursor===count)insight='Победитель — <b>'+esc(players[winner].name)+'</b><span>'+victoryReason(rows[count].votes[winner],rows[count].cash[winner])+'</span>';
- else if(leaders.length===1)insight='<b>'+esc(leaders[0].name)+'</b> '+(key==='support'?'лидирует по поддержке':'лидирует по бюджету')+' — '+label(most);
- else insight='Лидерство делят '+leaders.length+' '+(leaders.length>4?'кандидатов':'кандидата')+' · '+label(most);
- el('insight').innerHTML=insight;
+ recap();
+}
+// The overall winner (crown in the legend) can differ from this round’s leader.
+function recap(){
+ const values=players.map(p=>p[key][cursor]);
+ const rank=players.map((_,i)=>i).sort((a,b)=>values[b]-values[a]);
+ const most=values[rank[0]],leaders=values.filter(v=>v===most).length;
+ const shared=leaders>1&&focus===-1;
+ const i=focus===-1?rank[0]:focus,p=players[i];
+ const first=values[i]===most;
+ const gap=first?most-(values[rank[1]]??0):most-values[i];
+ const amount=key==='support'?fmt(gap)+' п. п.':resultBudget(gap);
+ const medal=root.querySelector('.medal');
+ const photo=shared?'./assets/interface-v24/president-crest.png':p.photo;
+ if(medal.firstChild.getAttribute('src')!==photo)medal.firstChild.src=photo;
+ medal.lastChild.hidden=!first||shared;
+ const title=shared?'Лидерство делят':!first?'Выбранный кандидат':leaders>1?'Среди лидеров':key==='support'?'Лидер по влиянию':'Лидер по бюджету';
+ const name=shared?leaders+(leaders>4?' кандидатов':' кандидата'):esc(p.name);
+ const heading=shared||leaders>1&&first?key==='support'?'Поддержка':'Бюджет':first?'Отрыв':'До лидера';
+ el('insight').innerHTML='<small>'+title+'</small><b>'+name+'</b>';
+ el('difference').innerHTML='<small>'+heading+'</small><b>'+(leaders>1&&first?label(most):amount)+'</b>';
 }
 function choose(next){
  key=next;

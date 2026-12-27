@@ -64,6 +64,13 @@ export async function buildArt(dir,game,css){
   if(!previous||previous.width<width)decorations.set(dest,{src,width});
   return dest;
  }
+ // These compactArt calls assemble the URL at runtime. Keep the full
+ // paintings for the atlas, and emit the variants used in decision dialogs.
+ for(const [file,width] of [
+  ['design/black-swan.png',128],['design/court.png',448],
+  ['design/infrastructure.png',384],['works/bridge.webp',1440],
+  ['collection-decks/back-lawyer.webp',380]
+ ])decoration('./assets/'+file,width);
  const sizes=new Map([
   ['nomination/ballot.jpg',864],['nomination/desk.jpg',1152],
   ['board-tiles/emerald-hide.webp',512],['board-tiles/golden-hour.webp',448],

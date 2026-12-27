@@ -31,15 +31,14 @@ export function forecastPanel(s,sum=7){
  return `<section class="rp-route" aria-label="Маршруты броска">
   <div class="rp-hero" style="--scene:url(${routeArt(f.position)})" aria-live="polite">
    <span class="rp-art" aria-hidden="true"></span>
-   <div class="rp-origin">${from} · ${number(pos)} <i></i> ${f.sum} ${f.sum>=5?'шагов':'шага'}</div>
+   <div class="rp-origin" data-long="${from.length>10}"><span>${from}</span><b> · ${number(pos)}</b><i></i> ${f.sum} ${f.sum>=5?'шагов':'шага'}</div>
    <div class="rp-address"><span><small>Клетка ${number(f.position)}</small><em>${number(f.position)}</em><b class="rp-name" data-long="${f.name.length>12}">${f.name}</b></span>
    <span class="rp-odds">${percent(f)}<small>${f.ways} из 36</small></span></div>
    <div class="rp-detail" data-wrap="${detail.length>39}">${detail}</div>
   </div>
   <div class="rp-distro">
-   <div class="rp-rule">Сумма кубиков</div>
+   <div class="rp-rule">Прогноз · бросок случайный</div>
    <div class="rp-options" role="group" aria-label="Сумма двух кубиков">${forecasts.map(x=>`<button data-action="forecastSum" data-sum="${x.sum}" aria-pressed="${x.sum===f.sum}" aria-label="${x.sum}, ${x.name}, ${percent(x)}" style="--odds:${x.ways/6}"><i></i><span>${x.sum}</span></button>`).join('')}</div>
-   <small>Выбор суммы не влияет на бросок</small>
   </div>
  </section>`;
 }

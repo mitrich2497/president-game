@@ -35,10 +35,8 @@ export function createArrivalDirector(root,{play=playVisual,allowed=visualMotion
    play(panel.querySelector('.court-choice-progress'),[{opacity:.25,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:380});
    return;
   }
-  if(panel.classList.contains('city-offer')){
+  if(panel.querySelector('.city-offer')){
    play(panel.querySelector('.offer-place'),[{opacity:.3,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:470});
-   for(const [i,town] of [...panel.querySelectorAll('.offer-town img')].entries())
-    play(town,[{opacity:.3,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:380,delay:85*i});
    play(panel.querySelector('.offer-contract'),[{opacity:.64,translate:'0 9px'},{opacity:1,translate:'0 0'}],{duration:520});
    return;
   }

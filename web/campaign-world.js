@@ -1,3 +1,4 @@
+import {startIcon,sprig} from './start-art.js';
 import {sourceLink} from './source-link.js';
 import {PERSONAS,SWAN,CITY_BY_ID,money} from './engine.js';
 import {FACTIONS,factionOf,factionEmblem} from './factions.js';
@@ -38,7 +39,28 @@ export function worldStep(faction,persona,direction){const c=worldChoice(faction
 const worldButton=(label,action,extra='',accent=false)=>`<button class="world-button ${accent?'world-primary':''}" data-action="${action}" ${extra}>${label}</button>`;
 function worldJourney(profile){return `<div class="world-journey" aria-label="Игровой подход">${profile.steps.map((text,i)=>`${i?'<span class="world-arrow" aria-hidden="true">→</span>':''}<div>${worldObject(profile.route[i])}<span>${text}</span></div>`).join('')}</div>`;}
 export function worldPrologue({onboarding=false,returnLabel='В меню',inGame=false}={}){
- return `<main class="world-shell world-prologue" data-onboarding="${onboarding}">${referenceTexture()}${referenceCorners()}<picture class="world-prologue-scene"><source media="(max-width:700px)" srcset="${WORLD_ART.mobile}"><img src="${WORLD_ART.desktop}" alt="Екатерина II, Николай II, Ленин и Сталин за столом современной избирательной кампании" fetchpriority="high"></picture><header class="world-prologue-header"><strong>ПРЕЗИДЕНТ</strong>${onboarding?'':worldButton(`← ${returnLabel}`,'worldBack')}</header><section class="world-prologue-copy"><span class="world-eyebrow">Мир кампании · Пролог</span><h1>История <br>получает <br>новый ход</h1><div class="world-rule"></div><p>Лидеры разных эпох встречаются в современной избирательной кампании.</p><p>Прошлые титулы не дают власть. Решают города, бюджет и поддержка.</p><span class="world-fiction-label">Альтернативная история</span><div class="world-numbers"><div>${worldObject('learning')}<span><b>16</b> личностей</span></div><div class="world-faction-symbols"><span>${Object.keys(FACTIONS).map(factionEmblem).join('')}</span><span><b>4</b> фракции</span></div><div>${worldObject('city')}<span><b>8</b> округов</span></div></div><div class="world-prologue-actions">${onboarding?worldButton('Учебный ход <span class="world-lesson-count">4 шага</span>','learn','',true):worldButton(inGame?'К досье кандидатов':'Выбрать кандидата',inGame?'worldTab':'worldBegin',inGame?'data-tab="dossiers"':'',true)}${onboarding?'<button class="world-text-link" data-action="worldBegin">Выбрать кандидата</button>':'<button class="world-text-link" data-action="worldTab" data-tab="dossiers">Исторические справки и досье ↗</button>'}</div></section><div class="world-prologue-journey">${worldJourney({steps:['Влияние','Штабы','Голоса'],route:['city','campaign','votes']})}</div></main>`;
+ if(onboarding)return `<main class="opening-scene" data-onboarding="true">
+  <header class="protop">
+   <button class="menu" data-action="launch">${startIcon('back')}В меню <kbd>Esc</kbd></button>
+   <div><img class="crest" alt="" src="./assets/interface-v24/president-crest.png">ПРЕЗИДЕНТ</div>
+  </header>
+  <section class="lore">
+   <small class="rubric">${sprig}Пролог${sprig}</small>
+   <h1>История получает<br><em>новый ход</em></h1>
+   <div class="rule" aria-hidden="true"><span>◆</span></div>
+   <p>Лидеры разных эпох борются за пост президента. Исход выборов решат города, бюджет и поддержка избирателей.</p>
+   <div class="numbers">
+    <div><span class="artifact a0"></span><b>${Object.keys(PERSONAS).length}</b>личностей</div>
+    <div><span class="artifact a1"></span><b>${Object.keys(FACTIONS).length}</b>фракции</div>
+    <div><span class="artifact a2"></span><b>8</b>округов</div>
+   </div>
+   <footer>
+    <button class="gold" data-action="learn">${startIcon('compass')}Учебный ход <b>4 шага</b>${startIcon('next')}</button>
+    <button class="glass" data-action="worldBegin">Выбрать кандидата${startIcon('arrow')}</button>
+   </footer>
+  </section>
+ </main>`;
+ return `<main class="world-shell world-prologue" data-onboarding="${onboarding}">${referenceTexture()}${referenceCorners()}<picture class="world-prologue-scene"><source media="(max-width:700px)" srcset="${WORLD_ART.mobile}"><img src="${WORLD_ART.desktop}" alt="Екатерина II, Николай II, Ленин и Сталин за столом современной избирательной кампании" fetchpriority="high"></picture><header class="world-prologue-header"><strong>ПРЕЗИДЕНТ</strong>${worldButton(`← ${returnLabel}`,'worldBack')}</header><section class="world-prologue-copy"><span class="world-eyebrow">Мир кампании · Пролог</span><h1>История <br>получает <br>новый ход</h1><div class="world-rule"></div><p>Лидеры разных эпох встречаются в современной избирательной кампании.</p><p>Прошлые титулы не дают власть. Решают города, бюджет и поддержка.</p><span class="world-fiction-label">Альтернативная история</span><div class="world-numbers"><div>${worldObject('learning')}<span><b>16</b> личностей</span></div><div class="world-faction-symbols"><span>${Object.keys(FACTIONS).map(factionEmblem).join('')}</span><span><b>4</b> фракции</span></div><div>${worldObject('city')}<span><b>8</b> округов</span></div></div><div class="world-prologue-actions">${worldButton(inGame?'К досье кандидатов':'Выбрать кандидата',inGame?'worldTab':'worldBegin',inGame?'data-tab="dossiers"':'',true)}<button class="world-text-link" data-action="worldTab" data-tab="dossiers">Исторические справки и досье ↗</button></div></section><div class="world-prologue-journey">${worldJourney({steps:['Влияние','Штабы','Голоса'],route:['city','campaign','votes']})}</div></main>`;
 }
 function worldDossierContent(choice,detail){
  const id=choice.persona,h=PERSONAS[id],s=HERO_STORIES[id],p=WORLD_PROFILES[id];

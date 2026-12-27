@@ -72,18 +72,20 @@ function departureHeader(political){
 const splitFlaps=value=>[...String(value)].map(digit=>`<i>${digit}</i>`).join('');
 function keyRows(exits,lenin,full){
  const political=isPolitical(exits);
+ const compact={1:'Округ',6:'Следствие',7:'У суда',8:'Выбор'};
+ const label=(title,short)=>full&&short?`<span class="flight-long">${title}</span><span class="flight-short">${short}</span>`:`<span>${title}</span>`;
  const effects={9:'На кону до 2%',10:'+1% голосов',11:lenin?'Без пропуска':'Пропуск хода',12:'Замена одной карты'};
  const rows=political?exits.map(e=>[e.value,e.name,effects[e.value]]):[
   [1,'Федеральный округ','Сумма кубиков'],
   [5,'Президент',lenin?'Без пропуска':'Пропуск хода'],
   [7,'Остановка у суда','Без обвинения'],
-  [6,'Под следствием',lenin?'Выход за 0 ₽':'До трёх ходов'],
+  [6,'Под следствием',lenin?'Выход за 0 ₽':'До 3 ходов'],
   [8,'Свободный выбор','Любая из '+Object.keys(TILE_BY_ID).length+' клеток']
  ];
  return rows.slice(full||political?0:1).map(([id,name,note])=>{
   const exit=exits.find(x=>x.value===id);
   const chance=(id===1?'<b>4 × </b>':'')+(full?splitFlaps(exit.chance):exit.chance)+'<em>%</em>';
-  return `<div class="flight-row flight-${id}">${flightIcon(id)}<span>${name}</span><small>${note}</small><strong>${chance}</strong></div>`;
+  return `<div class="flight-row flight-${id}">${flightIcon(id)}${label(name,compact[id])}<small>${note}</small><strong>${chance}</strong></div>`;
  }).join('');
 }
 export function routeKey(exits,lenin=false){

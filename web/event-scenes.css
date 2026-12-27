@@ -1,0 +1,249 @@
+/* Event checks use live art, typography and amounts from the current hand. */
+#dialog:has(.ev-swan){
+ inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+ background:#031514;box-shadow:none;padding:0;border:0;border-radius:0
+}
+#dialog:has(.ev-swan)>.metal-frame,
+#dialog .modal-body:has(>.ev-swan)>.modal-top{display:none}
+#dialog .modal-body:has(>.ev-swan){
+ position:relative;display:block;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;padding:0
+}
+#dialog .ev-swan{
+ --ev-rule:linear-gradient(90deg,transparent,#9e7547 22%,#ffde99 50%,#9e7547 78%,transparent);
+ --ev-cream:#ffefc9;--ev-gold:#e7bd77;--ev-ink:#042627;--ev-mint:#95f9d4;
+ --ev-title:Cormorant,Georgia,serif;
+ display:grid;place-items:center;position:absolute;inset:0;padding:16px;
+ background:radial-gradient(ellipse at 38% 30%,#07413760,#021311e0 86%),url('./assets/reference-v45/emerald-grain.jpg') center/cover;
+ color:var(--ev-cream);font:500 17px/1.35 Golos,sans-serif;letter-spacing:-.01em
+}
+#dialog .ev-swan,#dialog .ev-swan *{box-sizing:border-box}
+#dialog .ev-swan :is(h2,h3,p,strong,span,div,section,button,i,small,header){margin:0;padding:0;min-width:0;min-height:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:none;text-shadow:none}
+#dialog .ev-swan button{cursor:pointer;background:none;border:0;box-shadow:none;white-space:normal;display:flex;align-items:center;justify-content:center;line-height:1.12;text-align:center;gap:12px}
+#dialog .ev-swan button:disabled{opacity:.57;cursor:default}
+#dialog .ev-swan button:enabled:hover{filter:brightness(1.09)}
+#dialog .ev-swan button:focus-visible{outline:2px solid var(--ev-mint);outline-offset:3px}
+#dialog .ev-swan button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
+#dialog .ev-swan .ev-spread{
+ position:relative;display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+ grid-template-areas:'art tools' 'art content' 'art action';
+ width:min(1220px,100%);height:min(790px,100%);min-height:0;gap:0 4.5%;padding:12px 4% 12px 12px;
+ border:1px solid #f1c886;border-radius:20px 6px;box-shadow:0 0 0 2px #4e3919,0 0 0 3px #bc9862,inset 0 0 0 5px #051919,inset 0 0 0 6px #b89255ad,0 20px 60px #000b;
+ background:linear-gradient(160deg,#15483ebe,#082d2ae6 32%,#03191dee),url('./assets/reference-v45/emerald-grain.jpg') center/cover
+}
+#dialog .ev-swan .ev-illustration{grid-area:art;position:relative;isolation:isolate;border-radius:12px 0 0 3px;box-shadow:inset 0 0 0 1px #e4b46c;overflow:hidden}
+#dialog .ev-swan .ev-illustration>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:49% 31%;z-index:-2}
+#dialog .ev-swan .ev-illustration::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#03100ff5,#081413ab 17%,transparent 42%,transparent 78%,#141009b3);z-index:-1}
+#dialog .ev-swan .ev-illustration::after{content:'';position:absolute;inset:5px;border:32px solid transparent;border-image:url('./assets/works/corners.svg') 58;pointer-events:none}
+#dialog .ev-swan .ev-series,#dialog .ev-swan .ev-kicker,#dialog .ev-swan .ev-player small{color:var(--ev-gold);font:680 14px/1.2 Golos,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#dialog .ev-swan .ev-series{position:absolute;top:24px;left:25px;display:flex;align-items:center;gap:10px;padding:3px 17px 3px 5px;border:1px solid #d5af6d9e;background:#071713da;border-radius:36px;color:#ffe1a0;box-shadow:0 3px 13px #0005}
+#dialog .ev-swan .ev-series img{width:47px;height:47px;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+#dialog .ev-swan .ev-series span{border-left:1px solid #d7b57780;padding-left:13px;font-size:.95em;letter-spacing:.07em;color:#fff4d1}
+#dialog .ev-swan .ev-illustration h2{position:absolute;inset:auto 16px 9%;font:700 clamp(38px,4.7vw,72px)/.95 var(--ev-title);text-align:center;text-shadow:0 3px 8px #000;letter-spacing:-.04em;text-wrap:balance}
+#dialog .ev-swan .ev-illustration h2::after{content:'';position:absolute;left:12%;right:12%;bottom:-22px;height:2px;background:var(--ev-rule)}
+#dialog .ev-swan .ev-toolbar{grid-area:tools;display:flex;align-items:center;gap:10px;padding-top:clamp(10px,2.9dvh,26px)}
+#dialog .ev-swan .ev-player{margin-right:auto;display:flex;align-items:center;gap:14px;font:700 29px/1.05 var(--ev-title)}
+#dialog .ev-swan .ev-player img{width:58px;height:58px;border-radius:50%;border:2px solid #f4c884;box-shadow:0 0 0 3px #614321,0 4px 12px #0008;object-fit:cover}
+#dialog .ev-swan .ev-player small{display:block;font-size:12px;margin-bottom:3px}
+#dialog .ev-swan .ev-toolbar button{width:46px;height:46px;border:1px solid #cfab66;border-radius:50%;box-shadow:inset 0 0 0 3px #05211e,0 3px 8px #0007;background:linear-gradient(165deg,#234b46,#031713);color:#f5d490;flex:none}
+#dialog .ev-swan .ev-content{grid-area:content;display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center}
+#dialog .ev-swan .ev-kicker{display:flex;align-items:center;justify-content:center;gap:13px}
+#dialog .ev-swan .ev-kicker::before,#dialog .ev-swan .ev-kicker::after{content:'';height:1px;background:linear-gradient(90deg,transparent,#d8ab64);flex:1}
+#dialog .ev-swan .ev-kicker::after{transform:rotate(180deg)}
+#dialog .ev-swan .ev-content h3{font:700 clamp(33px,3.55vw,55px)/1 var(--ev-title);letter-spacing:-.04em;margin:15px 0}
+#dialog .ev-swan .ev-content p{font-size:clamp(16px,1.3vw,20px);line-height:1.45;text-wrap:balance;color:#e3e5d7;max-width:48ch;align-self:center}
+#dialog .ev-swan .ev-outcomes{margin:clamp(17px,3.8dvh,38px) 0 clamp(14px,3dvh,30px);display:flex;gap:14px}
+#dialog .ev-swan .ev-outcome{--ev-tone:#d9cdb7;flex:1;display:grid;align-content:center;justify-items:center;gap:16px;padding:clamp(15px,3dvh,32px) 6px;border-radius:9px;border:1px solid #907a52;background:linear-gradient(165deg,#183535b8,#051719);color:var(--ev-tone);box-shadow:0 5px 12px #0004,inset 0 0 0 3px #04131180,inset 0 0 0 4px #dca35b1a}
+#dialog .ev-swan .ev-outcome.ev-bonus{--ev-tone:var(--ev-mint);background:radial-gradient(ellipse at top,#2b937577,transparent 70%),linear-gradient(155deg,#094b3d,#052722);border-color:#72d6ac;box-shadow:0 0 20px #2affc21c,inset 0 0 0 3px #04131180,inset 0 0 0 4px #65e8c64d}
+#dialog .ev-swan .ev-outcome strong{font-size:clamp(16px,1.47vw,22px);font-weight:650;line-height:1.1}
+#dialog .ev-swan .ev-faces{display:flex;align-items:center;gap:clamp(7px,1vw,15px)}
+#dialog .ev-swan .ev-die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:clamp(32px,3.45vw,52px);height:auto;aspect-ratio:1;place-items:center;position:relative;padding:.16em;font-size:clamp(32px,3.45vw,52px);border-radius:20%;background:linear-gradient(145deg,#fff8df,#d8c397);color:#21211a;box-shadow:inset 0 0 0 1px #ffffed,0 .07em #8a7147,0 .12em .22em #0009}
+#dialog .ev-swan .ev-die b{width:.135em;aspect-ratio:1;border-radius:50%;background:currentColor;box-shadow:inset 1px 1px 1px #0008,0 1px #fffa}
+#dialog .ev-swan .ev-bonus .ev-die{background:linear-gradient(145deg,#ffffed,#8be9bf);box-shadow:inset 0 0 0 1px #fffed1,0 .07em #38866e,0 .12em .22em #0009;color:#103e36}
+#dialog .ev-swan .ev-budget{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#d4dfd5;font-size:clamp(15px,1.3vw,19px)}
+#dialog .ev-swan .ev-budget strong{font-weight:650;white-space:nowrap;color:var(--ev-cream)}
+#dialog .ev-swan .ev-budget i{color:var(--ev-gold);margin-inline:4px}
+#dialog .ev-swan .ev-controls{grid-area:action;display:grid;gap:12px;padding-bottom:clamp(12px,4dvh,40px)}
+#dialog .ev-swan .ev-controls button{min-height:clamp(46px,6.6dvh,64px);border-radius:8px;font-size:18px;font-weight:600;background:linear-gradient(160deg,#143f3a,#062421);border:1px solid #b39661;box-shadow:inset 0 0 0 3px #071c1d,inset 0 0 0 4px #bbab8244}
+#dialog .ev-swan .ev-controls .ev-primary{min-height:clamp(58px,8.6dvh,78px);font-size:clamp(19px,1.7vw,26px);font-weight:700;color:#241708;background:radial-gradient(ellipse,#ffeeb9,transparent 70%),linear-gradient(#d09d52,#ffedb1 12%,#ebbf76 74%,#c68b38);border:1px solid #ffd587;box-shadow:inset 0 0 0 2px #b47c3b,inset 0 0 0 3px #fff8cc,0 0 0 1px #755122,0 0 0 2px #d7b06c,0 3px 18px #0006}
+#dialog .ev-swan .ev-primary svg{width:1.25em;height:1.25em}
+#dialog .ev-swan .ev-primary span{font-size:.87em;border-left:1px solid #6c46097d;padding-left:16px}
+@media (orientation:portrait){
+ #dialog .ev-swan{padding:9px}
+ #dialog .ev-swan .ev-spread{width:min(100%,560px);height:100%;max-height:1050px;grid-template-areas:'art' 'content' 'action';grid-template-columns:100%;grid-template-rows:minmax(0,43%) minmax(0,1fr) auto;padding:7px;gap:0}
+ #dialog .ev-swan .ev-toolbar{grid-area:art;align-self:start;justify-content:end;z-index:2;padding:6px;gap:4px}
+ #dialog .ev-swan .ev-toolbar .ev-player,#dialog .ev-swan .ev-toolbar .ev-expand{display:none}
+ #dialog .ev-swan .ev-toolbar button{width:44px;height:44px}
+ #dialog .ev-swan .ev-series{top:9px;left:8px;gap:7px;font-size:11px;padding-right:10px}
+ #dialog .ev-swan .ev-series img{width:32px;height:32px}
+ #dialog .ev-swan .ev-series span{padding-left:7px}
+ #dialog .ev-swan .ev-illustration{border-radius:11px 0 0 0}
+ #dialog .ev-swan .ev-illustration::after{border-width:17px}
+ #dialog .ev-swan .ev-illustration>img{object-position:center 25%}
+ #dialog .ev-swan .ev-illustration h2{bottom:8%;font-size:clamp(35px,11vw,55px)}
+ #dialog .ev-swan .ev-illustration h2::after{bottom:-13px}
+ #dialog .ev-swan .ev-content{padding:0 11px}
+ #dialog .ev-swan .ev-content h3{font-size:clamp(25px,7.8vw,40px);margin:7px 0 9px}
+ #dialog .ev-swan .ev-content p{font-size:15px;line-height:1.34}
+ #dialog .ev-swan .ev-kicker{font-size:11px}
+ #dialog .ev-swan .ev-outcomes{margin:19px 0;gap:9px}
+ #dialog .ev-swan .ev-outcome{padding:18px 4px;gap:12px}
+ #dialog .ev-swan .ev-outcome strong{font-size:15px}
+ #dialog .ev-swan .ev-faces{gap:7px}
+ #dialog .ev-swan .ev-die{font-size:clamp(25px,8.2vw,41px);width:1em}
+ #dialog .ev-swan .ev-budget{font-size:14px}
+ #dialog .ev-swan .ev-controls{gap:10px;padding:0 11px 13px}
+ #dialog .ev-swan .ev-controls button{font-size:16px;min-height:51px}
+ #dialog .ev-swan .ev-controls .ev-primary{font-size:18px;min-height:62px;gap:9px}
+}
+#dialog .ev-swan .ev-outcome.ev-loss{
+ --ev-tone:#ffbfac;background:radial-gradient(ellipse at top,#973e2f80,transparent 70%),linear-gradient(155deg,#4c2620,#2a1616);
+ border-color:#de8568
+}
+#dialog .ev-swan .ev-loss .ev-die{background:linear-gradient(145deg,#fff1da,#ffab95);color:#603127}
+#dialog .ev-swan .ev-illustration>img{max-width:none;max-height:none}
+#dialog .ev-swan .ev-controls button{padding-inline:7px}
+#dialog .ev-swan .ev-controls button span{white-space:nowrap;flex:none}
+#dialog .ev-swan .ev-content .ev-outcome{flex:1}
+#dialog .ev-swan .ev-content:has(.ev-die:nth-child(4)) .ev-die{font-size:clamp(23px,3vw,40px);width:1em}
+#dialog .ev-swan .ev-controls:has(button:nth-child(3)) button{min-height:clamp(45px,6dvh,56px)}
+#dialog .ev-swan .ev-controls:has(button:nth-child(3)) .ev-primary{min-height:clamp(48px,7dvh,60px)}
+#dialog .ev-swan .ev-controls:has(button:nth-child(3)){gap:8px}
+#dialog .ev-swan .ev-toolbar svg{pointer-events:none}
+#dialog .ev-swan .ev-budget strong{white-space:normal;text-align:right}
+@media (orientation:portrait){
+ #dialog .ev-swan .ev-content:has(.ev-die:nth-child(4)) .ev-die{font-size:clamp(21px,6.7vw,32px)}
+ #dialog .ev-swan .ev-content:has(.ev-die:nth-child(4)) .ev-faces{gap:4px}
+ #dialog .ev-swan .ev-series{font-size:min(11px,3vw)}
+ #dialog .ev-swan .ev-budget{font-size:clamp(12px,3.55vw,16px)}
+ #dialog .ev-swan .ev-player{display:none}
+}
+@media (orientation:portrait) and (max-height:765px){
+ #dialog .ev-swan .ev-spread{grid-template-rows:minmax(0,39%) minmax(0,1fr) auto}
+ #dialog .ev-swan .ev-controls{padding:0 6px 7px;gap:8px}
+ #dialog .ev-swan .ev-controls button{min-height:44px;font-size:15px}
+ #dialog .ev-swan .ev-controls .ev-primary{min-height:50px;font-size:17px}
+ #dialog .ev-swan .ev-outcomes{margin:12px 0}
+ #dialog .ev-swan .ev-outcome{padding:13px 3px;gap:10px}
+ #dialog .ev-swan .ev-outcome strong{font-size:14px}
+ #dialog .ev-swan .ev-content{padding:0 5px}
+ #dialog .ev-swan .ev-content h3{margin:7px 0;font-size:27px}
+ #dialog .ev-swan .ev-content p{font-size:14px}
+ #dialog .ev-swan .ev-kicker{font-size:10px}
+}
+@media (orientation:portrait) and (max-height:610px){
+ #dialog .ev-swan .ev-spread{grid-template-rows:minmax(0,35%) minmax(0,1fr) auto}
+ #dialog .ev-swan .ev-illustration>img{object-position:center 19%}
+ #dialog .ev-swan .ev-illustration h2{bottom:8%;font-size:29px}
+ #dialog .ev-swan .ev-illustration h2::after{display:none}
+ #dialog .ev-swan .ev-kicker{display:none}
+ #dialog .ev-swan .ev-content h3{font-size:24px;margin:0 0 4px}
+ #dialog .ev-swan .ev-content p{font-size:13px;line-height:1.2}
+ #dialog .ev-swan .ev-outcomes{margin:8px 0;gap:6px}
+ #dialog .ev-swan .ev-outcome{padding:10px 3px;gap:9px}
+ #dialog .ev-swan .ev-outcome strong{font-size:13px}
+ #dialog .ev-swan .ev-die{font-size:24px}
+ #dialog .ev-swan .ev-controls .ev-primary{font-size:16px;min-height:46px;gap:6px}
+ #dialog .ev-swan .ev-primary span{padding-left:9px}
+ #dialog .ev-swan .ev-series{font-size:10px;left:4px;top:6px}
+ #dialog .ev-swan .ev-series img{width:24px;height:24px}
+ #dialog .ev-swan .ev-spread:has(.ev-controls button:nth-child(3)){grid-template-rows:minmax(0,32%) minmax(0,1fr) auto}
+ #dialog .ev-swan .ev-spread:has(.ev-controls button:nth-child(3)) h3{display:none}
+}
+@media(orientation:landscape) and (max-height:710px),(orientation:landscape) and (max-width:980px){
+ #dialog .ev-swan{padding:10px}
+ #dialog .ev-swan .ev-spread{padding:8px 2% 8px 8px;grid-template-columns:40% minmax(0,1fr);column-gap:3%}
+ #dialog .ev-swan .ev-toolbar{padding-top:6px;gap:6px}
+ #dialog .ev-swan .ev-toolbar button{width:44px;height:44px}
+ #dialog .ev-swan .ev-player{font-size:22px;gap:10px}
+ #dialog .ev-swan .ev-player img{width:40px;height:40px}
+ #dialog .ev-swan .ev-series{top:12px;left:10px;font-size:11px;padding-right:10px}
+ #dialog .ev-swan .ev-series img{width:32px;height:32px}
+ #dialog .ev-swan .ev-kicker{font-size:11px}
+ #dialog .ev-swan .ev-content h3{font-size:clamp(26px,4vw,36px);margin:7px 0 12px}
+ #dialog .ev-swan .ev-content p{font-size:15px;line-height:1.25}
+ #dialog .ev-swan .ev-outcomes{gap:9px;margin:14px 0}
+ #dialog .ev-swan .ev-outcome{padding:16px 3px;gap:13px}
+ #dialog .ev-swan .ev-controls{gap:8px;padding-bottom:8px}
+ #dialog .ev-swan .ev-controls button{min-height:44px;font-size:16px}
+ #dialog .ev-swan .ev-controls .ev-primary{min-height:54px;font-size:19px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #dialog .ev-swan .ev-toolbar{grid-area:art;align-self:start;z-index:2;justify-content:end;margin:0 5px}
+ #dialog .ev-swan .ev-spread{grid-template-areas:'art content' 'art action';grid-template-rows:minmax(0,1fr) auto}
+ #dialog .ev-swan .ev-toolbar :is(.ev-player,.ev-expand){display:none}
+ #dialog .ev-swan .ev-illustration::after{border-width:17px}
+ #dialog .ev-swan .ev-illustration h2{font-size:clamp(25px,4.7vw,38px);bottom:9%}
+ #dialog .ev-swan .ev-illustration h2::after{bottom:-11px}
+ #dialog .ev-swan .ev-series{left:6px;top:10px;font-size:clamp(9px,1.45vw,12px);padding:3px 8px;gap:7px}
+ #dialog .ev-swan .ev-series img{width:25px;height:25px}
+ #dialog .ev-swan .ev-series span{padding-left:7px}
+ #dialog .ev-swan .ev-kicker{display:none}
+ #dialog .ev-swan .ev-content h3{font-size:clamp(23px,3.55vw,31px);margin:0 0 5px}
+ #dialog .ev-swan .ev-outcome{gap:9px;padding:12px 2px}
+ #dialog .ev-swan .ev-outcome strong{font-size:clamp(13px,1.95vw,16px)}
+ #dialog .ev-swan .ev-content p{font-size:clamp(13px,1.9vw,15px)}
+ #dialog .ev-swan .ev-die{width:1em;font-size:clamp(22px,3.5vw,32px)}
+ #dialog .ev-swan .ev-budget{font-size:clamp(12px,1.88vw,15px)}
+ #dialog .ev-swan .ev-controls{padding-bottom:4px}
+ #dialog .ev-swan .ev-controls .ev-primary{min-height:48px;font-size:17px}
+ #dialog .ev-swan .ev-controls button{font-size:15px}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #dialog .ev-swan .ev-series{flex-direction:column;align-items:flex-start;padding:5px 10px;border-radius:6px;gap:3px}
+ #dialog .ev-swan .ev-series img{display:none}
+ #dialog .ev-swan .ev-series span{padding:0;border:none;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ #dialog .ev-swan .ev-outcomes{margin:8px 0}
+ #dialog .ev-swan .ev-outcome{padding:10px 2px}
+ #dialog .ev-swan .ev-controls .ev-primary{min-height:44px;font-size:16px}
+ #dialog .ev-swan .ev-content p{line-height:1.15}
+ #dialog .ev-swan .ev-spread:has(.ev-controls button:nth-child(3)) :is(h3,.ev-budget){display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .ev-faces .ev-die{animation:ev-place .32s ease-out both}
+ body:not(.reduce-motion) .ev-faces .ev-die:nth-child(2){animation-delay:.045s}
+ body:not(.reduce-motion) .ev-faces .ev-die:nth-child(3){animation-delay:.09s}
+ body:not(.reduce-motion) .ev-faces .ev-die:nth-child(4){animation-delay:.135s}
+}
+@keyframes ev-place{from{opacity:0;transform:translateY(-7px) rotate(9deg)}to{opacity:1;transform:none}}
+/* Keep the actions tactile even inside the compact order container. */
+#app .study .order.standard .standard-brief:has(.ev-check-result) .turn-actions button.commit,
+#app .study .order.journey .brief .brief-actions.main-command .commit,
+#dialog .folio-swan .folio-swan-details .folio-swan-options .deck-button{
+ min-height:44px
+}
+#app .order.standard .turn-copy .ev-check-result{color:#ffebbe;font-weight:800}
+#dialog .folio-event-dialog :is(.folio-swan,.departure-folio) .folio-game-head button:is(.dialog-fullscreen,.folio-x){
+ min-width:44px;min-height:44px
+}
+@media (orientation:portrait) and (max-width:355px){
+ #dialog .departure-folio .departure-deck{letter-spacing:.04em;gap:.45em}
+ #dialog .departure-folio .departure-deck b{padding-left:.45em;white-space:nowrap}
+}
+/* The entire illustration opens the full card. Keep it as large as the
+   action and use a single-line itinerary on the shortest screens. */
+@container order (height < 240px){
+ #app .study .order.journey .brief .picture{min-height:44px}
+ #app .study .order.journey .brief{gap:3px;padding-bottom:6px}
+ #app .study .order.journey .brief .details p{padding:0;line-height:1.14;text-wrap:wrap}
+ #app .study .order.journey .brief .ticket{padding:3px 6px}
+ #app .study .order.journey .brief .ticket .cap{display:none}
+ #app .study .order.journey .brief .route{align-items:center;margin:0}
+ #app .study .order.journey .brief .route-mark{flex:none;flex-direction:row;gap:4px;font-size:11px}
+ #app .study .order.journey .brief .travel-path{width:24px;margin:0}
+ #app .study .order.journey .brief .ticket:has(.payment){display:flex;align-items:center;justify-content:space-between}
+ #app .study .order.journey .brief .ticket:has(.payment) .route-mark:first-child span{display:none}
+ #app .study .order.journey .brief .ticket:has(.payment) .travel-path{width:14px}
+ #app .study .order.journey .brief .payment{
+  flex:1;margin:0 0 0 6px;padding:0 0 0 6px;border:0;border-left:1px solid #9775469c;gap:4px;line-height:1.1
+ }
+ #app .study .order.journey .brief .payment .ui-icon{display:none}
+}
+@container order (width < 325px) and (height < 195px){
+ #app .study .order.journey .brief{gap:2px;padding-bottom:5px}
+ #app .study .order.journey .brief .ticket{padding:2px 5px}
+ #app .study .order.journey .brief .route-mark b{width:16px}
+ #app .study .order.journey .brief .payment{line-height:1;letter-spacing:-.02em;padding-left:4px;margin-left:4px}
+ #app .study .order.journey .brief .details p{line-height:1.08}
+}

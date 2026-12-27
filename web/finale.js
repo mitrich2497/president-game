@@ -30,7 +30,8 @@ const emblem=k=>'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="'+emblems[
 export function finaleMarkup(s,result=electionResult(s)){
  const {won,player,winner,place,votes,title}=result;
  const detail=victoryReason(getVotes(s,winner.id),winner.cash);
- const score=(k,v)=>'<span>'+emblem(k)+v+'</span>';
+ const winningMetric=winner.cash>=15000?'coins':'support';
+ const score=(k,v)=>'<span'+(won&&k===winningMetric?' class="winning-metric" aria-label="Условие победы — '+v+'"':'')+'>'+emblem(k)+v+'</span>';
  return referenceCorners()+`<section class="election-scene ${won?'election-win':'election-loss'}">
   <h1>${title}</h1>
   <div class="election-portrait">
