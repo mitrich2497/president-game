@@ -51,7 +51,9 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
  let context=null,master=null,effects=null,music=null,score=null,unlocked=false,unlocking=null,noise=null,pending=null,generation=0,studio=null,studioTask=null;
  const voices=new Set(),lastCue=new Map(),textures=new Map(),variants=new Map();
  const settings=()=>({effectsVolume,musicVolume,musicEnabled});
- const hidden=()=>!!globalThis.document?.hidden;
+ // VK may hide the webview without changing document.visibilityState.
+ let suspended=false;
+ const hidden=()=>suspended||!!globalThis.document?.hidden;
  const ramp=(param,value)=>{if(!param)return;param.cancelScheduledValues?.(context.currentTime);if(param.setTargetAtTime)param.setTargetAtTime(value,context.currentTime,.035);else param.value=value;};
  const applyLevels=()=>{if(!context)return;ramp(master?.gain,enabled?.65:0);ramp(effects?.gain,effectsVolume**2);ramp(music?.gain,musicEnabled?musicVolume**1.5*.6:0);};
  const airport=createAirportAudio({
@@ -172,7 +174,22 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
   setEffectsVolume(value){effectsVolume=soundVolume(value);if(effectsVolume===0)stopVoices('effects');else loadEffects();applyLevels();onSettingsChange(settings());},
   setMusicVolume(value){musicVolume=soundVolume(value,.25);if(musicVolume===0)stopMusic();applyLevels();startMusic();onSettingsChange(settings());},
   setMusicEnabled(value){musicEnabled=!!value;if(!musicEnabled)stopMusic();applyLevels();startMusic();onSettingsChange(settings());},
-  suspend(){generation++;unlocking=null;pending=null;unlocked=false;stopMusic();stopVoices();lastCue.clear();context?.suspend().catch(()=>{});},
+  suspend(){
+   if(suspended)return;
+   suspended=true;generation++;unlocking=null;pending=null;unlocked=false;
+   stopMusic();stopVoices();lastCue.clear();context?.suspend().catch(()=>{});
+  },
+  async restore(){
+   if(!suspended||globalThis.document?.hidden)return false;
+   suspended=false;
+   if(!enabled||!context||context.state==='closed')return false;
+   const current=context,version=generation;
+   // A webview may require a new gesture. Don't block the next tap on this
+   // background resume, and never start audio before the first unlock.
+   try{await current.resume();}catch{return false;}
+   if(version!==generation||current!==context||current.state!=='running')return false;
+   return unlock();
+  },
   dispose(){airport.dispose();generation++;unlocking=null;pending=null;unlocked=false;score?.dispose();score=null;stopVoices();lastCue.clear();textures.clear();variants.clear();context?.close().catch(()=>{});context=null;master=null;effects=null;music=null;noise=null;studio=null;studioTask=null;}
  };
 }

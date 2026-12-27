@@ -1,5 +1,5 @@
 // Small screens read diagrams in short steps instead of shrinking text or scrolling.
-export function ruleReadingLayout(width,height){return {compact:height<700||width<380,shortLandscape:height<=480&&width>=560};}
+export function ruleReadingLayout(width,height){return {compact:height<700||width<380,shortLandscape:height<=480};}
 export function adaptRuleLayout(root,{compact=false,shortLandscape=false,step=0}={}){
  const body=root.querySelector('.rb-body'),footer=root.querySelector('.rb-footer'),note=body.querySelector(':scope > .rb-note'),chapter=body.dataset.ruleSection,page=Number(body.dataset.rulePage);
  let groups=[];

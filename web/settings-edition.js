@@ -27,6 +27,10 @@ function level({key,label,on,action,labelForToggle,value}){
  return `<div class="edition-level"><div class="edition-slider"><label for="${key}-volume"><span>${label}</span><output id="${key}-volume-value">${percent}%</output></label><input id="${key}-volume" type="range" min="0" max="100" step="5" value="${percent}" style="--level:${percent}%" aria-label="Громкость ${key==='effects'?'эффектов':'музыки'}"></div>${toggle(action,labelForToggle,on)}</div>`;
 }
 function done(){return '<button class="edition-setting-button edition-done" data-action="close">Готово</button>';}
+export function effectHint(enabled,volume){
+ if(!enabled)return 'Включите звук кнопкой ♪ вверху';
+ return volume===0?'Прибавьте громкость эффектов':'';
+}
 function audioPanel(s){
  const playing=s.playing,music=s.audio.musicEnabled;
  return `<div class="edition-settings-page edition-sound-page">
@@ -47,7 +51,7 @@ function audioPanel(s){
      ['roll','Кубики','dice'],['draw','Карты','cards'],['coinCount','Монеты','coins']
     ].map(([cue,label,name])=>`<button class="edition-setting-button" data-action="previewSound" data-cue="${cue}"><img src="${asset(name)}" alt=""><span>${label}</span></button>`).join('')}</div>
     <div class="edition-secondary-effects"><select aria-label="Другие звуковые эффекты" data-setting-effect><option value="">Другие звуки</option>${optionList}</select><button class="edition-setting-button" data-action="settingsCuePlay" aria-label="Послушать выбранный звук" disabled>▶</button></div>
-    <small id="audio-muted-note" role="status">${s.sound?'':'Включите звуки игры, чтобы послушать примеры.'}</small>
+    <small id="audio-muted-note" role="status">${effectHint(s.sound,s.audio.effectsVolume)}</small>
    </div>${done()}
   </section>
  </div>`;

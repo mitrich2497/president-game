@@ -81,7 +81,7 @@
  background:radial-gradient(ellipse at 25% 15%,#2f745d,#0d3529 70%);
  letter-spacing:0;
 }
-#music-track-status{font:500 clamp(9px,1.1vw,13px)/1 'Golos Text',sans-serif;color:#dfc997;min-height:14px;padding-top:4px}
+#music-track-status{font:500 clamp(12px,1.1vw,14px)/1.15 'Golos Text',sans-serif;color:#f6dfa9;min-height:14px;padding-top:4px}
 .edition-settings-controls{
  min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:space-between;
  gap:clamp(6px,1.55dvh,19px);padding:clamp(3px,1.45vw,17px);
@@ -151,7 +151,7 @@
 }
 .edition-secondary-effects button{min-width:34px;}
 #audio-muted-note{
- text-align:center;color:#e4cc96;font:500 clamp(9px,1vw,13px)/1.08 'Golos Text',sans-serif;
+ text-align:center;color:#f6dfa9;font:500 clamp(12px,1vw,14px)/1.15 'Golos Text',sans-serif;
  min-height:1.12em;
 }
 .edition-done{width:min(100%,420px);align-self:center;flex:none;min-height:clamp(40px,7.9dvh,75px);padding:3px 15px;font-size:clamp(26px,min(4vw,6.3dvh),50px);border-width:2px}

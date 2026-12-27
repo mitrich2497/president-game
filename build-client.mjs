@@ -5,6 +5,10 @@ import {build,transform} from 'esbuild';
 import {buildArt} from './build-art.mjs';
 
 export async function buildClient(dir){
+ // Neither the private design atlas nor a local network address belongs in
+ // either of the two distribution copies (Pages and the room server).
+ await Promise.all(['atelier.html','atelier.js','atelier.css','network-launch.json']
+  .map(file=>fs.rm(path.join(dir,file),{force:true})));
  const index=path.join(dir,'index.html');
  const html=await fs.readFile(index,'utf8');
  const styleLink=/<link rel="stylesheet" href="\.\/([^"]+)">/g;

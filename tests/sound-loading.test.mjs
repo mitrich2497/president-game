@@ -75,6 +75,7 @@ test('a pending studio download does not block cues or music',async t=>{
   state='suspended';
   destination={};
   async resume(){this.state='running';}
+  async suspend(){this.state='suspended';}
   async close(){this.state='closed';}
   createGain(){return {...node(),gain:parameter()};}
   createOscillator(){return {...voice(),frequency:parameter()};}
@@ -114,4 +115,32 @@ test('a pending studio download does not block cues or music',async t=>{
  assert.equal(started.at(-1).buffer,studioBuffer);
  assert.equal(await sound.unlock(),true);
  assert.equal(recordingLoads,1);
+
+ // VK hides its webview independently of document.visibilityState.
+ sound.suspend();sound.suspend();
+ assert.equal(sound.musicState,'paused');
+ assert.equal(await sound.unlock(),false);
+ assert.equal(await sound.restore(),true);
+ await setImmediate();
+ assert.equal(sound.musicState,'playing');
+ await sound.restore();
+ assert.equal(musicStarts,2);
+ assert.equal(recordingLoads,1);
+ sound.setMusicEnabled(false);
+ sound.suspend();await sound.restore();
+ assert.equal(musicStarts,2);
+});
+
+test('returning to VK does not initialise audio before interaction or when muted',async t=>{
+ const old=globalThis.AudioContext;
+ let created=0;
+ globalThis.AudioContext=class{constructor(){created++;}};
+ t.after(()=>{globalThis.AudioContext=old;});
+ for(const enabled of [false,true]){
+  const sound=createSoundscape({enabled,musicEnabled:true});
+  sound.suspend();
+  assert.equal(await sound.restore(),false);
+  assert.equal(created,0);
+  sound.dispose();
+ }
 });

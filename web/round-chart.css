@@ -255,3 +255,37 @@ h1{text-shadow:none}
 .candidate[aria-pressed=true] .person strong{color:var(--color)}
 .candidate[aria-pressed=true]{box-shadow:inset 4px 0 var(--color),inset 0 0 18px #ffdf8515}
 @media(prefers-reduced-motion:reduce){#lines > g{transition:none}}
+/* Identify the final winner even when another line leads a selected round. */
+.winner-label{display:grid;place-items:center;position:absolute;top:-9%;right:-17%;width:48%;aspect-ratio:1;border:1px solid #e8c278;border-radius:50%;background:#092720;box-shadow:0 1px 3px #011b18}
+.winner-label svg{width:80%}
+#insight b{white-space:nowrap}
+#insight span:before{content:' · '}
+.stepper button{position:relative;min-width:30px}
+.stepper button:before{content:'';position:absolute;inset:min(0px,50% - 22px)}
+@media(max-aspect-ratio:1/1),(max-width:760px) and (max-aspect-ratio:3/2){
+ #insight span{display:block;color:#ffe9b2}
+ #insight span:before{content:none}
+ #insight span:first-letter{text-transform:uppercase}
+ #legend.crowded strong{font-size:clamp(12px,min(3.7vw,2.4vh),24px)}
+ #legend.crowded .score{font-size:clamp(11px,min(3.23vw,2.12vh),21px)}
+ .modes button{min-height:34px}
+}
+@media(max-width:350px){
+ #legend.crowded .score svg{width:1em}
+ .score{gap:2px}
+ #legend.crowded .portrait{width:min(7.7vw,5.2vh)}
+}
+@media(max-height:650px) and (min-aspect-ratio:3/2){
+ #legend.crowded strong,#legend.crowded .score{font-size:clamp(11px,min(3.42vh,2vw),19px)}
+ .modes button{min-height:33px}
+}
+@media(max-height:480px) and (max-aspect-ratio:3/2){
+ main{grid-template-rows:89px minmax(0,1fr) 11%}
+ header{justify-content:flex-end}
+ .modes{margin-top:12px}
+}
+@media(min-width:660px) and (max-aspect-ratio:1/1){
+ #legend.crowded .portrait{width:4vh}
+ #legend.crowded strong{font-size:min(3.35vw,2.1vh)}
+ #legend.crowded .score{font-size:min(3vw,1.9vh)}
+}

@@ -82,7 +82,7 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
 #app .nomination .nom-history svg:last-child{transform:rotate(180deg);width:.7em}
 #app .nomination .nom-front{display:block;text-align:left;width:100%;height:100%;color:#ffdc94;box-shadow:0 0 0 1px #4c3314,0 1px 6px #0009}
 #app .nomination .nom-front:after{position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffde8a74;content:'';background:linear-gradient(128deg,#ffdaa116,transparent 31%,transparent 80%,#3013030b)}
-#app .nomination .nom-confirm{grid-area:confirm;display:flex;align-items:end;justify-content:center;position:relative;gap:2%;container-type:inline-size}
+#app .nomination .nom-confirm{grid-area:confirm;display:flex;align-items:end;justify-content:center;position:relative;z-index:2;gap:2%;container-type:inline-size}
 #app .nomination :is(.nom-final,.nom-read){--edge:#6b411f;flex:none;display:flex;width:98.3%;height:72%;color:#291706;box-shadow:inset 0 1px 0 #ffffd2,inset 0 -2px 0 #985924,inset 0 0 0 3px #e3b467,inset 0 0 0 4px #795021,0 0 0 1px #ffefb0,0 0 0 3px #472710,0 7px 15px #0008,0 0 22px #ffc6562e;border-radius:6px;border:1px solid #754115;font-size:6.64cqw;font-weight:700;letter-spacing:-.022em;line-height:1;gap:.43em;background:linear-gradient(180deg,#fff1bc85,#ffda8f26 30%,transparent 50%,#7d430f1a 72%,#67380854),linear-gradient(115deg,#9c5e22,#e4ad55 11%,#f9d38c 30%,#ffeaad 52%,#e4b468 74%,#b57b34 98%),var(--texture) center/180px;background-blend-mode:normal,normal,normal;text-shadow:0 1px 1px #fff3b1}
 #app .nomination :is(.nom-final,.nom-read) svg{width:.98em;height:1em}
 #app .nomination :is(.nom-final,.nom-read) i{width:1.75cqw;height:1.75cqw;position:absolute;transform:rotate(45deg);border:1px solid var(--edge);background:#e2af62;box-shadow:0 0 0 2px #ffeda37d;left:4%}
@@ -170,6 +170,19 @@ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-tog
  #app .nomination.sheet .nom-confirm{width:96vw}
 }
 @media (orientation:landscape) and (max-height:540px){
+ /* Reserve a whole touch target above the tabs, including in the VK webview. */
+ body:is([data-screen=setup],[data-screen=room]):has(.nomination) #fullscreen-toggle{
+  top:max(env(safe-area-inset-top),4.5dvh - 22px)!important;
+  right:max(2vw,env(safe-area-inset-right))!important;
+ }
+ #app .nomination{
+  --bar:max(44px,9dvh);--tabs:max(23px,6dvh);
+  --free:calc(100dvh - var(--bar) - var(--tabs) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --height:min(78.1dvh,61vw,var(--free) - 10px);
+ }
+ #app .nomination .nom-topline{margin:env(safe-area-inset-top) max(2.4vw,env(safe-area-inset-right)) 0 max(2.4vw,env(safe-area-inset-left))}
+ #app .nomination .nom-stage{margin-top:calc((var(--free) - var(--height))*.36)}
+ #app .nomination .nom-confirm :is(.nom-final,.nom-prev,.nom-next){height:91%;font-size:6.25cqw}
  #app .nomination .nom-tabs button{font-size:3.3dvh}
  #app .nomination .nom-title div{font-size:5.3dvh}
  #app .nomination .nom-title span{font-size:1.75dvh}

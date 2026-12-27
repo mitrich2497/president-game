@@ -24,7 +24,7 @@ import {heroChoiceState,heroHistoryDetails,heroMeaningDetails,setupRosterContent
 import {infrastructurePanel} from './infrastructure-ui.js';
 import {installFullscreen,addDialogFullscreen} from './fullscreen.js';
 import {CAMPAIGN_PLAYLIST} from './ambient-music.js';
-import {settingsContent,settingsEffect,animateMotionPreview,SETTINGS_TABS} from './settings-edition.js';
+import {settingsContent,settingsEffect,effectHint,animateMotionPreview,SETTINGS_TABS} from './settings-edition.js';
 import {getChipStyle,setChipStyle} from './table-chips.js';
 import {pauseGuide} from './pause-guide.js';
 import {presentationPlayerId} from './campaign-ui.js';
@@ -443,7 +443,7 @@ function musicStatusText(){
  if(!soundscape.enabled)return 'Звуки игры выключены';
  if(!soundscape.settings.musicEnabled)return 'Тема выключена';
  if(soundscape.settings.musicVolume===0)return 'Громкость музыки — 0%';
- return {playing:'Сейчас звучит',loading:'Подготовка музыки…',error:'Не удалось включить. Нажмите «Послушать тему» ещё раз.',paused:'На паузе',idle:'Готова к прослушиванию'}[soundscape.musicState];
+ return {playing:'Сейчас звучит',loading:'Подготовка музыки…',error:'Нажмите ▶ ещё раз',paused:'На паузе',idle:'Готова к прослушиванию'}[soundscape.musicState];
 }
 function updateMusicStatus(){
  const root=dialog.querySelector('.edition-settings-shell'),label=root?.querySelector('#music-track-status');
@@ -464,7 +464,7 @@ function refreshAudioSettings(){
  const master=root.querySelector('[data-action="settingsSound"] span');
  if(master)master.textContent=soundscape.enabled?'♪':'♪̸';
  const note=root.querySelector('#audio-muted-note');
- if(note)note.textContent=soundscape.enabled?'':'Включите звуки игры, чтобы послушать примеры.';
+ if(note)note.textContent=effectHint(soundscape.enabled,soundscape.settings.effectsVolume);
  updateMusicStatus();
 }
 function openNewsSettings(){openSettings('news');}
@@ -1147,7 +1147,7 @@ async function handleClick(event){
   const cue=settingsEffect(a==='previewSound'?b.dataset.cue:dialog.querySelector('[data-setting-effect]')?.value);
   if(!cue)return;
   await soundscape.unlock();soundscape.preview(cue[0]);
-  const note=$('#audio-muted-note');if(note)note.textContent=!soundscape.enabled?'Включите звуки игры, чтобы послушать примеры.':soundscape.settings.effectsVolume===0?'Увеличьте громкость эффектов, чтобы послушать пример.':'Прослушивание · '+cue[1];
+  const note=$('#audio-muted-note');if(note)note.textContent=effectHint(soundscape.enabled,soundscape.settings.effectsVolume)||'Звучит · '+cue[1];
   return;
  }
  if(a==='settingsMotion'){
@@ -1414,7 +1414,7 @@ dialog.addEventListener('input',event=>{
  const percent=Math.round(value*100)+'%';
  input.style.setProperty('--level',percent);
  const output=dialog.querySelector('#'+input.id+'-value');if(output)output.textContent=percent;
- if(input.id==='effects-volume')dialog.querySelector('[data-action="settingsEffects"]')?.setAttribute('aria-pressed',String(value>0));
+ if(input.id==='effects-volume')refreshAudioSettings();
 });
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(!wheelBusy)closePanel();});
 // Reading a city, card or reference pauses computer decisions until the window closes.
@@ -1498,7 +1498,7 @@ function syncVisibility(){
  const hidden=vkHidden||document.hidden;
  syncNews();document.body.classList.toggle('motion-paused',hidden);
  if(hidden){campaignEntrance.finish();settleAnimations();settleDice();clearMoments();clearVisualEffects();soundscape.suspend();}
- else runBot();
+ else{void soundscape.restore();runBot();}
 }
 document.addEventListener('visibilitychange',syncVisibility);
 window.addEventListener('online',()=>{network.reconnect();});

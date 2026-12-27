@@ -44,7 +44,7 @@ export function finaleMarkup(s,result=electionResult(s)){
     ${score('support',votes+'% поддержки')}${score('coins',resultBudget(player.cash))}
     ${won?score('clock',rounds(s.round)):''}
    </div>
-   ${won?'':'<p>Победитель — '+esc(winner.name)+' · '+detail+'</p>'}
+   ${won?'':'<p>Победитель — <b>'+esc(winner.name)+'</b><span>'+detail+'</span></p>'}
   </div>
   <div class="election-links">
    <button class="election-chart" data-action="roundChart">${emblem('chart')}Статистика партии</button>
@@ -57,7 +57,10 @@ export function showResults(s,dialog,modal,chart=false){
  if(chart){
   modal('Статистика партии','<button class="election-back" data-action="results" aria-label="Назад к итогам">‹</button><div class="history-mount"></div>','','election-dialog election-stats');
   const host=dialog.querySelector('.history-mount');
-  if(host)mountHistory(host,s.players,campaignHistory(s),voteTarget(s),s.winner,s.network?.viewer);
+  if(host){
+   const {shared,player}=electionResult(s);
+   mountHistory(host,s.players,campaignHistory(s),voteTarget(s),s.winner,shared?undefined:player.id);
+  }
  }else{
   const result=electionResult(s);
   modal(result.title,finaleMarkup(s,result),'','election-dialog');

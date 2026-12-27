@@ -9,7 +9,6 @@ const online='https://president-campaign-oct22.vlast2497.chatgpt.site/';
 
 await fs.rm(target,{recursive:true,force:true});
 await fs.cp(path.join(root,'web'),target,{recursive:true});
-await fs.rm(path.join(target,'network-launch.json'),{force:true});
 const html=await buildClient(target);
 const page=html.replace('<head>','<head><meta name="president-room-server" content="'+online+'">');
 await fs.writeFile(path.join(target,'index.html'),page);

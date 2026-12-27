@@ -511,3 +511,58 @@ body:has(dialog[open] .visual-rulebook)>#app{height:100dvh;overflow:hidden}
  .rb-compact-reading .rb-hero-example>small{font-size:10px;margin-bottom:3px}
  .visual-rulebook.rb-compact-reading .rb-hero-example p{font-size:13px;line-height:1.3}
 }
+
+/* Keep the diagram and its notes in separate rows on short phone displays. */
+@media(max-height:480px) and (orientation:landscape) and (max-width:700px){
+ #dialog .visual-rulebook .rb-workspace{grid-template-columns:128px minmax(0,1fr);padding-inline:6px;gap:7px}
+ #dialog .visual-rulebook .rb-sidebar>button{padding-inline:4px;gap:4px;font-size:14px}
+ #dialog .visual-rulebook .rb-sidebar>button>:is(.rb-object,.ui-icon){display:none}
+ #dialog .visual-rulebook .rb-hero-picker>button{padding:3px;gap:3px}
+ #dialog .visual-rulebook .rb-hero-picker button>span:not(.portrait){font-size:14px}
+ #dialog .visual-rulebook .rb-sliced>.rb-goal-preview .rb-number strong{font-size:23px}
+ #dialog .visual-rulebook .rb-sliced .rb-comparison{grid-template-columns:minmax(0,1fr) 85px minmax(0,1fr)}
+ #dialog .visual-rulebook .rb-sliced .rb-comparison .rb-art{display:none}
+ #dialog .visual-rulebook .rb-sliced .rb-city-caption{margin:0 auto;padding:1px 5px;max-width:100%;clip-path:none;gap:2px}
+ #dialog .visual-rulebook .rb-sliced .rb-city-caption h4{font-size:14px}
+ #dialog .visual-rulebook .rb-sliced .rb-city-stats>span{padding:1px 4px;gap:4px}
+ #dialog .visual-rulebook .rb-sliced .rb-city-stats b{font-size:15px}
+ #dialog .visual-rulebook .rb-sliced .rb-city-stats .rb-object{width:15px;height:15px}
+ #dialog .visual-rulebook .rb-sliced .rb-prerequisites>.rb-panel{min-height:0;padding:2px}
+ #dialog .visual-rulebook .rb-prerequisites .rb-note{padding:1px 4px;min-height:20px}
+ #dialog .visual-rulebook .rb-prerequisites .rb-note .rb-object{height:16px;width:16px}
+ #dialog .visual-rulebook .rb-prerequisites .rb-art{display:none}
+ #dialog .visual-rulebook .rb-deck-scene>div{padding:4px 8px;gap:3px}
+ #dialog .visual-rulebook .rb-deck-scene h4{font-size:19px}
+ #dialog .visual-rulebook .rb-deck-scene .rb-eyebrow{display:none}
+ #dialog .visual-rulebook .rb-sliced .rb-three-cities{min-height:0;gap:4px}
+ #dialog .visual-rulebook .rb-sliced .rb-prerequisites>.rb-panel{gap:2px}
+ #dialog .visual-rulebook .rb-sliced .rb-prerequisites h4{font-size:14px}
+ #dialog .visual-rulebook .rb-sliced .rb-prerequisites .rb-city{padding:0;justify-content:center;min-height:0}
+ #dialog .visual-rulebook .rb-sliced .rb-prerequisites .rb-city-caption{border:0}
+ #dialog .visual-rulebook .rb-sliced .rb-comparison .rb-city{justify-content:space-between}
+ #dialog .visual-rulebook .rb-sliced .rb-hero-copy{gap:3px;padding:3px 6px}
+ #dialog .visual-rulebook .rb-hero-short-page .rb-ability span{font-size:12px;line-height:1.2}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #dialog .visual-rulebook .rb-hero-short-page{padding:3px 6px;gap:2px}
+ #dialog .visual-rulebook .rb-hero-short-page h4{font-size:18px}
+ #dialog .visual-rulebook .rb-hero-short-page .rb-ability{font-size:12px;line-height:1.26}
+ #dialog .visual-rulebook .rb-sliced>.rb-note{font-size:11px;line-height:1.2;padding:3px;gap:4px}
+ #dialog .visual-rulebook .rb-sliced>.rb-note .rb-object{width:18px;height:18px}
+}
+@media(max-height:480px) and (orientation:portrait){
+ #dialog .visual-rulebook .rb-hero-short-page .rb-ability{font-size:13px;line-height:1.28}
+ #dialog .visual-rulebook .rb-hero-short-page h4{font-size:21px}
+}
+@media(max-height:480px) and (orientation:landscape) and (max-width:554px){
+ #dialog .visual-rulebook .rb-workspace{grid-template-columns:106px minmax(0,1fr)}
+ #dialog .visual-rulebook .rb-sidebar>button{font-size:12px}
+ #dialog .visual-rulebook .rb-hero-picker .portrait{display:none}
+ #dialog .visual-rulebook .rb-hero-picker{flex-basis:33px!important}
+ #dialog .visual-rulebook .rb-hero-picker button>span:not(.portrait){font-size:14px}
+ #dialog .visual-rulebook .rb-sliced>.rb-goal-preview .rb-number strong{font-size:20px}
+}
+@media(min-width:380px) and (max-width:460px) and (min-height:700px) and (orientation:portrait){
+ #dialog .visual-rulebook .rb-goal-preview .rb-number>:is(.rb-object,.ui-icon){width:24px;height:24px}
+ #dialog .visual-rulebook .rb-goal-preview .rb-number strong{font-size:clamp(20px,5.6vw,25px)}
+}

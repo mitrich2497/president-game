@@ -94,3 +94,8 @@ body[data-screen=world],body[data-screen=prologue]{overflow:hidden}
  font:600 clamp(12px,1.7dvh,16px)/1 var(--body);letter-spacing:0;text-transform:none;
  white-space:nowrap;vertical-align:middle;
 }
+
+@media (orientation:portrait) and (max-width:700px) and (max-height:520px){
+ #app .world-prologue .world-prologue-copy>.world-eyebrow{display:none}
+ #app .world-prologue .world-numbers{margin:4px 0}
+}

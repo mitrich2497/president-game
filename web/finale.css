@@ -12,7 +12,7 @@
 #dialog:has(.election-dialog)>.metal-frame,
 #dialog .election-dialog>.modal-top>div,#dialog .election-dialog>.modal-top::after{display:none}
 #dialog .election-dialog{
- display:block;position:relative;container:election / size;isolation:isolate;
+ display:block;position:relative;container:election / size;-webkit-text-size-adjust:100%;text-size-adjust:100%;isolation:isolate;
  width:100%;height:100%;margin:0;padding:0;max-height:none;overflow:hidden;
  font:700 18px/1.05 Cormorant,Georgia,serif;text-align:center;color:#ffedc5;
  word-break:normal;overflow-wrap:normal;hyphens:none;text-shadow:0 2px 3px #000,0 1px 5px #160e04
@@ -68,7 +68,9 @@
 .election-scores svg,.election-chart svg{width:1.3em;height:1.3em;color:#ffcf6a;filter:drop-shadow(0 1px 0 #73431b) drop-shadow(0 1px 2px #000)}
 .election-loss .election-summary{gap:.9cqh}
 #dialog .election-loss h2{font-size:min(6.5cqw,7.8cqh)}
-.election-summary p{margin:0;color:#ffe4a8;font:italic 600 min(2.7cqw,3.5cqh)/1.07 Cormorant,Georgia,serif;text-wrap:balance}
+.election-summary p{margin:0;color:#ffe4a8;font:600 min(2.5cqw,3.3cqh)/1.07 Cormorant,Georgia,serif;text-wrap:balance}
+.election-summary p b{color:#fff3cb;white-space:nowrap}
+.election-summary p span:before{content:' · '}
 .election-links{display:grid;justify-items:center;align-content:center;gap:1.15cqh}
 #dialog .election-chart,#dialog .election-new{font-family:inherit;font-weight:700;line-height:1;text-shadow:0 .06em .06em #001a10,0 0 .18em #000;display:flex;align-items:center;justify-content:center;gap:.7em}
 #dialog .election-chart{
@@ -85,13 +87,16 @@
 #dialog .election-dialog button:active{filter:brightness(.92)}
 #dialog .history-mount{display:block;width:100%;height:100%}
 @container election (max-aspect-ratio: 1/1){
- .election-scene{grid-template-rows:17% 36% 25% 22%;background-size:cover,auto 100%;padding-top:max(48px,env(safe-area-inset-top) + 35px);background-position:50% center}
+ .election-scene{grid-template-rows:17% 36% 25% 22%;background-size:cover,auto 100%;padding-top:max(53px,6.8cqh,env(safe-area-inset-top) + 39px);background-position:50% center}
  .election-portrait img{max-width:79cqw}
  #dialog .election-scene h1,#dialog .election-loss h1{font-size:min(11.9cqw,7.5cqh);line-height:.87;max-width:88cqw;text-wrap:balance}
  #dialog .election-scene h2,#dialog .election-loss h2{font-size:min(9.2cqw,6.7cqh);line-height:.92;text-wrap:balance}
  .election-scores{font-size:min(4.2cqw,3.2cqh);width:100%;justify-content:center}
  .election-scores span{flex-direction:column;gap:.3em;padding:0 2.8cqw}
- .election-summary p{font-size:min(4.65cqw,3.1cqh);max-width:86cqw}
+ .election-summary p{font-size:min(4.65cqw,3.1cqh);max-width:89cqw}
+ .election-summary p span{display:block;color:#ffdb91}
+ .election-summary p span:before{content:none}
+ .election-summary p span:first-letter{text-transform:uppercase}
  #dialog .election-chart{width:87cqw;font-size:min(6.95cqw,4.85cqh);min-height:8.4cqh}
  #dialog .election-new{min-height:44px;font-size:min(5.4cqw,3.55cqh)}
 }
@@ -108,16 +113,24 @@
  .election-scene.election-loss{grid-template-rows:17% 32% 29% 22%}
  #dialog .election-scene h2{font-size:min(8.15cqw,5.7cqh)}
  .election-loss .election-face{height:115%;top:-2%}
- .election-summary p{font-size:min(4.5cqw,3cqh);line-height:1.04}
+ .election-summary p{font-size:min(4.42cqw,3.1cqh);line-height:1.08}
  .election-loss .election-summary{gap:.65cqh}
  .election-scores span{gap:.14em;padding:0 2cqw}
 }
 @container election (max-aspect-ratio:1/1) {
  .election-scores{font-size:min(4.1cqw,3.1cqh)}
 }
-@container election (min-aspect-ratio: 1.25/1) and (max-height: 360px){
+@container election (min-aspect-ratio: 1.01/1) and (max-height: 495px){
  .election-links{grid-template-columns:54fr 46fr;gap:2cqw;justify-items:stretch;padding:0 2cqw}
- #dialog .election-links button{min-width:0;min-height:min(44px,15cqh);font-size:min(3.75cqw,5.5cqh);gap:.35em;padding:.1em}
+ #dialog .election-links button{min-width:0;min-height:min(44px,15cqh);font-size:min(3.55cqw,5.5cqh);gap:.35em;padding:.1em}
  #dialog .election-new{border:1px solid #d6b46d;border-radius:2.6cqh;background:#06281eb5}
  .election-new:before,.election-new:after{display:none}
+}
+
+@container election (max-aspect-ratio:1/1) and (max-height:540px){
+ .election-scene{grid-template-rows:16% 30% 28% 26%}
+ .election-scene.election-loss{grid-template-rows:16% 29% 30% 25%}
+ #dialog .election-scene h1{font-size:min(10.3cqw,6.85cqh)}
+ #dialog .election-chart{min-height:44px}
+ .election-links{gap:2px}
 }
