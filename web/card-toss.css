@@ -1,40 +1,84 @@
-/* A single check is separate from movement and uses the whole viewport. */
-/* Keep the underlying SVG laid out but skip repainting its filters during
-   the full-screen card check, particularly in mobile WebKit. */
-.study:has(>.card-toss)>.playarea {visibility:hidden}
-.study .card-toss {
- --edge:clamp(58px,min(22vw,14dvh),108px);
- --half:calc(var(--edge)/2);
- position:fixed;inset:0;z-index:90;pointer-events:auto;
- background:radial-gradient(ellipse at center,#05362985,#010c0de8);backdrop-filter:none;
- will-change:transform;
- overflow:hidden;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+/* The tray belongs to the board viewport, outside its zoomed scroll area.
+   Size both throws from the shorter edge of the visible board. */
+.study .board-viewport > .dice-theatre {
+ --tray-size:min(94cqw,clamp(208px,68cqmin,350px));
+ --die-edge:calc(var(--tray-size)*.128);
+ --tray:calc(1.63 * var(--die-edge));
+ position:absolute;inset:0;margin:auto;z-index:10;
+ width:var(--tray-size);height:fit-content;box-sizing:border-box;
+ display:grid;grid-template-columns:58% minmax(0,1fr);row-gap:6px;align-items:center;
+ padding:clamp(9px,2cqmin,14px);border:1px solid #f6db9c;border-radius:17px 6px;
+ color:var(--ivory);text-align:center;isolation:isolate;overflow:hidden;
+ pointer-events:auto;backdrop-filter:none;
+ background:radial-gradient(ellipse at 30% 40%,#16745556,transparent 58%),var(--texture),#021512;
+ box-shadow:0 0 0 2px #241b0e,0 0 0 3px #b58b51,0 8px 26px #000b,inset 0 0 36px #0008;
 }
-.card-toss .toss-panel {
- position:relative;display:flex;flex-direction:column;align-items:center;
- width:min(90%,490px);text-align:center;isolation:isolate;
- border:1px solid #f6db9c;border-radius:22px 6px;
- padding:clamp(14px,3.8dvh,34px) 12px clamp(12px,2.4dvh,24px);
- background:radial-gradient(ellipse at 50% 40%,#16745556,transparent 58%),var(--texture);
- box-shadow:0 0 0 3px #241b0e,0 0 0 5px #b58b51,0 18px 78px #000b,inset 0 0 58px #0009;
+.study .board-viewport > .card-toss {
+ --edge:calc(var(--tray-size)*.175);--half:calc(var(--edge)/2);
+ grid-template-columns:41% minmax(0,1fr);
 }
-.card-toss .toss-panel:before {
- content:'';pointer-events:none;position:absolute;inset:6px;border:1px solid #ebc47952;border-radius:16px 3px;
+.study .card-toss .toss-player {
+ grid-column:1/-1;justify-self:center;--likeness:calc(var(--tray-size)*.115);
 }
-.card-toss .toss-caption {
- display:flex;align-items:center;justify-content:center;gap:12px;width:92%;
- font:600 clamp(12px,1.8dvh,15px)/1.2 var(--type);letter-spacing:.13em;text-transform:uppercase;color:var(--gold);
+.study .toss-player .turn-identity strong {white-space:normal}
+.study .dice-theatre:before {
+ content:'';pointer-events:none;position:absolute;inset:4px;
+ border:1px solid #ebc47952;border-radius:13px 3px;z-index:-1;
 }
-.card-toss .toss-caption:before,.card-toss .toss-caption:after {
- content:'';height:1px;flex:auto;background:linear-gradient(90deg,transparent,#d8b576);
+.study .dice-theatre .dice-copy {
+ position:relative;display:grid;place-items:center;min-height:calc(var(--tray-size)*.32);
 }
-.card-toss .toss-caption:after{transform:rotate(180deg)}
-.card-toss h2 {
- margin:10px 0 3px;letter-spacing:-.02em;color:var(--ivory);
- font:700 clamp(28px,min(9.4vw,6.1dvh),48px)/1.05 var(--font);text-shadow:0 3px 6px #000a;
+.study .dice-copy:before {
+ content:'';position:absolute;left:0;inset-block:4%;width:1px;
+ background:linear-gradient(transparent,#f1c782,transparent);
 }
-.card-toss .toss-player{font:500 clamp(13px,2dvh,17px)/1.3 var(--type);color:#d8e2cf}
+.study .dice-copy :is(.dice-before,.dice-outcome) {
+ grid-area:1/1;display:grid;place-items:center;gap:3px;min-height:0;
+ margin:0;padding:0 3px 0 6px;
+}
+.study .dice-copy strong {
+ font:700 clamp(19px,calc(var(--tray-size)*.088),30px)/1 var(--font);color:var(--ivory);
+}
+.study .dice-copy span {
+ font:550 clamp(12px,calc(var(--tray-size)*.048),16px)/1.2 var(--type);
+ letter-spacing:0;margin:0;color:#e3e5d6;text-wrap:balance;
+}
+.study .dice-copy .bonus span {color:#81ffd1}
+.study .dice-copy .penalty span {color:#ffb299}
+.study .dice-theatre.settled .dice-before {visibility:hidden}
+.study .dice-theatre .dice-skip {
+ grid-column:1/-1;width:100%;margin:0;padding:6px 8px;min-height:40px;
+ border:1px solid #bc8b4c;border-radius:8px 3px;
+ background:linear-gradient(#144a3c,#061f19);color:#ffe7af;
+ box-shadow:0 1px 4px #010b0b,inset 0 1px 1px #ffe8a255;
+ font:550 clamp(14px,calc(var(--tray-size)*.054),17px)/1.15 var(--type);
+}
+.study .dice-theatre.settled .dice-skip {
+ background:linear-gradient(#12634e,#064133);border-color:#e6c286;color:#ffefc5
+}
+/* The final sum in the turn header must not pre-empt the landing. */
+.study .playarea:has(.dice-theatre:not(.settled)) .turnhead .throw {visibility:hidden}
+/* In a short embedded view the board can be much shorter than it is wide.
+   Put the button beside the dice to keep the top and bottom routes visible. */
+@container (max-height:250px) and (min-width:290px) {
+ .study .board-viewport > .dice-theatre {
+  --tray-size:min(96cqw,320px);--die-edge:calc(var(--tray-size)*.084);
+  grid-template-columns:35% minmax(0,1fr) 34%;row-gap:2px;padding:8px;
+ }
+ .study .board-viewport > .card-toss {
+  --edge:calc(var(--tray-size)*.128);
+  grid-template-columns:26% minmax(0,1fr) 34%;
+ }
+ .study .card-toss .toss-player {grid-column:2/4;--likeness:22px}
+ .study .toss-player .kicker {display:none}
+ .study .card-toss .dice-stage {grid-area:1/1/3}
+ .study .dice-theatre .dice-copy {min-height:0}
+ .study .dice-theatre .dice-copy strong {font-size:17px}
+ .study .dice-theatre .dice-copy span {font-size:11px}
+ .study .dice-theatre .dice-copy .dice-outcome small {font-size:14px}
+ .study .dice-theatre:not(.card-toss) .dice-outcome strong {font-size:28px}
+ .study .dice-theatre .dice-skip {grid-column:3;padding:4px 1px;min-height:44px;font-size:13px}
+}
 .card-toss .dice-stage {
  width:100%;height:calc(var(--edge)*2.22);perspective:760px;flex:none;
 }
@@ -88,22 +132,6 @@
  position:absolute;pointer-events:none;left:50%;top:50%;
  transform:translate3d(-50%,-50%,0);width:360%;height:290%;max-width:none;
 }
-.card-toss .toss-rule {
- color:var(--gold);font:500 clamp(14px,2dvh,17px)/1.24 var(--type);letter-spacing:.02em;
-}
-.card-toss .dice-outcome {
- display:grid;place-items:center;gap:3px;min-height:0;
- margin:clamp(8px,2.1dvh,18px) 0 clamp(5px,1.4dvh,14px);
-}
-.card-toss .dice-outcome strong {font:700 clamp(31px,5.8dvh,47px)/1 var(--font);color:var(--ivory)}
-.card-toss .dice-outcome span {font:500 clamp(14px,2.3dvh,19px)/1.25 var(--type);letter-spacing:0;margin:0;color:#e3e5d6}
-.card-toss .bonus span {color:#81ffd1}
-.card-toss .penalty span {color:#ffb299}
-.study .card-toss .dice-skip {
- margin:0;padding:8px 18px;min-height:38px;border:1px solid #c8a2658c;border-radius:10px 3px;
- color:#f8e4b7;font:500 14px/1.1 var(--type);background:#0b211bb3;
-}
-.study .card-toss.settled .dice-skip{background:linear-gradient(#12634e,#064133);border-color:#e6c286;color:#ffefc5}
 @media (prefers-reduced-motion:no-preference) {
  body:not(.reduce-motion) .card-toss.throwing:not(.settled) .card-cube {animation:card-fallback 1.14s both}
  body:not(.reduce-motion) .card-toss.throwing:not(.settled) .card-cube.polished {animation:card-tumble 1.14s linear both}
@@ -122,18 +150,3 @@
  100% {transform:translateZ(calc(-1 * var(--half))) rotateX(-6deg) rotateY(4deg) rotateZ(-8deg)}
 }
 @keyframes card-glint {from{box-shadow:0 0 38px #82fdd686,inset 0 0 36px #f7cc80aa}}
-@media(max-height:540px) and (orientation:landscape) {
- .study .card-toss {--edge:clamp(52px,min(22dvh,14vw),89px)}
- .card-toss .toss-panel {
-  display:grid;width:min(93%,626px);grid-template-columns:37% 63%;justify-items:center;
-  padding:15px 10px;row-gap:5px;
- }
- .card-toss .dice-stage{grid-column:1;grid-row:1/6;align-self:center}
- .card-toss .toss-rule{grid-column:1;grid-row:6}
- .card-toss .toss-panel>:not(.dice-stage,.toss-rule){grid-column:2}
- .card-toss .toss-caption{grid-row:1}
- .card-toss h2{grid-row:2;margin:0}
- .card-toss .toss-player{grid-row:3}
- .card-toss .dice-outcome{grid-row:4/6;margin:4px 0}
- .card-toss .dice-skip{grid-row:6}
-}

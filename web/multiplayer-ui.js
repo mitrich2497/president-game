@@ -2,12 +2,15 @@ import {AVATAR_ASSETS} from './design-assets.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 import {PERSONAS,actionPlayerId} from './engine.js';
 import {grandLobby,roomEscape} from './room-grand.js';
-import {palaceFlourish} from './palace-art.js';
 export const ROOM_ACTIONS=new Set(['debateTarget','debateSelect','debateConfirm','debateRoll','debateContinue','politicalPass','roll','buy','end','buildHQ','buildOffice','infraPlace','infraRemove','infraOpen','infraMode','infraTarget','hqSelect','travel','cardChoice','swanYes','swanNo','swanPass','swanTarget','swanSettle','swap','swapCard','sue','sueTarget','sueCard','courtAccuse','courtDecline','reactionNo','leninContinue','jailPay','jailTry','jailWait','kolchakDouble','kolchakNormal','spin','airportChoose']);
-export function roomScreen(snapshot,{info=null,connected=true,code='',recovering=false,entering=false}={}){
- const header=`<header class="room-heading"><button data-action="roomBack" aria-label="Вернуться в меню">← <span>В меню</span></button><div><span>СЕТЕВАЯ КАМПАНИЯ</span><h1>Игра с друзьями</h1></div><span class="room-status ${connected?'':'offline'}">${snapshot?(connected?'● На связи':'● Восстанавливаем связь'):recovering?'● Подключение':'2–6 участников'}</span></header>`;
- if(recovering)return `<main class="room-screen room-welcome salon room-recovery">${header}<div class="room-intro"><span class="room-crest" aria-hidden="true"></span><h2>${entering?'Подключаемся к кампании':'Возвращаемся в вашу кампанию'}</h2><p>${entering?'Ждём подтверждения места от сервера.':'Герой, карты и прогресс остаются за вами.'}</p>${palaceFlourish()}</div><section class="room-entry" aria-live="polite"><span class="room-recovery-ring" aria-hidden="true"></span><h2>${code?'Комната '+roomEscape(code):'Сетевая кампания'}</h2><p>Восстанавливаем подключение…</p><p class="room-help">${entering?'Игра повторит подключение автоматически.':'Как только появится связь, игра продолжится с последнего сохранённого действия.'} Можно закрыть вкладку и вернуться позже в этом браузере.</p><button class="room-primary" data-action="roomReconnect">Подключиться сейчас</button><p class="room-error" role="status"></p></section></main>`;
- if(!snapshot)return invitationScreen(code,info);
+export function returnHint(seatStorage){
+ if(seatStorage==='memory')return 'Не обновляйте страницу и не закрывайте вкладку. Браузер не сохранил место.';
+ if(seatStorage==='tab')return 'Страницу можно обновить. Для возврата в игру оставьте эту вкладку открытой.';
+ return 'Откройте игру или ссылку в этом браузере. Герой, карты и ход сохранятся.';
+}
+export function roomScreen(snapshot,{info=null,connected=true,code='',recovering=false,entering=false,seatStorage='browser'}={}){
+ if(recovering)return recoveryScreen(code,entering,seatStorage);
+ if(!snapshot)return invitationScreen(code,info,seatStorage);
  return grandLobby(snapshot,connected);
 }
 export function roomBadge(s){
@@ -17,7 +20,7 @@ export function roomBadge(s){
  const present=n.members.find(m=>m.id===actor.id)?.connected!==false;
  const offline=!done&&!n.connected;
  const [prefix,message,detail]=done?['','Партия завершена','']:
-  offline?['','Восстанавливаем связь',' · место сохранено']:
+  offline?['','Восстанавливаем связь','']:
   !present?['','Ожидаем подключения',' · '+PERSONAS[actor.persona].short]:
   ['Комната · ',`${connected} ${connected===1?'игрок':connected<5?'игрока':'игроков'} на связи`,''];
  const status=roomEscape(prefix+message+detail);
@@ -27,29 +30,64 @@ export function roomBadge(s){
 }
 
 const symbol=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
-function invitationScreen(code,info){
- const back=symbol('M20 12H4M11 5l-7 7 7 7');
- const people=symbol('M7 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M1 21v-2a6 6 0 0 1 13 0v2m1-18a4 4 0 0 1 0 8m2 3a6 6 0 0 1 5 6v1');
- return `<main class="join-hall">
-  <div class="join-frame">
-   <header class="folio-title">
-    <button class="round-tool" data-action="roomBack" aria-label="Вернуться в меню">${back}</button>
-    <h1>Игра с друзьями</h1>
-    <button class="round-tool" data-action="toggleFull" aria-label="На весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"></svg></button>
-   </header>
-   <div class="salon-sheet join-sheet">
-    <div class="join-brand"><i></i>Президент</div>
-    <label>Ваше имя<input id="room-name" maxlength="28" autocomplete="nickname" enterkeyhint="next" placeholder="Игрок"></label>
-    <button data-action="roomCreate">${people}${code?'Создать другую комнату':'Создать комнату'}</button>
-    <div class="join-separator">или</div>
-    <div class="join-input">
-     <label>Код комнаты<input id="room-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="room-error" placeholder="6 символов" value="${roomEscape(code)}"></label>
-     <p id="room-error" class="room-error" role="status"></p>
-    </div>
-    <button class="salon-gold" data-action="roomJoin">Присоединиться</button>
-    ${!info?.hosted&&info?.addresses?.length?'<button class="wifi-link" data-action="roomWiFi">Подключить телефон по Wi-Fi</button>':''}
+const roomCorners='<span aria-hidden="true" class="net-corners">'+Array.from({length:4},()=>'<svg viewBox="0 0 52 52"><path d="M1 43V17Q12 14 17 1H43M7 29q3-11 13-9 4 5-1 7-5-3 0-5M29 7q-11 3-9 13M4 35q4-3 6-1t-2 7m27-37q-3 4-1 6t7-2"/><path fill="currentColor" d="M22 18Q27 4 42 13q-4 0-9 4t-11 1ZM18 22Q4 27 13 42q0-4 4-9t1-11ZM15 15l4-7 1 4Z"/></svg>').join('')+'</span>';
+function roomTools(){
+ return `<button class="round-tool" data-action="roomBack" aria-label="Вернуться в меню">${symbol('M20 12H4M11 5l-7 7 7 7')}</button>
+ <button class="round-tool" data-action="toggleFull" aria-label="На весь экран"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"></svg></button>`;
+}
+
+function recoveryScreen(code,entering,storage){
+ const title=entering?(code?'Входим в комнату':'Создаём комнату'):'Возвращаемся в игру';
+ const key=symbol('M10 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0m0 0h12v4m-5-4v3');
+ const refresh=symbol('M21 5v6h-6m6 0a9 9 0 1 0-2 7');
+ return `<main class="join-hall room-recovery">
+  <header class="net-tools">${roomTools()}</header>
+  <section class="net-panel net-return" aria-labelledby="net-title">
+   ${roomCorners}
+   <div class="net-instrument" aria-hidden="true">
+    <div class="net-dial"><i></i><i></i><i></i><i></i></div>
    </div>
-  </div>
+   <div class="net-kicker">Сетевая кампания</div>
+   <h1 id="net-title">${title}</h1>
+   <p>${entering?'Сервер подтверждает ваше место.':'Герой, карты и прогресс остаются за вами.'}</p>
+   ${code?'<div class="net-ticket">'+key+'Комната <b>'+roomEscape(code)+'</b></div>':''}
+   <strong class="net-signal" role="status">${entering?'Подключаемся…':'Восстанавливаем связь…'}</strong>
+   <span class="net-rule" aria-hidden="true"></span>
+   <p class="net-note" aria-live="polite">${entering&&storage==='browser'?'При обрыве связи игра повторит попытку сама.':returnHint(storage)}</p>
+   <p class="room-error" role="alert"></p>
+   <button class="net-action" data-action="roomReconnect">${refresh}Повторить сейчас</button>
+  </section>
+ </main>`;
+}
+
+function invitationScreen(code,info,storage){
+ const person=symbol('M7.5 8a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0M3.5 21a8.5 8.5 0 0 1 17 0');
+ const people=symbol('M7 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M1 21v-2a6 6 0 0 1 13 0v2m1-18a4 4 0 0 1 0 8m2 3a6 6 0 0 1 5 6v1');
+ const create=`<button class="net-action" data-action="roomCreate">${people}${code?'Создать другую комнату':'Создать комнату'}</button>`;
+ const join=`<label class="net-code">Код комнаты
+   <span class="net-slots">
+    <span aria-hidden="true">${'<i></i>'.repeat(6)}</span>
+    <input id="room-code" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="room-error" placeholder=" " value="${roomEscape(code)}">
+   </span>
+  </label>
+  <p id="room-error" class="room-error" role="status"></p>
+  <button class="net-action" data-action="roomJoin">Присоединиться${symbol('M3 12h18m-7-7 7 7-7 7')}</button>`;
+ const wifi=!info?.hosted&&info?.addresses?.length;
+ return `<main class="join-hall net-invitation">
+  <section class="net-panel net-form" aria-labelledby="net-title" data-invited="${!!code}">
+   ${roomCorners}
+   <header class="net-tools">${roomTools()}<i aria-hidden="true"></i></header>
+   <div class="net-kicker">${code?'Приглашение':'Сетевая кампания'}</div>
+   <h1 id="net-title">Игра с друзьями</h1>
+   ${storage==='browser'?'<span class="net-rule" aria-hidden="true"></span>':'<p class="net-guest">'+(storage==='tab'?'Гостевое место действует до закрытия вкладки.':returnHint(storage))+'</p>'}
+   <label class="net-name">Ваше имя
+    <span>${person}<input id="room-name" maxlength="28" autocomplete="nickname" enterkeyhint="next" placeholder="Игрок"></span>
+   </label>
+   ${code?join:create}
+   <div class="net-kicker net-or">или</div>
+   ${code?create:join}
+   <button class="wifi-link" data-action="roomWiFi" ${wifi?'':'hidden'}>Подключить телефон по Wi-Fi</button>
+  </section>
  </main>`;
 }
 
@@ -67,7 +105,7 @@ export function roomMembers(data,state){
   </li>`;
  }).join('');
 }
-export function roomInfoContent(data,state){
+export function roomInfoContent(data,state,seatStorage='browser'){
  const copy=symbol('M5 15H3V3h12v2 M8 8h13v13H8z');
  return `<div class="salon-lobby">
   <div class="salon-code"><div><span>Код комнаты</span><b>${roomEscape(data.code)}</b></div>
@@ -78,7 +116,7 @@ export function roomInfoContent(data,state){
   <ul class="salon-roster" data-count="${data.members.length}">${roomMembers(data,state)}</ul>
   <div class="salon-help" hidden>
    <p>Пока открыто меню, игра продолжается.</p>
-   <p>Откройте игру или ссылку в этом браузере. Герой, карты и ход сохранятся.</p>
+   <p>${returnHint(seatStorage)}</p>
    <p>После обрыва связи игра подключится сама. Партия хранится семь дней после последнего действия.</p>
   </div>
   <div class="salon-tools">

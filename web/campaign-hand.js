@@ -78,39 +78,75 @@ function summary(entry,hand){
 
 const flourish='<svg class="ch-leaf" viewBox="0 0 100 38" aria-hidden="true" fill="currentColor"><path d="M2 28C28 4 43 14 64 25S91 35 99 30C82 40 71 33 55 27S30 12 2 28M15 30C39 20 57 34 68 35C51 26 33 20 15 30M94 30C76 28 76 9 59 7C42 5 41 16 49 16C53 16 54 12 50 11C56 10 60 17 67 22Q82 33 94 30M90 28C80 23 85 12 70 3Q77 23 90 28M25 14Q32 6 39 8Q34 16 25 14"/></svg>';
 const trimmed=label=>flourish+label+flourish;
+const personSeal='<span class="folio-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="16" cy="11" r="6"/><path d="M5 26q2-7 11-7t11 7z"/></svg></span>';
+const seal=kind=>kind==='persona'?personSeal:deckMark(kind);
 const magnify='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="9" cy="9" r="6.6"/><path d="M14 14l8 8"/></svg>';
 function badge(entry){
  if(entry.kind==='lawyer')return lawyerBadge(entry.card);
- if(entry.kind!=='swan')return '';
- const status=entry.debt!==undefined?(entry.card.penalty?'К оплате':'Штраф'):entry.card.effect==='factory'?'За круг':signed(entry.value);
+ if(entry.kind==='persona')return '<small class="ch-status">Личность</small>';
+ const status=entry.debt!==undefined?(entry.card.penalty?'К оплате':'Штраф'):'Чёрный лебедь';
  return `<small class="ch-status">${status}</small>`;
 }
 const portrait=id=>`<img src="${PORTRAIT_ASSETS[id]}" alt="" draggable="false">`;
+// The hand shows the base effect from its owner's point of view. Full
+// transfers, conditions and exceptions stay in the reader.
+function preview(entry){
+ const {kind,card:c,value,debt}=entry;
+ if(kind==='persona')return [c.era,'Без нового бонуса'];
+ if(kind==='swan'){
+  if(debt!==undefined)return [signed(-(c.penalty?.votes??c.votes))+' поддержки',c.penalty?'Долг '+amount(debtCost(c)):'Штраф'];
+  if(c.effect==='factory')return ['+'+amount(c.cashPerLap*value),'За каждый круг'];
+  return [signed(value)+' поддержки','Уже учтено'];
+ }
+ const jail={both:'Оба под следствием',defendant:'Вы под следствием',plaintiff:'Истец под следствием'}[c.jail];
+ if(c.effect==='legal-infra')return ['Объект истца',jail||'В вашем городе'];
+ if(c.treasury)return ['Истец платит',amount(c.amount)+' в казну'];
+ if(c.payer){
+  const pay=c.payer==='defendant';
+  const support=c.votes==='plaintiff'?'Истцу +1%':'Вам +1%';
+  const transfer=c.levy?'Сбор с истца':pay?'Вы платите истцу':'Истец платит вам';
+  return [(pay?'−':'+')+amount(c.amount),jail||(c.votes?support:transfer)];
+ }
+ if(c.award||c.bothLevy){
+  const net=(c.award||0)-(c.bothLevy||0);
+  const joint={'both-start':'Оба на «Старт»','legal-hq':'Штаб бесплатно'}[c.effect];
+  return [(net>0?'+':'−')+amount(Math.abs(net)),jail||joint||(net>0?'Каждому':'С каждого')];
+ }
+ return jail?['Без выплат',jail]:['Дело закрыто','Без последствий'];
+}
 function illustration(entry,showName){
  const {card,kind,id}=entry;
  const long=card.name.split(' ').some(word=>word.length>12);
- return `<span class="ch-picture ch-${kind}" data-deck="${kind}" data-art="${id}">${kind==='persona'?portrait(id):cardArt(kind,card,{scene:true,mount:true})}${showName?deckMark(kind):''}<span class="ch-label">${badge(entry)}
-  ${showName?`<strong class="ch-name${long?' ch-long':''}">${esc(card.name)}</strong>`:''}</span></span>`;
+ const art=kind==='persona'?portrait(id):cardArt(kind,card,{scene:true,mount:true});
+ const [effect,note]=showName?preview(entry):[];
+ return `<span class="ch-picture ch-${kind}" data-deck="${kind}" data-art="${id}">${art}${showName?seal(kind):''}
+  <span class="ch-label">${badge(entry)}
+  ${showName?`<strong class="ch-name${long?' ch-long':''}">${esc(card.name)}</strong>
+   <span class="ch-effect">${esc(effect)}</span><span class="ch-hint">${esc(note)}</span>`:''}</span></span>`;
 }
 function arrow(step,label){
  return `<button data-hand="step" data-step="${step}" class="ch-arrow" aria-label="${label}">${step===1?'›':'‹'}</button>`;
 }
 function gallery(hand,cards,group,index){
  const start=Math.floor(index/pageSize)*pageSize,visible=cards.slice(start,start+pageSize);
+ const single=hand.cards.every(c=>c.kind===hand.cards[0].kind);
  const tabs=Object.entries(groups).map(([key,title])=>{
   const n=key==='all'?hand.cards.length:hand.cards.filter(c=>c.kind===key).length;
-  return `<button data-hand="filter" data-group="${key}" aria-pressed="${group===key}" ${n?'':'disabled'}>${title} <b>${n}</b></button>`;
+  if(!n)return '';
+  if(single)return key==='all'?'':'<span class="ch-single">'+title+' · '+n+'</span>';
+  return `<button data-hand="filter" data-group="${key}" aria-pressed="${group===key}">${title} <b>${n}</b></button>`;
  }).join('');
  const faces=visible.map((entry,i)=>`<button class="ch-card" data-deck="${entry.kind}" data-hand="read" data-index="${i+start}" aria-current="${i+start===index}"><span class="folio-sr">${esc(groups[entry.kind])} · </span>${illustration(entry,true)}</button>`).join('');
  const pages=cards.length>pageSize;
+ const hint=visible.some(entry=>entry.kind==='lawyer')?'Вы — ответчик. Способности могут изменить исход дела.':'';
  return `<div class="ch-owner">${portrait(hand.persona)}<strong>${trimmed(esc(hand.name))}</strong></div>
   <div class="ch-tabs" role="group" aria-label="Виды карт">${tabs}</div>
   <div class="ch-grid" data-count="${visible.length}">${faces||'<p>На руках пока нет карт.</p>'}</div>
-  <div class="ch-actions">${pages?arrow(-1,'Предыдущие карты'):''}
-   <button class="ch-primary" data-hand="read" ${cards.length?'':'disabled'}>${trimmed(magnify+'Рассмотреть карту')}</button>
+  ${cards.length?`<div class="ch-guide">${pages?arrow(-1,'Предыдущие карты'):''}
+   <div><strong>${pages?`Страница ${start/pageSize+1} из ${Math.ceil(cards.length/pageSize)}`:magnify+'Нажмите на карту для просмотра'}</strong>
+   ${hint?`<span>${hint}</span>`:''}</div>
    ${pages?arrow(1,'Следующие карты'):''}
-  </div>
-  ${pages?`<div class="ch-counter">Страница ${start/pageSize+1} из ${Math.ceil(cards.length/pageSize)}</div>`:''}`;
+  </div>`:''}`;
 }
 function reader(hand,cards,index){
  const entry=cards[index],{kind,card}=entry;
@@ -133,7 +169,7 @@ export function openCampaignHand(state,dialog,modal,play){
  const hand=campaignHand(state);
  if(!hand)return;
  let cards=hand.cards,group='all',index=0,reading=false;
- const title=()=>reading?'Просмотр карты':'Карты кампании';
+ const title=()=>reading?'Просмотр карты':'Мои карты';
  modal(title(),referenceCorners()+'<section class="ch-view" aria-live="polite"></section>','','hand-dialog campaign-hand');
  const root=dialog.querySelector('.campaign-hand');
  if(!root)return;

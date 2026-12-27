@@ -1,5 +1,5 @@
 /* A single sheet per viewport. Only the list is paginated. */
-#dialog[open]:has(>.salon-sheet),#app .join-hall{
+#dialog[open]:has(>.salon-sheet){
  --gold:#ffdf9a;--cream:#fff1cf;--mint:#89f6d8;--edge:#ae8b53;
  --h:clamp(40px,6.6dvh,60px);--g:clamp(8px,1.8dvh,19px);
  --inset-top:max(6px,env(safe-area-inset-top));--inset-bottom:max(6px,env(safe-area-inset-bottom));
@@ -23,47 +23,29 @@
 .salon-sheet:after{content:"";position:absolute;left:38%;top:-4px;width:24%;height:6px;background:radial-gradient(closest-side,#fffbd8,#ffca69a1 26%,transparent);pointer-events:none}
 /* A transition, even at .01ms, holds the old dimensions during pagination. */
 @media (prefers-reduced-motion:reduce){
- #dialog[open]:has(>.salon-sheet),#dialog .salon-sheet,#dialog .salon-sheet *,#app .join-hall,#app .join-hall *{transition-duration:0s!important}
+ #dialog[open]:has(>.salon-sheet),#dialog .salon-sheet,#dialog .salon-sheet *{transition-duration:0s!important}
 }
 .salon-sheet button{transition-property:filter,box-shadow,border-color,transform}
 .salon-sheet [hidden]{display:none!important}
 .folio-title{display:flex;align-items:center;gap:8px;position:relative;margin:0 0 var(--g);padding:0 0 var(--g)}
-.folio-title:after,.join-separator:before,.join-separator:after{content:'';flex:1;background:linear-gradient(90deg,transparent,#e7b864 35%,#fff2bb 50%,#e7b864 65%,transparent);height:1px}
+.folio-title:after{content:'';flex:1;background:linear-gradient(90deg,transparent,#e7b864 35%,#fff2bb 50%,#e7b864 65%,transparent);height:1px}
 .folio-title:after{position:absolute;bottom:0;inset-inline:0}
-:is(#app,#dialog) .folio-title :is(h1,h2),.join-brand{flex:1;font:700 clamp(25px,4.35vw,54px)/1 var(--display);letter-spacing:-.03em;color:var(--cream);text-shadow:0 2px 6px #000c;margin:0}
-:is(.salon-sheet,.join-frame) :is(button,input){
+:is(#app,#dialog) .folio-title :is(h1,h2){flex:1;font:700 clamp(25px,4.35vw,54px)/1 var(--display);letter-spacing:-.03em;color:var(--cream);text-shadow:0 2px 6px #000c;margin:0}
+.salon-sheet :is(button,input){
  display:flex;align-items:center;justify-content:center;height:var(--h);gap:.45em;white-space:nowrap;position:relative;min-width:0;
  font:600 1em/1 var(--body);color:var(--cream);border-radius:11px 3px;padding:0 1em;border:1px solid var(--edge);
  background:linear-gradient(167deg,#1c403c,#06201f 65%,#10292b);box-shadow:inset 0 1px 5px #f7ffde1a,0 3px 7px #0004
 }
-:is(.salon-sheet,.join-frame) .round-tool{padding:0;width:min(48px,var(--h));height:min(48px,var(--h));border-radius:50%;color:var(--gold);flex:none;font-size:25px}
-:is(.salon-sheet,.join-frame) svg{width:1.28em;height:1.28em;flex:none}
-:is(.salon-sheet,.join-frame) .round-tool svg{width:50%;height:50%}
-:is(.salon-sheet,.join-frame) button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.salon-sheet .round-tool{padding:0;width:min(48px,var(--h));height:min(48px,var(--h));border-radius:50%;color:var(--gold);flex:none;font-size:25px}
+.salon-sheet svg{width:1.28em;height:1.28em;flex:none}
+.salon-sheet .round-tool svg{width:50%;height:50%}
+.salon-sheet button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .salon-sheet .salon-gold{
  font:800 1.16em/1 var(--body);width:100%;background:radial-gradient(ellipse at 47% 20%,#fff3c6,transparent 65%),linear-gradient(#fae3a8,#eeb96e);border:2px solid #fbd693;
  color:#221c0e;text-shadow:0 1px #fff8;box-shadow:inset 0 0 0 1px #835022,inset 0 0 0 3px #fff4bc9e,inset 0 -7px 12px #a46b32aa,0 0 0 2px #936437,0 1px 18px #ffbd542e
 }
 
-/* Invitation */
-body:has(.join-hall) #fullscreen-toggle{display:none!important}
-.join-hall{--invite:url('./assets/salon/invitation.png')}
-.join-hall:before{content:'';position:absolute;inset:0 55% 0 0;z-index:-1;background:var(--invite) left center/max(260%,200dvh) auto no-repeat;mask-image:linear-gradient(90deg,black 80%,transparent)}
-.join-frame{width:min(47vw,650px);margin-left:41vw}
-#app .join-frame h1{text-align:center;font-size:clamp(24px,3.8vw,48px)}
-#app .join-sheet{display:grid;grid-template-columns:100%;gap:var(--g);padding:clamp(15px,3.6dvh,46px) clamp(20px,4.1vw,68px)}
-.join-brand{text-align:center;color:var(--gold);font-size:clamp(40px,5vw,81px);line-height:.96}
-.join-brand i{display:block;margin:auto;width:min(17dvh,40%);aspect-ratio:2.55;background:var(--invite) 59.9% 13.35%/835% auto;mask-image:radial-gradient(ellipse,#000 52%,transparent 73%)}
-.join-separator{display:flex;align-items:center;gap:12px;color:var(--gold);line-height:1}
-.join-sheet label{display:grid;gap:.45em;color:#f3e7c9;font-weight:600}
-.join-sheet input{box-sizing:border-box;justify-content:flex-start;background:#00151688;box-shadow:inset 0 4px 12px #000b;font-size:max(16px,1.22em);font-weight:500;padding:0 16px;width:100%;margin:0}
-.join-sheet #room-code{text-align:center;font-size:1.45em;letter-spacing:.32em;padding-left:calc(16px + .32em);font-weight:600;font-variant-numeric:tabular-nums;text-transform:uppercase}
-.join-sheet #room-code::placeholder{letter-spacing:.06em;text-transform:none;font-weight:400;font-size:.81em}
-.join-sheet input:focus{border-color:var(--mint);box-shadow:inset 0 0 14px #28ff9c22,0 0 0 1px #5efbe4;outline:none}
-.join-sheet input[aria-invalid=true]{border-color:#ff977c;box-shadow:inset 0 0 14px #c6462f50,0 0 0 1px #ffae99}
-.join-sheet #room-error{min-height:1.5em;margin:0;padding:0;display:flex;align-items:end;color:#ffb198;background:none;border:0;font:500 .93em/1.2 var(--body)}
-.join-sheet button svg{color:var(--gold)}
-.join-sheet .wifi-link,.salon-hint button{background:none;border:none;color:var(--gold);box-shadow:none;padding:0;font-size:.9em;height:38px}
+.salon-hint button{background:none;border:none;color:var(--gold);box-shadow:none;padding:0;font-size:.9em;height:38px}
 
 /* Shared room, live presence */
 .salon-lobby{display:grid;grid-template-columns:100%;gap:var(--g)}
@@ -135,19 +117,12 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
 .salon-cost em{color:var(--gold);font:700 1.35em/1.1 var(--body)}
 
 @media (orientation:portrait){
- #dialog[open]:has(>.salon-sheet),#app .join-hall{font-size:clamp(13px,3.8vw,16px);--g:clamp(6px,1.5dvh,16px);--h:clamp(44px,6.1dvh,58px)}
+ #dialog[open]:has(>.salon-sheet){font-size:clamp(13px,3.8vw,16px);--g:clamp(6px,1.5dvh,16px);--h:clamp(44px,6.1dvh,58px)}
  #dialog .salon-sheet{padding:clamp(10px,2.1dvh,25px) 3.75vw;border-radius:18px 5px}
  .folio-title{gap:6px}
  #dialog .folio-title h2{font-size:clamp(22px,6.7vw,34px)}
- #app .join-hall,#dialog[open]:has(>.salon-journal){align-items:end;--inset-bottom:max(2.3dvh,env(safe-area-inset-bottom))}
- #dialog .salon-journal,.join-frame{width:min(100%,610px);margin:0}
- .join-hall:before{inset:0;background:linear-gradient(180deg,#00151f54,#00151f00 11%,#00151a03 26%,#00151a 54%),var(--invite) 0 -12vw/261% auto no-repeat;mask-image:none}
- .join-frame .folio-title{position:absolute;inset:0 0 auto;padding:calc(6px + env(safe-area-inset-top)) 4vw 8px;background:#031719dd}
- #app .join-frame h1{font-size:min(7vw,37px)}
- .join-brand i{width:min(26vw,130px)}
- .join-brand{font-size:min(12vw,6dvh)}
- #app .join-sheet{padding:3dvh 7vw;gap:1.55dvh}
- .join-sheet .salon-gold{height:clamp(44px,7dvh,64px)}
+ #dialog[open]:has(>.salon-journal){align-items:end;--inset-bottom:max(2.3dvh,env(safe-area-inset-bottom))}
+ #dialog .salon-journal{width:min(100%,610px);margin:0}
  .salon-roster{grid-template-columns:minmax(0,1fr);gap:clamp(3px,.67dvh,7px)}
  .salon-network{--safe-gap:max(0px,calc((var(--inset-top) + var(--inset-bottom) - 12px) / 10))}
  .salon-lobby{gap:max(4px,calc(1.15dvh - var(--safe-gap)))}
@@ -178,9 +153,7 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
  .salon-identity button{padding:0 .7em}
 }
 @media (orientation:portrait) and (max-height:730px){
- #dialog[open]:has(>.salon-sheet),#app .join-hall{--g:6px;--h:44px;font-size:13px}
- .join-brand{display:none}
- #app .join-sheet{gap:1.6dvh;padding-block:3.5dvh}
+ #dialog[open]:has(>.salon-sheet){--g:6px;--h:44px;font-size:13px}
  .salon-person{height:max(40px,calc(7.35dvh - var(--safe-gap)));gap:.8em}
  .salon-person b{font:600 1em var(--body)}
  .salon-face i{font-size:10px;width:44%}
@@ -201,9 +174,7 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
  .salon-identity .salon-face{height:43px}
 }
 @media (orientation:portrait) and (max-height:590px){
- #dialog[open]:has(>.salon-sheet),#app .join-hall{--g:4px}
- #app .join-sheet{gap:6px;padding:12px 5vw}
- .join-sheet .wifi-link{height:30px}
+ #dialog[open]:has(>.salon-sheet){--g:4px}
  .salon-roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .salon-tools{gap:4px}
  .salon-journal article{min-height:55px;padding:4px 0}
@@ -215,17 +186,10 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
 
 
 @media (orientation:landscape) and (max-height:650px){
- #dialog[open]:has(>.salon-sheet),#app .join-hall{--h:clamp(38px,10.5dvh,46px);--g:clamp(4px,1.5dvh,10px);font-size:clamp(12px,1.65vw,15px)}
+ #dialog[open]:has(>.salon-sheet){--h:clamp(38px,10.5dvh,46px);--g:clamp(4px,1.5dvh,10px);font-size:clamp(12px,1.65vw,15px)}
  #dialog .salon-sheet{padding:10px 2vw;border-radius:14px 5px}
  .folio-title{gap:6px;margin:0;padding-bottom:4px}
  #dialog .folio-title h2{font-size:clamp(24px,3.65vw,36px)}
- .join-frame{width:min(59vw,510px);margin-left:37vw}
- .join-hall:before{right:60%}
- #app .join-sheet{padding:2dvh 4vw;gap:1.2dvh}
- .join-brand{display:none}
- .join-sheet label{gap:3px}
- .join-sheet #room-code{font-size:1.35em}
- .join-sheet .wifi-link{height:28px}
  #dialog .salon-network{display:grid;grid-template-columns:1fr 38.5%;gap:var(--g) 2vw}
  .salon-network .folio-title{grid-column:1/-1}
  .salon-lobby{display:contents}
@@ -276,10 +240,6 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
  #dialog .salon-journal{width:87vw;margin-left:9vw}
 }
 @media (orientation:landscape) and (max-height:355px){
- #app .join-sheet{gap:3px;padding:7px 3.2vw}
- .join-sheet input{height:34px}
- .join-sheet .wifi-link{height:23px}
- .join-sheet label{gap:2px}
  #dialog .salon-network{grid-template-columns:1fr 40%}
  .salon-network .salon-face{height:25px}
 }

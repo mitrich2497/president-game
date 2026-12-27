@@ -152,12 +152,6 @@
 .dice-theatre:not(.card-toss) .dice-stage .ivory-die .pip,.study .turnhead .throw .ivory-die .pip{
  background:linear-gradient(#e08e37,#fff0a0 46%,#ffcb5d);box-shadow:0 -1px 1px #020b08;
 }
-#app .dice-theatre:not(.card-toss) .dice-skip{
- background:linear-gradient(#144a3c,#061f19);color:#ffe7af;border-color:#bc8b4c;
- box-shadow:0 1px 4px #010b0b,inset 0 1px 1px #ffe8a255;
-}
-#app .dice-theatre:not(.card-toss) .dice-kicker{color:#ffdc86;text-shadow:0 1px 4px #000,0 0 12px #ffbf5588}
-#app .dice-theatre:not(.card-toss) .dice-kicker b{color:#fff2c9}
 #app .dice-theatre.settled .dice-outcome strong{text-shadow:0 1px 2px #4a3616,0 0 16px #ffb94288}
 @media(prefers-reduced-motion:no-preference){
  body:not(.reduce-motion) .dice-theatre.throwing .tray-rotor{animation:tray-spin .88s cubic-bezier(.16,.57,.25,1) both}
@@ -171,16 +165,6 @@
 }
 
 
-/* Hairline frame on felt. Leave the entire stage clear for the throw. */
-#app .dice-theatre:not(.card-toss)::before{
- content:'';position:absolute;z-index:-1;pointer-events:none;
- inset:clamp(6px,2.1vmin,22px);border:1px solid #c7ad7047;
- outline:1px solid #c7ad7024;outline-offset:4px;border-radius:12px;
-}
-#app .dice-theatre:not(.card-toss)::after{
- content:'';position:absolute;z-index:-1;pointer-events:none;inset:0;
- background:radial-gradient(ellipse at 50% 0,#f4d59118,transparent 48%);
-}
 /* One ledger entry per button, with the same fee and lifetime-of-ownership
    receipts as the infrastructure view. The existing pager measures whole rows. */
 #dialog .ledger.candidate-dialog .candidate-bio .portrait{
@@ -323,11 +307,6 @@
  }
 }
 .study .scene-actor{--likeness:min(44px,calc(var(--head) - 6px))}
-.study .dice-theatre .dice-kicker{--likeness:clamp(38px,min(15vw,8.6dvh),82px)}
-.study .dice-kicker .turn-byline strong{font-size:clamp(19px,min(6.3vw,4.7dvh),44px)}
-.study .dice-kicker .turn-byline .kicker{letter-spacing:.14em}
-.study .card-toss .toss-player{--likeness:clamp(28px,5.6dvh,42px);margin-top:4px}
-.study .card-toss .turn-byline strong{font-size:clamp(15px,4.7vw,22px)}
 @media(max-aspect-ratio:1/1){
  .study .turnhead{
   grid-template:100% / minmax(0,1fr) auto auto;column-gap:clamp(5px,2vw,16px);

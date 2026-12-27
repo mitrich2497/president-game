@@ -1,11 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createVkPlatform,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from '../web/vk-platform.js';
+import {createVkPlatform,isVkLaunch,pastedRoomCode,readRoomInvitation,updateRoomAddress,vkRoomInvite} from '../web/vk-platform.js';
 import {createRoomClient,createRoomStorage,validVkUserId} from '../web/multiplayer-client.js';
 import {RoomCore} from '../multiplayer-core.mjs';
 import worker from '../worker/index.js';
 
 const launch=new URL('https://game.example/vk.html?vk_app_id=54891960&vk_user_id=123&sign=example#room=abc234');
+
+test('pasting a complete invitation extracts only a valid six-character code',()=>{
+ for(const raw of [' abc-234 ', 'ABC 234',vkRoomInvite('ABC234'),launch.href,'https://game.example/?room=abc234']){
+  assert.equal(pastedRoomCode(raw),'ABC234');
+ }
+ for(const raw of ['ABC2345','ABC012','ABC23Я','https://game.example/ABC234','file:///game?room=ABC234']){
+  assert.equal(pastedRoomCode(raw),'');
+ }
+});
 
 test('VK invites open the right room and carry only the public room code',()=>{
  assert(isVkLaunch(launch));

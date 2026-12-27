@@ -47,11 +47,15 @@
 #app .opening-scene .artifact{display:block;background:url('./assets/world-v40/objects.png') 33.3% 0/400% auto;width:min(8.5vw,13.2dvh);aspect-ratio:1/1.12;margin:0 auto -.6em;filter:drop-shadow(0 7px 4px #0009)}
 #app .opening-scene .a1{background-position:0 100%}
 #app .opening-scene .a2{background-position:33.3% 100%}
-#app .opening-scene .lore footer{display:grid;gap:12px;width:76%}
-#app .opening-scene .lore .gold{height:min(7.5dvh,76px)}
+#app .opening-scene .lore footer{display:grid;gap:12px;width:clamp(min(100%,340px),76%,100%);container-type:inline-size}
+/* Reserve space for both icons in the layout even on narrow landscape screens. */
+#app .opening-scene .lore footer button{display:grid;grid-template-columns:1fr auto 1fr;gap:.45em;padding-inline:5%;white-space:nowrap}
+#app .opening-scene .lore footer .gold{grid-template-columns:1fr auto auto 1fr;font-size:min(20px,6.1cqi);height:min(7.5dvh,76px)}
+#app .opening-scene .lore .gold .i-compass{justify-self:start}
 #app .opening-scene .lore .gold b{font-weight:630;line-height:1.15;font-size:.73em;padding-left:1em;border-left:1px solid #623a17a3}
-#app .opening-scene .lore .gold .i-next,#app .opening-scene .lore .glass .i{width:1em;position:absolute;right:6%}
-#app .opening-scene .lore .glass{height:min(6.6dvh,62px)}
+#app .opening-scene .lore .gold .i-next,#app .opening-scene .lore .glass .i{width:1em;justify-self:end}
+#app .opening-scene .lore .glass::before{content:'';width:1em}
+#app .opening-scene .lore .glass{height:min(6.6dvh,62px);font-size:min(18px,5.8cqi)}
 @media(orientation:portrait){
 #app .opening-scene{background:radial-gradient(ellipse at 50% 70%,#0f483c80,transparent 70%),#021816}
 #app .opening-scene:before{content:'';position:absolute;inset:0 0 48%;z-index:-1;background:linear-gradient(180deg,#031311aa,transparent 22% 55%,#021816),url('./assets/world-v40/prologue-mobile.png') center 64%/cover}
@@ -70,7 +74,7 @@
 #app .opening-scene .numbers b{font-size:5.7vw}
 #app .opening-scene .artifact{width:min(21vw,9.7dvh)}
 #app .opening-scene .lore footer{gap:9px;width:90%}
-#app .opening-scene .lore .gold{font-size:17px;height:6.7dvh}
+#app .opening-scene .lore footer .gold{font-size:min(17px,6.1cqi);height:6.7dvh}
 #app .opening-scene .lore .glass{font-size:15px;height:6dvh}
 }
 @media(orientation:portrait) and (max-height:640px){
@@ -89,8 +93,8 @@
 #app .opening-scene .lore p{font-size:13px;max-width:100%;line-height:1.26}
 #app .opening-scene .lore h1{font-size:9dvh}
 #app .opening-scene .lore footer{width:98%;gap:6px}
-#app .opening-scene .lore .gold{font-size:15px}
-#app .opening-scene .lore .glass{font-size:14px}
+#app .opening-scene .lore footer .gold{font-size:min(15px,6.1cqi)}
+#app .opening-scene .lore .glass{font-size:min(14px,5.8cqi)}
 }
 #app .opening-scene .artifact{clip-path:inset(5% 0 0)}
 #app .opening-scene .a1,#app .opening-scene .a2{clip-path:inset(10% 0 0)}

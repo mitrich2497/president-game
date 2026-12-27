@@ -33,7 +33,7 @@ function readSeat(storage,code){
   return value;
  }catch{return null;}
 }
-export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,onError,onExpired,onEntryChange,onLeft,fetcher=fetch,roomCode=null,apiOrigin}={}){
+export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,onError,onStorageWarning=onError,onExpired,onEntryChange,onLeft,fetcher=fetch,roomCode=null,apiOrigin}={}){
  const invited=validCode(String(roomCode||'').toUpperCase())?String(roomCode).toUpperCase():null;
  let credential=readSeat(storage,invited)||readSeat(legacyStorage,invited);
  let entry=readEntry(storage,invited)||readEntry(legacyStorage,invited);
@@ -43,27 +43,40 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
  }
  if(entry?.seat===credential?.token||(invited&&credential))entry=null;
  if(entry)credential=null;
- let snapshot=null,connected=false,pending=false,stopped=true,timer=null,queue=Promise.resolve(),generation=0,polling=null,storageWarning=false;
+ let snapshot=null,connected=false,pending=false,stopped=true,timer=null,queue=Promise.resolve(),generation=0,polling=null;
+ let seatStorage=storage?.temporary?'tab':'browser',lastWarning='';
  const controllers=new Set();
  const status=value=>{if(connected!==value){connected=value;onConnection?.(value);}};
  const requestId=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
- function saveSeat(makeLatest=false){
-  if(!credential)return;
-  const value=JSON.stringify(credential);
-  let durable=false;
+ // Persist the initial request as well as the confirmed seat. If the response
+ // is lost during reload, resubmitting the same seat cannot add a second player.
+ function remember(write){
+  let saved='memory';
   for(const target of [storage,legacyStorage]){
    try{
     if(!target)continue;
-    target.setItem(SESSION_KEY+'.'+credential.code,value);
-    if(makeLatest||readSeat(target)?.code===credential.code)target.setItem(SESSION_KEY,value);
-    if(target===storage)durable=true;
+    write(target);
+    if(target===storage&&!target.temporary)saved='browser';
+    else if(saved==='memory')saved='tab';
    }catch{}
   }
-  if(!storageWarning){
-   if(!durable)onError?.('Браузер не разрешает сохранять место в комнате. Не закрывайте вкладку; разрешите хранение данных сайта для возвращения в игру.');
-   else if(storage.temporary)onError?.('ВК не передал данные профиля. Место сохранится только до закрытия этой вкладки.');
-  }
-  storageWarning=!durable||!!storage.temporary;
+  seatStorage=saved;
+  // Don't announce a seat before the server has accepted the request.
+  let warning='';
+  if(saved==='memory')warning='Браузер не сохранил место. Не закрывайте вкладку и не обновляйте страницу.';
+  else if(saved==='tab'&&credential)warning=storage?.temporary
+   ?'Гостевое место сохранится до закрытия этой вкладки.'
+   :'Не закрывайте вкладку. Место сохранено только в ней.';
+  if(warning&&warning!==lastWarning)onStorageWarning?.(warning);
+  lastWarning=warning;
+ }
+ function saveSeat(makeLatest=false){
+  if(!credential)return;
+  const value=JSON.stringify(credential);
+  remember(target=>{
+   target.setItem(SESSION_KEY+'.'+credential.code,value);
+   if(makeLatest||readSeat(target)?.code===credential.code)target.setItem(SESSION_KEY,value);
+  });
  }
  async function request(url,body,token=credential?.token){
   const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),8000);controllers.add(controller);
@@ -146,11 +159,11 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
    }catch{onError?.('Не удалось подготовить безопасный ключ комнаты. Попробуйте открыть игру в другом браузере.');return;}
   }
   stop();credential=null;snapshot=null;
-  for(const target of [storage,legacyStorage])try{
-   const data=JSON.stringify(entry);
-   target?.setItem(entryKey(null),data);
-   if(code)target?.setItem(entryKey(code),data);
-  }catch{}
+  const data=JSON.stringify(entry);
+  remember(target=>{
+   target.setItem(entryKey(null),data);
+   if(code)target.setItem(entryKey(code),data);
+  });
   stopped=false;onEntryChange?.();
   return submitEntry();
  }
@@ -220,6 +233,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
  }
  function resume(){stopped=false;saveSeat(true);return poll();}
  return {
+  get seatStorage(){return seatStorage;},
   get active(){return !!(credential||entry);},get entering(){return !!entry;},get code(){return credential?.code||entry?.code||null;},get snapshot(){return snapshot;},get connected(){return connected;},get pending(){return pending||!!credential?.command;},
   info:()=>request('/api/info',null,null),create:name=>connect(null,name),join:(code,name)=>connect(code.trim().toUpperCase(),name),command,play:action=>command('action',{action}),resume,reset,stop,
   exitFinished,reconnect:()=>{if(!stopped)return poll();},disconnect:()=>status(false),

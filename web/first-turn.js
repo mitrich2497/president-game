@@ -1,6 +1,5 @@
 import {CITY_BY_ID, newGame, reduce, getVotes, cityFee, money, voteTarget} from './engine.js';
 import {icon} from './view.js';
-import {compactArt} from './asset-variants.js';
 
 export const SUPPORT_URL='https://vk.ru/game_vlast';
 
@@ -26,21 +25,51 @@ export function advanceLesson({step,game}){
  return {step,game};
 }
 
-const board=[['city-1','Москва'],['tile-lawyer','Юрист'],['city-3','Воронеж']];
-export function lessonView({step,game},finish){
- const city=CITY_BY_ID[3],gain=city.levels.base.votes_percent;
- const [headline,copy,button]=[
-  ['Бросьте кубики','Сложите числа на кубиках, чтобы узнать, сколько клеток пройти. В обучении бросок задан заранее.','Бросить кубики'],
-  ['Воронеж свободен','Вы прошли три клетки. Откройте кампанию в Воронеже, чтобы получить '+gain+'% поддержки.','Открыть за '+money(city.acquisition_cost_million_rub)],
-  ['Город за вас','За остановку в Воронеже соперник заплатит вам '+money(game.regions[3]?cityFee(game,3):city.levels.base.money_million_rub)+'. Передайте ход Николаю II.','Завершить ход'],
-  ['Первый доход','Николай II заплатил вам '+money(game.regions[3]?.rentCollected||0)+'. Для победы вдвоём нужно '+voteTarget(game)+'% голосов или 15 млрд ₽.',finish]
- ][step];
- return `<div class="lesson-route" data-step="${step}">
-  <div class="lesson-stops" aria-label="Маршрут от старта до Воронежа">${board.map(([asset,name],i)=>
-   `<div style="--stop:${i}"><img src="${compactArt('./assets/board-tiles/'+asset+'.webp')}" alt=""><span>${name}</span></div>`).join('')}</div>
-  <div class="lesson-roll">${step?'<span class="lesson-dice" aria-hidden="true"><i></i><i></i></span>1 + 2 = 3':'Старт · Екатерина II'}</div>
+const route=['Старт','Москва','Юрист','Воронеж'];
+
+function lessonStatement({step,game},rent){
+ const player=game.players[0],votes=getVotes(game,0);
+ // Preview the transaction on a copy so the game still requires the learner's click.
+ const preview=step===1?advanceLesson({step,game}).game:null;
+ const heading=['На старте','После открытия','Ваша кампания','После выплаты'][step];
+ function row(mark,label,amount,result){
+  return `<div>${icon(mark)}<span>${label}</span>
+   ${result?`<span>${amount}</span><span aria-hidden="true">→</span><span class="sr-only">${preview?'станет':'стало'}</span>`:''}
+   <b>${result||amount}</b></div>`;
+ }
+ return `<div class="lesson-statement">
+  <strong>${heading}</strong>
+  ${row('coins','Бюджет',money(step===3?player.cash-rent:player.cash),
+   preview?money(preview.players[0].cash):step===3?money(player.cash):null)}
+  ${row('people','Поддержка',votes+'%',preview?getVotes(preview,0)+'%':null)}
+ </div>`;
+}
+export function lessonView({step,game},finish='Готово'){
+ const city=CITY_BY_ID[3],player=game.players[0],rival=game.players[1],rent=game.regions[3]?.rentCollected??0;
+ const steps=[
+  ['Бросьте кубики','Сумма очков покажет, сколько клеток пройти. В обучении бросок задан заранее.','Бросить кубики','dice'],
+  ['Воронеж свободен','Откройте кампанию в Воронеже. Вы получите поддержку и плату за каждую остановку соперника.','Открыть за '+money(city.acquisition_cost_million_rub),'flag'],
+  ['Город за вас','Передайте ход Николаю II. Если он остановится в Воронеже, вы получите <b>'+money(game.regions[3]?cityFee(game,3):0)+'</b>.','Завершить ход','people'],
+  ['Первый доход',rival.name.replace(/ /g,' ')+' заплатил вам <b>'+money(rent)+'</b>. Для победы вдвоём нужно <b>'+voteTarget(game)+'% голосов</b> или <b>15 млрд ₽</b>.',finish,'crown']
+ ];
+ const [headline,copy,button,mark]=steps[step];
+ const caption=[icon('compass')+'Ваш маршрут',
+  '<span class="lesson-pips" aria-hidden="true"><i></i><i></i></span>1 + 2 = 3 клетки',
+  icon('flag')+'Кампания открыта',icon('coins')+'+'+money(rent)][step];
+ return `<div class="lesson-journey" data-step="${step}">
+  <img class="lesson-city" src="./assets/board-tiles/city-3.webp" alt="">
+  <div class="lesson-player"><img src="./assets/mint/catherine.webp" alt=""><span><small>Ваш кандидат</small><b>${player.name}</b></span></div>
+  <div class="lesson-caption" id="lesson-outcome">${caption}</div>
+  <ol aria-label="Маршрут">
+   ${route.map((name,i)=>`<li${player.position===i?' aria-current="location"':''} style="--stop:${i}">${name}</li>`).join('')}
+  </ol>
  </div>
- <div class="lesson-account"><span>Бюджет <b>${money(game.players[0].cash)}</b></span><span>Поддержка <b>${getVotes(game,0)}%</b></span></div>
- <div class="lesson-copy" aria-live="polite"><small>Шаг ${step+1} из 4<span aria-hidden="true" style="--progress:${25*(step+1)}%"></span></small><h3>${headline}</h3><p>${copy}</p></div>
- <button class="lesson-cta" data-action="lessonNext" data-step="${step}">${button}</button>`;
+ <div class="lesson-instructions">
+  <div class="lesson-detail" role="status" id="lesson-description">
+   <small>Шаг ${step+1} из ${steps.length}<span aria-hidden="true">${steps.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</span></small>
+   <h3>${headline}</h3><p>${copy}</p>
+   ${lessonStatement({step,game},rent)}
+  </div>
+  <button class="lesson-cta" aria-describedby="lesson-outcome lesson-description" data-action="lessonNext" data-step="${step}">${icon(mark)}${button}</button>
+ </div>`;
 }

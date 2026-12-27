@@ -1,0 +1,231 @@
+/* The invitation and the return ticket share one live frame. Never rasterise the code. */
+body:has(.join-hall) #fullscreen-toggle{display:none!important}
+#app .join-hall{
+ --gold:#f3cd7d;--mint:#8fffe1;--edge:#bf944e;
+ --tap:clamp(44px,6.6dvh,62px);--gap:clamp(9px,1.8dvh,19px);
+ --top:max(12px,env(safe-area-inset-top));--bottom:max(12px,env(safe-area-inset-bottom));
+ --line:linear-gradient(90deg,transparent,#c28c42 25%,#fff5b9 50%,#c28c42 75%,transparent);
+ isolation:isolate;position:fixed;inset:0;display:grid;align-items:center;
+ padding:var(--top) max(4vw,env(safe-area-inset-right)) var(--bottom) max(4vw,env(safe-area-inset-left));
+ height:100dvh;background:#021515;color:#fff4d7;font:500 clamp(14px,1.3vw,20px)/1.3 var(--body)
+}
+.join-hall *{min-width:0}
+/* Don't interpolate geometry when the keyboard moves, including with reduced motion. */
+#app .join-hall,#app .join-hall *{transition-property:none}
+#app .join-hall button{transition-property:filter}
+.net-invitation{--invite:url('./assets/salon/invitation.png');justify-items:end}
+.join-hall:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+.net-invitation:before{right:49%;background:var(--invite) left center/max(253%,185dvh) auto no-repeat;mask-image:linear-gradient(90deg,#000 79%,transparent)}
+.net-panel{
+ width:min(48vw,690px);position:relative;display:grid;grid-template-columns:100%;gap:var(--gap);align-content:center;
+ padding:clamp(22px,3.8dvh,48px) clamp(36px,4.4vw,70px);
+ background:radial-gradient(ellipse at 38% 4%,#1d684d42,transparent 58%),linear-gradient(135deg,#00251fc9,#001511ee),url('./assets/reference-v45/emerald-grain.jpg') center/cover;
+ border:2px solid #edc781;border-radius:26px 8px;isolation:isolate;
+ box-shadow:0 12px 54px #000b,0 0 0 2px #30240f,inset 0 0 0 4px #041712,inset 0 0 0 5px #be924cb3,inset 0 0 45px #0009
+}
+.net-panel:before{content:'';position:absolute;inset:-4px 27% auto;height:6px;background:radial-gradient(closest-side,#fffbd8,#ffca69a1 26%,transparent);pointer-events:none}
+.net-corners{position:absolute;inset:8px;pointer-events:none;z-index:-1;color:#e3b467}
+.net-corners svg{width:clamp(27px,min(3.8vw,5.3dvh),55px);position:absolute;fill:none;stroke:currentColor;stroke-width:1.55;filter:drop-shadow(0 2px 2px #000)}
+.net-corners svg:nth-child(odd){left:0}
+.net-corners svg:nth-child(2){right:0;transform:scaleX(-1)}
+.net-corners svg:nth-child(3){bottom:0;transform:scaleY(-1)}
+.net-corners svg:last-child{bottom:0;right:0;transform:rotate(180deg)}
+.net-tools{display:flex;align-items:center;justify-content:space-between}
+.net-tools i{order:1;width:min(17dvh,35%);aspect-ratio:2.55;background:var(--invite) 59.9% 13.35%/835% auto;mask-image:radial-gradient(ellipse,#000 52%,transparent 73%)}
+.net-tools button:last-of-type{order:2}
+.net-tools .round-tool{
+ width:clamp(44px,5.4dvh,54px);aspect-ratio:1;padding:0;display:grid;place-items:center;
+ border:1px solid var(--gold);border-radius:50%;background:linear-gradient(160deg,#10362c,#001c1a 72%,#142d24);
+ color:var(--gold);box-shadow:0 2px 8px #0009,inset 0 0 0 2px #c195462d
+}
+.net-tools svg{width:51%;height:51%;pointer-events:none}
+.net-kicker,.net-instrument,.net-rule{display:flex;align-items:center;justify-content:center;gap:1em}
+.net-kicker{color:var(--gold);font:650 .83em/1.1 var(--body);letter-spacing:.21em;text-transform:uppercase;text-align:center;text-shadow:0 1px 3px #000}
+:is(.net-kicker,.net-instrument,.net-rule):before,:is(.net-kicker,.net-instrument,.net-rule):after{
+ content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffe6a1 74%,#b58845)
+}
+:is(.net-kicker,.net-instrument,.net-rule):after{transform:scaleX(-1)}
+#app .net-panel h1{font:700 clamp(33px,4.6vw,65px)/1.22 var(--display);letter-spacing:-.03em;color:#fff3d4;margin:0;text-align:center;text-shadow:0 2px 4px #000}
+.net-rule{height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1l5 5-5 5-5-5Z' fill='none' stroke='%23ffdc83' stroke-width='2'/%3E%3C/svg%3E") center/10px 10px no-repeat;gap:1.6em}
+.net-rule:before,.net-rule:after{background:var(--line)}
+.net-form label{display:grid;gap:.45em;font-weight:600;line-height:1.1}
+.net-form .net-guest{margin:0;text-wrap:balance;color:#c5dfd1;text-align:center;font-size:max(12px,.88em)}
+.net-name>span{display:flex;position:relative;align-items:center}
+.net-name svg{width:1.45em;height:1.45em;position:absolute;left:.88em;color:var(--gold);pointer-events:none}
+.net-name input,.net-slots i,.net-ticket{border:1px solid var(--edge);background:#00120dc9;box-shadow:0 2px 4px #0007,inset 0 0 0 2px #ecce8924,inset 0 5px 10px #0006;border-radius:9px}
+.net-name input{margin:0;width:100%;padding:0 1em 0 2.95em;height:var(--tap);font-size:max(16px,1.12em);font-weight:550;color:inherit}
+.net-name>span:after{content:'';position:absolute;left:2.73em;height:53%;width:1px;background:#d3b06770;pointer-events:none}
+/* A single native text field keeps paste, selection, arrow keys and AT working. */
+.net-slots{display:block;position:relative;container-type:inline-size;height:calc(var(--tap)*1.13);overflow:clip}
+.net-slots>span{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);pointer-events:none}
+.net-slots i{margin-inline:6%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #dec98f29,inset 0 -12px 16px #0e493b55;background:linear-gradient(#123c31,#001910)}
+.net-slots input{
+ position:absolute;inset:0 auto 0 0;width:108%;height:100%;margin:0;padding:0 0 0 calc(100cqw / 12 - .5ch);
+ background:none;box-shadow:none;border:0;border-radius:0;text-transform:uppercase;color:#fff4d4;caret-color:var(--mint);
+ font:700 clamp(19px,min(7.5cqw,4.45dvh),42px)/1 ui-monospace,Menlo,Consolas,monospace;
+ text-shadow:0 2px 3px #000;letter-spacing:calc(100cqw / 6 - 1ch);outline:none
+}
+.net-slots:has(:placeholder-shown) i:before{content:'';width:25%;height:2px;background:#b8c6ae88}
+.net-slots:focus-within i,.net-name input:focus{outline:none;border-color:var(--mint);box-shadow:inset 0 0 0 1px #8fffe163,inset 0 0 18px #3cf9ca30}
+.net-slots:has([aria-invalid]) i{border-color:#ff9674;box-shadow:inset 0 0 12px #fa5c213d}
+.net-panel .room-error{margin:0;min-height:0;padding:0;background:none;color:#ffb399;text-align:center;font:550 max(13px,.9em)/1.22 var(--body)}
+.net-panel .room-error:empty,.net-panel [hidden]{display:none}
+.net-action,.net-ticket{display:flex;align-items:center;justify-content:center;gap:.7em;height:var(--tap);padding:0 .45em}
+.net-action{
+ color:#fff5da;border:1px solid var(--edge);border-radius:10px;font:650 1.05em/1.08 var(--body);
+ background:linear-gradient(162deg,#163d32,#00251c 55%,#07231d);box-shadow:0 4px 10px #0006,inset 0 0 0 2px #f7ffde1a
+}
+.net-action svg,.net-ticket svg{width:1.3em;height:1.3em;flex:none;color:var(--gold);pointer-events:none}
+.net-action[data-action="roomJoin"] svg{color:inherit}
+.net-return .net-action,.net-form[data-invited=true] [data-action=roomJoin],
+.net-form[data-invited=false]:has(#room-code:placeholder-shown) [data-action=roomCreate],
+.net-form[data-invited=false]:has(#room-code:not(:placeholder-shown)) [data-action=roomJoin]{
+ font-weight:750;font-size:1.24em;color:#241901;text-shadow:0 1px #fff9;border:2px solid #ffdc93;
+ background:repeating-linear-gradient(135deg,#e7bd6326 0 1px,transparent 1px 3px),radial-gradient(ellipse at 49% 26%,#fff7c9,transparent 70%),linear-gradient(#ffe49e,#ce8c37);
+ box-shadow:inset 0 0 0 1px #7f4e1f,inset 0 0 0 3px #fff4bc9e,inset 0 -7px 12px #a46b32aa,0 0 0 2px #845429,0 1px 18px #ffbd542e
+}
+.net-action[data-action=roomCreate] svg,.net-return .net-action svg{color:inherit}
+.net-or{font-size:.88em;letter-spacing:.08em}
+.net-panel .wifi-link{background:none;color:var(--gold);border:0;min-height:36px;font-size:max(12px,.9em);padding:0}
+.join-hall button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+@media (hover:hover){.join-hall button:enabled:hover{filter:brightness(1.18)}}
+.join-hall button:enabled:active{filter:brightness(.91)}
+/* Reconnection is a single status group, including the storage-specific warning. */
+.room-recovery:before{background:linear-gradient(90deg,#001615 1%,#00161575 30%,transparent 73%),url('./assets/reference-v30/menu-panorama.png') center/cover}
+.room-recovery>.net-tools{position:absolute;inset:var(--top) max(4vw,env(safe-area-inset-right)) auto max(4vw,env(safe-area-inset-left));z-index:1}
+.net-return{width:min(44vw,620px);text-align:center;gap:clamp(11px,2.1dvh,22px);padding-inline:clamp(26px,3vw,52px);margin-top:5dvh}
+#app .net-return h1{font-size:min(3.73vw,54px)}
+.net-instrument{gap:1.2em}
+.net-dial{
+ display:flex;align-items:flex-end;justify-content:center;position:relative;isolation:isolate;
+ width:clamp(90px,16dvh,156px);aspect-ratio:1;gap:4%;border-radius:50%;
+ border:1px solid #4d3417;box-shadow:0 0 0 1px #ffdc86,0 4px 11px #000c,inset 0 0 0 3px #7d531a80;
+ background:conic-gradient(#f3cd73,#885917 20%,#ffea9f 41%,#80541e 54%,#edc16b 72%,#fff3b7 89%,#f3cd73)
+}
+.net-dial:before,.net-dial:after{content:'';position:absolute;z-index:-1;inset:9%;border-radius:50%;border:2px solid #644421;background:repeating-conic-gradient(#deb664 0 1deg,#071812 1deg 9deg);box-shadow:0 0 0 1px #ffdf97}
+.net-dial:after{inset:14%;background:radial-gradient(#103e2b,#081713 67%);border:none;box-shadow:0 0 7px 5px #041411bb}
+.net-dial i{width:7.8%;height:9%;margin-bottom:36%;background:linear-gradient(#c0ffe0,#46ec9b);box-shadow:0 0 9px #79ffbcaa;border-radius:2px}
+.net-dial i:nth-child(2){height:17%;animation-delay:.2s}
+.net-dial i:nth-child(3){height:25%;animation-delay:.4s}
+.net-dial i:nth-child(4){height:33%;animation-delay:.6s}
+.net-return p{margin:0;color:#e2eee8;text-wrap:pretty;line-height:1.35}
+.net-return .net-note{font-size:max(.86em,13px);color:#bfdbd0}
+.net-ticket{font:650 1.32em/1 var(--display);color:#ffeac4}
+.net-ticket b{border-left:1px solid #bd8f49;color:#fff1c6;font:650 .94em var(--body);letter-spacing:.22em;padding-left:1em}
+.net-signal{display:flex;align-items:center;justify-content:center;gap:.7em;font-weight:550}
+.net-signal:before{content:'';width:.78em;aspect-ratio:1;background:var(--mint);border-radius:50%;box-shadow:0 0 12px #66ffbc}
+.net-return .net-action[data-action]{font:700 1.48em/1 var(--display)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .net-dial i{animation-name:net-listen;animation-duration:1.7s;animation-iteration-count:infinite}
+ body:not(.reduce-motion) .net-action[aria-busy] svg{animation:net-retry .65s linear infinite}
+}
+@keyframes net-listen{0%,62%,100%{opacity:.42}28%{opacity:1}}
+@keyframes net-retry{to{transform:rotate(360deg)}}
+@media(max-width:980px) and (orientation:landscape){
+ .net-invitation:before{right:53%}
+ .net-form{width:53vw;padding-inline:4vw}
+ .net-return{width:54vw}
+ #app .net-return h1{font-size:4.5vw}
+}
+@media(orientation:portrait),(max-width:680px){
+ #app .join-hall{justify-items:center;align-items:end;--gap:clamp(10px,1.67dvh,17px);--tap:clamp(45px,6.1dvh,60px);padding-inline:max(3vw,env(safe-area-inset-left)) max(3vw,env(safe-area-inset-right));font-size:clamp(13px,3.8vw,18px)}
+ .net-invitation:before{right:0;background:linear-gradient(180deg,transparent 23%,#021515 57%),var(--invite) left -13vw/247% auto no-repeat;mask-image:none}
+ .net-panel{width:min(100%,590px);padding:clamp(20px,3.5dvh,42px) min(6.6vw,48px);border-radius:20px 6px}
+ .net-tools i{width:min(30vw,130px)}
+ #app .net-panel h1{font-size:min(9vw,54px)}
+ .net-corners svg{width:min(7vw,34px)}
+ .net-return{margin:0;padding-top:0;gap:clamp(14px,2.4dvh,28px)}
+ .net-instrument{margin-top:max(-7dvh,-72px)}
+ .net-dial{width:clamp(84px,14dvh,144px)}
+ .room-recovery:before{background:linear-gradient(180deg,transparent 32%,#031612 72%),url('./assets/reference-v30/menu-panorama.png') 89% top/auto max(50dvh,63vw) no-repeat}
+ #app .net-return h1{font-size:min(7.7vw,48px)}
+}
+@media(max-height:700px){
+ #app .join-hall{--gap:clamp(6px,1.4dvh,11px);--tap:44px;font-size:clamp(13px,3.8vw,16px)}
+ .net-panel{padding-block:3.2dvh}
+ .net-tools i{width:min(26vw,110px)}
+ #app .net-panel h1{font-size:min(8.7vw,40px)}
+ #app .net-return h1{font-size:min(7.6vw,38px)}
+ .net-return{gap:var(--gap)}
+ .net-instrument{margin-top:0}
+ .net-dial{width:clamp(68px,12dvh,86px)}
+ .net-name svg{width:19px;height:19px}
+ .net-panel .wifi-link{min-height:32px}
+ .net-action{font-size:1em}
+}
+@media(max-height:560px){
+ #app .join-hall{--top:max(6px,env(safe-area-inset-top));--bottom:max(6px,env(safe-area-inset-bottom));--gap:6px}
+ .net-form{padding:15px min(6vw,40px)}
+ .net-tools .round-tool{width:40px}
+ .net-form>.net-rule,.net-kicker:not(.net-or){display:none}
+ .net-form:has(.room-error:not(:empty)) :is(.net-tools i,.net-or){display:none}
+ .net-panel .net-note{font-size:12px}
+ .net-return .net-dial{width:64px}
+ .net-panel .net-action{gap:.42em}
+}
+@media(max-height:520px){
+ #app .join-hall{--tap:clamp(36px,10.4dvh,43px);--gap:clamp(4px,1.35dvh,7px);align-items:center;font-size:clamp(13px,1.85vw,15px)}
+ .net-form{width:min(100%,510px);padding:2.6dvh min(5vw,36px);border-radius:13px}
+ .net-form .net-tools{margin-inline:-5px}
+ .net-form .net-tools i,.net-form .net-corners{display:none}
+ .net-tools .round-tool{width:clamp(35px,10dvh,41px)}
+ #app .net-form h1{position:absolute;inset:calc(2.6dvh + clamp(17.5px,5dvh,20.5px)) 18% auto;transform:translateY(-50%);font-size:min(7.2vw,30px);pointer-events:none}
+ .net-form label{gap:3px}
+ .net-form .wifi-link{min-height:25px}
+ .net-return{padding-block:3.8dvh;width:min(100%,510px);margin-top:9dvh}
+ #app .net-return h1{font-size:min(7.1vw,30px)}
+ .net-instrument{display:none}
+ .net-return .net-signal{font-size:13px}
+ .net-ticket{font-size:17px}
+ .net-return .net-action[data-action]{font-size:1.32em}
+ .net-return .net-note{line-height:1.18}
+}
+@media(max-height:520px) and (min-width:520px){
+ #app .join-hall{padding-inline:max(2vw,env(safe-area-inset-left)) max(2vw,env(safe-area-inset-right))}
+ .net-invitation:before{right:53%;background:var(--invite) left center/max(260%,190dvh) auto no-repeat;mask-image:linear-gradient(90deg,black 65%,transparent)}
+ #app .net-invitation{justify-items:end}
+ .net-form{width:min(64vw,510px);padding-inline:3.5vw}
+ #app .net-form h1{font-size:min(4vw,31px)}
+ #app .room-recovery{justify-items:start}
+ .room-recovery:before{background:linear-gradient(90deg,#001615,transparent 72%),url('./assets/reference-v30/menu-panorama.png') center/cover}
+ .net-return{width:min(60vw,490px);padding-inline:3.8vw}
+ #app .net-return h1{font-size:min(4.35vw,32px)}
+}
+@media(max-height:395px){
+ .net-form label{grid-template-columns:29% 1fr;align-items:center;gap:3px}
+ .net-form .net-slots{height:var(--tap)}
+ .net-return{padding-block:3.3dvh}
+ .net-return .net-rule{display:none}
+ .net-panel .room-error{font-size:12px}
+}
+@media(max-height:335px){
+ .net-form .net-or{display:none}
+ .net-return{margin-top:12dvh}
+ #app .net-return h1{font-size:22px}
+ .net-panel .net-note{font-size:11.5px}
+ .net-panel .wifi-link{min-height:24px}
+}
+/* A soft keyboard can change the visible height without a layout resize. */
+#app .net-keyboard{
+ top:var(--visible-top);height:var(--visible-height);padding-block:4px;
+ container:keyboard / size;align-items:center
+}
+@container keyboard (max-height:570px){
+ .net-form{--gap:7px;--tap:44px;padding:18px min(6vw,35px);font-size:14px}
+ #app .net-form h1{font-size:clamp(22px,6.6vw,32px)}
+ .net-form .net-rule,.net-form .net-kicker:not(.net-or){display:none}
+ .net-form .net-tools i{width:93px}
+}
+@container keyboard (max-height:455px){
+ .net-form{padding:10px 5vw;--tap:clamp(35px,12cqh,42px);--gap:5px;font-size:13px}
+ .net-form .net-tools i,.net-form .net-corners,.net-form .net-or,.net-form .net-guest{display:none}
+ .net-form .net-tools button{width:38px}
+ #app .net-form h1{position:absolute;inset:29px 17% auto;transform:translateY(-50%);pointer-events:none}
+ .net-form label{grid-template-columns:29% 1fr;align-items:center;gap:3px}
+ .net-form .net-slots{height:var(--tap)}
+ .net-form .wifi-link{min-height:26px}
+}
+@container keyboard (max-height:295px){
+ .net-form .net-tools,#app .net-form h1,.net-form .wifi-link{display:none}
+ .net-form{--tap:clamp(30px,17cqh,40px);padding-block:7px;--gap:4px}
+}

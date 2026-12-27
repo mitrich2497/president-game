@@ -35,6 +35,17 @@ export function readRoomInvitation(url,options){
  const queryCode=roomCode(url.searchParams.get('room')?.trim());
  return isVkLaunch(url,options)?codeFromFragment(url.hash)||queryCode:queryCode;
 }
+// Only extract the public code. Never navigate to an address from the clipboard.
+export function pastedRoomCode(text){
+ const raw=text.trim();
+ const plain=roomCode(raw.replace(/[\s-]/g,''));
+ if(plain)return plain;
+ try{
+  const url=new URL(raw);
+  if(!['https:','http:'].includes(url.protocol))return '';
+  return codeFromFragment(url.hash)||roomCode(url.searchParams.get('room'));
+ }catch{return '';}
+}
 export function updateRoomAddress(url,code,options){
  const target=new URL(url),valid=roomCode(code);
  if(valid)target.searchParams.set('room',valid);else target.searchParams.delete('room');

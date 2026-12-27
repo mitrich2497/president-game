@@ -8,10 +8,10 @@ import {openCampaignHand} from './campaign-hand.js';
 import {installFreedom} from './freedom.js';
 import {createRoomClient,createRoomStorage} from './multiplayer-client.js';
 import {verifyVkLaunch} from './vk-launch-validation.js';
-import {createVkPlatform,isLocalTest,isVkLaunch,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
+import {createVkPlatform,isLocalTest,isVkLaunch,pastedRoomCode,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
 import {roomPresence} from './room-grand.js';
 import {sheet,journalContent,layoutPages,pageNav} from './salon-pages.js';
-import {roomScreen,roomBadge,roomInfoContent,roomMembers,ROOM_ACTIONS} from './multiplayer-ui.js';
+import {roomScreen,roomBadge,roomInfoContent,roomMembers,returnHint,ROOM_ACTIONS} from './multiplayer-ui.js';
 import {createArrivalDirector} from './arrival-motion.js';
 import {worldScreen,worldPrologue,worldChoice,worldStep,worldReadingCount} from './campaign-world.js';
 import {arrivalKind} from './arrival-ui.js';
@@ -178,6 +178,7 @@ const launchUrl=new URL(location.href);
 const pagesRoomServer=document.querySelector('meta[name="president-room-server"]')?.content;
 const vkOptions={basePath:pagesRoomServer?new URL('.',import.meta.url).pathname:'/'};
 const inVk=!isolatedTest&&isVkLaunch(launchUrl,vkOptions);
+let needsVkProfile=inVk&&(launchUrl.searchParams.has('vk_user_id')||launchUrl.searchParams.has('sign'));
 const roomApiOrigin=inVk?pagesRoomServer:undefined;
 let invitationCode=readRoomInvitation(launchUrl,vkOptions),openingVkInvitation=false;
 if(inVk&&invitationCode)history.replaceState(history.state,'',updateRoomAddress(launchUrl,invitationCode,vkOptions));
@@ -211,18 +212,46 @@ function entryError(message='',code=false){
   else field.removeAttribute('aria-invalid');
  }
 }
+// In a mobile WebView the keyboard can cover the bottom of a 100dvh form.
+// Only adapt the invitation, and leave pinch zoom under the user's control.
+function fitRoomKeyboard(){
+ const view=window.visualViewport;
+ const hall=app.querySelector('.net-invitation');
+ if(!view||!hall)return;
+ const compact=view.scale===1&&view.height<window.innerHeight-80;
+ hall.classList.toggle('net-keyboard',compact);
+ if(compact){
+  hall.style.setProperty('--visible-top',view.offsetTop+'px');
+  hall.style.setProperty('--visible-height',view.height+'px');
+ }
+}
+window.visualViewport?.addEventListener('resize',fitRoomKeyboard);
+window.visualViewport?.addEventListener('scroll',fitRoomKeyboard);
 function refreshPeople(){
  const roster=dialog.open&&dialog.querySelector('.salon-roster');
  if(!roster||!network.snapshot||!state.network)return;
  const html=roomMembers(network.snapshot,state);
  if(roster.dataset.roster!==html){roster.innerHTML=html;roster.dataset.roster=html;}
 }
+function roomStores(vkUserId){
+ if(isolatedTest)return {storage:testStorage};
+ if(inVk&&!vkUserId){
+  // A signed launch must never read a guest's seat, even while verification is pending.
+  if(needsVkProfile)return {};
+  return {storage:createRoomStorage(()=>sessionStorage,null,{inVk:true})};
+ }
+ return {
+  storage:createRoomStorage(()=>localStorage,vkUserId,{inVk}),
+  legacyStorage:createRoomStorage(()=>sessionStorage,vkUserId,{inVk})
+ };
+}
 function makeRoomClient(vkUserId=null){
- // Never attach an existing tab's guest seat while authorizing a new launch.
- const temporary=isolatedTest||(inVk&&!vkUserId);
- const roomStorage=temporary?testStorage:createRoomStorage(()=>localStorage,vkUserId,{inVk});
- const legacyRoomStorage=temporary?null:createRoomStorage(()=>sessionStorage,vkUserId,{inVk});
- return createRoomClient({storage:roomStorage,legacyStorage:legacyRoomStorage,apiOrigin:roomApiOrigin,onEntryChange:()=>{if(screen==='room')render();},onLeft:()=>{
+ return createRoomClient({...roomStores(vkUserId),apiOrigin:roomApiOrigin,onStorageWarning:message=>{
+ // A second notice would cover the retry action on small screens.
+ const note=app.querySelector('.room-recovery .net-note');
+ if(note)note.textContent=returnHint(network.seatStorage);
+ else toast(message);
+},onEntryChange:()=>{if(screen==='room')render();},onLeft:()=>{
  replaceRoomAddress(null);openMenu();
 },onExpired:()=>{
  campaignEpoch++;busy=false;settleAnimations();settleDice();
@@ -269,7 +298,6 @@ function makeRoomClient(vkUserId=null){
 }});
 }
 let network=makeRoomClient();
-let needsVkProfile=inVk&&(launchUrl.searchParams.has('vk_user_id')||launchUrl.searchParams.has('sign'));
 let profileCheck;
 function checkVkProfile(){
  // Join concurrent clicks to the startup check. A failed request can be retried
@@ -301,8 +329,9 @@ async function openRoom({automatic=false}={}){
  if(automatic){
   if(!network.active&&!invitationCode&&!launchUrl.searchParams.has('multiplayer'))return;
   // Give an incoming VK invitation priority over a saved seat.
+  const epoch=campaignEpoch;
   if(inVk&&!invitationCode)await vkPlatform.ready;
-  if(openingVkInvitation||screen!=='menu'||dialog.open)return;
+  if(epoch!==campaignEpoch||openingVkInvitation||screen!=='menu'||dialog.open)return;
  }
  if(busy)return;if(dialog.open)dialog.close();campaignEpoch++;campaignPaused=false;screen='room';render();
  // Restoring a seat must retry even if the initial server-info request fails.
@@ -313,11 +342,15 @@ async function openRoom({automatic=false}={}){
   if(['127.0.0.1','localhost'].includes(location.hostname)){try{const response=await fetch('./network-launch.json',{cache:'no-store'}),config=await response.json(),target=new URL(config.url);if(target.protocol==='http:'&&(['127.0.0.1','localhost'].includes(target.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(target.hostname))){target.searchParams.set('multiplayer','1');if(invitationCode)target.searchParams.set('room',invitationCode);location.assign(target.href);return;}}catch{}}
   entryError(error.message);return;
  }
- if(epoch===campaignEpoch&&screen==='room'&&!network.active&&!app.querySelector('.room-error')?.textContent)render();
+ // Server discovery should not replace a field under the user's cursor.
+ if(epoch===campaignEpoch&&screen==='room'&&!network.active){
+  const wifi=app.querySelector('[data-action="roomWiFi"]');
+  if(wifi)wifi.hidden=inVk||roomServerInfo?.hosted||!roomServerInfo?.addresses?.length;
+ }
 }
 function showRoomInfo(){
  const data=network.snapshot;
- if(data&&state.network)openSheet('Сетевая партия',roomInfoContent(data,state),'salon-network');
+ if(data&&state.network)openSheet('Сетевая партия',roomInfoContent(data,state,network.seatStorage),'salon-network');
 }
 function roomInvite(){
  const code=network.snapshot.code;
@@ -357,12 +390,13 @@ function render({sheet,direction}={}){
  }
  if(screen==='room'){
   const inputId=document.activeElement?.id,enteringLobby=!app.querySelector('.grand-lobby');
-  app.innerHTML=roomScreen(network.snapshot,{info:inVk?{hosted:true}:roomServerInfo,connected:network.connected,recovering:network.active&&(!network.snapshot||network.snapshot.started),entering:network.entering,code:network.entering?network.code:network.code||invitationCode});
+  app.innerHTML=roomScreen(network.snapshot,{info:inVk?{hosted:true}:roomServerInfo,connected:network.connected,recovering:network.active&&(!network.snapshot||network.snapshot.started),entering:network.entering,seatStorage:network.seatStorage,code:network.entering?network.code:network.code||invitationCode});
   if(enteringLobby)app.querySelector('.grand-lobby')?.classList.add('entering');
   if(room&&!room.started)prepareBoard();
   const nameInput=$('#room-name'),codeInput=$('#room-code');
   if(nameInput)nameInput.value=roomNameDraft;
-  if(codeInput){codeInput.value=roomCodeDraft;syncFullscreenControls();}
+  if(codeInput){codeInput.value=roomCodeDraft;fitRoomKeyboard();}
+  if(app.querySelector('.join-hall'))syncFullscreenControls();
   if(inputId==='room-name')nameInput?.focus({preventScroll:true});
   if(inputId==='room-code')codeInput?.focus({preventScroll:true});
   restoreLobbyFocus();return;
@@ -1077,10 +1111,18 @@ async function handleClick(event){
  }
  if(a==='roomCreate'||a==='roomJoin'){
   const name=app.querySelector('#room-name')?.value||'Игрок',code=app.querySelector('#room-code')?.value.trim().toUpperCase();
-  if(a==='roomJoin'&&!/^[A-Z2-9]{6}$/.test(code||'')){entryError('Введите 6 символов кода комнаты.',true);return;}
+  if(a==='roomJoin'&&!/^[A-Z2-9]{6}$/.test(code||'')){
+   entryError('Введите 6 символов из A–Z и 2–9.',true);
+   app.querySelector('#room-code')?.focus({preventScroll:true});return;
+  }
   entryError();b.disabled=true;try{if(a==='roomCreate')await network.create(name);else await network.join(code,name);}finally{b.disabled=false;}return;
  }
- if(a==='roomReconnect'){await network.reconnect();return;}
+ if(a==='roomReconnect'){
+  b.disabled=true;b.setAttribute('aria-busy','true');
+  try{await Promise.all([network.reconnect(),new Promise(resolve=>setTimeout(resolve,650))]);}
+  finally{b.disabled=false;b.removeAttribute('aria-busy');}
+  return;
+ }
  if((a==='roomBallot'||a==='roomFlyer')&&screen==='room'&&network.snapshot&&!network.snapshot.started){
   const room=network.snapshot,preview=b.dataset.persona||room.members.find(m=>m.id===room.you).persona;
   roomBallot={code:room.code,faction:worldChoice(null,preview).faction,preview,returnId:b.id};
@@ -1501,6 +1543,15 @@ app.addEventListener('click',handleClick);dialog.addEventListener('click',handle
 app.addEventListener('input',event=>{
  if(event.target.id==='room-name')roomNameDraft=event.target.value;
  if(event.target.id==='room-code'){roomCodeDraft=event.target.value;entryError();}
+});
+app.addEventListener('paste',event=>{
+ if(event.target.id!=='room-code'||!event.clipboardData)return;
+ const text=event.clipboardData.getData('text/plain'),code=pastedRoomCode(text);
+ if(!code&&text.length<=6)return;
+ event.preventDefault();
+ if(!code){entryError('Проверьте код или ссылку на комнату.',true);return;}
+ event.target.value=code;
+ event.target.dispatchEvent(new Event('input',{bubbles:true}));
 });
 app.addEventListener('keydown',event=>{
  if(event.key!=='Enter'||event.isComposing)return;

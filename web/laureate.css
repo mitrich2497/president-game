@@ -1,24 +1,11 @@
 /* Сукно и чеканка. The board remains in place under the dice. */
-.dice-theatre:not(.card-toss){
- --die-edge:clamp(46px,min(18vw,12dvh),100px);
- --tray:calc(1.63 * var(--die-edge));
- background:radial-gradient(ellipse at 50% 49%,#205442e6,#051c1bf5 48%,#010b10ed 100%);
- color:#ffedc5;overflow:hidden;
-}
-.dice-theatre:not(.card-toss) .dice-kicker{
- font:700 clamp(10px,1.3dvh,15px)/1.25 var(--body);letter-spacing:.2em;color:#e3c28b;
- margin:0 10px clamp(2px,2dvh,18px);text-shadow:0 1px 5px #000;
-}
-.dice-theatre:not(.card-toss) .dice-kicker b{font:650 clamp(20px,4.7dvh,44px)/1 var(--display);color:#fff1cf}
 .dice-theatre:not(.card-toss) .dice-stage{
- width:min(94vw,calc(var(--tray)*3.1));height:calc(var(--die-edge)*2.65);
+ width:100%;height:calc(var(--die-edge)*2.65);
  gap:calc(var(--tray) - var(--die-edge));isolation:isolate;
 }
-.dice-theatre:not(.card-toss) .dice-stage:before{
- width:98%;height:86%;bottom:3%;z-index:-1;
- background:radial-gradient(ellipse,#163b2b18 40%,#04181199 89%);
- border:1px solid #d6ae6e8a;outline:1px solid #d6ae6e46;outline-offset:5px;
- box-shadow:inset 0 0 32px #0009,0 8px 13px #0004,0 0 58px #3ec19236;
+.dice-theatre:not(.card-toss) .dice-stage .ivory-die{
+ width:var(--die-edge);height:var(--die-edge);border-radius:19%;
+ padding:calc(var(--die-edge)*.17);gap:calc(var(--die-edge)*.075);
 }
 .dice-theatre:not(.card-toss) .dice-stage:after{
  content:"";position:absolute;bottom:2.5%;width:6px;aspect-ratio:1;transform:rotate(45deg);
@@ -29,11 +16,14 @@
 }
 .dice-stage.sculpted .movement-model{pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%);width:calc(var(--die-edge)*3.6);height:calc(var(--die-edge)*2.9);max-width:none;left:calc(50% - var(--tray)/2)}
 .dice-stage.sculpted .movement-model:last-child{left:calc(50% + var(--tray)/2)}
-.dice-theatre:not(.card-toss) .dice-outcome{padding:0 10px;min-height:0;margin:1.6dvh auto;color:#ffdd91}
-.dice-theatre:not(.card-toss) .dice-outcome strong{font:700 clamp(30px,7dvh,68px)/1 var(--display);color:#ffdc91;text-shadow:0 2px 6px #000}
-.dice-theatre:not(.card-toss) .dice-outcome small{font:600 clamp(17px,3.8dvh,32px)/1 var(--display);color:#fff0cd}
-.dice-theatre:not(.card-toss) .dice-outcome span{font:600 clamp(10px,1.5dvh,15px)/1.4 var(--body);letter-spacing:.09em;color:#b1ebd4;margin-top:1.55dvh}
-.dice-theatre:not(.card-toss) .dice-skip{border:1px solid #d1b4799e;border-radius:24px;padding:8px 18px;font:550 14px/1.2 var(--body);background:#031c1ae6;color:#ffebbe;pointer-events:auto}
+.dice-theatre:not(.card-toss) .dice-outcome strong{
+ font:700 clamp(34px,calc(var(--tray-size)*.14),48px)/.93 var(--display);color:#ffdc91;
+}
+.dice-theatre:not(.card-toss) .dice-outcome small{
+ font:600 clamp(14px,calc(var(--tray-size)*.066),22px)/1 var(--display);color:#fff0cd;margin:0;
+}
+.dice-theatre:not(.card-toss) .dice-outcome span{color:#8cf0cd}
+
 
 /* Сводка и досье. Identical anchored pagination on a monitor and a phone. */
 #dialog:has(.ledger:is(.overview-dialog,.candidate-dialog,.news-journal-dialog,.chronicle-dialog)){
@@ -333,14 +323,6 @@
  #dialog .city-development .city-tier-stats dd,#dialog .city-development .city-price strong{font-size:clamp(14px,4.25dvh,18px)}
  #dialog .city-development .palace-development-track button small{font-size:11px;line-height:1.04}
  #dialog .city-development .palace-development-track button strong{font-size:clamp(14px,4dvh,18px)}
- .dice-theatre:not(.card-toss) .dice-kicker{margin:0 10px 3px}
- .dice-theatre:not(.card-toss) .dice-kicker b{margin-top:5px}
- .dice-theatre:not(.card-toss) .dice-skip{margin-top:5px}
-}
-@media(max-height:430px){
- .dice-theatre:not(.card-toss) .dice-stage{height:106px}
- .dice-theatre:not(.card-toss) .dice-outcome span{margin-top:2px}
- .dice-theatre:not(.card-toss) .dice-outcome{margin:7px auto}
 }
 @media(max-height:480px) and (min-width:1101px){
  #dialog .ledger .candidate-bio .portrait,#dialog .ledger .overview-intro svg{display:none}

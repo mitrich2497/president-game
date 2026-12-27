@@ -106,6 +106,51 @@ test('storage denial warns explicitly and keeps the session fallback usable',asy
  const client=createRoomClient({storage:blocked,legacyStorage,fetcher:api.fetcher,onError:e=>errors.push(e)});t.after(()=>client.stop());await client.create('A');
  assert(client.active);assert(legacyStorage.getItem(key));assert(errors.some(e=>e.includes('Не закрывайте вкладку')));
 });
+test('a guest reload retries a lost join once, without borrowing an account seat',async t=>{
+ const service=new RoomService(),api=bridge(service),host=service.create('Ведущий'),tab=memory();
+ const guest=()=>createRoomStorage(()=>tab,null,{inVk:true});
+ const account=createRoomStorage(()=>tab,'123');
+ account.setItem(key,JSON.stringify({code:host.code,token:host.token}));
+ const open=()=>{
+  const c=createRoomClient({storage:guest(),fetcher:api.fetcher,roomCode:host.code});
+  t.after(()=>c.stop());return c;
+ };
+ const first=open();
+ assert.equal(first.active,false);
+ api.dropEntry=true;await first.join(host.code,'Гость');first.stop();
+ assert.equal(first.entering,true);
+ const restored=open();await restored.resume();
+ assert.equal(restored.snapshot.you,1);
+ assert.equal(restored.seatStorage,'tab');
+ assert.equal(restored.snapshot.members.length,2);
+ assert.equal(guest().getItem(key+'.entry'),null);
+ const requests=api.requests.filter(r=>r.url.endsWith('/join'));
+ assert.equal(requests.length,2);
+ assert.equal(requests[0].body.seat,requests[1].body.seat);
+ assert(await restored.leave());
+ assert.equal(open().active,false);
+ assert.equal(JSON.parse(account.getItem(key)).code,host.code);
+});
+test('guest recovery text follows actual storage availability, including a later write failure',async t=>{
+ const service=new RoomService(),api=bridge(service),tab=memory(),notices=[];
+ let blocked=false;
+ const storage=createRoomStorage(()=>{if(blocked)throw new Error('unavailable');return tab;},null,{inVk:true});
+ const client=createRoomClient({storage,fetcher:api.fetcher,onStorageWarning:notice=>notices.push(notice)});
+ t.after(()=>client.stop());
+ await client.create('Гость');
+ const recovery=()=>roomScreen(null,{recovering:true,seatStorage:client.seatStorage});
+ assert.equal(client.seatStorage,'tab');
+ assert.match(recovery(),/Страницу можно обновить/);
+ assert.equal(notices.length,1);
+ blocked=true;
+ assert(await client.command('ready',{ready:true}));
+ assert.equal(client.seatStorage,'memory');
+ assert.match(recovery(),/Не обновляйте/);
+ assert.equal(notices.length,2);
+ assert.match(notices[1],/не обновляйте/);
+ assert.equal(client.connected,true);
+ assert.equal(tab.getItem(key),null);
+});
 test('recovery screen offers reconnection, not a fresh seat, and includes no private credential',()=>{
  const html=roomScreen(null,{code:'ABC234',recovering:true,connected:false});
  assert(html.includes('roomReconnect'));assert(html.includes('ABC234'));assert(!html.includes('roomJoin'));assert(!html.includes('roomCreate'));assert(html.includes('Герой, карты и прогресс'));

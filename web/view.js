@@ -79,16 +79,34 @@ function cardToss(s,value){
  const [right,top]=[null,[2,3],[3,1],[1,2],[2,1],[1,3],[3,2]][value];
  const sides=[right,7-right,top,7-top,7-value].map(n=>`<span class="die-side">${diePips(n)}</span>`).join('');
  return `<section class="dice-theatre card-toss" role="status" aria-label="Бросок одного кубика">
-  <div class="toss-panel">
-   <div class="toss-caption">Чёрный лебедь · № ${card.number}</div>
-   <h2>${esc(card.name)}</h2><div class="toss-player">${turnIdentity(s,true)}</div>
-   <div class="dice-stage" aria-hidden="true"><div class="card-cube">${die(value)}${sides}</div></div>
-   <div class="toss-rule">${esc(rule)}</div>
+  <div class="toss-player">${turnIdentity(s,true)}</div>
+  <div class="dice-stage" aria-hidden="true"><div class="card-cube">${die(value)}${sides}</div></div>
+  <div class="dice-copy">
+   <div class="dice-before"><strong>${esc(card.name)}</strong><span>${esc(rule)}</span></div>
    <div class="dice-outcome ${delta>0?'bonus':delta<0?'penalty':''}" aria-hidden="true">
     <strong>Выпало ${value}</strong><span>${summary}</span>
    </div>
-   <button class="dice-skip" data-action="skipDice">Показать результат</button>
   </div>
+  ${diceSkip}
+ </section>`;
+}
+const diceSkip='<button class="dice-skip" data-action="skipDice">Показать результат</button>';
+function boardToss(s,dice,purpose){
+ if(!dice)return '';
+ if(dice.length===1)return cardToss(s,dice[0]);
+ const sum=dice[0]+dice[1],double=dice[0]===dice[1],jail=purpose==='jail';
+ const actor=s.players[s.current],maneuver=actor.persona==='kolchak'&&sum<6;
+ const outcome=jail?(double?'Дубль':'Без дубля'):sum<5?'шага':'шагов';
+ return `<section class="dice-theatre" role="status" aria-label="Бросок кубиков">
+  <div class="dice-stage" aria-hidden="true">${dice.map(n=>die(n)).join('')}${castingTray}</div>
+  <div class="dice-copy">
+   <div class="dice-before"><strong>${jail?'На дубль':'Бросок'}</strong><span>${esc(PERSONAS[actor.persona].short)}</span></div>
+   <div class="dice-outcome" aria-hidden="true">
+    <strong>${sum}</strong><small>${outcome}</small>
+    ${!jail&&(double||maneuver)?'<span>'+(double?'Дубль':'Манёвр')+'</span>':''}
+   </div>
+  </div>
+  ${diceSkip}
  </section>`;
 }
 export function campaignSeal(office=false){return campaignFlag('nicholas',CAMPAIGN_COLORS[1],office).replace('class="campaign-flag','class="campaign-seal campaign-flag');}
@@ -198,7 +216,10 @@ function playMap(s,selected,zoom,busy,stagedDice,ui){
  return `<section class="atlas" aria-label="Игровая карта">
   ${expanded?`<div class="map-turn">${turnIdentity(s)}<button class="back-to-turn" data-action="expandBoard" aria-label="Вернуться к партии">К партии</button></div>`:''}
   <span class="turn-sr" id="movement-status" role="status"></span>
-  <div class="board-viewport"><div class="board-window ${zoom>1?'zoomed':''}"><div class="board-sizer" style="width:${zoom*100}%">${boardHTML(s,selected,ui)}</div>${stagedDice?`<div class="dice-theatre" role="status" aria-label="Бросок кубиков"><div class="dice-kicker">${turnIdentity(s,true)}</div><div class="dice-stage" aria-hidden="true">${stagedDice.map(n=>die(n)).join('')}${castingTray}</div><div class="dice-outcome" aria-hidden="true"><strong>${stagedDice[0]+stagedDice[1]}</strong><small>${ui.dicePurpose==='jail'?'на кубиках':stagedDice[0]+stagedDice[1]<5?'шага':'шагов'}</small><span>${ui.dicePurpose==='jail'?(stagedDice[0]===stagedDice[1]?'ДУБЛЬ · ВЫ МОЖЕТЕ ПРОДОЛЖИТЬ ХОД':'ДУБЛЯ НЕТ · ХОД ОЖИДАНИЯ УЧТЁН'):stagedDice[0]===stagedDice[1]?'ДУБЛЬ · ДВА ОДИНАКОВЫХ КУБИКА':s.players[s.current].persona==='kolchak'&&stagedDice[0]+stagedDice[1]<6?'ВЫБЕРИТЕ ОБЫЧНЫЙ ИЛИ УДВОЕННЫЙ МАРШРУТ':'ВАШ МАРШРУТ ОПРЕДЕЛЁН'}</span></div><button class="dice-skip" data-action="skipDice">Показать результат</button></div>`:''}</div></div>
+  <div class="board-viewport">
+   <div class="board-window ${zoom>1?'zoomed':''}"><div class="board-sizer" style="width:${zoom*100}%">${boardHTML(s,selected,ui)}</div></div>
+   ${boardToss(s,stagedDice,ui.dicePurpose)}
+  </div>
   <div class="legend">
    <button data-action="airportInfo">${icon('airport')} Вход в аэропорт</button>
    <button data-action="airportInfo">${icon('airport')} Выход к городам</button>
@@ -384,10 +405,9 @@ function turnBody(s,selected,zoom,busy,stagedDice,ui){
  return `${training}
    <div class="playarea${scene?' focus-turn focus-'+scene.name:''}${choosingDestination(s)&&canControl(s)&&!busy?' airport-choosing':''}">
     ${turnRoster(s,{icon,focus:scene?.name})}
-    ${playMap(s,selected,zoom,busy,stagedDice?.length===2?stagedDice:null,{...ui,moving:busy})}
+    ${playMap(s,selected,zoom,busy,stagedDice,{...ui,moving:busy})}
     ${ui.boardExpanded?'':scene?scene.panel:turnOrder(s,busy,stagedDice,ui,selected)}
-   </div>
-   ${stagedDice?.length===1?cardToss(s,stagedDice[0]):''}`;
+   </div>`;
 }
 
 export function renderScreen(s,selected,zoom,busy,stagedDice,ui={}){
