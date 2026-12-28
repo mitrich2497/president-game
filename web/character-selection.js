@@ -163,7 +163,9 @@ export function characterSelectionScreen(roster,seat,options={}){
    </div>
    <h1 class="nom-title">${sprig}Выдвижение${sprig}</h1>
    <div>
-    <button class="players" data-action="${online?'roomBallotBack':'setupRoster'}" aria-label="${online?'В комнату':'Участники'} · Игрок ${seat+1} из ${roster.length}">${startIcon('group')}Игрок ${seat+1} из ${roster.length}${startIcon('down')}</button>
+    <button class="players" data-action="${online?'roomBallotBack':'setupRoster'}" aria-label="${online?'В комнату':'Участники'} · Игрок ${seat+1} из ${roster.length}">
+     ${startIcon('group')}<span>Игрок ${seat+1} из ${roster.length}</span><span class="nom-seat-short" aria-hidden="true">${seat+1}/${roster.length}</span>${startIcon('down')}
+    </button>
    </div>
   </header>
   <nav class="nom-tabs" aria-label="Исторические эпохи">${factions.map(id=>`<button data-action="faction" data-faction="${id}" aria-pressed="${choice.faction===id}">${turn(id)}${FACTIONS[id].name}</button>`).join('')}</nav>

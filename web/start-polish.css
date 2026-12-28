@@ -234,7 +234,10 @@
 #dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top h2{line-height:1.07}
 
 /* Ballot */
-#app .nomination{display:grid;grid-template-rows:auto auto 1fr auto;--w:min(72vw,111dvh,1180px);background:linear-gradient(180deg,#040b07a1,transparent 56%,#010b0966),url('./assets/nomination/desk.jpg') center bottom/100% 89% no-repeat,#061b13}
+#app .nomination{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;--w:min(72vw,111dvh,1180px);background:linear-gradient(180deg,#040b07a1,transparent 56%,#010b0966),url('./assets/nomination/desk.jpg') center bottom/100% 89% no-repeat,#061b13}
+/* Keep the print and controls at their designed text size in mobile WebViews. */
+#app .nomination{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#app .nomination .nom-seat-short{display:none}
 #app .nomination .btop,#app .nomination nav,#app .nomination .select{display:flex;align-items:center;color:var(--light);background:linear-gradient(180deg,#05221eeb,#021715e0),var(--felt) center/cover}
 #app .nomination .btop{display:grid;grid-template-columns:1fr auto 1fr;min-height:9.2dvh;padding:0 2.8vw;border-bottom:1px solid var(--line);color:#ffeac2}
 #app .nomination .btop>div,#app .nomination .btop h1{display:flex;align-items:center;gap:22px}
@@ -303,13 +306,16 @@
 #app .nomination .select .nom-sheet-history{display:none}
 #app .nomination .select b{font-size:20px;letter-spacing:.04em}
 #app .nomination .select .nom-final{width:49%;height:min(7.2dvh,70px)}
-@media(max-width:1090px),(max-height:732px){
+@media(orientation:portrait),(max-width:1090px),(max-height:732px){
+#app .nomination :is(.btop,.btop>div,.era,.select,.poster,.list button div){min-width:0}
+#app .nomination .btop .era{min-width:44px}
+#app .nomination .btop .era span{min-width:0;text-wrap:balance}
 #app .nomination{grid-template-rows:auto 1fr auto;--w:min(calc(100vw - 30px),141dvh,1070px);background-size:cover,cover,auto}
 #app .nomination .btop{min-height:56px;padding:0 12px}
 #app .nomination .btop>div{gap:10px}
 #app .nomination .btop h1,#app .nomination nav,#app .nomination .btop .menu span{display:none}
 #app .nomination .btop .era{display:flex}
-#app .nomination .btop{grid-template-columns:1fr auto}
+#app .nomination .btop{grid-template-columns:minmax(0,1fr) auto}
 #app .nomination .btop :is(button,.era){font-size:14px}
 #app .nomination .btop .menu{padding-right:0}
 #app .nomination .ballot{grid-template-columns:35% 1fr;gap:14px;padding:12px 0}
@@ -390,68 +396,81 @@
 #app .nomination .select .nom-final{height:44px;font-size:14px}
 #app .nomination .select b,#app .nomination .select .nom-sheet-history{font-size:14px}
 }
+/* One bounded column keeps the header, paper and action bar on the same axis. */
 @media(orientation:portrait){
-#app .nomination{grid-template-rows:auto 1fr auto;--w:min(100vw - 24px,580px);background-size:cover,cover,auto}
-#app .nomination .btop{grid-template-columns:1fr auto;min-height:58px;padding:0 8px}
-#app .nomination .btop h1,#app .nomination .btop .menu span,#app .nomination .btop .airport-mode span,#app .nomination .btop .airport-mode .i-down,#app .nomination nav{display:none}
-#app .nomination .btop>div{gap:0}
-#app .nomination .btop .era{display:flex}
-#app .nomination .btop :is(button,.era){font-size:13px;gap:4px;background:none;border:none;padding:0 3px}
-#app .nomination .btop .icon,#app .nomination .btop .menu{background:none;box-shadow:none;border:none}
-#app .nomination .btop .menu .i,#app .nomination .btop .airport-mode .i{width:20px;height:20px}
-#app .nomination .ballot{grid-template-columns:1fr;grid-template-rows:1fr 32%;gap:1.6dvh;padding:1.5dvh 0}
-#app .nomination .list{grid-row:2;padding:5px}
-#app .nomination .list button:not(.nom-sheet-history){padding:0 4%;gap:13px}
-#app .nomination .list .thumb{width:min(4.6dvh,40px);height:min(4.6dvh,40px)}
-#app .nomination .list button div b{font-size:min(5.3vw,2.7dvh)}
-#app .nomination .list button .seal{width:min(3.7dvh,35px)}
-#app .nomination .nom-box{display:grid;width:20px}
-#app .nomination [aria-pressed=true] .nom-box{border-color:var(--gold)}
-#app .nomination .poster{grid-template-columns:1fr;grid-template-rows:1fr auto}
-#app .nomination .nom-art{background-position:center 25%;padding-bottom:1.72dvh}
-#app .nomination .nom-art h2{font-size:min(10.3vw,5.4dvh)}
-#app .nomination .nom-art small{font-size:10px}
-#app .nomination .ability{gap:1.35dvh;padding:1.4dvh 5% 1.8dvh;border-left:none;border-top:1px solid var(--line)}
-#app .nomination .title .seal{width:40px}
-#app .nomination .title h3{font-size:23px}
-#app .nomination .ability p{font-size:15px}
-#app .nomination .compare b{font-size:18px}
-#app .nomination .compare em{font-size:13px}
-#app .nomination .select{display:grid;grid-template-columns:auto 1fr;gap:1.1dvh 15px;padding:8px max(calc((100vw - var(--w))/2),12px) 1.6dvh}
-#app .nomination .select .nom-sheet-history{justify-self:end;font-size:14px}
-#app .nomination .select>div{gap:12px}
-#app .nomination .select .nom-final{grid-column:span 2;width:100%;height:6.4dvh}
+ #app .nomination{grid-template-rows:auto minmax(0,1fr) auto;--w:min(100vw - 24px,580px);background-size:cover,cover,auto}
+ #app .nomination .btop{min-height:58px;padding:0 8px}
+ #app .nomination .btop>div{gap:0}
+ #app .nomination .btop :is(button,.era){font-size:13px;gap:4px;background:none;border:none;padding:0 3px}
+ #app .nomination .btop .airport-mode span,#app .nomination .btop .airport-mode i,
+ #app .nomination .btop .era .i-crown,#app .nomination .btop .players .i-down{display:none}
+ #app .nomination .btop .menu{padding:0}
+ #app .nomination .btop .menu .i,#app .nomination .btop .airport-mode svg{width:20px;height:20px}
+ #app .nomination .ballot{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(186px,30%,244px);gap:10px;padding:10px 0}
+ #app .nomination .list{grid-row:2;padding:5px}
+ #app .nomination .list button:not(.nom-sheet-history){padding:0 3%;gap:clamp(6px,2.4vw,12px)}
+ #app .nomination .list .thumb{width:min(4.2dvh,38px);height:min(4.2dvh,38px)}
+ #app .nomination .list button div b{font-size:clamp(15px,5vw,22px)}
+ #app .nomination .list button .seal{width:min(3.7dvh,30px)}
+ #app .nomination .nom-box{display:grid;width:20px}
+ #app .nomination [aria-pressed=true] .nom-box{border-color:var(--gold)}
+ #app .nomination .poster{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ #app .nomination .corner{width:26px}
+ #app .nomination .ability{padding:9px 4% 12px;gap:8px;border-left:none;border-top:1px solid var(--line)}
+ #app .nomination .title{gap:11px}
+ #app .nomination .title .seal{width:clamp(32px,9vw,42px)}
+ #app .nomination .title small{font-size:10px}
+ #app .nomination .title h3{font-size:clamp(18px,5.7vw,25px)}
+ #app .nomination .ability p{font-size:clamp(14px,4vw,17px);line-height:1.26}
+ #app .nomination .example{gap:4px;padding:0}
+ #app .nomination .example small{font-size:10px}
+ #app .nomination .compare b{font-size:18px}
+ #app .nomination .compare em{font-size:13px}
+ #app .nomination .select{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.1dvh 5px;padding:8px max(calc((100vw - var(--w))/2),12px) max(env(safe-area-inset-bottom),1.6dvh)}
+ #app .nomination .select .nom-sheet-history{justify-self:end;font-size:14px}
+ #app .nomination .select>div{gap:clamp(6px,2.4vw,11px)}
+ #app .nomination .select .nom-final{grid-column:span 2;width:100%;height:6.4dvh}
+}
+@media(orientation:portrait) and (max-width:374px){
+ #app .nomination .btop{padding:0 4px}
+ #app .nomination .btop :is(button,.era){padding:0;font-size:12px}
+ #app .nomination .btop .players .i-group{display:none}
+}
+@media(orientation:portrait) and (max-height:809px){
+ #app .nomination .ability{padding-block:7px 10px;gap:5px}
+ #app .nomination .ability p{font-size:14px}
+ #app .nomination .ballot{gap:7px;padding-block:6px}
+ #app .nomination .select{row-gap:5px;padding-block:4px max(8px,env(safe-area-inset-bottom))}
 }
 @media(orientation:portrait) and (max-height:740px){
-#app .nomination{--w:calc(100vw - 16px)}
-#app .nomination .btop{padding:0 4px;min-height:48px}
-#app .nomination .btop :is(button,.era){padding:0;font-size:12px}
-#app .nomination .btop .era .i-crown,#app .nomination .btop .players .i-down{display:none}
-#app .nomination .ballot{grid-template-rows:1fr 186px;gap:6px;padding:6px 0}
-#app .nomination .poster{grid-template-columns:37% 1fr;grid-template-rows:1fr}
-#app .nomination .nom-art h2{font-size:21px;width:100px}
-#app .nomination .nom-art small,#app .nomination .title .seal,#app .nomination .title small,#app .nomination .ability .example{display:none}
-#app .nomination .ability{padding:8px 10px;gap:6px;border-left:1px solid var(--line);border-top:none}
-#app .nomination .title h3{font-size:17px}
-#app .nomination .ability p{font-size:13px;line-height:1.22}
-#app .nomination .ability .info{font-size:12px;gap:5px}
-#app .nomination .list button:not(.nom-sheet-history){gap:12px}
-#app .nomination .list .thumb{width:30px;height:30px}
-#app .nomination .list button div b{font-size:17px}
-#app .nomination .list button .seal{width:26px}
-#app .nomination .select{padding:4px 8px 6px;gap:4px 10px}
-#app .nomination .select .nom-sheet-history{font-size:13px}
-#app .nomination .select>div{gap:9px}
+ #app .nomination{--w:min(100vw - 16px,580px)}
+ #app .nomination .btop{padding:0 4px;min-height:48px}
+ #app .nomination .btop :is(button,.era){padding:0;font-size:12px}
+ #app .nomination .ballot{grid-template-rows:minmax(0,1fr) max(186px,36%);gap:6px}
+ #app .nomination .poster{grid-template-columns:37% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #app .nomination .nom-art{background-position:30% 7%;padding-inline:1px}
+ #app .nomination[data-preview-persona=catherine] .nom-art{background-position:center 7%}
+ #app .nomination .nom-art small,#app .nomination .title .seal,#app .nomination .title small,#app .nomination .corners{display:none}
+ #app .nomination .ability{padding:6px 8px;gap:5px;border-left:1px solid var(--line);border-top:none;justify-content:space-evenly}
+ #app .nomination .title h3{font-size:18px}
+ #app .nomination .ability p{font-size:13px;line-height:1.24}
+ #app .nomination .ability .info{font-size:12px;gap:5px}
+ #app .nomination .example small{letter-spacing:.03em}
+ #app .nomination .compare b{font-size:13px}
+ #app .nomination .compare em{font-size:11px}
+ #app .nomination .compare .i{width:15px}
+ #app .nomination .list .thumb{width:30px;height:30px}
+ #app .nomination .list button div b{font-size:clamp(15px,4.8vw,20px)}
+ #app .nomination .list button .seal{width:26px}
+ #app .nomination .select{padding:4px max(calc((100vw - var(--w))/2),8px) max(6px,env(safe-area-inset-bottom));gap:3px}
+ #app .nomination .select .nom-sheet-history{font-size:13px}
 }
-@media(orientation:portrait) and (min-height:570px) and (max-height:740px){
-#app .nomination .ability .example{display:grid;padding:0}
-#app .nomination .example small{font-size:10px;letter-spacing:.03em}
-#app .nomination .compare b{font-size:14px}
-#app .nomination .compare em{font-size:11px}
-#app .nomination .nom-art h2{font-size:24px}
-#app .nomination .title h3{font-size:20px}
-#app .nomination .ability p{font-size:14px}
-#app .nomination .ballot{grid-template-rows:1fr 36%}
+@media(orientation:portrait) and (max-height:669px){
+ #app .nomination .title h3{font-size:16px}
+}
+@media(orientation:portrait) and (max-height:569px){
+ #app .nomination .ability .example{display:none}
+ #app .nomination .ability .info{background:none;border:none;box-shadow:none}
 }
 
 /* Ability */
@@ -506,7 +525,7 @@
 #app .nomination .btop h1,#app .nomination .list h2,#app .nomination .nom-art h2,#dialog[open]>.modal-body.hero-meaning-dialog .art h2,#app .opening-scene .lore h1{line-height:1.09}
 #app .nomination .btop button{white-space:nowrap;flex-shrink:0}
 #app .nomination .poster .corner{aspect-ratio:1;height:auto}
-@media(min-width:1091px) and (min-height:733px){
+@media(orientation:landscape) and (min-width:1091px) and (min-height:733px){
 #app .nomination{--w:min(74vw,113dvh,1180px)}
 #app .nomination .list{padding:25% 7% 9%}
 #app .nomination .list h2{font-size:min(3.2vw,4.7dvh)}
@@ -516,26 +535,6 @@
 #app .nomination .nom-art{background-position:center 0%;padding-bottom:3.3%}
 #app .nomination .nom-art h2{font-size:min(3.9vw,6.6dvh)}
 #app .nomination .ability{padding-top:1.6dvh;padding-bottom:2.5dvh}
-}
-@media(orientation:portrait){
-#app .nomination .nom-art{background-position:center 7%}
-#app .nomination .btop .players .i-down{display:none}
-#app .nomination .btop .era .i-crown{display:none}
-#app .nomination .btop .menu{padding:0}
-#app .nomination .corner{width:26px}
-}
-@media(orientation:portrait) and (max-height:740px){
-#app .nomination .ability{padding:5px 8px;gap:4px}
-#app .nomination .ability p{font-size:12.9px;line-height:1.22}
-#app .nomination .ability .title h3{font-size:16px;line-height:1.04}
-#app .nomination .corners{display:none}
-#app .nomination .ability .info{background:none;border:none;box-shadow:none}
-#app .nomination .select{padding-top:4px;gap:3px}
-#app .nomination .nom-art h2{font-size:19.5px}
-}
-@media(orientation:portrait) and (max-width:350px){
-#app .nomination .btop .players .i-group{display:none}
-#app .nomination .list button:not(.nom-sheet-history){gap:10px}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-width:730px){
 #app .nomination .nom-art h2{width:auto;font-size:19px}
@@ -548,43 +547,6 @@
 }
 @media(orientation:portrait){
 #dialog[open]>.modal-body.hero-meaning-dialog .corner{width:26px;height:26px}
-}
-@media(orientation:portrait) and (min-height:741px){
-#app .nomination .nom-art{padding-bottom:1.55dvh;background-image:linear-gradient(transparent 48%,#07193336 65%,#051836 100%),var(--art);background-position:center 13%}
-#app .nomination .nom-art small{display:none}
-#app .nomination .nom-art h2{font-size:min(9vw,4.2dvh)}
-}
-@media(min-width:1091px) and (min-height:733px){
-#app .nomination .list .nom-sheet-history{transform:translateY(-.74dvh)}
-}
-@media(orientation:portrait) and (min-height:570px) and (max-height:740px){
-#app .nomination .ballot{grid-template-rows:minmax(0,1fr) max(186px,36%)}
-#app .nomination .ability{padding:10px;gap:12px}
-#app .nomination .ability .title h3{font-size:20px;line-height:1.04}
-#app .nomination .ability .info{border:1px solid #e4b86a94;background:linear-gradient(#19376ea1,#06172fbb)}
-#app .nomination .ability p{font-size:14px;line-height:1.28}
-}
-@media(orientation:portrait) and (min-height:741px){
-#app .nomination .ballot{grid-template-rows:minmax(0,1fr) max(186px,32%)}
-}
-@media(orientation:portrait) and (min-height:741px) and (max-height:824px){
-#app .nomination .nom-art{background-size:cover,auto 151%;background-position:center 21%}
-#app .nomination .ability{padding:8px 15px 12px;gap:8px}
-#app .nomination .ability p{font-size:14px}
-#app .nomination .ability .example{gap:4px}
-#app .nomination .nom-art h2{font-size:29px}
-}
-@media(orientation:portrait) and (min-height:741px) and (max-height:824px){
-#app .nomination .nom-art{background:linear-gradient(transparent 46%,#07193318 65%,#051836 100%),linear-gradient(90deg,#0d2850,transparent 24% 76%,#0d2850),var(--art) center 19%/auto 155% no-repeat,#0d2850}
-}
-@media(orientation:portrait) and (max-width:374px){
-#app .nomination .btop{padding:0 4px}
-#app .nomination .btop :is(button,.era){padding:0;font-size:12px}
-#app .nomination .btop .players .i-group{display:none}
-}
-@media(orientation:portrait) and (min-height:741px) and (max-height:824px){
-#app .nomination .nom-art{background:#0d2850}
-#app .nomination .nom-art:before{content:'';position:absolute;z-index:-1;inset:0 auto 0 50%;height:100%;aspect-ratio:1.55;transform:translateX(-50%);background:linear-gradient(transparent 46%,#07193318 65%,#051836 100%),linear-gradient(90deg,#0d2850,transparent 23% 77%,#0d2850),var(--art) center 19%/100% auto no-repeat;max-width:100%}
 }
 
 /* Connect the two shared game controls to the header without adding new fullscreen handlers. */
@@ -641,17 +603,15 @@ body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(5dvh,24px) - 22px)
 #dialog[open]>.modal-body.setup-roster-dialog .entries .seat{min-width:0;flex:1;align-self:stretch;justify-content:start;gap:inherit;text-align:left}
 #dialog[open]>.modal-body.setup-roster-dialog .entries .thumb{flex:none}
 #dialog[open]>.modal-body.hero-meaning-dialog .story small a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:1090px),(max-height:732px){
+@media (orientation:portrait),(max-width:1090px),(max-height:732px){
  body:has(#app .nomination) #fullscreen-toggle{top:6px!important;right:10px!important}
  #app .nomination .btop>div:last-child{padding-right:52px}
 }
 @media (orientation:portrait){
  body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(4dvh,28px) - 22px)!important}
  body:has(#app .nomination) #fullscreen-toggle{top:7px!important;right:6px!important}
- #app .nomination .btop>div:last-child{padding-right:44px}
- #app .nomination .btop .airport-mode i{display:none}
+ #app .nomination .btop>div:last-child{padding-right:46px}
  #app .nomination .btop .era{gap:3px;text-align:center;line-height:1.04}
- #app .nomination .btop .players{white-space:nowrap}
 }
 @media (orientation:portrait) and (max-height:740px),(orientation:landscape) and (max-height:490px) {
  body:has(#app .nomination) #fullscreen-toggle{top:2px!important;right:4px!important}
@@ -683,7 +643,7 @@ body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(5dvh,24px) - 22px)
  #app .nomination .btop .airport-mode svg{width:20px;height:20px}
 }
 @media(orientation:portrait) and (max-height:740px){
- #app .nomination .poster .nom-art h2{font-size:min(19px,5.6vw)}
+ #app .nomination .poster .nom-art h2{font-size:min(18px,5.15vw)}
 }
 @media(orientation:landscape) and (max-width:740px){
  #app .nomination .poster .nom-art h2{font-size:min(21px,3.7vw)}
@@ -696,13 +656,13 @@ body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(5dvh,24px) - 22px)
 #app .nomination .poster .ability button.info{flex-shrink:0}
 #app .nomination .poster .ability p{text-wrap:wrap}
 #app .nomination .poster .ability .title h3{text-wrap:balance}
-@media (orientation:portrait) and (max-height:519px){
- #app .nomination .poster .ability{padding:3px 6px;gap:0;justify-content:space-between}
- #app .nomination .poster .ability p{font-size:12.5px;line-height:1.16}
- #app .nomination .poster .ability .title h3{font-size:15.5px;line-height:1.04}
+@media (orientation:portrait) and (max-height:525px){
+ #app .nomination .poster .ability{padding:2px 6px;gap:0;justify-content:space-between}
+ #app .nomination .poster .ability p{font-size:12px;line-height:1.15}
+ #app .nomination .poster .ability .title h3{font-size:15px;line-height:1.04}
  #app .nomination .poster .ability button.info{min-height:44px}
 }
-@media(orientation:landscape) and (max-height:360px){
+@media(orientation:landscape) and (max-height:400px){
  #app .nomination .poster .ability{padding:6px 9px;gap:4px;justify-content:space-evenly}
  #app .nomination .poster .ability .title h3{font-size:16px}
  #app .nomination .poster .ability p{font-size:12.5px;line-height:1.19}
@@ -717,4 +677,76 @@ body:has(.nomination .nom-art[open]) #fullscreen-toggle{visibility:hidden!import
 #app .nomination:not([data-preview-persona=catherine]) .poster .info{background:linear-gradient(#fffde615,#04080e42)}
 #app .nomination .btop .era select{contain:paint}
 #dialog[open]>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog) .modal-top :is(.icon-button,.dialog-fullscreen){align-self:center;transform:none}
+
+/* A portrait and a live caption share the print. Keep the name off the face. */
+@media(orientation:portrait) and (min-height:741px){
+ #app .nomination .poster .nom-art:not([open]){
+  padding:0;background:linear-gradient(90deg,#041123 43%,#041123ba 65%,#061228cf),var(--art) 70% 37%/cover
+ }
+ #app .nomination .poster .nom-art:not([open])::before{
+  content:'';position:absolute;inset:0 auto 0 0;width:63%;
+  background:var(--art) 38% 10%/cover;mask-image:linear-gradient(90deg,black 55%,transparent 100%)
+ }
+ #app .nomination .poster .nom-art:not([open]) summary{
+  align-content:center;justify-items:center;gap:6px;padding:0 4% 0 43%;
+  background:linear-gradient(180deg,transparent 72%,#041225aa)
+ }
+ #app .nomination .poster .nom-art:not([open]) summary:after{
+  content:'';height:5px;width:62%;
+  background:radial-gradient(circle,#f9d088 2px,transparent 3px),linear-gradient(90deg,transparent,#e7bd77 40%,transparent 40% 60%,#e7bd77 60%,transparent) center/100% 1px no-repeat
+ }
+ #app .nomination .poster .nom-art small{font:650 clamp(9px,2.4vw,12px)/1.2 Golos;letter-spacing:.13em}
+ #app .nomination .poster .nom-art h2{font-size:clamp(24px,7.6vw,42px);max-width:100%;line-height:1}
+}
+
+/* Leave the system controls in the upper right unobstructed, also inside rooms. */
+body:has(#app .nomination) #fullscreen-toggle::before{inset:0}
+body.vk-launch #app .nomination .nom-art[open] summary:after{
+ right:auto;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top))
+}
+@media (pointer:coarse),(orientation:portrait),(max-width:1090px),(max-height:732px){
+ body.vk-launch:has(#app .nomination){--vk-menu-width:calc(clamp(100px,28vw,112px) + env(safe-area-inset-right))}
+ body.vk-launch:has(#app .nomination) #fullscreen-toggle{right:var(--vk-menu-width)!important}
+}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:1091px) and (min-height:733px){
+ body.vk-launch #app .nomination .btop{padding-right:var(--vk-menu-width)}
+}
+@media (orientation:landscape) and (max-width:1090px),(orientation:landscape) and (max-height:732px){
+ body.vk-launch #app .nomination .btop{padding-right:var(--vk-menu-width)}
+ body.vk-launch #app .nomination .btop .airport-mode :is(i,span){display:none}
+ #app .nomination .list button:not(.nom-sheet-history){gap:min(1vw,10px)}
+}
+@media (orientation:portrait){
+ body.vk-launch:has(#app .nomination) #fullscreen-toggle{top:calc(6px + env(safe-area-inset-top))!important}
+ body.vk-launch #app .nomination .btop{
+  grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:56px 44px;
+  padding:env(safe-area-inset-top) 8px 0
+ }
+ body.vk-launch #app .nomination .btop>div{display:contents}
+ body.vk-launch #app .nomination .btop .menu{grid-area:1/1}
+ body.vk-launch #app .nomination .btop .players{grid-area:1/2/2/-1;justify-self:start;gap:6px;font-size:14px}
+ body.vk-launch #app .nomination .btop .players .i-group{display:block}
+ body.vk-launch #app .nomination .btop :is(.era,.airport-mode){
+  justify-content:center;gap:6px;font-size:14px;border-top:1px solid var(--line);background:#1a493e40
+ }
+ body.vk-launch #app .nomination .btop .era{grid-area:2/1/3/3}
+ body.vk-launch #app .nomination .btop .era:last-child{grid-column:1/-1}
+ body.vk-launch #app .nomination .btop .airport-mode{grid-area:2/3;width:38vw;border-left:1px solid var(--line)}
+ body.vk-launch #app .nomination .btop .airport-mode span{display:inline}
+}
+@media (orientation:portrait) and (max-height:639px){
+ body.vk-launch #app .nomination .btop{
+  grid-template-columns:44px 1fr auto auto;grid-template-rows:56px;
+  padding-inline:0 calc(var(--vk-menu-width) + 44px)
+ }
+ body.vk-launch #app .nomination .btop .era,
+ body.vk-launch #app .nomination .btop .era:last-child{grid-area:1/2;border:none}
+ body.vk-launch #app .nomination .btop .era span,
+ body.vk-launch #app .nomination .btop .airport-mode span,
+ body.vk-launch #app .nomination .btop .players span:first-of-type{display:none}
+ body.vk-launch #app .nomination .btop .era .i-crown,
+ body.vk-launch #app .nomination .btop .players .nom-seat-short{display:block}
+ body.vk-launch #app .nomination .btop .airport-mode{grid-area:1/3;width:44px;border:none}
+ body.vk-launch #app .nomination .btop .players{grid-area:1/4;gap:2px;font-size:12px}
+}
 #dialog[open]>.modal-body.hero-meaning-dialog .story small a:after{content:"";position:absolute;inset:0}

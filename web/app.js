@@ -179,6 +179,7 @@ const launchUrl=new URL(location.href);
 const pagesRoomServer=document.querySelector('meta[name="president-room-server"]')?.content;
 const vkOptions={basePath:pagesRoomServer?new URL('.',import.meta.url).pathname:'/'};
 const inVk=!isolatedTest&&isVkLaunch(launchUrl,vkOptions);
+document.body.classList.toggle('vk-launch',inVk);
 let needsVkProfile=inVk&&(launchUrl.searchParams.has('vk_user_id')||launchUrl.searchParams.has('sign'));
 const roomApiOrigin=inVk?pagesRoomServer:undefined;
 let invitationCode=readRoomInvitation(launchUrl,vkOptions),openingVkInvitation=false;

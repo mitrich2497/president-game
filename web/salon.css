@@ -71,7 +71,11 @@ body:is([data-screen=menu],[data-screen=setup],[data-screen=room],[data-screen=w
 }
 #app .salon .palace-menu-panel::before{opacity:.34}
 #app .salon .palace-menu-panel::after{opacity:.55}
-#app .salon .palace-brand{position:relative;margin:0 0 clamp(12px,3.8dvh,58px);padding:0}
+/* Keep the wordmark together without overriding font scaling on menu actions. */
+#app .salon .palace-brand{
+ position:relative;margin:0 0 clamp(12px,3.8dvh,58px);padding:0;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%
+}
 #app .salon .palace-brand-crest{
  position:relative;height:min(12.8dvh,calc(var(--menu-w) * .31));max-height:none;max-width:none;width:100%;margin:0 0 .4dvh;
  filter:drop-shadow(0 3px 2px #030e0ea8) drop-shadow(0 0 19px #e6b5712b)
@@ -147,12 +151,21 @@ body:is([data-screen=menu],[data-screen=setup],[data-screen=room],[data-screen=w
  #app .salon .palace-save>.portrait{height:10dvh}
  #app .salon .palace-menu-panel:has(.palace-save) .palace-navigation>button{min-height:6.7dvh}
 }
+/* VK draws its own menu and close controls over the top right of the game.
+   The left side is occupied by the title in landscape. */
+@media (pointer:coarse),(max-width:850px) and (orientation:portrait),(orientation:landscape) and (max-height:600px){
+ body.vk-launch[data-screen=menu] #fullscreen-toggle{
+  top:max(8px,env(safe-area-inset-top));width:36px;height:36px;
+  right:calc(120px + env(safe-area-inset-right))
+ }
+ #app .salon .palace-menu-panel:has(.palace-previous) .palace-brand{margin-bottom:0}
+}
 @media (max-width:850px) and (orientation:portrait),(orientation:landscape) and (max-height:600px){
  #app .reference-menu.salon{--menu-w:min(100vw,574px)}
  #app .salon .palace-menu-panel{gap:clamp(7px,1.35dvh,13px);padding:max(env(safe-area-inset-top),1.5dvh) 5vw max(env(safe-area-inset-bottom),1.4dvh);margin:auto}
  #app .salon .palace-menu-scene{background:var(--velvet)}
  #app .salon .palace-brand-crest{height:clamp(43px,9dvh,118px)}
- #app .salon .palace-brand{margin:0;flex:1}
+ #app .salon .palace-brand{margin:0;flex:1;grid-template-columns:minmax(0,1fr)}
  #app .salon .palace-brand p{font-size:calc(var(--menu-w) * .028);text-shadow:0 2px 6px #000}
  #app .salon .palace-invitation{gap:1.55dvh}
  #app .salon .palace-invitation>span{font-size:clamp(11px,3.35vw,16px);text-shadow:0 1px 5px #031210}
@@ -169,6 +182,7 @@ body:is([data-screen=menu],[data-screen=setup],[data-screen=room],[data-screen=w
  #app .salon .palace-previous{margin:-.85dvh 0 0;font-size:12px}
 }
 @media (max-width:850px) and (orientation:portrait){
+ body.vk-launch[data-screen=menu] #fullscreen-toggle{left:max(10px,env(safe-area-inset-left));right:auto}
  #app .reference-menu.salon{--pan-h:67dvh;--pan-w:calc(var(--pan-h) * 1.777);--pan-x:calc((100vw - var(--pan-w)) * .852)}
  #app .reference-menu.salon:has(.palace-save){--pan-h:58dvh}
  #app .salon .panorama-source{top:0;mask-image:linear-gradient(180deg,black 68%,transparent)}
@@ -176,13 +190,17 @@ body:is([data-screen=menu],[data-screen=setup],[data-screen=room],[data-screen=w
  #app .salon .palace-menu-panel{padding-inline:calc(var(--menu-w) * .055)}
  #app .salon .palace-navigation>button{justify-content:flex-start;padding-top:1.25dvh;text-wrap:balance}
  #app .salon .palace-navigation>button:is([data-action=new],[data-action=multiplayer]){padding-top:3px}
- #app .salon .palace-brand h1{font-size:calc(var(--menu-w) * .132)}
+ #app .salon .palace-brand h1{min-width:0;white-space:nowrap;font-size:calc(var(--menu-w) * .132)}
  #app .salon .palace-brand-crest{margin-top:1dvh}
  #app .salon .palace-menu-panel:has(.palace-save) .palace-brand{margin:0}
  #app .salon .lobby-dust{inset:23% 4% 42%}
 }
+@media (orientation:portrait) and (max-height:540px){
+ #app .salon .palace-menu-panel:has(.palace-previous) .palace-brand-crest{height:7dvh}
+ #app .salon .palace-menu-panel:has(.palace-previous) .palace-brand h1{font-size:min(13.2vw,7dvh)}
+}
 @media (orientation:landscape) and (max-height:600px){
- #app .reference-menu.salon{--menu-w:clamp(288px,50vw,480px)}
+ #app .reference-menu.salon{--menu-w:clamp(min(64vw,360px),50vw,480px)}
  #app .salon .palace-menu-panel{padding-inline:4vw;margin:0;gap:1.34dvh}
  #app .salon .palace-brand{flex:none;margin:0;height:12dvh}
  #app .salon .palace-brand h1{font-size:min(4.5vw,9dvh)}
@@ -200,6 +218,12 @@ body:is([data-screen=menu],[data-screen=setup],[data-screen=room],[data-screen=w
  #app .salon .palace-menu-panel:has(.palace-save) .palace-brand{margin:0}
  #app .salon .palace-previous{min-height:7dvh;font-size:11px}
  #app .salon .palace-menu-panel :is(.palace-previous,.reference-menu-tools):last-child{margin-bottom:0}
+}
+@media (orientation:portrait) and (max-height:540px),(orientation:landscape) and (max-height:400px){
+ #app .salon .palace-menu-panel:has(.palace-previous),
+ #app .salon .palace-menu-panel:has(.palace-previous) .palace-navigation{gap:2px}
+ #app .salon .palace-menu-panel:has(.palace-previous) .palace-navigation>button:nth-last-child(-n+3){padding-block:0;gap:2px}
+ #app .salon .palace-menu-panel:has(.palace-previous) .palace-navigation>button:nth-last-child(-n+3)>.ui-icon{width:4.7dvh;height:4.7dvh}
 }
 
 /* The gallery. The frame, captions and faction tabs respond to selection.
