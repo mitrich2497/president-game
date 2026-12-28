@@ -1,3 +1,6 @@
+import {swanTerms} from './swan-terms.js';
+export {swanTerms};
+import {reviewButton} from './card-review.js';
 import {swanCheck} from './swan-check.js';
 import {arrivalScenes,compactArt} from './asset-variants.js';
 import {cityTierShort,ownerReceipts} from './infrastructure-ui.js';
@@ -111,7 +114,7 @@ export function lawyerSwapContent(s){
  const keepDisabled=!canControl(s)||travel&&!choices.some(entry=>entry.value==='continue'&&!entry.disabled);
  const tag=political?'Аэропорт · Политическая рулетка':reward?'Дело выиграно · Клетка 12':travel?'Командировка · Справедливость':'Судебная практика';
  const description=travel?'Вы не задержаны. Можно заменить одну карту «Юрист».':'Можно заменить одну карту «Юрист» или оставить обе.';
- return decisionSheet({kind:'lawyer',art:'edition/lawyer.webp',tag,title:'Обмен карты',description,persona:player.persona,name:deckEscape(player.name),round:s.round,
+ return decisionSheet({kind:'lawyer',art:'edition/lawyer.webp',tag,review:reviewButton(s,'sheet'),title:'Обмен карты',description,persona:player.persona,name:deckEscape(player.name),round:s.round,
   body:`<div class="dl-exchange">
    <div class="dl-hand" role="group" aria-label="Ваши карты «Юрист»">${hand}</div>
    <aside class="dl-decision">
@@ -213,7 +216,7 @@ function transferArrow(reverse=false){
 function travelContent(s){
  const c=s.decision.card,route=travelRoute(s);
  const detail=route?`<div class="folio-route" aria-label="Маршрут ${route.from} → ${route.to}">${travelTile(route.from)}${transferArrow()}${travelTile(route.to)}</div>${route.income?`<p class="folio-note">За проход «Старта» · +${money(route.income)}</p>`:''}`:'';
- return `<article class="folio-game folio-travel" data-art="${c.id}">${referenceCorners()}<header class="folio-game-head"><span></span><h2>${deckTitle('travel',c)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${cardArt('travel',c,{scene:true})}${referenceCorners()}</div><section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(c.text)}</p>${detail}${deckButton(travelDecisionLabel(route),'travel',{disabled:!canControl(s)})}</section></div></article>`;
+ return `<article class="folio-game folio-travel" data-art="${c.id}">${referenceCorners()}<header class="folio-game-head"><span></span><h2>${deckTitle('travel',c)}</h2>${closeButton()}</header><div class="folio-game-body"><div class="folio-game-art">${reviewButton(s)}${cardArt('travel',c,{scene:true})}${referenceCorners()}</div><section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}<p class="folio-play-description">${deckEscape(c.text)}</p>${detail}${deckButton(travelDecisionLabel(route),'travel',{disabled:!canControl(s)})}</section></div></article>`;
 }
 
 // The displayed forecast uses the same transition as the live action.
@@ -227,34 +230,6 @@ export function swanDecisionOptions(s){
   try{const next=reduce(s,{type:'SWAN',accept:option.accept});return {...option,cash:next.players[id].cash,votes:getVotes(next,id),allowed:true};}
   catch{return {...option,cash:p.cash,votes:getVotes(s,id),allowed:false};}
  });
-}
-// The recipient, including the player chosen by Milyukov, determines the
-// actual terms. Keep the catalogue copy unchanged for the deck library.
-export function swanTerms(s){
- const c=s.decision.card,p=s.players[actionPlayerId(s)],bonus=p.persona==='catherine_i';
- if(c.penalty){
-  const {cash,votes}=c.penalty;
-  if(bonus)return {reverse:true,description:'Выберите бонус вместо штрафа',board:'+'+money(cash)+' или +'+votes+'% поддержки'};
-  return {description:'Заплатите '+money(cash)+' или потеряйте '+votes+'% голосов до уплаты.',note:'Поздняя оплата · '+money(cash*2)};
- }
- if(c.effect==='penalty-die'||c.effect==='sabotage'){
-  if(!bonus)return {description:c.text};
-  const alternative=c.effect==='sabotage'?'постройте бесплатный штаб.':'бросьте кубик. За 1–3 получите +'+c.votes+'% поддержки.';
-  return {description:'Получите '+money(c.cash)+' или '+alternative,note:'Поворот судьбы · Екатерина I'};
- }
- if(p.persona!=='catherine')return {description:c.text};
- const cost=c.cost?money(c.cost*2):'',votes=c.votes?'+'+c.votes*2+'% поддержки':'';
- let description;
- switch(c.effect){
- case 'vote-die':description=(cost?'Бросок за '+cost:'Бесплатный бросок')+'. За '+c.threshold+'–6 на кубике получите '+votes+'.';break;
- case 'free-hq':description='Можно бесплатно открыть до двух штабов в своих городах.';break;
- case 'free-infra':description='Бесплатно разместите '+c.objects*2+' объекта в городе соперника.';break;
- case 'cleanup':description='Уберите до двух чужих объектов в своих городах. Их застройщики попадут под следствие.';break;
- case 'factory':description='Получайте ещё '+money(c.cashPerLap*2)+' за каждый круг.';break;
- case 'travel':description='Возьмите две карты «Командировка» по очереди.';break;
- default:description=cost?cost+' за '+votes+'.':'Получите '+(c.cash?money(c.cash*2):votes)+'.';
- }
- return {description,note:'×2 · Способность Екатерины II'};
 }
 function swanContent(s){
  const d=s.decision,c=d.card,id=actionPlayerId(s),p=s.players[id];
@@ -270,12 +245,12 @@ function swanContent(s){
   choiceList.push(`<button class="deck-button folio-swan-choice ${i&&!reverse?'deck-button-secondary':''}" data-action="${action}" aria-label="${deckEscape(o.label)}" ${forecast?`aria-describedby="folio-swan-result-${i}"`:''} ${!o.allowed||!canControl(s)?'disabled':''}>${icon}<span><strong>${deckEscape(major)}</strong>${minor?`<small>${minor}</small>`:''}</span>${forecast?`<span id="folio-swan-result-${i}" class="folio-only-voice">${forecast}</span>`:''}</button>`);
  }
  const pass=p.persona==='milyukov'&&d.recipient===undefined?deckButton('Передать событие','swanPass',{secondary:true,disabled:!canControl(s)}):'';
- return `<article class="folio-game folio-swan ${reverse?'folio-reversal':''}" data-card="${c.id}">${referenceCorners()}<header class="folio-game-head"><div class="folio-event-player">${deckPortrait(p)}<strong>${deckEscape(p.name)}</strong></div><h2>${deckTitle('swan',c)}</h2>${closeButton()}</header><div class="folio-swan-illustration">${cardArt('swan',c,{scene:true})}${referenceCorners()}</div><h3 class="folio-plaque">${deckEscape(c.name)}</h3><section class="folio-swan-details">${reverse?'<div class="folio-ability"><span aria-hidden="true">❧</span> Поворот судьбы</div>':''}<p class="folio-play-description">${deckEscape(description)}</p><div class="folio-swan-options">${choiceList.join('')}</div>${note?`<p class="folio-note">${note}</p>`:''}${pass}</section></article>`;
+ return `<article class="folio-game folio-swan ${reverse?'folio-reversal':''}" data-card="${c.id}">${referenceCorners()}<header class="folio-game-head"><div class="folio-event-player">${deckPortrait(p)}<strong>${deckEscape(p.name)}</strong></div><h2>${deckTitle('swan',c)}</h2>${closeButton()}</header><div class="folio-swan-illustration">${reviewButton(s)}${cardArt('swan',c,{scene:true})}${referenceCorners()}</div><h3 class="folio-plaque">${deckEscape(c.name)}</h3><section class="folio-swan-details">${reverse?'<div class="folio-ability"><span aria-hidden="true">❧</span> Поворот судьбы</div>':''}<p class="folio-play-description">${deckEscape(description)}</p><div class="folio-swan-options">${choiceList.join('')}</div>${note?`<p class="folio-note">${note}</p>`:''}${pass}</section></article>`;
 }
 function departureHeader(s){
  const {card,actor}=s.decision,player=s.players[actor],active=canControl(s);
  return `<header class="folio-game-head">
-    <div class="departure-deck">${deckMark('travel')}<span>${DECK_NAMES.travel}</span><b>${deckFolio('travel',card)}</b></div>
+    <div class="departure-deck">${reviewButton(s,'inline')}${deckMark('travel')}<span>${DECK_NAMES.travel}</span><b>${deckFolio('travel',card)}</b></div>
     <div class="departure-person">${deckPortrait(player)}<div><small>${active?'Ваш ход':'Ход игрока'}</small><strong>${deckEscape(player.name)}</strong></div></div>
     <div class="departure-tools">${closeButton()}</div>
    </header>`;
@@ -345,7 +320,7 @@ function cardChoiceContent(s){
  const pages=folioPages(`<div class="folio-choice-list" aria-label="Варианты решения">${options}</div>`,'Страницы вариантов');
  return `<article class="folio-game folio-followup" data-deck="${d.deck}">${referenceCorners()}
   <header class="folio-game-head"><div class="folio-event-player">${deckPortrait(s.players[d.actor])}<strong>${deckEscape(s.players[d.actor].name)}</strong></div><h2>${deckTitle(d.deck,c)}</h2>${closeButton()}</header>
-  <div class="folio-game-body"><div class="folio-game-art">${cardArt(d.deck,c,{scene:true})}</div>
+  <div class="folio-game-body"><div class="folio-game-art">${reviewButton(s)}${cardArt(d.deck,c,{scene:true})}</div>
    <section class="folio-game-detail"><h3>${deckEscape(c.name)}</h3>${chapterDivider()}
     <p class="folio-play-description">${deckEscape(d.prompt||c.text)}</p>${pages}
    </section>

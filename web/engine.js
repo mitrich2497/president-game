@@ -169,15 +169,22 @@ function draw(s,deck,exclude=[]){
  if(!restored.length)return null;
  const id=restored.pop();s.decks[deck]=restored;return catalogueCard(deck,id);
 }
-function rememberCard(s,deck,id){
- s.cardChain??={used:{swan:[],travel:[]},queue:[]};
- const used=s.cardChain.used[deck];
- if(!used.includes(id))used.push(id);
+function rememberCard(s,deck,id,actor=actionPlayerId(s)){
+ // Keep interleaved draws and their recipients. Public IDs stay in used.
+ s.cardChain??={used:{swan:[],travel:[]},order:[],queue:[]};
+ const used=s.cardChain.used[deck],order=s.cardChain.order;
+ if(!used.includes(id)){
+  used.push(id);
+  order?.push({deck,actor});
+ }else if(order?.length){
+  // Milyukov can give the drawn event to another candidate before play.
+  order.at(-1).actor=actor;
+ }
 }
 function beginCard(s,deck,actor=s.current){
  const card=draw(s,deck);
  if(!card)return false;
- rememberCard(s,deck,card.id);
+ rememberCard(s,deck,card.id,actor);
  s.phase='decision';
  s.decision={kind:deck,card,...(actor!==s.current?{actor}:{})};
  return true;
@@ -205,7 +212,14 @@ export function planMove(from,steps){assert(Number.isInteger(from)&&from>=0&&fro
 function moveOnRoute(s,route){
  const p=current(s);
  p.position=route.to;p.airportPending=false;
- if(route.startPasses){const income=lapIncome(s)*route.startPasses;p.cash+=income;log(s,p.name+': проход «Старта», +'+money(income)+'.');}
+ if(route.startPasses){
+  const income=lapIncome(s)*route.startPasses;
+  p.cash+=income;
+  // Only credit the trip itself, never a later dice roll from an airport exit.
+  const last=s.cardChain?.order?.at(-1);
+  if(last?.deck==='travel'&&(s.decision?.kind==='travel'||s.decision?.deck==='travel'))last.income=income;
+  log(s,p.name+': проход «Старта», +'+money(income)+'.');
+ }
  s.transition={...route,id:++s.serial,player:s.current};checkVictory(s);return route;
 }
 function move(s,steps){return moveOnRoute(s,planMove(current(s).position,steps));}

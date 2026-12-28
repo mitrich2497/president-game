@@ -1,3 +1,4 @@
+import {createCardReview} from './card-review.js';
 import {firstTurn,advanceLesson,lessonView,helpDesk} from './first-turn.js';
 import {installVkResultsBanner} from './vk-results-banner.js';
 import {showHistory} from './history-book.js';
@@ -254,6 +255,7 @@ function makeRoomClient(vkUserId=null){
 },onEntryChange:()=>{if(screen==='room')render();},onLeft:()=>{
  replaceRoomAddress(null);openMenu();
 },onExpired:()=>{
+ cardReview.close();
  campaignEpoch++;busy=false;settleAnimations();settleDice();
  if(state.network&&offlineCampaign){state=offlineCampaign.state;hasSaved=offlineCampaign.hasSaved;offlineCampaign=null;}
  if(dialog.open)dialog.close();screen='room';newsOverlay.reset(state.news||[]);render();
@@ -274,6 +276,7 @@ function makeRoomClient(vkUserId=null){
  const next=data.game;if(!next)return;next.network.revision=data.revision;
  if(!state.network){offlineCampaign={state,hasSaved};campaignEpoch++;campaignPaused=false;screen='game';if(dialog.open)dialog.close();state=next;newsOverlay.reset(state.news||[]);selected=state.players[state.current].position;render();if(state.phase!=='airport'||!canControl(state))soundscape.play('campaign');showPendingEvent();return;}
  if(changed){
+  cardReview.close();
   const onBoard=screen==='game';
   if(next.decision?.kind==='debate'||state.decision?.kind==='debate'){boardExpanded=false;zoom=1;}
   if(next.phase==='finished'){
@@ -363,7 +366,7 @@ function roomControls(){
  const label=app.querySelector('.arrival-goal');if(label)label.innerHTML=roomBadge(state);
  if(!canControl(state))for(const button of app.querySelectorAll('[data-action]'))if(ROOM_ACTIONS.has(button.dataset.action))button.disabled=true;
 }
-function syncNews(){newsOverlay.sync(state,newsSettings,{visible:screen==='game'&&state.decision?.kind!=='debate',suspended:vkHidden||document.hidden||dialog.open||campaignEntrance.active});}
+function syncNews(){newsOverlay.sync(state,newsSettings,{visible:screen==='game'&&state.decision?.kind!=='debate',suspended:vkHidden||document.hidden||dialog.open||cardReview.open||campaignEntrance.active});}
 function render({sheet,direction}={}){
  queueMicrotask(syncNews);
  if(screen!=='game'||state.phase!=='ready'||state.airportDice||busy)forecast=false;
@@ -637,6 +640,7 @@ function openDecks(next={kind:null,selected:null,filter:'',side:'face'}){
   focus?.focus({preventScroll:true});
  }else modal('Колоды кампании',body,'','deck-dialog deck-library-dialog');
 }
+const cardReview=createCardReview(()=>{syncNews();showPendingEvent();runBot();});
 let lastDeckEvent=null;
 // A single explicit die choice still uses both validated room commands.
 // Reloading between them leaves the normal second-step screen available.
@@ -659,7 +663,7 @@ let lastAirportPrompt=null;
 let lastInfrastructureDecision=null;
 let shownResult=null;
 function showPendingEvent(){
- if(screen!=='game'||busy||campaignPaused||campaignEntrance.active)return;
+ if(screen!=='game'||busy||campaignPaused||campaignEntrance.active||cardReview.open)return;
  if(state.phase==='finished'){
   if(shownResult!==state&&(!dialog.open||state.network)){shownResult=state;showResults(state,dialog,modal);}
   return;
@@ -1015,7 +1019,7 @@ async function commit(action,{remote=null}={}){
 function debatePaused(){return state.decision?.kind==='debate'&&debateView().help;}
 async function runBot(){
  if(state.network)return;
- if(vkHidden||document.hidden||screen!=='game'||campaignPaused||debatePaused()||dialog.open||botRunning||busy||!state.players[actionPlayerId(state)].bot||state.phase==='finished')return;botRunning=true;const epoch=campaignEpoch;let failed=false;
+ if(vkHidden||document.hidden||screen!=='game'||campaignPaused||debatePaused()||dialog.open||cardReview.open||botRunning||busy||!state.players[actionPlayerId(state)].bot||state.phase==='finished')return;botRunning=true;const epoch=campaignEpoch;let failed=false;
  try{
  for(let i=0;i<40&&state.players[actionPlayerId(state)].bot&&state.phase!=='finished';i++){
   // Keep the result readable even for players who disable motion.
@@ -1023,7 +1027,7 @@ async function runBot(){
    const ms={reveal:2100,tie:2600,result:3600}[state.decision.stage]||800;
    await new Promise(resolve=>setTimeout(resolve,ms));
   }else await delay(arrivalKind(state)?1150:650);
-  if(vkHidden||document.hidden||screen!=='game'||campaignPaused||debatePaused()||dialog.open||epoch!==campaignEpoch||!state.players[actionPlayerId(state)].bot||busy)break;
+  if(vkHidden||document.hidden||screen!=='game'||campaignPaused||debatePaused()||dialog.open||cardReview.open||epoch!==campaignEpoch||!state.players[actionPlayerId(state)].bot||busy)break;
   const a=botTurnAction(state);if(!a)break;
   if(isolatedTest&&a.type==='JAIL_TRY')a.dice=rollDice();
   if(isolatedTest&&a.type==='ROLL'&&new URLSearchParams(location.search).get('jail')?.startsWith('bot-'))a.dice=[1,2];
@@ -1037,7 +1041,7 @@ async function runBot(){
   }
  }
  }finally{botRunning=false;}
- if(screen==='game'&&!campaignPaused&&!dialog.open&&!failed&&state.players[actionPlayerId(state)].bot&&state.phase!=='finished')setTimeout(runBot,400);
+ if(screen==='game'&&!campaignPaused&&!dialog.open&&!cardReview.open&&!failed&&state.players[actionPlayerId(state)].bot&&state.phase!=='finished')setTimeout(runBot,400);
  else showPendingEvent();
 }
 function previewDestination(position){
@@ -1396,6 +1400,12 @@ async function handleClick(event){
   return;
  }
  if(a==='deckBackToList'){openDecks({selected:null,side:'face'});return;}
+ if(a==='reviewCard'){
+  if(screen==='game'&&!busy&&!cardReview.open){
+   soundscape.play('page');cardReview.show(state);syncNews();
+  }
+  return;
+ }
  if(a==='eventCard'){openEvent();return;}
  if(a==='overview'){openOverview();return;}
  if(a==='holdings'){openCandidate(viewerId(state));return;}

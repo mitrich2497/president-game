@@ -77,6 +77,14 @@ export function parseCampaign(raw){
     valid(record(entry)&&['swan','travel'].includes(entry.deck)&&integer(entry.actor,0,last));
     return {deck:entry.deck,actor:entry.actor};
    })};
+   // Older saves only recorded the order within each deck.
+   if(Array.isArray(chain.order)&&chain.order.length===chain.used.swan.length+chain.used.travel.length&&
+      chain.order.every(item=>record(item)&&integer(item.actor,0,last))&&
+      ['swan','travel'].every(deck=>chain.order.filter(item=>item.deck===deck).length===chain.used[deck].length)){
+    cardChain.order=chain.order.map(({deck,actor,income})=>({
+     deck,actor,...(deck==='travel'&&integer(income,1,1e6)?{income}:{})
+    }));
+   }
    if(chain.borrowed!==undefined){
     const loan=chain.borrowed;
     valid(record(loan)&&integer(loan.current,0,last)&&typeof loan.extraRoll==='boolean');

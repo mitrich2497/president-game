@@ -3,6 +3,7 @@ import {actorHeading,CAMPAIGN_COLORS,localSeatLabel,presentationPlayerId} from '
 import {AVATAR_ASSETS} from './design-assets.js';
 import {heroMonogram} from './infrastructure-ui.js';
 import {campaignCardCount} from './deck-ui.js';
+import {reviewButton} from './card-review.js';
 import {newsCopy} from './news-ui.js';
 
 const escapeText=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -35,6 +36,7 @@ export function turnIdentity(s,full=false){
 
 export function updateTurnMast(mast,s,ui,{icon}){
  mast.querySelector('.round b').textContent=s.round;
+ mast.querySelector('.mast-review').innerHTML=reviewButton(s,'board');
  mast.querySelector('.scene-actor').innerHTML=turnIdentity(s);
  const cards=mast.querySelector('.mast-cards');
  const count=campaignCardCount(s.players[viewerId(s)]);
@@ -57,6 +59,7 @@ export function turnMast(s,ui,{icon}){
  return `<header class="mast" aria-label="Кампания">
   <div class="wordmark"><img src="${crest}" alt="" draggable="false"><b>Президент</b></div>
   <div class="round">Раунд <b>${s.round}</b></div>
+  <div class="mast-review">${reviewButton(s,'board')}</div>
   <span class="scene-actor">${turnIdentity(s)}</span>
   <div class="goal">${icon('crown')}<span>Для победы</span><b>${voteTarget(s)}%</b> голосов <i>или</i><b>${money(15000)}</b></div>
   ${s.network?'<div class="arrival-goal" role="status" aria-live="polite"></div>':''}

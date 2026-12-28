@@ -1,3 +1,4 @@
+import {reviewButton} from './card-review.js';
 import {cityLocative} from './city-cases.js';
 import {decisionSheet,decisionIcon,decisionPortrait,decisionSeal} from './decision-sheet.js';
 import {CITIES} from './data.js';
@@ -183,7 +184,7 @@ export function infrastructurePanel(s,mode=null,position=null,target=null,page=0
  if(!choices[mode]?.length)mode=Object.keys(choices).find(id=>choices[id].length);
  const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
  const tag=followup?'Способность кандидата':s.cardChain?.used?.travel?.length?'Командировка':'Градостроительство';
- const title={kind:'infra',art:'works/bridge.webp',title:'Инфраструктура',tag,persona:p.persona,name:infraEscape(p.name),round:s.round};
+ const title={kind:'infra',art:'works/bridge.webp',title:'Инфраструктура',tag,review:reviewButton(s,'sheet'),persona:p.persona,name:infraEscape(p.name),round:s.round};
  if(!mode){
   const reason=Object.keys(s.regions).length?'Сейчас нет городов, где можно разместить объект, убрать чужой или построить штаб.':'Пока никто не открыл кампанию в городе. Объекты и штабы станут доступны позже.';
   return decisionSheet({...title,description:'',body:`<div class="dl-idle dl-unavailable"><div class="dl-blueprint">${infrastructureEmblem('place')}</div>

@@ -1,3 +1,4 @@
+import {reviewButton} from './card-review.js';
 import {compactArt} from './asset-variants.js';
 import {AIRPORTS, CITY_BY_ID, TILE_BY_ID, canControl, cardChoice, lapIncome, money, planMove, tileName} from './engine.js';
 import {deckEscape as esc, deckFolio, cardArt} from './deck-folio.js';
@@ -79,7 +80,7 @@ export function freedomContent(s){
  return `<article class="fr-picker" data-card="freedom" data-page="0">${referenceCorners()}
   <header class="fr-head">
    <div class="fr-owner"><img src="${AVATAR_ASSETS[player.persona]}" alt=""><span><b>${esc(player.name)}</b><small aria-label="Вы на клетке ${number(player.position)}"><span>Клетка </span>№ ${number(player.position)}</small></span></div>
-   <div class="fr-title"><small>Командировка · ${deckFolio('travel',card)}</small><h2>${esc(card.name)}</h2></div>
+   <div class="fr-title">${reviewButton(s,'inline')}<small>Командировка · ${deckFolio('travel',card)}</small><h2>${esc(card.name)}</h2></div>
    <div class="edition-head-actions"><button data-action="close" aria-label="Закрыть">×</button></div>
   </header>
   <div class="fr-hero">${cardArt('travel',card)}</div>

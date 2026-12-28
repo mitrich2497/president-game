@@ -1,3 +1,4 @@
+import {reviewButton} from './card-review.js';
 import {cardChoice,cardDieOutcome,cardDieCost,canControl,money,reduce} from './engine.js';
 import {deckEscape,deckAsset,deckFolio} from './deck-folio.js';
 import {AVATAR_ASSETS} from './design-assets.js';
@@ -55,7 +56,7 @@ export function swanCheck(s){
   <article class="ev-spread">
    <div class="ev-illustration">
     <img src="${deckAsset('swan-'+String(card.number).padStart(2,'0'))}" alt="" draggable="false">
-    <div class="ev-series"><img src="${compactArt('./assets/design/black-swan.png')}" alt="">Чёрный лебедь <span>${deckFolio('swan',card)}</span></div>
+    <div class="ev-series">${reviewButton(s,'inline')}<img src="${compactArt('./assets/design/black-swan.png')}" alt="">Чёрный лебедь <span>${deckFolio('swan',card)}</span></div>
     <h2>${deckEscape(card.name)}</h2>
    </div>
    <header class="ev-toolbar">

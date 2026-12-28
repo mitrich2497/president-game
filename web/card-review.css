@@ -1,0 +1,136 @@
+/* A book link in the existing heading leaves the city list and actions in place. */
+#app .study .mast-review:empty{display:none}
+#app .study .mast:has(.cr-board) .wordmark b{display:none}
+@media(max-width:1399px){
+ #app .study .mast:has(.cr-board) .goal{display:none}
+}
+#app .study .mast-review{flex:none}
+#app .study button.cr-link,#dialog button.cr-link{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;
+ flex:none;gap:.55em;width:auto;height:40px;padding:0 14px;cursor:pointer;
+ color:#ffe3a7;background:linear-gradient(165deg,#195249,#062624 70%);
+ border:1px solid #dcb372;border-radius:20px 6px;box-shadow:inset 0 0 0 2px #04201f,0 3px 8px #0005;
+ font:600 14px/1.1 Golos,sans-serif;letter-spacing:0;text-transform:none;text-shadow:0 1px 2px #001312;
+ white-space:nowrap;touch-action:manipulation;transition:filter .16s ease;
+}
+#app .study button.cr-link svg,#dialog button.cr-link svg{width:1.35em;height:1.35em;pointer-events:none}
+#app .study button.cr-link:is(:hover,:focus-visible),#dialog button.cr-link:is(:hover,:focus-visible),
+#card-review button:is(:hover,:focus-visible):not([aria-disabled=true]){filter:brightness(1.23)}
+#dialog .dl-mainhead button.cr-sheet .cr-source{
+ color:#fff1ce;letter-spacing:.04em;font-size:.94em;
+ border-right:1px solid #f3cb8b70;padding-right:.8em;margin-right:.2em
+}
+#dialog .cr-sheet .cr-label span,#dialog .cr-inline .cr-label span{display:none}
+#dialog .folio-swan-illustration:has(.cr-art){position:relative}
+#dialog button.cr-art{position:absolute;z-index:3;top:10px;left:10px;height:40px;font-size:13px}
+#dialog button.cr-inline{font-size:12px;padding:0 9px;height:34px;gap:6px;vertical-align:middle}
+#dialog .fr-title:has(.cr-inline) small,#dialog .departure-deck:has(.cr-inline)>.folio-mark,
+#dialog .ev-swan .ev-series:has(.cr-inline) img{display:none}
+#dialog .departure-deck:has(.cr-inline){gap:.6em;letter-spacing:.04em}
+#dialog .departure-deck:has(.cr-inline)>span:not(.folio-mark){display:none}
+#dialog .ev-swan .ev-series:has(.cr-inline){padding:0 8px 0 0;z-index:3;gap:5px}
+#dialog .ev-swan .ev-series .cr-link span{font:inherit;color:inherit;padding:0;border:0;letter-spacing:0}
+#dialog .ev-swan:has(.cr-inline) .ev-toolbar{pointer-events:none}
+#dialog .ev-swan:has(.cr-inline) .ev-toolbar button{pointer-events:auto}
+@media(max-width:900px),(max-height:690px){
+ #dialog .dl-mainhead button.cr-sheet{font-size:12px;padding:0 10px;height:32px}
+ #dialog .dl-mainhead:has(.cr-sheet)>h1{margin-top:4px}
+ #dialog .departure-deck button.cr-inline{height:25px;font-size:11px}
+ #dialog .fr-title button.cr-inline{height:25px;font-size:11px}
+ #dialog .ev-series button.cr-inline{height:32px}
+ #dialog .ev-series:has(.cr-inline)>span{display:none}
+ #dialog button.cr-art{font-size:12px;top:6px;left:6px;height:34px}
+}
+@media(max-width:680px){
+ #app .study .mast:has(.cr-board) .wordmark{display:none}
+ #app .study button.cr-board{padding:0 8px;font-size:11px;height:35px;gap:5px}
+ #app .study .cr-board .cr-label span{display:none}
+ #dialog .dl-mainhead button.cr-sheet{font-size:11px;height:30px}
+}
+@media(max-width:380px){
+ #app .study .mast:has(.cr-board){gap:3px;padding-inline:3px}
+ #app .study .mast:has(.cr-board) .mast-tool{min-width:0;width:11vw}
+ #app .study .mast:has(.cr-board) .round{font-size:11px}
+ #app .study button.cr-board{padding:0 6px;font-size:10px;gap:3px}
+ #dialog .departure-deck:has(.cr-inline)>b{display:none}
+ #dialog .dl-mainhead button.cr-sheet{height:27px;font-size:10.5px}
+}
+@media(max-height:550px) and (orientation:portrait){
+ #dialog .dl-infra .dl-mainhead:has(.cr-sheet)>h1{font-size:25px;margin:2px 0 0}
+ #dialog .dl-lawyer .dl-mainhead:has(.cr-sheet)>h1{font-size:26px;margin:1px 0}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #dialog .dl-mainhead button.cr-sheet{position:absolute;right:53px;align-self:center;height:36px}
+ #dialog .dl-mainhead button.cr-sheet .cr-source{display:none}
+ #dialog .dl-infra .dl-mainhead:has(.cr-sheet)>p{right:185px;width:35%;font-size:11px}
+ #dialog .dl-mainhead:has(.cr-sheet)>h1{margin-top:0;width:max-content}
+ #dialog .dl-lawyer .dl-mainhead:has(.cr-sheet)>p{max-width:62%}
+ #dialog .ev-series button.cr-inline .cr-label{display:none}
+}
+@media(max-height:480px) and (min-width:901px){
+ #dialog .dl-mainhead:has(.cr-sheet) .dl-hero-profile{display:none}
+ #dialog .dl-mainhead:has(.cr-sheet) .dl-toolbar{top:0;right:0}
+ #dialog .dl-mainhead button.cr-sheet{right:124px}
+ #dialog .dl-infra .dl-mainhead:has(.cr-sheet)>p{right:245px;width:34%}
+}
+@media(max-height:480px) and (max-width:620px) and (orientation:landscape){
+ #dialog .dl-infra .dl-mainhead:has(.cr-sheet)>p{right:112px;width:39%}
+ #dialog .dl-mainhead button.cr-sheet .cr-label{display:none}
+ #dialog .dl-mainhead button.cr-sheet{width:40px;height:40px;padding:0;font-size:15px}
+}
+
+/* Read-only card. The illustration yields space first on a short screen. */
+#card-review{
+ --cr-edge:clamp(12px,2.4dvh,22px);--cr-gold:#e5b975;
+ position:fixed;inset:0;margin:auto;padding:0;
+ width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);
+ border:1px solid var(--cr-gold);border-radius:20px 8px;outline:0;
+ color:#fff0cc;background:radial-gradient(ellipse at 50% 0,#154835,transparent 85%),#041e1e;
+ box-shadow:0 0 0 3px #061914,0 0 0 4px #b58b51,0 18px 70px #000b;
+ font:500 clamp(15px,2.3dvh,18px)/1.4 Golos,sans-serif;text-align:center;
+}
+#card-review::backdrop{background:#010e10cd;backdrop-filter:blur(4px)}
+#card-review article{margin:0;display:flex;flex-direction:column}
+#card-review .cr-picture{position:relative;overflow:hidden;height:min(29dvh,252px);margin:7px;border-radius:13px 3px;border:1px solid #e8c48680}
+#card-review .cr-picture:after{content:'';position:absolute;inset:4px;border:22px solid transparent;border-image:url('./assets/works/corners.svg') 58}
+#card-review :is(picture,img){width:100%;height:100%;display:block;object-fit:cover}
+#card-review .cr-copy{align-self:center;container-type:inline-size;width:100%;min-width:0;padding:6px var(--cr-edge) 0}
+#card-review .cr-series{display:flex;align-items:center;justify-content:center;gap:9px;color:#edca89;text-transform:uppercase;letter-spacing:.1em;font-size:.73em;font-weight:700}
+#card-review .folio-mark{display:grid;place-items:center;width:27px;height:27px;border:1px solid #dcb372;border-radius:50%;box-shadow:0 1px 5px #0006;background:#031c1b}
+#card-review .folio-mark svg{width:80%;height:80%}
+#card-review h2{color:#fff1c8;font:700 min(10cqi,5.3dvh,44px)/1.08 Cormorant,Georgia,serif;text-shadow:0 3px 6px #0007;margin:.16em 0 .25em;text-wrap:balance}
+#card-review p,#card-review aside{margin:0;overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:pretty}
+#card-review aside{border-top:1px solid #e2ba744a;margin-top:1em;padding-top:.82em;font-size:.88em;color:#d0e9df}
+#card-review aside strong{display:block;color:#ffdd97;margin:0 0 .25em;font-weight:650}
+#card-review .cr-credit{margin-top:.65em;color:#95f0cc;font-size:.88em;text-wrap:balance}
+#card-review footer,#card-review nav{display:flex;align-items:center;justify-content:center;gap:10px}
+#card-review footer{padding:var(--cr-edge)}
+#card-review button{min-width:44px;min-height:44px;cursor:pointer;border:1px solid #dfb368;border-radius:12px 4px;color:#ffe9ad;background:#0a3732;font:500 27px/1 Georgia,serif}
+#card-review button[aria-disabled=true]{opacity:.42;cursor:default}
+#card-review output{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#card-review button.cr-return{flex:1;padding:5px;color:#271c0b;background:linear-gradient(#ffebbc,#e8ba70);font:700 16px/1.18 Golos,sans-serif;box-shadow:inset 0 0 0 2px #ffefba,inset 0 0 0 3px #79552d}
+#card-review button:focus-visible{outline:2px solid #aaffeb;outline-offset:3px}
+@media(max-width:375px),(max-height:610px){
+ #card-review{--cr-edge:12px;font-size:14px}
+ #card-review .cr-picture{height:min(22dvh,154px)}
+ #card-review article:has(.cr-credit) .cr-picture{height:min(15dvh,100px)}
+ #card-review .cr-copy{padding-top:2px}
+ #card-review h2{font-size:27px}
+ #card-review aside{margin-top:8px;padding-top:7px;font-size:13px}
+ #card-review button.cr-return{font-size:14px}
+ #card-review nav,#card-review footer{gap:6px}
+}
+@media(min-width:480px) and (orientation:landscape) and (max-height:620px){
+ #card-review{width:min(740px,calc(100vw - 26px));--cr-edge:12px;font-size:clamp(13px,3.8dvh,17px)}
+ #card-review article{display:grid;grid-template-columns:34% 1fr}
+ #card-review .cr-picture{height:auto;min-height:min(45dvh,200px);margin:10px 0 0 10px}
+ #card-review .cr-picture img{position:absolute;inset:0}
+ #card-review .cr-copy{padding-top:12px}
+ #card-review h2{font-size:clamp(24px,6.8dvh,36px)}
+ #card-review button.cr-return{max-width:350px}
+}
+@media(max-height:420px) and (max-width:479px){
+ #card-review .cr-picture{display:none}
+ #card-review .cr-copy{padding-top:10px}
+}
+@media(prefers-reduced-motion:reduce){#card-review{animation:none}}
