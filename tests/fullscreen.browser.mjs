@@ -45,6 +45,9 @@ try{
    await p.clock.pauseAt(new Date(t.getTime()+10000));
    url.search='?test=1&jail=bot-pay';
    await p.goto(url.href,{waitUntil:'domcontentloaded'});
+   // The Pages launcher imports the game after DOMContentLoaded. Start the
+   // 950 ms interval only once the simulated bot's scene is mounted.
+   await p.locator('#app .court-choice [data-action="jailTry"]').waitFor();
    await p.evaluate(()=>document.fonts.ready);
    await p.clock.runFor(250);
    const button=p.locator('.mast-toggleFull');

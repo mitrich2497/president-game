@@ -85,7 +85,7 @@ function measurePages(panel,list,nav,items){
  items.forEach(item=>item.hidden=false);
  panel.classList.add('measuring');
  const journal=panel.classList.contains('salon-journal');
- if(journal)list.style.removeProperty('min-height');
+ list.style.removeProperty('min-height');
  const split=()=>{
   const free=Math.floor(available-panel.offsetHeight+list.offsetHeight)-2;
   const css=getComputedStyle(list),gap=parseFloat(css.rowGap)||0;
@@ -108,8 +108,8 @@ function measurePages(panel,list,nav,items){
  nav.hidden=true;
  let pages=split();
  if(pages.length>1){nav.hidden=false;pages=split();}
- // Keep both arrows under the finger when a round ends on a short page.
- if(journal&&pages.length>1)list.style.minHeight=Math.max(...pages.map(page=>page.height))+'px';
+ // Keep both arrows under the finger when a short page follows a taller one.
+ if(pages.length>1)list.style.minHeight=Math.max(...pages.map(page=>page.height))+'px';
  panel.classList.remove('measuring');
  const layout={pages,index:pages.findIndex(x=>x.cards.includes(anchor))};
  layouts.set(panel,layout);

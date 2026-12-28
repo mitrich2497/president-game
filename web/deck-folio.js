@@ -1,4 +1,5 @@
 import {folioPages} from './folio-pages.js';
+import {referenceCorners} from './reference-art.js';
 // Approved artwork is kept apart from the live typography and controls.
 export const DECK_NAMES={lawyer:'Юрист',swan:'Чёрный лебедь',travel:'Командировка'};
 const deckDefinitions=Object.entries(DECK_NAMES);
@@ -59,11 +60,36 @@ export function catalogueSearch(catalogues,kind,filter=''){
   });
  });
 }
+// A short search can show the actual effects side by side. It uses the
+// same public card as the reader, without mounting the reverse in results.
+function printFace({key,deck,card},reader=false,turning=false){
+ const number=reader?deckFolio(key,card):String(card.number).padStart(2,'0');
+ const title=reader?'h3':'strong';
+ const header=reader?'header':'span';
+ const effect=deckEscape(card.text).replace(/(\d+) (млн|млрд) ₽/g,'$1 $2 ₽').replace(/ и /g,' и ');
+ const art=cardArt(key,card,{scene:true,mount:true});
+ return `${referenceCorners()}
+  <${header} class="folio-print-head">
+   <span class="folio-number">${deck} · ${number}</span>
+   <${title}>${deckEscape(card.name)}</${title}>
+  </${header}>
+  ${reader?`<span class="folio-leaf${turning?' is-turning':''}" aria-hidden="true">
+   <span class="folio-read-image" data-art="${card.id}">${art}</span>
+   <span class="folio-read-image is-back">${deckBack(key)}</span>
+  </span>`:`<span class="folio-print-art">${art}</span>`}
+  <span class="folio-print-effect"><span>${effect}</span>${chapterDivider()}</span>`;
+}
 export function catalogueResults(catalogues,kind,filter='',start=0){
  const cards=catalogueSearch(catalogues,kind,filter);
- const text=cards.length===1?'1 карта':cards.length%10>=2&&cards.length%10<=4&&!(cards.length%100>=12&&cards.length%100<=14)?cards.length+' карты':cards.length+' карт';
- const header='<div class="folio-result-count" role="status">'+text+'</div>';
- if(!cards.length)return header+'<p class="folio-no-results">Карты не найдены. Попробуйте название или слово из описания.</p>';
+ if(!cards.length)return `<div class="folio-no-results">
+  ${searchMark}<strong role="status">Карты не найдены</strong>
+  <p>Попробуйте название или слово из описания.</p>
+  <button class="folio-utility" data-action="deckClear">Сбросить поиск</button>
+ </div>`;
+ if(cards.length<=2)return `<div class="folio-matches" data-count="${cards.length}">
+  <span class="folio-sr" role="status">${cards.length===1?'1 карта':'2 карты'}</span>
+  ${cards.map(item=>`<button class="folio-print" data-action="deckCard" data-deck="${item.key}" data-card="${item.card.id}">${printFace(item)}</button>`).join('')}
+ </div>`;
  return folioPages('<div class="folio-card-grid">'+cards.map(({key,deck,card})=>
   '<button class="folio-index-card" data-action="deckCard" data-deck="'+key+'" data-card="'+card.id+'">'+
   '<span class="folio-index-image">'+cardArt(key,card,{loading:'lazy'})+'<span class="folio-register" aria-hidden="true">'+String(card.number).padStart(2,'0')+'</span></span>'+
@@ -76,9 +102,9 @@ export function catalogueContent(catalogues,{kind='all',selected=null,filter='',
  if(!selected){
   // Returning from a card reopens the spread that contains it.
   const start=Number(globalThis.document?.querySelector('#dialog[open] .folio-reading')?.dataset.index)||0;
-  return '<div class="folio-index" data-deck="'+kind+'">'+header+tabs+'<label class="folio-search">'+searchMark+'<input type="search" data-deck-search aria-label="Поиск карт" placeholder="Найти карту" value="'+deckEscape(filter)+'"></label><div class="folio-index-results">'+catalogueResults(catalogues,kind,filter,start)+'</div></div>';
+  return '<div class="folio-index" data-deck="'+kind+'">'+header+tabs+'<label class="folio-search">'+searchMark+'<input type="search" enterkeyhint="search" data-deck-search aria-label="Поиск карт" placeholder="Найти карту" value="'+deckEscape(filter)+'"></label><div class="folio-index-results">'+catalogueResults(catalogues,kind,filter,start)+'</div></div>';
  }
- const {key,deck,card}=selected;
+ const {key,card}=selected;
  const options=catalogueSearch(catalogues,kind,filter),i=options.findIndex(item=>item.key===key&&item.card.id===card.id);
  const step=(direction,label)=>'<button class="folio-utility" aria-label="'+(direction<0?'Предыдущая карта':'Следующая карта')+'" data-action="deckStep" data-direction="'+direction+'" '+(i<0||!options[i+direction]?'disabled':'')+'>'+label+'</button>';
  // The library is public. A private hand never mounts both sides of a card.
@@ -87,15 +113,8 @@ export function catalogueContent(catalogues,{kind='all',selected=null,filter='',
  const back=side==='back';
  return `<div class="folio-reading" data-index="${i}" data-side="${side}" data-deck="${key}">
   ${header}
-  <article class="folio-read-body folio-read-${key}">
-   <div class="folio-leaf${turning?' is-turning':''}" aria-hidden="true">
-    <span class="folio-read-image" data-art="${card.id}">${cardArt(key,card,{scene:true,mount:true})}</span>
-    <span class="folio-read-image is-back">${deckBack(key)}</span>
-   </div>
-   <section class="folio-read-text" aria-live="polite">
-    <div class="folio-number">${deckMark(key)}${deck} · ${deckFolio(key,card)}</div>
-    <h3>${deckEscape(card.name)}</h3>${chapterDivider()}<p>${deckEscape(card.text)}</p>
-   </section>
+  <article class="folio-read-body folio-read-${key}" aria-live="polite">
+   <div class="folio-print">${printFace(selected,true,turning)}</div>
   </article>
   <nav class="folio-reading-controls" aria-label="Просмотр карты">
    ${step(-1,'←')}<button class="folio-utility" data-action="deckFlip" aria-pressed="${back}">${back?'Лицевая сторона':'Рубашка'}</button>${step(1,'→')}

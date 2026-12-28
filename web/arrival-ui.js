@@ -15,6 +15,18 @@ export function arrivalCityOptions(s){
  });
 }
 
+// Only explain a funding gap when all non-financial requirements are met.
+export function developmentShortfall(s,position){
+ const p=s.players[s.current],c=CITY_BY_ID[position];
+ if(!c||s.phase!=='decision'||s.decision?.kind!=='owncity'||p.position!==position)return null;
+ const hq=c.headquarters_cost_million_rub,office=c.regional_office_cost_million_rub;
+ if(canHQ(s,position,true)&&p.cash<hq)return {action:'buildHQ',label:'Штаб',cost:hq,missing:hq-p.cash};
+ if(!office||p.cash>=office)return null;
+ const players=s.players.slice();
+ players[s.current]={...p,cash:office};
+ return canOffice({...s,players},position)?{action:'buildOffice',label:'Отделение',cost:office,missing:office-p.cash}:null;
+}
+
 export function arrivalKind(s){
  if(s.phase!=='decision')return null;
  const kind=s.decision?.kind;

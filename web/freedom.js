@@ -2,6 +2,7 @@ import {compactArt} from './asset-variants.js';
 import {AIRPORTS, CITY_BY_ID, TILE_BY_ID, canControl, cardChoice, lapIncome, money, planMove, tileName} from './engine.js';
 import {deckEscape as esc, deckFolio, cardArt} from './deck-folio.js';
 import {AVATAR_ASSETS} from './design-assets.js';
+import {routeBudget} from './city-budget.js';
 import {arrivalHint} from './route-tickets.js';
 import {referenceCorners} from './reference-art.js';
 
@@ -58,8 +59,15 @@ function directions(s,to,direction){
   </button>`;
  }).join('');
  const caption=routes.length?'№ '+number(to)+' · '+esc(label(to)):'Выберите клетку';
- const detail=routes.length?arrivalHint(s,to,selected?.income):'Затем укажите направление';
- return `<div class="fr-caption" role="status">${caption}<small>${esc(detail)}</small></div>
+ const forecast=routes.length?routeBudget(s,to,selected?.income,s.decision.actor):null;
+ const hasCost=forecast?.kind==='open'||forecast?.kind==='fee';
+ const price=hasCost?' · '+(forecast.kind==='open'?'Цена ':'Плата ')+money(forecast.cost):'';
+ const detail=hasCost?(selected?forecast.label:'Выберите направление'):
+  routes.length?arrivalHint(s,to,selected?.income):'Затем укажите направление';
+ return `<div class="fr-caption" role="status">${caption}
+   <small>Бюджет ${money(s.players[s.decision.actor].cash)}${price}</small>
+   <small class="fr-result${selected&&forecast?.short?' is-short':''}">${esc(detail)}</small>
+  </div>
   <div class="fr-directions">${buttons}</div>
   <button class="fr-go" ${selected&&canControl(s)?'data-action="cardChoice" data-value="'+selected.value+'"':'disabled'}>
    ${!canControl(s)?'Ход соперника':'Подтвердить маршрут'}

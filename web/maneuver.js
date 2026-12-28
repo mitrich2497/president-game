@@ -1,4 +1,5 @@
 import {AIRPORTS,CITY_BY_ID,TILE_BY_ID,lapIncome,money,planMove} from './engine.js';
+import {routeBudget} from './city-budget.js';
 import {deckTileLabel} from './deck-ui.js';
 import {EXIT_GATES,GATES} from './airport-hub.js';
 import {referenceCorners} from './reference-art.js';
@@ -7,12 +8,8 @@ const isChoice=s=>s.phase==='decision'&&s.decision?.kind==='moveChoice';
 const stepsLabel=n=>n<5?'шага':'шагов';
 const icons={
  arrow:'<path d="m9 5 7 7-7 7"/>',
- airport:'<path d="m3 14 7-3 1-8h2l1 8 7 3v2l-7-1v4l2 2H8l2-2v-4l-7 1Z"/>',
- cards:'<path d="m4 6 13-2 3 16-13 2ZM7 5l1-3 13 3-2 10"/><path d="m10 13 2-3 3 2-2 3Z"/>',
- flag:'<path d="M5 22V3m0 1c5-3 9 3 15 0v9c-6 3-10-3-15 0"/>',
- scales:'<path d="M12 3v18m-5 0h10M4 6h16M6 6 2 15h8Zm12 0-4 9h8Z"/>',
- coin:'<circle cx="12" cy="12" r="9"/><path d="M9 10h5a2 2 0 0 0 0-4h-3v11m-2-4h6"/>',
- crown:'<path d="m3 7 4 4 5-7 5 7 4-4-2 12H5Z"/>'
+ check:'<circle cx="12" cy="12" r="11" fill="currentColor" opacity=".2" stroke="none"/><path d="m6.5 12 3.5 3.5 7.5-8" stroke-width="2.7"/>',
+ warning:'<path d="M10.3 4.3Q12 1 13.7 4.3L22 19q1 2-1.5 2h-17Q1 21 2 19Z" stroke-width="2"/><path d="M12 10v4m0 3v.1" stroke-width="2.5"/>'
 };
 const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
@@ -21,38 +18,42 @@ function die(value){
 }
 
 const specialTiles={
- airport:['board-tiles/golden-hour.webp','airport','Пересадка на следующем ходу'],
- court:['turn-scenes/justice.webp','scales','Соперники могут предъявить иск'],
- infra:['edition/infra.webp','flag','Действие с инфраструктурой'],
- lawyer:['edition/lawyer.webp','cards','Заменить карту или предъявить иск'],
- president:['edition/president.webp','crown','Пропустить следующий ход'],
- swan:['edition/swan.webp','cards','Взять карту'],
- travel:['edition/travel.webp','cards','Взять карту'],
- start:['turn-scenes/compass.webp','coin','']
+ airport:['board-tiles/golden-hour.webp','Пересадка на следующем ходу'],
+ court:['turn-scenes/justice.webp','Соперники могут предъявить иск'],
+ infra:['edition/infra.webp','Действие с инфраструктурой'],
+ lawyer:['edition/lawyer.webp','Заменить карту или предъявить иск'],
+ president:['edition/president.webp','Пропустить следующий ход'],
+ swan:['edition/swan.webp','Взять карту'],
+ travel:['edition/travel.webp','Взять карту'],
+ start:['turn-scenes/compass.webp','']
 };
-function tilePreview(s,position){
- const city=CITY_BY_ID[position];
- if(!city){
-  const kind=AIRPORTS.includes(position)?'airport':TILE_BY_ID[position].kind;
-  const [art,mark,hint]=specialTiles[kind];
-  return {art,mark,hint:kind==='start'?'Доход за круг · +'+money(lapIncome(s)):hint};
- }
- const region=s.regions[position];
- const art=position===17?'turn-scenes/kaliningrad.webp':`board-tiles/city-${position}.webp`;
- if(!region)return {art,mark:'flag',hint:'Открыть кампанию за '+money(city.acquisition_cost_million_rub)};
- if(region.owner===s.current)return {art,mark:'flag',hint:'Ваш город'};
- return {art,mark:'coin',hint:'Платёж сопернику · '+money(city.levels[region.level].money_million_rub)};
+function tilePreview(s,route){
+ const {to,startPasses}=route,income=startPasses*lapIncome(s);
+ const budget=routeBudget(s,to,income);
+ const city=CITY_BY_ID[to];
+ const kind=AIRPORTS.includes(to)?'airport':TILE_BY_ID[to].kind;
+ const art=city?(to===17?'turn-scenes/kaliningrad.webp':'board-tiles/city-'+to+'.webp'):specialTiles[kind][0];
+ let hint='',result='';
+ if(budget.kind==='open'||budget.kind==='fee'){
+  const purchase=budget.kind==='open';
+  hint=(purchase?'Открытие':'Плата сопернику')+' · '+money(budget.cost);
+  result=`<span class="maneuver-result ${budget.short?'is-short':'is-funded'}">${icon(budget.short?'warning':'check')}${budget.label}</span>`;
+ }else if(budget.kind==='event'){
+  hint=kind==='start'?'Бюджет · '+money(budget.cash):specialTiles[kind][1];
+ }else hint=budget.label;
+ return {art,hint,result,income};
 }
 function tileCard(s,steps,double,disabled){
- const {to}=planMove(s.players[s.current].position,steps);
- const {art,mark,hint}=tilePreview(s,to);
- const title=deckTileLabel(to);
+ const route=planMove(s.players[s.current].position,steps);
+ const {art,hint,result,income}=tilePreview(s,route);
+ const title=deckTileLabel(route.to);
  return `<button type="button" class="maneuver-card ${double?'maneuver-double':'maneuver-normal'}" data-action="${double?'kolchakDouble':'kolchakNormal'}" ${disabled?'disabled':''}>
   <img class="maneuver-card-art" src="./assets/${art}" alt="" draggable="false">
   <span class="maneuver-card-copy">
    <span class="maneuver-distance"><i aria-hidden="true"></i>${steps} ${stepsLabel(steps)}</span>
    <strong>${title}</strong>
-   <span class="maneuver-card-hint">${icon(mark)}${hint}</span>
+   <span class="maneuver-card-hint">${income?`<span class="maneuver-income">Старт +${money(income)}</span>`:''}<span>${hint}</span></span>
+   ${result}
   </span>
   <span class="maneuver-card-arrow">${icon('arrow')}</span>
  </button>`;
@@ -67,16 +68,20 @@ export function maneuverPanel(s,disabled=false){
   <div class="maneuver-hero">
    <img src="./assets/turn-scenes/compass.webp" alt="" draggable="false">
    <div class="maneuver-heading">
-    <span>Способность Колчака</span>
+    <span>Колчак</span>
     <h2>Решительный манёвр</h2>
+    <small>При сумме меньше 6 можно удвоить путь</small>
    </div>
    <div class="maneuver-dice" role="img" aria-label="На кубиках ${dice.join(' и ')}, сумма ${steps}">
     <span class="maneuver-dice-faces" aria-hidden="true">${dice.map(die).join('')}</span>
     <span class="maneuver-equals" aria-hidden="true">=</span><strong aria-hidden="true">${steps}</strong>
    </div>
   </div>
+  <div class="maneuver-budget">
+   <span><img src="./assets/collection-settings/coins.webp" alt="">Бюджет</span>
+   <b>${money(s.players[s.current].cash)}</b>
+  </div>
   <div class="maneuver-body">
-   <p><span class="maneuver-explanation-wide">Если сумма меньше 6, Колчак может удвоить число шагов. Куда направимся?</span><span class="maneuver-explanation-narrow">Выпало меньше 6. Можно удвоить путь.</span></p>
    ${tileCard(s,steps,false,disabled)}
    ${tileCard(s,steps*2,true,disabled)}
   </div>

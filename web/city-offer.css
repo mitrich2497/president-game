@@ -72,7 +72,7 @@
  .study .offer-place{padding:0 3.5cqw;align-items:center}
  .study .offer-identity{display:flex;flex-flow:row-reverse;gap:2cqw;align-items:center;justify-content:flex-end}
  .study .offer-identity span{width:9.6em;line-height:1.1;text-transform:none;font-weight:600;letter-spacing:0}
- .study .offer-identity h1{font-size:min(7cqw,20cqh)}
+ .study .offer-identity h1{font-size:min(7cqw,18cqh)}
  .study .offer-identity[data-long=true]{display:block}
  .study .offer-identity[data-long=true] span{width:auto;font-size:9px}
  .study .offer-identity[data-long=true] h1{font-size:min(6.3cqw,15cqh)}
@@ -83,4 +83,65 @@
  .study .offer-actions{grid-template-columns:minmax(0,1fr) max(77px,31%)}
  .study .offer-pass{font-size:11px}
  .study .offer-metric b{font-size:4.15cqw}
+}
+
+/* A blocked purchase should explain the difference and leave the next
+   playable action prominent. The small layout keeps the same data. */
+.city-offer[data-short=true] .offer-buy { gap: .25em; }
+.city-offer[data-short=true] .offer-buy svg { flex: none; width: 1em; height: 1em; }
+.city-offer[data-short=true] .offer-buy b,
+.city-offer[data-short=true] .offer-metric:first-child { display: none; }
+#app .study .city-offer[data-short=true] .offer-buy:disabled {
+  opacity: 1; filter: none; box-shadow: inset 0 1px 3px #fff7d943,0 0 0 1px #968970;
+  border-color: #aea890; color: #dfdcc8; text-shadow: 0 1px 2px #000;
+  background: linear-gradient(#585f53,#343f38);
+}
+#app .study .city-offer[data-short=true] .offer-buy::before { border-color: #e3dbc35c; box-shadow: none; }
+#app .study .city-offer[data-short=true] :is(.offer-buy,.offer-pass)::after { display: none; }
+.study .city-offer[data-short=true] .offer-actions { grid-template: auto / 1.06fr 1fr; gap: 3cqw; }
+.study .city-offer[data-short=true] :is(.offer-buy,.offer-pass) {
+  height: clamp(44px,15cqh,70px);
+  font: 700 min(5.6cqw,28px)/1 var(--font);
+  padding: 4px 2.5cqw; text-wrap: balance;
+}
+@container offer (height >= 222px) {
+  .city-offer[data-short=true] .offer-price { display: none; }
+  .city-offer[data-short=true] .offer-place { grid-template-columns: 1fr; }
+  .city-offer[data-short=true] .offer-contract {
+    grid-template-columns: 1fr; gap: 0;
+    padding-block: min(3cqh,17px) min(4cqh,25px);
+    font-size: min(4.55cqw,5.3cqh,22px);
+  }
+  .city-offer[data-short=true] :is(.offer-metric,.offer-cost) {
+    display: flex; align-items: center; gap: .32em; --tone: #ffd988;
+    padding-block: min(1.05cqh,10px); color: #fff0d3;
+  }
+  .city-offer[data-short=true] .offer-metric span { margin: 0; }
+  .city-offer[data-short=true] .offer-cost { border-top: 1px solid #ecd09b38; }
+  .city-offer[data-short=true] .offer-cost svg { color: #ffd988; width: 1.16em; height: 1.16em; }
+  .city-offer[data-short=true] .offer-contract b { margin-left: auto; font: 660 1.08em/1.1 var(--type); color: #ffda8c; }
+  .city-offer[data-short=true] .offer-shortfall {
+    display: flex; align-items: center; justify-content: center; gap: .35em;
+    color: #ffca68; font-size: 1.15em; font-weight: 700;
+    border-top: 1px solid #d9b675b8; padding-top: min(2.25cqh,20px);
+    text-shadow: 0 2px 5px #0008;
+  }
+  .city-offer[data-short=true] .offer-shortfall svg { width: 1.3em; height: 1.3em; }
+  .city-offer[data-short=true] .offer-payment { border: 0; padding-top: 1.3cqh; font-size: .88em; }
+}
+@container offer (height < 222px) {
+  .city-offer[data-short=true] :is(.offer-cost,.offer-shortfall,.offer-buy span) { display: none; }
+  .city-offer[data-short=true] .offer-buy b { display: block; font: 600 min(3.9cqw,15px)/1.12 var(--type); color: #ffdc8e; }
+  .city-offer[data-short=true] .offer-contract { grid-template-columns: 1fr; }
+  .city-offer[data-short=true] .offer-metric { justify-content: center; gap: .5em; }
+  .city-offer[data-short=true] .offer-metric span { font-size: 12px; --tone: #ffd988; }
+  .city-offer[data-short=true] .offer-metric b { color: #ffda8c; }
+  .city-offer[data-short=true] .offer-pass { font-size: min(5.15cqw,18px); }
+}
+
+@container offer (width > 490px) and (height < 181px) {
+  .study .offer-price, .study .offer-identity[data-long=true] { display: flex; gap: .6em; align-items: center; }
+  .study .offer-identity[data-long=true] { flex-direction: row-reverse; justify-content: start; }
+  .study .offer-identity span, .study .offer-identity[data-long=true] span { width: auto; font-size: 11px; }
+  .study .offer-metric b { font-size: 15px; }
 }

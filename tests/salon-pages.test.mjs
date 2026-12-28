@@ -81,3 +81,23 @@ test('Room status and identity use public data and stay separate from the invite
  assert.match(roomBadge(game),/Восстанавливаем связь/);
  assert.equal((roomScreen(null).match(/id="room-error"/g)||[]).length,1);
 });
+
+test('Regions highlight the closest rival by remaining buildings without changing ownership',()=>{
+ const game=newGame({players:['catherine','nicholas','trotsky'].map(persona=>({persona,bot:false}))});
+ game.regions={
+  1:{level:'base',owner:0,rentCollected:0},
+  3:{level:'base',owner:0,rentCollected:0,infrastructure:{1:1}},
+  5:{level:'headquarters',owner:0,rentCollected:750,infrastructure:{1:1,2:1}},
+  15:{level:'base',owner:0,rentCollected:800,infrastructure:{1:2}}
+ };
+ const before=structuredClone(game.regions),html=regionPortfolio(game,0);
+ assert.deepEqual([...html.matchAll(/data-position="(\d+)"/g)].map(x=>Number(x[1])),[5,15,3,1]);
+ assert.equal(html.match(/capture-warning urgent/g).length,2);
+ assert.match(html,/Троцкий · 1 из 2/);
+ assert.match(html,/Николай II · 2 из 3/);
+ assert.match(html,/До перехвата 1 объект</);
+ assert.match(html,/До перехвата 2 объекта</);
+ assert.deepEqual(game.regions,before);
+ game.players[0].persona='kirov';
+ assert.equal(regionPortfolio(game,0).match(/capture-warning urgent/g).length,1);
+});

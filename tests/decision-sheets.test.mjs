@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,reduce,scenario} from '../web/engine.js';
+import {getVotes,newGame,reduce,scenario} from '../web/engine.js';
+import {turnBrief} from '../web/turn-brief.js';
 import {infrastructurePanel} from '../web/infrastructure-ui.js';
 import {lawyerSwapContent} from '../web/deck-ui.js';
 import {cityDetails,renderScreen} from '../web/view.js';
@@ -64,4 +65,50 @@ test('The city report distinguishes current fees from the next build and actual 
  assert.match(plan,/После постройки 1,75 млрд ₽ 3% Построить штаб/);
  assert.equal(game.regions[19].level,'base');
  assert.equal(game.players[0].cash,2000);
+});
+
+function development(position=19,level='base',persona='kolchak'){
+ const game=newGame({human:persona});
+ game.phase='decision';
+ game.decision={kind:'owncity',position};
+ Object.assign(game.players[0],{position,cash:100});
+ game.regions[position]={owner:0,level,rentCollected:0};
+ return game;
+}
+const brief=game=>turnBrief(game,{icon:()=>''});
+const plain=markup=>markup.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+
+test('an unaffordable headquarters states the exact gap and never enables construction',()=>{
+ const game=development();
+ assert.match(plain(brief(game)),/Штаб · 250 млн ₽ Не хватает 150 млн ₽/);
+ assert.doesNotMatch(brief(game),/data-action="buildHQ"/);
+ assert.match(cityDetails(game,19),/Не хватает 150 млн ₽\.[\s\S]*data-action="buildHQ"[^>]*disabled/);
+ game.regions[19].infrastructure={1:1};
+ for(const html of [brief(game),cityDetails(game,19)])assert.doesNotMatch(html,/Не хватает/);
+ assert.match(cityDetails(game,19),/Сначала уберите чужие объекты/);
+ delete game.regions[19].infrastructure;
+ game.players[0].cash=250;
+ assert.match(brief(game),/data-action="buildHQ"/);
+ assert.doesNotMatch(cityDetails(game,19),/Не хватает/);
+});
+
+test('office funding gaps respect district prerequisites and Nicholas II’s exception',()=>{
+ const game=development(1,'headquarters');
+ for(const html of [brief(game),cityDetails(game,1)])assert.doesNotMatch(html,/Не хватает/);
+ game.players[0].persona='nicholas';
+ assert.match(plain(brief(game)),/Отделение · 2 млрд ₽ Не хватает 1,9 млрд ₽/);
+ assert.match(cityDetails(game,1),/Не хватает 1,9 млрд ₽/);
+ assert.equal(game.players[0].cash,100);
+});
+
+test('Swan debts lower the campaign forecast without changing the city’s own support',()=>{
+ const game=development();
+ Object.assign(game.players[0],{cash:1000,swanDebts:['blizzard','leak']});
+ const snapshot=structuredClone(game);
+ const actual=reduce(game,{type:'HQ',position:19});
+ assert.equal(getVotes(actual,0),0);
+ const detail=plain(cityDetails(game,19));
+ assert.match(detail,/Голоса города 1% 3%/);
+ for(const summary of [detail,plain(brief(game))])assert.match(summary,/После постройки 750 млн ₽ 0%/);
+ assert.deepEqual(game,snapshot);
 });

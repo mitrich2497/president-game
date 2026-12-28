@@ -99,3 +99,246 @@ body[data-screen=world],body[data-screen=prologue]{overflow:hidden}
  #app .world-prologue .world-prologue-copy>.world-eyebrow{display:none}
  #app .world-prologue .world-numbers{margin:4px 0}
 }
+
+/* Candidate dossier. Paper identifies documented facts, green felt the game. */
+#app .world-shell.world-library {
+ --wd-gold:#e2b96c;
+ --wd-panel:linear-gradient(115deg,#093331d1,#041d1dd9),var(--scene-grain);
+ --wd-action:linear-gradient(108deg,#b98039,#edc47b 24%,#ffe9b1 54%,#efc77f 76%,#b67c35);
+ background:radial-gradient(ellipse at 38% 6%,#17554c4a,transparent 64%),linear-gradient(129deg,#001b19db,#001412ed),var(--scene-grain);
+ box-shadow:inset 0 0 0 1px #dec08175;
+}
+#app main.world-library .world-header nav .world-button[aria-pressed=true] {
+ border-color:var(--wd-gold);background:linear-gradient(160deg,#805f29a8,#392d19a8);
+ box-shadow:inset 0 0 0 2px #2319098a,inset 0 0 0 3px #ffdb8840;color:#fff0c3;
+}
+#app main.world-library :is(.world-factions,.world-detail-tabs) button[aria-pressed=true] {
+ color:#ffe8ad;background:linear-gradient(transparent,#a18a343a);box-shadow:inset 0 -2px #fdce72;
+}
+#app main.world-library .world-hero {border:1px solid #ebc17ca3;border-radius:9px 5px;isolation:isolate}
+#app main.world-library .world-hero-strip button{border:1px solid #d6ac648f}
+#app main.world-library .world-hero-strip button[aria-pressed=true] {
+ border-color:#fff3be;outline:1px solid #ecc579;outline-offset:2px;box-shadow:0 0 10px #fdc95736;
+}
+#app main.world-library .world-hero-strip button:focus-visible{outline:2px solid #94ffee;outline-offset:2px}
+#app main.world-library .world-hero-name h2{line-height:1.06;text-wrap:balance}
+#app main.world-library .world-panel {
+ background:var(--wd-panel);border:1px solid #dbb46abe;border-radius:9px;
+ box-shadow:inset 0 0 0 3px #03231e,inset 0 0 0 4px #e1be712f,0 3px 9px #0003;
+}
+#app main.world-library .world-history {
+ color:#2b1b10;background:#f5dfb5 url('./assets/history/paper.webp') center/100% 100%;
+ box-shadow:inset 0 0 0 2px #f5dfb5,inset 0 0 0 3px #8b653c,0 3px 8px #0005;
+}
+#app main.world-library .world-history :is(h3,p) {color:#291b0f;text-shadow:none}
+#app main.world-library .world-history .world-history-art {
+ border-radius:5px;box-shadow:0 0 0 1px #825929,0 2px 6px #46291047;min-height:0;
+}
+#app main.world-library .world-history-body .world-source{
+ display:block;color:#16463d;text-shadow:none;border:0;text-decoration:underline;
+ text-underline-offset:2px;text-decoration-color:#32554499;max-width:100%;padding:2px 0;
+}
+#app main.world-library .world-history-body a.world-source:focus-visible{outline-color:#592f19}
+#app main.world-library .world-ability-summary{max-height:none;height:auto;min-width:0}
+#app main.world-library .world-metrics strong{border-color:#e8bc71a1;line-height:1.07;text-wrap:balance}
+#app main.world-library .world-ability .selection-example{
+ background:linear-gradient(125deg,#031c1aeb,#051815d9);border-color:#dcb365;border-radius:7px;
+ box-shadow:inset 0 0 0 2px #022823,0 2px 7px #0003;
+}
+#app main.world-library .selection-example-comparison dl{border-radius:6px;border-color:#c9a46299}
+#app main.world-library .selection-example-comparison dl>div+div {border-left-color:#bc9445;box-shadow:inset 0 0 0 1px #cfaa5cb0}
+#app main.world-library .selection-example-comparison dl>div+div dt {
+ color:#211608;background:var(--wd-action);text-shadow:0 1px #ffefb599;
+}
+#app main.world-library .selection-example-comparison dd{white-space:nowrap}
+#app main.world-library .selection-example p:has(>b){display:flow-root}
+#app main.world-library .world-footer .world-primary{
+ background:var(--wd-action);border-radius:8px;border-color:#fff0b9;width:100%;color:#20190c;line-height:1.06;
+ box-shadow:inset 0 0 0 2px #825121,inset 0 0 0 4px #ffe7a999,inset 0 -2px 8px #7d480c77,0 3px 8px #0005;
+}
+#app main.world-library :is(.world-panel,.world-primary)>.reference-corners{display:block;position:absolute;inset:3px;pointer-events:none}
+#app main.world-library .world-panel .ref-corner{width:21px;height:21px;color:var(--wd-gold);filter:none}
+#app main.world-library .world-history .ref-corner{color:#83591d}
+#app main.world-library .world-footer .ref-corner{width:48px;height:48%;color:#83451b;filter:drop-shadow(0 1px #fff0b9)}
+#app main.world-library .world-footer .reference-corners{inset:6px}
+@media (prefers-reduced-motion:no-preference){
+ #app main.world-library .world-hero-art{animation:world-portrait-enter .34s ease-out}
+ #app main.world-library .world-dossier-panels{animation:world-panel-enter .22s ease-out}
+ #app main.world-library .world-hero-strip img{transition:transform .24s ease-out}
+ #app main.world-library .world-hero-strip button:hover img{transform:scale(1.055)}
+}
+
+/* At full height the dossier shows all three chapters together. */
+@media (min-width:851px) and (min-height:601px),(orientation:landscape) and (min-width:701px) and (min-height:601px) {
+ #app main.world-shell.world-library{--wd-gap:clamp(7px,1.4dvh,17px);padding:5px var(--wd-gap) var(--wd-gap);gap:0}
+ #app main.world-shell.world-library .world-header{display:flex;align-items:center;gap:1.8vw;padding:1dvh 55px 1dvh 1vw}
+ #app main.world-shell.world-library .world-header h1{font-size:clamp(23px,min(3.15vw,4.8dvh),48px);padding:0}
+ #app main.world-shell.world-library .world-header .world-button {min-height:36px;padding:.76dvh 1.15vw;font-size:clamp(15px,min(1.68vw,2.57dvh),26px)}
+ #app main.world-shell.world-library .world-header nav {width:auto}
+ #app main.world-shell.world-library .world-factions {margin-bottom:var(--wd-gap)}
+ #app main.world-shell.world-library .world-factions button {font-size:clamp(16px,min(1.74vw,2.7dvh),26px);min-height:clamp(37px,5.65dvh,65px)}
+ #app main.world-shell.world-library .world-dossier {gap:var(--wd-gap);grid-template-columns:32% minmax(0,1fr)}
+ #app main.world-shell.world-library .world-dossier-panels {padding:0;gap:var(--wd-gap);grid-template-columns:1.32fr 1fr;grid-template-rows:minmax(0,39fr) minmax(0,61fr)}
+ #app main.world-shell.world-library .world-hero {padding:1vw 1vw 1.5dvh}
+ #app main.world-shell.world-library .world-hero::before{background:linear-gradient(transparent 42%,#031413ee 80%,#021512)}
+ #app main.world-shell.world-library .world-hero-name h2{font-size:min(3.65vw,5.85dvh);margin:.45dvh auto .7dvh}
+ #app main.world-shell.world-library .world-hero-name p{margin-bottom:2.5dvh}
+ #app main.world-shell.world-library .world-hero-name small{font-size:clamp(12px,1.65dvh,17px)}
+ #app main.world-shell.world-library .world-hero-strip{gap:.63vw}
+ #app main.world-shell.world-library .world-hero-strip button {height:min(15.3dvh,12vw);border-radius:5px}
+ #app main.world-shell.world-library .world-hero-strip span {font-size:clamp(11px,min(1.1vw,1.8dvh),19px)}
+ #app main.world-shell.world-library .world-panel{padding:1.6dvh 1.5vw}
+ #app main.world-shell.world-library .world-panel h3{line-height:1.07;font-size:clamp(19px,min(2.4vw,3.2dvh),36px);text-align:center;margin:0 0 1dvh}
+ #app main.world-shell.world-library .world-ability h3{text-align:left;font-size:min(2.77vw,3.8dvh);padding-left:1.5vw}
+ #app main.world-shell.world-library .world-history .ref-corner{width:clamp(24px,3.4vw,46px);height:auto}
+ #app main.world-shell.world-library .world-history-body{display:grid;grid-template-columns:40% 1fr;grid-template-rows:minmax(0,1fr);gap:1vw;padding:.6dvh 0}
+ #app main.world-shell.world-library .world-history-body .world-history-art{max-height:none;height:100%;width:100%;object-fit:cover}
+ #app main.world-shell.world-library .world-history-body p{margin:0 0 .85dvh;font:400 clamp(13px,min(1.23vw,1.8dvh),19px)/1.29 var(--body)}
+ #app main.world-shell.world-library .world-history-body .world-source {font:500 clamp(12px,min(1vw,1.62dvh),17px)/1.22 var(--body)}
+ #app main.world-shell.world-library .world-character .world-archetype {font:400 clamp(13px,min(1.18vw,1.8dvh),20px)/1.14 var(--body);text-wrap:balance}
+ #app main.world-shell.world-library .world-character .world-supporters {gap:.8vw}
+ #app main.world-shell.world-library .world-character .world-supporters span{font-size:clamp(14px,min(1.39vw,2.1dvh),21px);padding-top:.5dvh}
+ #app main.world-shell.world-library .world-character small{font:400 clamp(11px,1.52dvh,16px)/1.2 var(--body);margin-top:.9dvh}
+ #app main.world-shell.world-library .world-ability-body {grid-template-columns:1fr .92fr;gap:.5dvh 3vw;position:relative}
+ #app main.world-shell.world-library .world-ability-body:after{content:"";position:absolute;inset:5% auto 5% 52%;width:1px;background:linear-gradient(transparent,#dcb96c 20% 80%,transparent)}
+ #app main.world-shell.world-library .world-ability-summary .world-metrics{min-width:0}
+ #app main.world-library .world-ability-summary .world-metrics strong{padding:.34dvh 0}
+ #app main.world-shell.world-library .world-ability-summary .world-object{width:37%;max-height:16dvh;margin-right:1vw}
+ #app main.world-shell.world-library .world-metrics strong {font-size:min(2.02vw,2.93dvh)}
+ #app main.world-shell.world-library .world-ability-rule{font-size:clamp(13px,min(1.23vw,1.84dvh),20px);line-height:1.25;margin:0}
+ #app main.world-shell.world-library .selection-example-comparison :is(dt,dd){font:600 clamp(15px,min(1.6vw,2.38dvh),26px)/1.11 var(--display);padding:1.08dvh 0}
+ #app main.world-shell.world-library .selection-example>span{font-size:min(1.73vw,2.49dvh)}
+ #app main.world-shell.world-library .world-why{font:400 clamp(12px,min(1.12vw,1.65dvh),19px)/1.23 var(--body);color:#ecece1}
+ #app main.world-shell.world-library .world-footer{padding:calc(var(--wd-gap) * 1.22) 4px 2px calc(32% + var(--wd-gap) + 5px)}
+ #app main.world-shell.world-library .world-footer .world-primary{height:clamp(45px,7dvh,82px);font-size:clamp(24px,min(2.5vw,3.45dvh),40px);padding:0}
+}
+@media (min-width:701px) and (max-width:1099px) and (min-height:601px) and (orientation:landscape), (min-width:851px) and (max-width:1099px) and (orientation:portrait){
+ #app main.world-shell.world-library .world-header {gap:8px;padding-left:0}
+ #app main.world-shell.world-library .world-header h1{font-size:2.86vw}
+ #app main.world-shell.world-library .world-header .world-button{font-size:clamp(14px,1.8vw,19px);padding:.5dvh .78vw}
+ #app main.world-shell.world-library .world-dossier-panels{grid-template-columns:1.14fr 1fr}
+ #app main.world-shell.world-library .world-panel{padding:1.4dvh 1.2vw}
+ #app main.world-shell.world-library .world-history-body {grid-template-columns:1fr;gap:0}
+ #app main.world-shell.world-library .world-history-body .world-history-art{display:none}
+ #app main.world-shell.world-library .world-character .world-supporters span{font-size:min(1.45vw,15px)}
+ #app main.world-shell.world-library .world-hero-strip{gap:7px}
+ #app main.world-shell.world-library .world-hero-strip button{height:13dvh}
+ #app main.world-shell.world-library .world-hero-strip span{display:none}
+ #app main.world-shell.world-library .selection-example-comparison :is(dt,dd){font-size:min(1.55vw,17px)}
+ #app main.world-shell.world-library .world-ability .world-journey>div>span{font-size:min(1.6vw,16px)}
+}
+
+/* The three tabs occupy the same bounded reading space on narrow screens. */
+@media (max-width:850px) and (orientation:portrait),(orientation:landscape) and (max-height:600px){
+ #app main.world-shell.world-library .world-dossier-panels>.world-panel {gap:clamp(5px,1dvh,10px);padding:clamp(10px,1.45dvh,20px) clamp(12px,3.65vw,23px)}
+ #app main.world-shell.world-library .world-dossier-panels>.world-panel>h3{font-size:clamp(20px,5.95vw,30px);line-height:1.09;letter-spacing:0}
+ #app main.world-shell.world-library .world-ability .world-ability-body {gap:clamp(6px,1.15dvh,15px);min-height:0}
+ #app main.world-shell.world-library .world-ability-summary {min-height:0;max-height:none;height:auto}
+ #app main.world-shell.world-library .world-ability-summary .world-object{width:min(8.25dvh,18vw);height:min(8.25dvh,18vw)}
+ #app main.world-shell.world-library .world-ability .world-metrics strong{font-size:clamp(14px,4.25vw,21px);padding:6px 2px;background:#03221eb8;color:#ffefc7}
+ #app main.world-shell.world-library .world-ability .world-ability-rule {font-size:clamp(14px,3.88vw,19px);line-height:1.29}
+ #app main.world-shell.world-library .world-ability .selection-example>span{font-size:clamp(16px,4.6vw,23px)}
+ #app main.world-shell.world-library .selection-example-comparison :is(dt,dd){font:600 clamp(14px,4.18vw,22px)/1.08 var(--display);padding:.7dvh 0}
+ #app main.world-shell.world-library .world-footer .world-primary{font-size:clamp(21px,6.32vw,32px)}
+ #app main.world-shell.world-library .world-footer .reference-corners{display:none}
+ #app main.world-shell.world-library .world-hero-name h2{font-size:clamp(20px,min(6.25vw,3.2dvh),34px)}
+ #app main.world-shell.world-library .world-hero-name small{font-size:clamp(11px,3.07vw,15px)}
+ #app main.world-shell.world-library .world-hero-name p{font-size:clamp(14px,4.2vw,22px)}
+ #app main.world-shell.world-library .world-history-body .world-source{padding:.5dvh 0;line-height:1.23}
+ #app main.world-shell.world-library .world-hero-strip button{min-width:0;min-height:0}
+}
+@media (orientation:portrait) and (max-width:850px) and (min-height:700px) {
+ #app main.world-shell.world-library .world-hero {padding-right:10px;padding-bottom:10px}
+ #app main.world-shell.world-library .world-hero-art {height:calc(100% + 10px)}
+ #app main.world-shell.world-library .world-hero-name h2{margin-bottom:.8dvh}
+ #app main.world-shell.world-library .world-detail-tabs button{min-height:clamp(38px,4.82dvh,50px)}
+ #app main.world-shell.world-library .world-footer {padding:1dvh 1px .7dvh}
+ #app main.world-shell.world-library .world-footer .world-primary{min-height:clamp(50px,6.79dvh,70px)}
+ #app main.world-shell.world-library .world-ability>.world-journey{max-height:117px}
+ #app main.world-library .world-ability>.world-journey .world-object {max-height:none;min-height:0;align-self:center}
+ #app main.world-library .world-ability>.world-journey>div>span {font-size:clamp(14px,4.1vw,21px)}
+ #app main.world-library .world-ability:has(.sovereign-fortune) .world-journey{display:none}
+ #app main.world-shell.world-library .world-history .world-history-art{object-fit:cover;object-position:center 45%}
+ #app main.world-shell.world-library .world-history .ref-corner{width:30px;height:30px}
+}
+@media (orientation:portrait) and (max-height:699px),(orientation:landscape) and (max-height:600px){
+ #app main.world-shell.world-library .world-dossier-panels>.world-panel {padding:7px 11px;gap:5px}
+ #app main.world-shell.world-library .world-dossier-panels>.world-panel .ref-corner{width:13px;height:13px}
+ #app main.world-shell.world-library .world-ability .world-ability-body {gap:5px}
+ #app main.world-shell.world-library .world-ability-summary .world-object{width:min(7.4dvh,40px);height:min(7.4dvh,40px)}
+ #app main.world-shell.world-library .world-ability .world-metrics strong{font-size:clamp(13px,min(4.25vw,3.85dvh),17px);padding:3px 2px}
+ #app main.world-shell.world-library .world-ability .world-ability-rule,#app main.world-shell.world-library .world-ability .selection-example>p {font-size:clamp(13px,min(3.87vw,3.57dvh),16px);line-height:1.19}
+ #app main.world-shell.world-library .world-ability .selection-example>span{font-size:clamp(14px,min(4.4vw,4.1dvh),17px);line-height:1.05;margin:0 0 3px}
+ #app main.world-shell.world-library .selection-example-comparison :is(dt,dd){padding:3px 0;font-size:clamp(14px,min(4.23vw,3.75dvh),17px)}
+ #app main.world-shell.world-library .world-history-body p {line-height:1.24;margin-bottom:3px}
+ #app main.world-shell.world-library .world-hero-name h2{margin:2px auto 0}
+}
+@media (orientation:portrait) and (max-height:579px){
+ #app main.world-shell.world-library {gap:3px}
+ #app main.world-shell.world-library .world-header{gap:3px;padding-bottom:2px}
+ #app main.world-shell.world-library .world-factions button {min-height:32px}
+ #app main.world-shell.world-library .world-dossier{grid-template-rows:clamp(83px,17.4dvh,100px) auto minmax(0,1fr);gap:3px}
+ #app main.world-shell.world-library .world-hero {grid-template-columns:35% minmax(0,1fr);padding:0 5px 4px 0;gap:2px}
+ #app main.world-shell.world-library .world-hero-strip button{width:min(7.4dvh,12vw);height:min(7.4dvh,12vw)}
+ #app main.world-shell.world-library .world-hero-name h2{font-size:min(5.42vw,3.8dvh)}
+ #app main.world-shell.world-library .world-dossier-panels .world-history-body{grid-template-columns:1fr;gap:0}
+ #app main.world-shell.world-library .world-history-body .world-history-art,#app main.world-shell.world-library .world-history h3,
+ #app main.world-shell.world-library .world-character h3{display:none}
+ #app main.world-shell.world-library .world-history-body .world-source{font-size:12px}
+ #app main.world-shell.world-library .world-character .world-character-extra{font-size:14px;line-height:1.09}
+ #app main.world-shell.world-library .world-ability .world-ability-body {gap:4px}
+ #app main.world-shell.world-library .world-ability .selection-example {padding:4px}
+ #app main.world-shell.world-library .world-ability .selection-example>span{font-size:14px}
+ #app main.world-shell.world-library .world-ability .world-ability-summary{display:none}
+ #app main.world-library .world-ability:has(.selection-example-comparison) .world-ability-summary{display:flex}
+ #app main.world-shell.world-library .world-ability .fortune-rewards img{display:none}
+}
+@media (orientation:landscape) and (max-height:600px) {
+ #app main.world-shell.world-library .world-dossier {padding-top:0;grid-template-rows:34px minmax(0,1fr);grid-template-columns:34% minmax(0,1fr)}
+ #app main.world-shell.world-library .world-dossier .world-hero {grid-row:1/-1}
+ #app main.world-shell.world-library .world-detail-tabs {grid-area:1/2;position:static}
+ #app main.world-shell.world-library .world-dossier-panels{grid-area:2/2}
+ #app main.world-shell.world-library .world-hero-name h2{font-size:clamp(18px,min(3.25vw,6.22dvh),27px)}
+ #app main.world-shell.world-library .world-ability-summary .world-object{width:34px;height:34px}
+ #app main.world-library .world-ability:has(.sovereign-fortune) .world-ability-summary{display:none}
+ #app main.world-shell.world-library .world-dossier-panels>.world-panel>h3{font-size:20px}
+ #app main.world-shell.world-library .world-ability .fortune-rewards img {height:26px}
+ #app main.world-shell.world-library .world-ability .fortune-rewards strong{font-size:15px}
+ #app main.world-shell.world-library .world-ability .selection-example .fortune-note{font-size:13px}
+ #app main.world-shell.world-library .world-history-body .world-source{font-size:13px}
+ #app main.world-shell.world-library .world-ability .world-journey{display:none}
+ #app main.world-shell.world-library .world-footer .world-primary{min-height:36px;font-size:22px}
+}
+@media (orientation:landscape) and (max-height:380px){
+ #app main.world-shell.world-library .world-ability .fortune-rewards img {display:none}
+ #app main.world-shell.world-library .world-ability .world-ability-body{gap:2px}
+ #app main.world-shell.world-library .world-character .world-character-extra {font-size:13px}
+ #app main.world-shell.world-library .world-history-body .world-history-art {display:none}
+ #app main.world-shell.world-library .world-history .world-history-body {grid-template-columns:minmax(0,1fr)}
+}
+
+@media(max-width:850px) and (orientation:portrait) and (max-height:809px){
+ #app main.world-library .world-ability:has(.sovereign-fortune) .world-ability-summary{display:none}
+}
+@media(max-width:850px),(max-height:600px) {
+ #app main.world-library .world-ability .selection-cities{gap:3px;margin:3px 0}
+ #app main.world-library .world-ability .selection-cities>span{font-size:clamp(12px,1.79vw,15px);padding:4px 1px}
+}
+@media (min-width:701px) and (max-width:900px) and (orientation:landscape) and (min-height:601px) {
+ #app main.world-shell.world-library .world-history-body p{font-size:13px;line-height:1.15;margin-bottom:2px}
+ #app main.world-shell.world-library .world-history-body .world-source {font-size:12px;line-height:1.08}
+ #app main.world-library .world-ability .selection-cities>span {font-size:12px;padding:3px 0}
+ #app main.world-library .world-history .ref-corner{width:18px}
+}
+/* A single or empty chronicle does not need page arrows. */
+#app main.world-shell.world-library .world-chronicle{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.7dvh,20px);margin:clamp(8px,2.4dvh,25px) auto}
+#app main.world-shell.world-library .world-chronicle .world-empty{height:100%;display:flex;flex-direction:column;justify-content:center;min-height:0}
+#app main.world-shell.world-library .world-empty .world-object{height:min(24dvh,190px);flex-shrink:1;min-height:0}
+#app main.world-shell.world-library .world-empty h3{font-size:clamp(22px,min(6vw,5.45dvh),36px);line-height:1.12;margin:1dvh auto}
+#app main.world-shell.world-library .world-empty p{font:400 clamp(13px,1.65dvh,17px)/1.33 var(--body);margin:0 auto;text-wrap:balance}
+#app main.world-shell.world-library .world-chronicle>footer .world-button:only-child{margin-inline:auto}
+#app main.world-library .world-chronicle .world-record .world-button{min-height:36px}
+@media (max-height:540px){
+ #app main.world-shell.world-library .world-chronicle>header .world-eyebrow{display:none}
+ #app main.world-shell.world-library .world-chronicle>header h2{font-size:22px;margin:0 0 3px}
+}

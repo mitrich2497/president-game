@@ -1,6 +1,6 @@
 import {lawyerBadge} from './campaign-hand.js';
 import {actionPlayerId,canControl,cardChoice,CITY_BY_ID,cityVotes,LAWYERS,money,PERSONAS,viewerId} from './engine.js';
-import {arrivalCityOptions,arrivalKind} from './arrival-ui.js';
+import {arrivalCityOptions,arrivalKind,developmentShortfall} from './arrival-ui.js';
 import {deckTileLabel,travelDecisionLabel,travelPreview} from './deck-ui.js';
 import {deckAsset,deckEscape as esc} from './deck-folio.js';
 
@@ -45,10 +45,12 @@ function cityBrief(s,icon,busy,disabled){
   <div>${icon('coins')}<span>Плата за остановку</span><b>${change(money(payment),forecast?money(forecast.payment):undefined,true)}</b></div>
  </div>`;
  const d=s.decision;
+ const gap=!forecast&&developmentShortfall(s,position);
  const outcome=forecast?`<div class="forecast-cash">
   <span>После ${forecast.action==='buy'?'покупки':'постройки'}</span><b>${icon('coins')}${money(forecast.cash)}</b><i class="lozenge" aria-hidden="true"></i><b>${icon('people')}${forecast.votes}%</b>
  </div>`
   :d.kind==='end'?`<p class="brief-outcome">${esc(d.text||d.title)}</p>`
+  :gap?`<p class="brief-outcome brief-shortfall">${gap.label} · ${money(gap.cost)}<br><b>Не хватает ${money(gap.missing)}</b></p>`
   :`<p class="brief-outcome">${options.length?'Недостаточно средств.':'Развитие города сейчас недоступно.'}</p>`;
  const label={buy:'Купить за',buildHQ:'Построить за',buildOffice:'Открыть отделение за'};
  const actionOrder=selected?[selected,...options.filter(option=>option!==selected)]:[];

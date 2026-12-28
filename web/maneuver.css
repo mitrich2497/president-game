@@ -6,9 +6,10 @@
   --maneuver-mint: #83f0d8;
   position: relative;
   isolation: isolate;
-  container-type: inline-size;
+  container: maneuver / size;
   display: grid;
-  grid-template-rows: 39% minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0,1fr);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -37,10 +38,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 0;
-  padding: clamp(16px,7cqw,40px) clamp(18px,6.6cqw,38px);
-  border-bottom: 1px solid #d5b17b7a;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: min(31cqh,46cqw);
+  padding: 0 4cqw 0 36cqw;
+  gap: 2.2cqh;
 }
 
 .maneuver-hero > img,
@@ -57,58 +60,64 @@
 .maneuver-hero > img {
   z-index: -2;
   object-fit: cover;
-  object-position: 58% 49%;
+  object-position: right center;
+  width: 51%;
+  transform: scaleX(-1);
+  mask-image: linear-gradient(to left, black 62%, transparent);
 }
 
 .maneuver-hero::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(90deg, #031721b8 0%, #04192267 41%, transparent 76%),
-              linear-gradient(0deg,#071d23e6,transparent 37%);
+  background: radial-gradient(ellipse at 84% 22%, #05151884, transparent 68%),
+              linear-gradient(0deg,#071d23e6,transparent 30%);
 }
 
 .maneuver-heading > span {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 12px;
-  color: #f2ce90;
-  font-size: clamp(9px, 2.25cqw, 14px);
-  font-weight: 750;
-  letter-spacing: .13em;
-  line-height: 1.15;
-  text-shadow: 0 1px 4px #000;
+  color: #f6d598;
+  font-size: clamp(10px, min(2.6cqw,2.15cqh), 16px);
+  font-weight: 650;
+  letter-spacing: .26em;
   text-transform: uppercase;
+  line-height: 1.12;
 }
 
+.maneuver-heading > span::before,
 .maneuver-heading > span::after {
   content: "";
-  width: clamp(24px, 14cqw, 85px);
+  width: 9cqw;
   height: 1px;
   background: linear-gradient(90deg, #dbb878, #dbb87800);
 }
+.maneuver-heading > span::before { transform: rotate(180deg); }
 
 .maneuver-heading > h2 {
-  width: min-content;
-  margin: clamp(5px,2.4cqw,14px) 0 0;
+  margin: 1.15cqh 0;
   color: var(--maneuver-cream);
-  font: 700 clamp(24px,9.3cqw,56px)/.93 var(--maneuver-serif);
-  letter-spacing: -.025em;
+  font: 700 min(6.3cqw,5cqh)/1 var(--maneuver-serif);
+  letter-spacing: -.028em;
   text-shadow: 0 2px 12px #000c;
+}
+.maneuver-heading small {
+  display: block;
+  color: #efead5;
+  font-size: clamp(11px,min(2.75cqw,2.2cqh),17px);
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
 .maneuver-dice {
-  --die-size: clamp(31px,10.2cqw,58px);
+  --die-size: min(8.5cqw,6.1cqh);
   display: flex;
   align-items: center;
-  gap: clamp(10px,2.65cqw,16px);
-  margin: 0 0 2px 6px;
+  gap: clamp(8px,2.3cqw,15px);
   color: #ffe4ab;
 }
-
-.maneuver-dice-faces {
-  display: flex;
-  gap: clamp(9px,2.75cqw,17px);
-}
+.maneuver-dice-faces { display: flex; gap: clamp(6px,2.3cqw,15px); }
 
 .maneuver-die {
   flex: none;
@@ -144,29 +153,41 @@
 }
 
 .maneuver-dice > strong {
-  margin: -.12em 0 -.03em;
-  font: 700 calc(var(--die-size) * 1.35)/.8 var(--maneuver-serif);
+  margin: 0;
+  font: 700 calc(var(--die-size) * 1.2)/1.15 var(--maneuver-serif);
   text-shadow: 0 1px 6px #000d, 0 0 15px #f7c15666;
 }
 
+.maneuver-budget {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  place-items: center;
+  position: relative;
+  height: min(9cqh,14cqw);
+  margin: 0 3cqw;
+  border: 1px solid #ecbe79;
+  border-radius: 10px 3px;
+  background: linear-gradient(105deg,#103b36,#061e1d 86%);
+  box-shadow: inset 0 0 0 3px #041b1e, inset 0 0 0 4px #956f3a99,0 3px 9px #0005;
+  font: 700 min(4.5cqw,3.5cqh)/1 var(--maneuver-serif);
+}
+.maneuver-budget::before {
+  content: "";
+  position: absolute;
+  left: 46%;
+  height: 58%;
+  border-left: 1px solid #e2b36f;
+}
+.maneuver-budget > span { display: flex; align-items: center; gap: 2cqw; }
+.maneuver-budget img { width: min(11cqw,8.2cqh); height: min(11cqw,8.2cqh); object-fit: contain; mix-blend-mode: screen; mask-image: radial-gradient(ellipse 53% 32%, #000 64%, transparent 100%); }
+.maneuver-budget b { font-size: min(5.8cqw,4.7cqh); font-variant-numeric: lining-nums; }
 .maneuver-body {
   display: grid;
-  grid-template-rows: auto repeat(2, minmax(0,1fr));
+  grid-template-rows: repeat(2, minmax(0,1fr));
   min-height: 0;
-  gap: clamp(9px,2.5cqw,16px);
-  padding: clamp(11px,3.8cqw,25px) clamp(12px,4.7cqw,27px) clamp(12px,4.2cqw,28px);
+  gap: min(2.4cqw,1.65cqh);
+  padding: min(2.4cqw,1.8cqh) 3cqw min(4cqw,3.25cqh);
 }
-
-.maneuver-body > p {
-  margin: 0;
-  padding-inline: 3px;
-  color: #e9ecdb;
-  font-size: clamp(12px,3cqw,17px);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.maneuver-explanation-narrow { display: none; }
 
 .maneuver-card {
   --maneuver-tone: var(--maneuver-gold);
@@ -200,8 +221,8 @@
 .maneuver-card::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(90deg,var(--maneuver-shade) 19%, transparent 82%),
-              linear-gradient(0deg,#021417c7,transparent 70%),
+  background: linear-gradient(90deg,var(--maneuver-shade) 38%, transparent 84%),
+              linear-gradient(0deg,#021417c7,transparent 65%),
               linear-gradient(270deg,#041c2762,transparent 20%);
 }
 
@@ -220,7 +241,7 @@
   z-index: -2;
   left: auto;
   right: 0;
-  width: 76%;
+  width: 62%;
   object-fit: cover;
   object-position: 61% 49%;
   transition: transform .42s ease;
@@ -229,14 +250,14 @@
 .maneuver-card-copy {
   display: grid;
   min-width: 0;
-  gap: clamp(4px,1.65cqw,11px);
+  gap: min(1.4cqw,1cqh);
 }
 
 .maneuver-card-copy > strong {
   color: inherit;
-  font: 700 clamp(22px,6.35cqw,40px)/.94 var(--maneuver-serif);
+  font: 700 min(6.4cqw,5.1cqh)/1.02 var(--maneuver-serif);
   letter-spacing: -.025em;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .maneuver-distance,
@@ -248,7 +269,7 @@
 }
 
 .maneuver-distance {
-  font-size: clamp(9px,2.6cqw,14px);
+  font-size: clamp(11px,min(2.8cqw,2.1cqh),17px);
   font-weight: 750;
   letter-spacing: .105em;
   line-height: 1.05;
@@ -267,6 +288,7 @@
   border-top-style: dashed;
 }
 
+.maneuver-distance > i::before,
 .maneuver-distance > i::after {
   content: "";
   position: absolute;
@@ -276,13 +298,30 @@
   height: 7px;
   border: 1.5px solid currentColor;
   border-radius: 50%;
-  background: var(--maneuver-shade);
+  background: currentColor;
 }
+.maneuver-distance > i::before { left: 0; }
 
 .maneuver-card-hint {
   color: #fffae7;
-  font-size: clamp(10px,2.8cqw,15px);
+  font-size: clamp(12px,min(3.35cqw,2.46cqh),20px);
+  font-weight: 500;
   line-height: 1.18;
+  flex-direction: column;
+  align-items: start;
+  gap: .38cqh;
+}
+.maneuver-income { color: #ffde9e; }
+.maneuver-result {
+  display: flex;
+  align-items: center;
+  gap: .38em;
+  color: #a4f2b9;
+  font-size: clamp(13px,min(3.7cqw,2.75cqh),22px);
+  font-weight: 680;
+  line-height: 1.1;
+}
+.maneuver-result.is-short { color: #ffca69;
 }
 
 .maneuver-card svg {
@@ -290,10 +329,11 @@
   flex: none;
   width: 1.15em;
   height: 1.15em;
-  color: var(--maneuver-tone);
+  color: inherit;
 }
 
 .maneuver-card-arrow {
+  color: var(--maneuver-tone);
   display: grid;
   place-items: center;
   width: clamp(24px,6.4cqw,38px);
@@ -404,45 +444,59 @@
   opacity: .65;
 }
 
-@media (orientation: portrait), (max-width: 740px) {
-  .maneuver-panel {
-    grid-template-rows: 33% minmax(0,1fr);
-    border-radius: 12px 4px;
+/* The board shares its viewport with the choices. Use the actual remaining
+   space instead of inferring a phone's available height from its width. */
+@container maneuver (height < 490px) {
+  .maneuver-panel > .reference-corners .ref-corner { width: 19px; }
+  .maneuver-hero {
+    height: 21cqh;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 1cqw;
+    padding: 0 5cqw;
+    text-align: left;
   }
-  .maneuver-hero { padding: clamp(7px,3.1cqw,16px) clamp(11px,4.5cqw,20px); }
-  .maneuver-hero > img { left: auto; right: 0; width: 68%; object-position: 97% 48%; }
-  .maneuver-hero::before {
-    background: linear-gradient(90deg,#0a2427 27%,#0a2427bc 45%,transparent 73%),
-                linear-gradient(0deg,#021314b3,transparent 55%);
-  }
-  .maneuver-heading > span { font-size: clamp(8px,2.3cqw,11px); gap: 8px; }
-  .maneuver-heading > h2 { width: auto; margin: 2px 0; font-size: clamp(21px,6.25cqw,32px); }
-  .maneuver-dice { --die-size: clamp(17px,7.2cqw,33px); margin: 2px 0 1px 5px; gap: 9px; }
-  .maneuver-dice-faces { gap: 9px; }
-  .maneuver-body { padding: 4px clamp(7px,2.6cqw,14px) clamp(6px,2.6cqw,14px); gap: 6px; }
-  .maneuver-body > p { font-size: clamp(10px,3.1cqw,13px); text-align: center; }
-  .maneuver-explanation-wide { display: none; }
-  .maneuver-explanation-narrow { display: inline; }
-  .maneuver-card { padding: 3px clamp(8px,3.7cqw,17px); border-radius: 8px 3px; }
-  .maneuver-card::after { inset: 3px; border-radius: 5px 2px; }
-  .maneuver-card-copy { gap: 4px; }
-  .maneuver-card-copy > strong { font-size: clamp(19px,6.4cqw,29px); }
-  .maneuver-card-hint { font-size: clamp(10px,2.85cqw,13px); }
-  .maneuver-distance { font-size: clamp(8px,2.4cqw,11px); }
+  .maneuver-hero > img { width: 53%; left: auto; transform: none; mask-image: linear-gradient(90deg,transparent,black); }
+  .maneuver-hero::before { background: linear-gradient(90deg,#051e24ab,#071d2366); }
+  .maneuver-heading > span { display: none; }
+  .maneuver-heading > h2 { font-size: min(5.7cqw,7.7cqh); margin: 0 0 3px; }
+  .maneuver-heading small { font-size: clamp(10px,2.8cqw,13px); }
+  .maneuver-dice { --die-size: min(6.15cqw,8cqh); gap: 1.65cqw; }
+  .maneuver-dice-faces { gap: 1.65cqw; }
+  .maneuver-budget { height: 11cqh; font-size: min(4.6cqw,5.3cqh); }
+  .maneuver-budget b { font-size: min(5.4cqw,6.6cqh); }
+  .maneuver-budget img { width: 9cqh; height: 9cqh; }
+  .maneuver-card { gap: 4px; padding: 2px 3cqw; border-radius: 8px 3px; }
+  .maneuver-card::after { inset: 2px; border-radius: 6px 2px; }
+  .maneuver-card-copy { gap: min(1cqh,4px); }
+  .maneuver-card-copy > strong { font-size: min(6cqw,7.3cqh); }
+  .maneuver-card-hint { font-size: clamp(11px,min(3.35cqw,4cqh),16px); flex-direction: row; gap: 2cqw; }
+  .maneuver-distance { font-size: clamp(10px,min(3cqw,3.65cqh),13px); }
+  .maneuver-result { font-size: clamp(12px,min(3.75cqw,4.6cqh),18px); }
+  .maneuver-card-art { width: 55%; }
+  .maneuver-card::before { background: linear-gradient(90deg,var(--maneuver-shade) 45%,transparent 89%),linear-gradient(0deg,#011014bc,transparent); }
 }
-
-@media (max-height: 735px) and (orientation: portrait), (max-height: 560px) {
-  .maneuver-panel { grid-template-rows: minmax(55px,32%) minmax(0,1fr); }
-  .maneuver-panel > .reference-corners .ref-corner { width: 18px; }
-  .maneuver-hero { padding-block: 4px 5px; }
-  .maneuver-heading > span { font-size: 8px; }
-  .maneuver-heading > h2 { font-size: clamp(19px,5.4cqw,25px); }
-  .maneuver-dice { --die-size: clamp(15px,5.7cqw,24px); }
-  .maneuver-body { gap: 4px; padding-block: 3px 5px; }
-  .maneuver-body > p { font-size: 10px; }
-  .maneuver-card-copy { gap: 2px; }
-  .maneuver-card-hint { font-size: clamp(9px,2.7cqw,11px); line-height: 1.1; }
-  .maneuver-card-copy > strong { font-size: clamp(17px,5.4cqw,24px); }
+@container maneuver (height < 295px) {
+  .maneuver-hero { height: max(32px,16cqh); padding-inline: 5cqw; }
+  .maneuver-heading > h2 { margin: 0; font-size: min(5.8cqw,10cqh); }
+  .maneuver-heading small { display: none; }
+  .maneuver-budget { height: max(23px,12cqh); font-size: max(13px,6.4cqh); box-shadow: inset 0 0 0 2px #041b1e; }
+  .maneuver-budget b { font-size: max(15px,7.2cqh); }
+  .maneuver-budget img { height: 11cqh; width: 11cqh; }
+  .maneuver-body { gap: 2cqh; padding: 2cqh 2cqw 3cqh; }
+  .maneuver-card-copy { grid-template-columns: auto minmax(0,1fr); align-items: center; column-gap: 2cqw; row-gap: .7cqh; }
+  .maneuver-card-copy > strong { font-size: min(5cqw,8.8cqh); }
+  .maneuver-distance { font-size: max(10px,4.9cqh); letter-spacing: .03em; }
+  .maneuver-distance > i { display: none; }
+  .maneuver-result, .maneuver-card-hint { grid-column: 1/-1; line-height: 1.08; }
+  .maneuver-card-hint { font-size: clamp(10px,3.22cqw,5.75cqh); }
+  .maneuver-result { font-size: clamp(11px,6.25cqh,4.65cqw); }
+  .maneuver-card-arrow { width: 20px; height: 20px; }
+  .maneuver-card { padding-inline: 2.5cqw; }
+}
+@container maneuver (width < 345px) {
+  .maneuver-card-hint { font-size: min(3.28cqw,12px); }
+  .maneuver-card-arrow { width: 19px; height: 19px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

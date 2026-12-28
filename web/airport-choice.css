@@ -44,3 +44,7 @@
   grid-template-rows:clamp(36px,4.74dvh,60px) min(calc(100vw - 27px),calc(100% - clamp(234px,31dvh,354px))) minmax(0,1fr)
  }
 }
+
+.study .airport-pick .turn-copy:has(.flight-budget) { gap: .12em; }
+.study .airport-pick .flight-budget { color: #a0f2ce; font-weight: 680; }
+.study .airport-pick .flight-budget.is-short { color: #ffca69; }

@@ -627,11 +627,14 @@ function openDecks(next={kind:null,selected:null,filter:'',side:'face'}){
  deckView={...deckView,...next};
  const body=deckCollection(deckView),root=dialog.querySelector('.deck-library-dialog');
  if(dialog.open&&root){
-  const previous=root.querySelector('[data-action]:focus');
-  const action=previous?.dataset.action;
+  const index=root.querySelector('.folio-reading')?.dataset.index;
+  const previous=root.querySelector('.folio-collection-lobby,.folio-index,.folio-reading')?.dataset.deck;
   root.querySelector('.folio-collection-lobby,.folio-index,.folio-reading').outerHTML=body;syncFullscreenControls();
-  if(action==='deckFlip'||action==='deckStep')root.querySelector('[data-action="deckFlip"]')?.focus({preventScroll:true});
-  else root.querySelector('[data-deck-search],.folio-back,.folio-library-top button')?.focus({preventScroll:true});
+  // Opening a collection or returning to a card must not raise the mobile keyboard.
+  const selected=index!=null?root.querySelectorAll('[data-action=deckCard]')[Number(index)]:null;
+  const shelf=previous&&root.querySelector('.folio-collection-lobby [data-deck="'+previous+'"]');
+  const focus=selected||shelf||root.querySelector('[data-action=deckFlip],.folio-library-tabs [aria-pressed=true],.folio-back');
+  focus?.focus({preventScroll:true});
  }else modal('Колоды кампании',body,'','deck-dialog deck-library-dialog');
 }
 let lastDeckEvent=null;
@@ -1365,10 +1368,13 @@ async function handleClick(event){
  if(a==='salonPage'){layoutPages(b.closest('.salon-sheet'),Number(b.dataset.step));return;}
  if(a==='cards'){openHand();return;}
  if(a==='decks'||a==='deckHome'){soundscape.play('shuffle');openDecks();return;}
+ if(a==='deckClear'){
+  openDecks({filter:'',selected:null,side:'face'});return;
+ }
  if(a==='deckKind'||a==='deckSearchOpen'){
   const kind=b.dataset.deck||'all';
   if(kind!=='all'&&!Object.hasOwn(DECK_NAMES,kind))return;
-  soundscape.play('page');openDecks({kind,selected:null,filter:'',side:'face'});
+  soundscape.play('page');openDecks({kind,selected:null,filter:b.closest('.folio-library-tabs')?deckView.filter:'',side:'face'});
   if(a==='deckSearchOpen')dialog.querySelector('[data-deck-search]')?.focus();
   return;
  }
@@ -1565,6 +1571,11 @@ dialog.addEventListener('input',e=>{
  deckView.filter=e.target.value;
  const results=dialog.querySelector('.folio-index-results');
  if(results){results.innerHTML=searchDeckCollection(deckView.kind,deckView.filter);results.scrollTop=0;}
+});
+dialog.addEventListener('keydown',event=>{
+ if(event.key!=='Enter'||event.isComposing||!event.target.matches('[data-deck-search]'))return;
+ event.preventDefault();
+ dialog.querySelector('.folio-index-results button:not([hidden]):enabled')?.focus({preventScroll:true});
 });
 dialog.addEventListener('input',event=>{
  if(!event.target.matches('[data-atlas-search]'))return;

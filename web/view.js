@@ -1,12 +1,14 @@
 import {chipLayout,castingTray,boardChips,chipDefs,tableLights,candidateMedal} from './table-chips.js';
+import {compactArt} from './asset-variants.js';
 import {civicMark} from './engraving.js';
 import {specialGuide} from './special-guide.js';
 import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
 import {canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
-import {arrivalIdentity,arrivalKind} from './arrival-ui.js';
+import {arrivalIdentity,arrivalKind,developmentShortfall} from './arrival-ui.js';
 import {turnIdentity,turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
 import {courtChoicePanel} from './court-choice.js';
+import {routeBudget} from './city-budget.js';
 import {maneuverPanel,maneuverOverlay} from './maneuver.js';
 import {cityOffer} from './city-offer.js';
 import {turnBrief} from './turn-brief.js';
@@ -21,7 +23,7 @@ import {premiumBoard} from './concept-board.js';
 import {CAMPAIGN_COLORS,pluralRu,presentationPlayerId,actorHeading,currentRoll} from './campaign-ui.js';
 import {CITY_ART} from './city-catalog.js';
 import {CITIES,TILES} from './data.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,PERSONAS,planMove,getVotes,money,canHQ,canOffice,tileName,voteTarget,PLAYER_COLORS,cityFee,cityVotes,viewerId,actionPlayerId,infrastructureEntries,infrastructureTurn,infrastructureLimit} from './engine.js';
+import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,PERSONAS,planMove,getVotes,money,canHQ,canOffice,tileName,voteTarget,PLAYER_COLORS,cityFee,cityVotes,viewerId,actionPlayerId,infrastructureEntries,infrastructureProtected,infrastructureTurn,infrastructureLimit} from './engine.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iconPaths={
@@ -260,12 +262,7 @@ function actionButton(label,action,disabled,secondary=false,extra=''){
 export const choosingDestination=s=>s.phase==='decision'&&s.decision?.kind==='airportChoice';
 
 function destinationHint(s,position){
- const city=CITY_BY_ID[position],region=s.regions[position];
- if(city){
-  if(!region)return 'Открытие кампании · '+money(city.acquisition_cost_million_rub);
-  if(region.owner===s.current)return 'Ваш город · '+cityVotes(s,position)+'% поддержки';
-  return 'Плата сопернику · '+money(city.levels[region.level].money_million_rub);
- }
+ if(CITY_BY_ID[position])return 'Ваш город · '+cityVotes(s,position)+'% поддержки';
  return {
   start:'Без выплаты за проход «Старта».',court:'Соперники смогут вас обвинить.',
   president:s.players[s.current].persona==='lenin'?'Ленин не пропустит ход.':'Вы пропустите следующий ход.',
@@ -281,8 +278,11 @@ function destinationBrief(s,position,busy){
  const title=tile?deckTileLabel(position):'Свободный выбор';
  const src=!tile||tile.kind==='start'?'./assets/collection-airport/flight-apron.webp':
   './assets/board-tiles/'+(tile.kind==='city'?'city-'+position:'tile-'+tile.kind)+'.webp';
+ const budget=tile?.kind==='city'?routeBudget(s,position):null;
  const hint=!active?(s.network&&!s.network.connected?'Восстанавливаем связь…':player.name+' выбирает клетку.'):
   tile?destinationHint(s,position):'Выберите клетку на поле или стрелками.';
+ const preview=budget?.cost!=null?`<span>${budget.kind==='open'?'Открытие':'Плата'} · ${money(budget.cost)}</span>
+   <b class="flight-budget${budget.short?' is-short':''}">${budget.label}</b>`:`<span>${esc(hint)}</span>`;
  const action=active?actionButton(busy?'Перелёт…':'Подтвердить перелёт','airportChoose',busy||!tile,false,tile?'data-position="'+position+'"':''):'';
  const step=(direction,label)=>active?`<button data-action="airportStep" data-step="${direction}" aria-label="${label}" ${busy?'disabled':''}><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M6 3l9 9-9 9" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>`:'';
  return `<div class="brief standard-brief airport-pick" aria-live="polite">
@@ -291,7 +291,7 @@ function destinationBrief(s,position,busy){
   </div>
   <div class="destination-switch">
    ${step(-1,'Предыдущая клетка')}
-   <div class="turn-copy"><span>${esc(hint)}</span></div>
+   <div class="turn-copy">${preview}</div>
    ${step(1,'Следующая клетка')}
   </div>
   ${action?'<div class="turn-actions main-command">'+action+'</div>':''}
@@ -493,11 +493,16 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  <div><span>${icon('people')}Голоса города</span><b>${compare?`<em>${beforeVotes}%</em>`:''}${preview.votes}%</b></div>
  <div><span>${icon('coins')}За остановку</span><b>${compare?`<em>${money(c.levels[r.level].money_million_rub)}</em>`:''}${money(preview.payment)}</b></div>
  <div><span>${icon('hq')}${priceLabel}</span><b>${money(preview.cost)}</b></div></div>
- ${showAction&&plan.allowed?`<div class="cl-future"><span>После ${plan.type==='buy'?'вложения':'постройки'}</span><b>${icon('coins')}${money(p.cash-plan.cost)}</b><b>${icon('people')}${total+preview.votes-beforeVotes}%</b></div>`:`<p class="cl-advice">${tip}</p>`}
+ ${showAction&&plan.allowed?`<div class="cl-future"><span>После ${plan.type==='buy'?'вложения':'постройки'}</span><b>${icon('coins')}${money(p.cash-plan.cost)}</b><b>${icon('people')}${supportAfterDevelopment(s,position,preview.level)}%</b></div>`:`<p class="cl-advice">${tip}</p>`}
  ${showAction?`<button class="cl-primary" data-city-command="true" data-action="${plan.type}" data-position="${position}" ${plan.allowed?'':'disabled'}>${icon('flag')}${plan.label}</button>`:`<button class="cl-primary" data-action="${back}">${atlas?'Вернуться к атласу':'Вернуться на поле'}</button>`}
  </section>${atlas?'':cityInfrastructureSheet(s,position)}</div>`;
 }
 const CITY_LEVEL_NAMES={base:'Влияние',headquarters:'Предвыборный штаб',regional_office:'Региональное отделение'};
+function supportAfterDevelopment(s,position,level){
+ // Apply the zero floor only after taking outstanding Swan penalties into account.
+ const regions={...s.regions,[position]:{...s.regions[position],owner:s.current,level}};
+ return getVotes({...s,regions},s.current);
+}
 export function cityLevelPreview(s,position,requestedLevel,{atlas=false}={}){
  const c=CITY_BY_ID[position];if(!c)return null;
  const r=s.regions[position],level=Object.hasOwn(c.levels,requestedLevel)?requestedLevel:!atlas&&r?r.level:'base';
@@ -515,7 +520,7 @@ export function cityActionPlan(s,position,interactive=true){
  else if(own&&c.regional_office_cost_million_rub&&r.level!=='regional_office'){type='buildOffice';next='regional_office';cost=c.regional_office_cost_million_rub;label='Открыть отделение';hint='Остановитесь в столице округа. Нужны штабы во всех его городах, кроме исключения Николая II.';}
  else hint=own?'Город развит до максимального доступного уровня. Поддержка уже учтена в вашей кампании.':'При остановке здесь вы платите владельцу кампании напрямую.';
  if(type==='buildHQ'&&infrastructureEntries(s,position).length)hint='Сначала уберите чужие объекты на клетке «Инфраструктура».';
- if(type&&p.cash<cost)hint='Для этого действия не хватает средств.';
+ if(type&&p.cash<cost&&(type==='buy'||developmentShortfall(s,position)?.action===type))hint='Не хватает '+money(cost-p.cash)+'.';
  if(!interactive)hint='Просмотр города. Игровые действия доступны во время кампании.';
  else if(p.bot)hint='Сейчас ход компьютерного соперника. Вы можете изучить город.';
  const allowed=!!(type&&condition&&interactive&&!p.bot);
@@ -524,26 +529,46 @@ export function cityActionPlan(s,position,interactive=true){
 }
 
 export function overviewContent(s){return `<div class="overview-intro"><span>${icon('crown')}</span><div><strong>Путь к победе</strong><p><em>${voteTarget(s)}% поддержки</em> или <em>15 млрд ₽</em></p></div><span class="overview-round">РАУНД <b>${s.round}</b></span></div><div class="standings">${s.players.map(p=>`<button style="--seat:${CAMPAIGN_COLORS[p.id]}" class="standing ${s.current===p.id?'current':''}" data-action="candidate" data-player="${p.id}">${portrait(p.persona)}<span class="standing-main"><strong>${p.name}</strong><small>${p.bot?'Компьютер':s.mode==='manual'?'Игрок '+(p.id+1):'Ваша кампания'}${s.current===p.id?' · Сейчас ходит':''}</small><span class="race-meter" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,getVotes(s,p.id)/voteTarget(s)*100))}%"></i><i style="width:${Math.max(0,Math.min(100,p.cash/150))}%"></i></span></span><span class="standing-stat"><strong>${getVotes(s,p.id)}%</strong><small>${money(p.cash)}</small></span></button>`).join('')}</div><div class="overview-actions">${secondary(icon('list')+' Хроника','log')}${secondary(icon('book')+' Правила','rules')}${secondary(icon('crown')+' Кандидаты и гербы','miniatures')}${secondary(icon('lab')+' Сценарии','demo')}${secondary(icon('reset')+' Новая партия','new')}</div><p class="save-note">Партия автоматически сохраняется в этом браузере.</p>`;}
-function holdingRow(s,position,region,panoramic=false){
- const city=CITY_BY_ID[position],receipts=ownerReceipts(region);
- const builders=infrastructureEntries(s,position).map(({player,count})=>({
+function closestBuilder(s,position){
+ if(infrastructureProtected(s,position))return null;
+ return infrastructureEntries(s,position).map(({player,count})=>({
   id:player,count,remaining:infrastructureLimit(s,player)-count
- })).sort((a,b)=>a.remaining-b.remaining);
- const threat=builders[0];
+ })).sort((a,b)=>a.remaining-b.remaining)[0]??null;
+}
+function captureWarning(s,threat){
+ if(!threat)return '';
+ const {id,count,remaining}=threat,limit=count+remaining;
+ const persona=PERSONAS[s.players[id].persona],name=persona.name.length<=11?persona.name:persona.short;
+ const segments=Array.from({length:limit},(_,i)=>i<count?'<i class="lit"></i>':'<i></i>').join('');
+ return `<span class="capture-warning${remaining===1?' urgent':''}">
+  <span class="capture-strip">
+   <svg viewBox="0 0 28 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25"><path d="M14 2c3 3 7 5 12 5-1 12-2 17-12 23C4 24 3 19 2 7c5 0 9-2 12-5Z"/><path stroke-linecap="round" d="M14 10v7m0 4v.4"/></svg>
+   Угроза перехвата<span class="capture-meter" aria-hidden="true">${segments}</span>
+  </span>
+  <span class="capture-info"><span>${esc(name)} · ${count} из ${limit}</span><span>До перехвата ${remaining} ${pluralRu(remaining,'объект','объекта','объектов')}</span></span>
+ </span>`;
+}
+function holdingRow(s,position,region,panoramic=false,threat=closestBuilder(s,position)){
+ const city=CITY_BY_ID[position],receipts=ownerReceipts(region);
  const level={base:'Влияние',headquarters:'Штаб',regional_office:'Отделение'}[region.level];
- const progress=threat?`<small class="holding-challenge" style="--rival:${CAMPAIGN_COLORS[threat.id]}">${esc(PERSONAS[s.players[threat.id].persona].short)} · ${threat.count}/${threat.count+threat.remaining} до перехвата</small>`:'';
  const label=region.rentPartial?receipts.label:'Получено';
  if(panoramic){
-  const scene=position===1?'./assets/reference-v16/moscow-panorama.png':position===5?'./assets/reference-v30/yaroslavl-panorama.png':'./assets/board-tiles/city-'+position+'.webp';
+  const scene=position===1?'./assets/reference-v16/moscow-panorama.png'
+   :position===5?'./assets/reference-v30/yaroslavl-panorama.png'
+   :position===15?compactArt('./assets/federal/szfo.webp')
+   :'./assets/board-tiles/city-'+position+'.webp';
   return `<button class="salon-city" data-action="cityDetails" data-position="${position}">
    <span class="salon-panorama" style="--city:url('${scene}')">
-    <img alt="" src="${CITY_THUMBNAILS[position]}">
-    <span><b>${esc(city.city)}</b><span>${city.district_on_board} · ${level}</span></span><strong>${cityVotes(s,position)}%</strong>
+    ${position===15?'':'<img alt="" src="'+CITY_THUMBNAILS[position]+'" draggable="false">'}
+    <span class="region-level">${city.district_on_board} · ${level}</span>
+    <b class="${city.city.length>12?'long-city':''}">${esc(city.city)}</b>
+    <strong>${cityVotes(s,position)}% <small>голосов</small></strong>
    </span>
-   ${progress}
-   <span class="salon-cost"><span>Плата за остановку <em>${money(cityFee(s,position))}</em></span><span>${label} <em>${receipts.amount}</em></span></span>
+   ${captureWarning(s,threat)}
+   <span class="salon-cost"><span>Плата за остановку <em>${money(cityFee(s,position))}</em></span><span>${label} <em>${region.rentCollected==null?'Нет данных':receipts.amount}</em></span></span>
   </button>`;
  }
+ const progress=threat?`<small class="holding-challenge" style="--rival:${CAMPAIGN_COLORS[threat.id]}">${esc(PERSONAS[s.players[threat.id].persona].short)} · ${threat.count}/${threat.count+threat.remaining} до перехвата</small>`:'';
  return `<button class="city-choice holding-row" data-action="cityDetails" data-position="${position}">
   <img class="city-choice-art" src="${CITY_THUMBNAILS[position]}" alt="">
   <span><strong>${esc(city.city)}</strong><small>${city.district_on_board} · ${level}</small>${progress}</span>
@@ -568,6 +593,9 @@ export function candidateContent(s,id){
 // of the current page. Card bonuses and debts do not belong to a city.
 export function regionPortfolio(s,id){
  const p=s.players[id],cities=Object.entries(s.regions).filter(([,r])=>r.owner===id);
+ // The nearest captures come first, then keep the board order within each group.
+ const byRisk=cities.map(([pos,r])=>({pos:+pos,r,threat:closestBuilder(s,+pos)}))
+  .sort((a,b)=>(a.threat?.remaining??Infinity)-(b.threat?.remaining??Infinity)||a.pos-b.pos);
  const votes=cities.reduce((v,[pos])=>v+cityVotes(s,+pos),0);
  const total=cities.reduce((sum,[,r])=>sum+(r.rentCollected??0),0);
  const unknown=cities.some(([,r])=>r.rentCollected==null);
@@ -575,14 +603,14 @@ export function regionPortfolio(s,id){
  const income=unknown&&!total?'Нет данных':(partial?'от ':'')+(total?money(total):'0 ₽');
  const empty=id===viewerId(s)?'Откройте кампанию в свободном городе. Здесь появятся плата за остановку и доход от соперников.':'У кандидата пока нет городов.';
  return `<div class="salon-identity" style="--seat-color:${CAMPAIGN_COLORS[id]}">
-   <div class="salon-face"><img alt="" src="${AVATAR_ASSETS[p.persona]}"><i>${id+1}</i></div>
+   <div class="salon-face"><img alt="" src="${AVATAR_ASSETS[p.persona]}"></div>
    <div><b>${esc(p.name)}</b><span>Бюджет · ${money(p.cash)}</span></div>
    <button data-action="world" data-persona="${p.persona}" aria-label="История и досье кандидата">${icon('book')}Досье</button>
   </div>
   <div class="salon-totals">
    <div><b>${cities.length}</b>${pluralRu(cities.length,'город','города','городов')}</div>
    <div><b>${votes}%</b>голосов</div>
-   <div><b>${income}</b>${partial?'учтено':'получено'}</div>
+   <div class="${income.length>11?'long-income':''}"><b>${income}</b>${partial?'учтено':'получено'}</div>
   </div>
-  <div class="salon-rows">${cities.length?cities.map(([pos,r])=>holdingRow(s,+pos,r,true)).join(''):'<p>'+icon('flag')+empty+'</p>'}</div>`;
+  <div class="salon-rows">${cities.length?byRisk.map(({pos,r,threat})=>holdingRow(s,pos,r,true,threat)).join(''):'<p>'+icon('flag')+empty+'</p>'}</div>`;
 }

@@ -132,7 +132,6 @@
  font:600 16px/1.2 'Golos Text',sans-serif;
 }
 .folio-index-results{min-height:0;flex:1;overflow:auto;padding:0 4px 6px;overscroll-behavior:contain;scrollbar-width:thin}
-.folio-result-count{padding:3px 0 8px;font:500 13px/1.4 'Golos Text',sans-serif;color:#e4c48d}
 .folio-card-grid{
  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px;
  align-items:stretch;grid-auto-rows:minmax(140px,max-content);
@@ -146,19 +145,10 @@
 .folio-index-image>img,.folio-read-image img,.folio-read-image picture{display:block;width:100%;height:100%;object-fit:cover}
 .folio-index-card>small{padding:0 5px;color:#efd6a1;font:500 10px/1.2 'Golos Text',sans-serif}
 .folio-index-card>strong{padding:0 5px;font:700 25px/.93 var(--folio-serif);overflow-wrap:anywhere}
-.folio-read-body{display:grid;grid-template-columns:.9fr 1.1fr;flex:1;gap:clamp(10px,3vw,38px);align-items:center;min-height:0}
+.folio-read-body{flex:1;min-height:0}
 .folio-read-image{height:min(100%,57dvh);width:100%;border-radius:14px;border:2px solid #d7b078;box-shadow:0 10px 24px #0009;overflow:hidden}
 .folio-read-image:not(.is-back) img{object-fit:cover}
 .folio-read-image.is-back{justify-self:center;width:auto;aspect-ratio:2/3}
-.folio-read-text{display:grid;justify-items:center;text-align:center;align-content:center;max-height:100%;overflow:auto;padding:10px 4px;overscroll-behavior:contain}
-.folio-read-text .folio-number{font:700 clamp(16px,2vw,25px)/1 var(--folio-serif);letter-spacing:.05em;text-transform:uppercase;color:#e6bf7f}
-#dialog .folio-read-text h3{
- font:600 clamp(25px,4.45vw,57px)/.98 var(--folio-serif);color:var(--folio-ink);margin:.27em 0 .15em;
- overflow-wrap:anywhere;
-}
-#dialog .folio-read-text p{
- font:500 clamp(17px,2.15vw,30px)/1.12 var(--folio-serif);color:#f4e3bb;margin:6px auto;max-width:68ch;
-}
 .folio-reading-controls{display:flex;justify-content:center;gap:8px;flex:none}
 .folio-reading-controls .folio-utility{font-size:clamp(19px,2vw,30px)}
 .folio-game{
@@ -334,9 +324,7 @@
  .folio-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(102px,max-content);gap:7px}
  .folio-index-card>strong{font-size:clamp(18px,5.2vw,28px)}
  .folio-index-card>small{font-size:9px}
- .folio-read-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1.22fr) minmax(0,1fr);gap:5px}
  .folio-read-image{height:100%;max-height:50dvh}
- .folio-read-text{height:100%;align-content:start;padding-top:5px}
  .folio-game{padding:9px 12px 13px}
  .folio-game-head{gap:5px;padding:0 1px 8px}
  #dialog .folio-game-head h2{font-size:clamp(16px,4.8vw,29px);letter-spacing:.017em}
@@ -385,7 +373,6 @@
  .folio-verdict .folio-parties{margin:4px 0 8px}
  .folio-reading .folio-library-top{grid-template-columns:37px minmax(0,1fr) 37px}
  .folio-reading .folio-library-top button:first-child>span{display:none}
- .folio-reading .folio-read-body{grid-template-rows:minmax(0,.95fr) minmax(0,1fr)}
  .folio-swan-illustration{height:min(32dvh,205px)}
  .folio-swan .folio-game-head .folio-event-player .deck-portrait{width:32px}
  .folio-followup .folio-game-art{height:min(20dvh,135px)}
@@ -495,4 +482,128 @@
  #dialog .folio-travel .folio-route-art{width:min(70%,15dvh)}
  #dialog .folio-travel .folio-route-tile>strong{font-size:clamp(12px,11.4cqi,19px)}
  #dialog .folio-travel .folio-note{margin:3px auto;font-size:12px}
+}
+
+/* A compact search and an open card share a single display mount. */
+#dialog .deck-library-dialog .folio-index-results{container:folio-results / size}
+#dialog .deck-library-dialog .folio-read-body{
+ container:folio-reader / size;display:grid;grid-template:100% / 100%;place-items:center;
+ min-width:0;gap:0
+}
+#dialog .deck-library-dialog .folio-index .folio-search{width:min(100%,575px)}
+#dialog .deck-library-dialog .folio-search input::placeholder{color:#c2d0c5;opacity:1}
+#dialog .deck-library-dialog .folio-search input{font-size:clamp(16px,1.45vw,20px)}
+#dialog .folio-no-results{
+ display:grid;justify-items:center;align-content:center;text-align:center;
+ height:100%;gap:clamp(5px,2.4cqh,18px);color:#f9dd9f
+}
+#dialog .folio-no-results .folio-glass{width:clamp(24px,8cqh,50px);height:auto}
+#dialog .folio-no-results strong{font:700 clamp(23px,6cqh,38px)/1.1 var(--folio-serif)}
+#dialog .folio-no-results p{color:#dce9d9;margin:0;font:400 clamp(13px,3.5cqh,17px)/1.35 var(--body);text-wrap:balance}
+#dialog .folio-no-results button{min-height:40px;font:500 15px/1.15 var(--body)}
+#dialog .folio-matches{
+ height:100%;display:grid;justify-content:center;align-content:center;
+ grid-template: min(100%,115cqw) / minmax(0,min(100%,107cqh));
+ gap:clamp(9px,3cqmin,18px)
+}
+#dialog .folio-matches[data-count="2"]{grid-template:100% / repeat(2,minmax(0,1fr))}
+@container folio-results (aspect-ratio < 1){
+ #dialog .folio-matches[data-count="2"]{grid-template:repeat(2,minmax(0,1fr)) / 100%}
+ #dialog .folio-matches[data-count="1"]{grid-template: min(100%,147cqw) / 100%}
+}
+@container folio-results (height < 385px) and (width < 480px){
+ #dialog .folio-matches[data-count="2"]{grid-template:100% / repeat(2,minmax(0,1fr))}
+}
+#dialog .deck-library-dialog .folio-card-grid{
+ max-height:calc((108cqw / var(--spread-cols,2) + 8px) * var(--spread-rows,1));align-self:center;height:100%
+}
+#dialog .deck-library-dialog .folio-read-body .folio-print{
+ width:min(100%,115cqh);height:min(100%,150cqw)
+}
+#dialog .folio-print{
+ position:relative;min-width:0;min-height:0;display:grid;container:folio-print / size;
+ grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);isolation:isolate;
+ text-align:center;overflow:hidden;align-items:stretch;padding:clamp(2px,.57cqmin,4px);
+ border:2px solid transparent;border-radius:clamp(10px,3cqmin,21px);background:linear-gradient(var(--binding),#321f0e) padding-box,var(--foil) border-box;
+ box-shadow:inset 0 0 0 1px #542907,inset 0 0 0 3px #e4b979,0 3px 0 #492d14,0 8px 18px #0106068f
+}
+#dialog .folio-print>.reference-corners{inset:3px;color:#ffdc88}
+#dialog .folio-print .ref-corner{width:clamp(17px,10cqmin,47px);height:auto;stroke-width:2.6;filter:drop-shadow(0 1px 1px #421d00)}
+#dialog .folio-print-head,#dialog .folio-print-effect{
+ display:grid;min-width:0;place-content:center;justify-items:center;text-wrap:balance;
+ padding:clamp(5px,2.3cqmin,17px) 6.5cqw;
+}
+#dialog .folio-print-head{
+ gap:clamp(2px,.85cqmin,6px);text-shadow:0 2px 4px #24090b;
+ border-radius:clamp(6px,3cqmin,15px) clamp(6px,3cqmin,15px) 0 0;
+ background:radial-gradient(ellipse at top,var(--seal),var(--binding) 88%);
+ background:radial-gradient(ellipse at top,color-mix(in srgb,var(--seal) 82%,transparent),var(--binding) 88%),url('./assets/board-tiles/emerald-hide.webp') center/cover;
+ box-shadow:inset 0 -1px #ffd58c,inset 0 -3px #0006,inset 0 0 16px #0005;
+}
+#dialog .folio-print-head .folio-number{font:500 clamp(10px,3.4cqmin,17px)/1.18 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#ffe4af}
+#dialog .folio-print-head :is(h3,strong){
+ margin:0;font:700 clamp(14px,min(7.45cqw,8.2cqh),43px)/1.04 var(--folio-serif);
+ color:#fff2cf;letter-spacing:-.015em;
+}
+#dialog .folio-print-effect{
+ color:#2a170e;background:var(--stock);text-shadow:none;
+ font:700 clamp(15px,min(5.65cqw,7.3cqh),27px)/1.08 var(--folio-serif);
+ box-shadow:inset 0 1px #b98c51,inset 0 0 13px #8037005e;
+ border-radius:0 0 clamp(6px,3cqmin,15px) clamp(6px,3cqmin,15px);
+}
+#dialog .folio-print-effect .folio-divider{color:#91582e;width:min(48%,190px);height:clamp(9px,3.6cqmin,16px);margin-top:1.4cqmin}
+#dialog .folio-print-effect .folio-divider svg{flex:none;filter:none;width:1.45em}
+#dialog .folio-print-effect .folio-divider::before,#dialog .folio-print-effect .folio-divider::after{background:linear-gradient(90deg,transparent,currentColor);box-shadow:none}
+#dialog .folio-print-art,#dialog .folio-print-art :is(picture,img),#dialog .folio-print .folio-leaf{
+ width:100%;height:100%;min-height:0;max-height:none;max-width:none;margin:0;display:block;object-fit:cover;object-position:center 36%
+}
+#dialog .folio-print-art{overflow:hidden}
+#dialog .folio-matches [data-card="false-votes"] .folio-print-art img{object-position:39% 36%}
+#dialog .folio-matches [data-card="evidence"] .folio-print-art img{object-position:27% 36%}
+#dialog .folio-print .folio-leaf .folio-read-image:not(.is-back){height:100%;border:none;border-radius:0;box-shadow:none}
+#dialog .folio-print .folio-leaf .folio-read-image:not(.is-back)::after{inset:0;border:none;border-radius:0;box-shadow:inset 0 0 12px #33160377}
+#dialog .folio-print .folio-read-image.is-back img{object-fit:contain}
+#dialog .folio-print .folio-leaf .folio-read-image.is-back{height:min(100%,150cqw);width:min(100%,66.667cqh);border:none;box-shadow:none}
+#dialog button.folio-print:enabled:is(:hover,:focus-visible){filter:brightness(1.08);border-color:#f5d996}
+@container folio-print (width >= 265px) and (width <= 480px){
+ #dialog .folio-matches .folio-print-effect{font-size:clamp(15px,min(5.2cqw,7.3cqh),24px);padding-inline:5cqw}
+}
+@container folio-print (height >= 400px) and (width <= 480px){
+ #dialog .folio-read-body .folio-print-head h3{font-size:min(9.4cqw,40px)}
+ #dialog .folio-read-body .folio-print-effect{font-size:min(6.45cqw,26px);padding-block:4cqw}
+}
+@container folio-print (width < 265px){
+ #dialog .folio-print-head,#dialog .folio-print-effect{padding:5px 5cqw}
+ #dialog .folio-print-head :is(h3,strong){font-size:clamp(13px,9cqw,21px)}
+ #dialog .folio-print-effect{font:700 clamp(13px,9.8cqw,17px)/1.06 var(--folio-serif)}
+ #dialog .folio-print-effect .folio-divider{display:none}
+}
+@container folio-print (height < 265px){
+ #dialog .folio-print-head,#dialog .folio-print-effect{padding-block:4px}
+ #dialog .folio-print-effect .folio-divider{display:none}
+}
+@container folio-print (height < 180px){
+ #dialog .folio-matches .folio-print-effect{display:none}
+}
+@container folio-reader (aspect-ratio > 1.55) and (height < 490px){
+ #dialog .deck-library-dialog .folio-read-body .folio-print{
+  width:100%;height:100%;grid-template:auto 1fr / 46% 54%
+ }
+ #dialog .folio-read-body .folio-leaf{grid-area:1 / 1 / 3 / 2}
+ #dialog .folio-read-body .folio-print-head,#dialog .folio-read-body .folio-print-effect{padding:3cqmin 4cqw;display:grid}
+ #dialog .folio-read-body .folio-print-head{border-radius:0 9px 0 0}
+ #dialog .folio-read-body .folio-print-head h3{font-size:clamp(17px,min(5cqw,10cqh),33px)}
+ #dialog .folio-read-body .folio-print-effect{border-radius:0 0 9px;font-size:clamp(14px,min(3.5cqw,8cqh),24px)}
+}
+@media (min-height:590px) and (min-width:345px){
+ #dialog .deck-library-dialog .folio-library-tabs button,#dialog .deck-library-dialog .folio-search,
+ #dialog .deck-library-dialog .fp-nav button{min-height:44px}
+}
+@media (max-height:525px) and (orientation:portrait){
+ #dialog .folio-collection-lobby .folio-shelves .folio-shelf .folio-stack{width:min(85%,10.2dvh)}
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .folio-matches .folio-print{animation:folio-turn .18s ease-out both}
+ body:not(.reduce-motion) #dialog .folio-matches .folio-print:nth-of-type(2){animation-delay:.045s}
+ body:not(.reduce-motion) #dialog .folio-matches .folio-print{transition:filter .2s,border-color .2s}
 }
