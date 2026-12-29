@@ -4,7 +4,7 @@ import {deckEscape as esc} from './deck-folio.js';
 import {PERSONAS} from './engine.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 
-const template=`<link rel="stylesheet" href="./round-chart.css?v=5">
+const template=`<link rel="stylesheet" href="./round-chart.css?v=7">
 <svg aria-hidden="true" width="0" height="0" class="vault">
  <defs>
   <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
@@ -57,7 +57,7 @@ const template=`<link rel="stylesheet" href="./round-chart.css?v=5">
     <div class="gap" id="difference"></div>
    </div>
    <div id="legend" role="group" aria-label="Выделить кандидата" aria-describedby="legendHint"></div>
-   <p id="legendHint"><span><svg viewBox="-1 -1 38 28" aria-hidden="true"><use href="#crown"/></svg> Победитель партии</span><span id="hint"></span></p>
+   <p id="legendHint"><span><svg viewBox="-1 -1 38 28" aria-hidden="true"><use href="#crown"/></svg><span id="outcome"></span></span><span id="hint"></span></p>
   </aside>
  </section>
 </main>
@@ -111,6 +111,7 @@ export function chartSeries(seats,rows,viewer){
  }));
 }
 export function mountHistory(host,seats,rows,goal,winner,viewer){
+ host.classList.toggle('vk-layout',document.body.classList.contains('vk-launch'));
  const root=host.attachShadow({mode:'open'});
  root.innerHTML=template;
  const players=chartSeries(seats,rows,viewer);
@@ -121,7 +122,10 @@ export function mountHistory(host,seats,rows,goal,winner,viewer){
  legend.style.setProperty('--pairs',Math.ceil(players.length/2));
  if(players.length>=4)legend.classList.add('crowded');
  let cards,standings;
- let key='support',cursor=count,focus=-1,geometry,dragging=false;
+ const byBudget=players[winner].finance[count]>=15000;
+ const reason=byBudget?'Победа по бюджету':'Победа по голосам';
+ el('outcome').textContent=players[winner].short+' · '+reason;
+ let key=byBudget?'finance':'support',cursor=count,focus=-1,geometry,dragging=false;
  const label=n=>key==='support'?fmt(n)+'%':resultBudget(n);
  graph.setAttribute('aria-valuemin',first);
  graph.setAttribute('aria-valuemax',last);
@@ -145,7 +149,7 @@ function marker(shape,x,y,r,color,stroke='#081f1c',sw=1.2){
 function drawLegend(){
  legend.innerHTML=players.map((p,i)=>
   '<button class="candidate" aria-pressed="false" style="--color:'+p.color+'" data-key="'+i+'">'+
-  '<span class="rank"></span><span class="portrait"><img src="'+p.photo+'" alt="">'+(i===winner?'<span class="winner-label" title="Победитель партии">'+crown+'</span>':'')+(p.mine?'<span class="self-label">Вы</span>':'')+'</span>'+
+  '<span class="rank"></span><span class="portrait"><img src="'+p.photo+'" alt="">'+(i===winner?'<span class="winner-label" title="'+reason+'">'+crown+'</span>':'')+(p.mine?'<span class="self-label">Вы</span>':'')+'</span>'+
   '<span class="person"><strong><span class="short">'+esc(p.short)+'</span><span class="full">'+esc(p.name)+'</span></strong><span class="score">'+
   '<svg viewBox="0 0 42 21" aria-hidden="true"><path d="M1 10.5H41" stroke="currentColor" stroke-width="2.5"/>'+
   marker(p.shape,21,10.5,6.7,p.color)+'</svg><span></span></span></span></button>').join('');
@@ -252,7 +256,7 @@ function current(t){
   cards[i].querySelector('.rank').textContent=places[i];
   cards[i].classList.toggle('leader',places[i]===1);
   cards[i].querySelector('.score span').textContent=label(v);
-  cards[i].setAttribute('aria-label',places[i]+' место, '+p.name+(p.mine?', вы':'')+(i===winner?', победитель партии':'')+', '+label(v));
+  cards[i].setAttribute('aria-label',places[i]+' место, '+p.name+(p.mine?', вы':'')+(i===winner?', '+reason:'')+', '+label(v));
   el('dot-'+i).innerHTML=marker(p.shape,x(cursor),y(v),Math.max(3.6,Math.min(7,graph.clientWidth/96)),p.color,'#fff5cd');
  });
  selectLine(focus);
@@ -317,9 +321,9 @@ dialog.addEventListener('close',cleanup);
 const ready=()=>{
  if(!host.isConnected||!dialog.open)return;
  observer.observe(graph);
- drawChart();
+ choose(key);
  host.style.visibility='visible';
- el('support').focus({preventScroll:true});
+ el(key).focus({preventScroll:true});
 };
 const sheet=root.querySelector('link');
 if(sheet.sheet)ready();

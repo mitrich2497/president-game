@@ -1,5 +1,5 @@
 import {validCampaignNews} from './campaign-news.js';
-import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,airportExits,restorePoliticalDecision,airportNotice,airportChoiceDecision,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT} from './engine.js';
+import {isDefenceWin,CITY_BY_ID,TILE_BY_ID,AIRPORTS,EXITS,airportExits,restorePoliticalDecision,airportNotice,airportChoiceDecision,PERSONAS,SWAN,TRAVEL,LAWYERS,getVotes,voteTarget,infrastructureLimit,catalogueCard,restoreCardChoice,isDieCard,HISTORY_LIMIT,validCityPrice} from './engine.js';
 
 // Only validated gameplay data crosses the persistence boundary. Display names and
 // card effects come from the catalogue, not from editable browser storage.
@@ -8,6 +8,8 @@ export function parseCampaign(raw){
   if(typeof raw!=='string'||raw.length>250000)return null;
   const s=JSON.parse(raw),valid=(ok)=>{if(!ok)throw Error('Invalid campaign');};
   const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+  // Half of an odd rent total can leave a balance ending in 0.5 million.
+  const cash=n=>typeof n==='number'&&integer(n*2,-2e12,2e12);
   const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
   valid(record(s)&&s.version===1&&['bot','manual'].includes(s.mode));
   const exits=airportExits(s.airportMode);
@@ -19,7 +21,7 @@ export function parseCampaign(raw){
   valid(Array.isArray(s.lastDice)&&s.lastDice.length===2&&s.lastDice.every(n=>integer(n,1,6)));
   s.players=s.players.map((p,id)=>{
    valid(record(p)&&p.id===id&&Object.hasOwn(PERSONAS,p.persona)&&typeof p.bot==='boolean');
-   valid(integer(p.cash,-1e12,1e12)&&integer(p.bonusVotes,-1e6,1e6)&&integer(p.position,0,47));
+   valid(cash(p.cash)&&integer(p.bonusVotes,-1e6,1e6)&&integer(p.position,0,47));
    valid(integer(p.jail,0,3)&&integer(p.skip,0,1)&&typeof p.airportPending==='boolean');
    valid(!p.jail||p.position===12);
    valid(!p.airportPending||AIRPORTS.includes(p.position));
@@ -220,6 +222,34 @@ export function parseCampaign(raw){
    // Saves from the two-stage wheel and the «Гибкость» card still need a roll.
    result.notice='Идите через '+result.lastExit.name+'. Бросьте кубики.';
   }
+  // Retain the last issued ID after a decline or cancellation. A stale
+  // reply must never match another offer issued after a reload.
+  if(s.cityOfferSerial!==undefined){
+   valid(s.phase!=='finished'&&integer(s.cityOfferSerial,1));
+   result.cityOfferSerial=s.cityOfferSerial;
+  }
+  if(s.cityOffers!==undefined){
+   valid(result.cityOfferSerial!==undefined&&Array.isArray(s.cityOffers)&&integer(s.cityOffers.length,1,Object.keys(regions).length));
+   const offered=new Set();
+   result.cityOffers=s.cityOffers.map((offer,i)=>{
+    valid(record(offer));
+    const {id,seller,buyer,position,price}=offer;
+    valid(integer(id,i?s.cityOffers[i-1].id+1:1,s.cityOfferSerial)&&validCityPrice(price));
+    valid(integer(seller,0,last)&&integer(buyer,0,last)&&seller!==buyer);
+    valid(integer(position,1,47)&&regions[position]?.owner===seller&&!regions[position].infrastructure&&!offered.has(position));
+    offered.add(position);
+    return {id,seller,buyer,position,price};
+   });
+  }
+  // A travel card may temporarily move a different player. Only the owner
+  // of the current turn must already have answered all offers before play.
+  const turnOwner=cardChain?.borrowed?.current??s.current;
+  const due=(result.cityOffers||[]).filter(o=>o.buyer===turnOwner).map(o=>o.id);
+  if(due.length){
+   valid(['ready','airport','jailed'].includes(s.phase)&&!cardChain&&!s.airportDice&&!s.extraRoll&&!s.lastRoll&&!s.cardRoll);
+   valid(Array.isArray(s.cityInbox)&&s.cityInbox.length===due.length&&due.every((id,i)=>s.cityInbox[i]===id));
+   result.cityInbox=due;
+  }else valid(s.cityInbox===undefined);
   result.news=validCampaignNews(s.news,result);
   // Missing or damaged optional statistics must not invalidate a playable save.
   const count=result.players.length;
@@ -227,7 +257,7 @@ export function parseCampaign(raw){
    Array.isArray(row)&&row.length===1+count*2&&
    integer(row[0],i?s.history[i-1][0]+1:0,s.round-1)&&
    row.slice(1,1+count).every(n=>integer(n,0,2e6))&&
-   row.slice(1+count).every(n=>integer(n,-1e12,1e12))
+   row.slice(1+count).every(cash)
   )?s.history:[];
   return result;
  }catch{return null;}

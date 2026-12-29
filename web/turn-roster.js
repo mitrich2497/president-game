@@ -57,7 +57,7 @@ export function turnMast(s,ui,{icon}){
  const count=campaignCardCount(s.players[viewerId(s)]);
  const tool=(action,image,label,extra='',body='')=>`<button type="button" class="mast-tool mast-${action}" data-action="${action}" aria-label="${label}" title="${label}" ${extra}>${icon(image)}${body}</button>`;
  return `<header class="mast" aria-label="Кампания">
-  <div class="wordmark"><img src="${crest}" alt="" draggable="false"><b>Президент</b></div>
+  <button type="button" class="wordmark mast-office" data-action="office" aria-label="Кабинет" title="Кабинет"><img src="${crest}" alt="" draggable="false"><b>Кабинет</b></button>
   <div class="round">Раунд <b>${s.round}</b></div>
   <div class="mast-review">${reviewButton(s,'board')}</div>
   <span class="scene-actor">${turnIdentity(s)}</span>

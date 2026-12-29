@@ -46,3 +46,14 @@ test('starting a roll keeps the same turn panel and locks both controls while th
  assert.match(html,/data-action="roll" disabled/);
  assert.match(html,/data-action="forecast" disabled[^>]*aria-pressed="false"/);
 });
+
+test('compact routes show the start award and constrain the preview to the two-dice range',()=>{
+ const state=fromOmsk();
+ state.players[0].position=45;
+ const preview=forecastSum=>renderScreen(state,45,1,false,null,{forecastEnabled:true,forecast:true,forecastSum});
+ const phone=preview(7);
+ assert.match(phone,/class="rp-compact">.*За старт \+1 млрд ₽/);
+ assert.match(phone,/class="rp-stepper"[\s\S]*Прогноз · 7 шагов/);
+ assert.match(preview(2),/data-action="forecastStep" data-sum="1"[^>]+disabled/);
+ assert.match(preview(12),/data-action="forecastStep" data-sum="13"[^>]+disabled/);
+});

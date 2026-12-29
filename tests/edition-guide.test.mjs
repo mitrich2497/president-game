@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {TILES} from '../web/data.js';
-import {scenario} from '../web/engine.js';
+import {newGame,scenario} from '../web/engine.js';
 import {cityDetails} from '../web/view.js';
 import {pauseGuide} from '../web/pause-guide.js';
 import {SPECIAL_GUIDES} from '../web/edition-text.js';
@@ -24,9 +24,9 @@ test('pause menu uses the active candidate and round and keeps local and online 
   assert.ok(!body.includes('undefined'));
  }
 });
-test('six illustrated tile guides have independent text, matching artwork and working rule routes',()=>{
+test('seven illustrated tile guides have independent text, matching artwork and working rule routes',()=>{
  const state=scenario('multiplayer'),original=structuredClone(state);
- const expected={infra:['infrastructure',0],lawyer:['cards',0],president:['turn',1],court:['turn',1],travel:['cards',2],swan:['cards',1]};
+ const expected={start:['turn',0],infra:['infrastructure',0],lawyer:['cards',0],president:['turn',1],court:['turn',1],travel:['cards',2],swan:['cards',1]};
  assert.deepEqual(Object.keys(SPECIAL_GUIDES).sort(),Object.keys(expected).sort());
  for(const [kind,[chapter,page]] of Object.entries(expected)){
   const guide=specialGuide(kind);
@@ -45,7 +45,7 @@ test('six illustrated tile guides have independent text, matching artwork and wo
  }
  assert.equal(specialGuide('constructor'),'');
  assert.equal(specialGuide('airport'),'');
- assert.equal(specialGuide('start'),'');
+ assert.match(specialGuide('start'),/\+1 млрд ₽/);
  assert.deepEqual(state,original);
 });
 test('the game loads both guide styles and standalone text-free scene assets',()=>{
@@ -57,6 +57,15 @@ test('the game loads both guide styles and standalone text-free scene assets',()
   const bytes=readFileSync(web('assets/edition/'+key+'.webp'));
   assert.equal(bytes.toString('ascii',8,12),'WEBP',key);
  }
+});
+test('Start preview quotes the viewing candidate’s real income with card and ability bonuses',()=>{
+ const s=newGame({human:'brezhnev'});
+ s.current=1; // Looking at the board during the computer's turn.
+ assert.match(cityDetails(s,0),/\+1,5 млрд ₽/);
+ s.players[0].retainedSwan={factory:1};
+ const before=structuredClone(s);
+ assert.match(cityDetails(s,0),/\+1,7 млрд ₽/);
+ assert.deepEqual(s,before);
 });
 test('extra actions follow the viewing candidate and the number of opponents',()=>{
  for(const [persona,position,person] of [['anna',16,/Анна/],['witte',16,/Витте/],['stolypin',16,/Столыпин/],['khrushchev',2,/Хрущёв/]]){

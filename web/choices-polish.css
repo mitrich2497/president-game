@@ -1,0 +1,140 @@
+/* The route and its funding are separate decisions. Keep both paths active,
+   and reserve a full-width balance line inside each button. */
+#app .maneuver-card {
+ --route-edge:4.2cqw;
+ grid-template-columns:minmax(0,1fr) auto;
+ grid-template-rows:minmax(0,1fr) auto;
+ background:var(--maneuver-shade);
+}
+#app .maneuver-hero>img{width:53%;mask-image:linear-gradient(to left,#000 58%,transparent)}
+#app .maneuver-card-copy .price{font-weight:500;text-shadow:0 1px 5px #000}
+#app .maneuver-card .hq-result{
+ --ink:#9cf4ca;
+ width:auto;
+ margin-inline:calc(-1 * var(--route-edge));
+ padding-inline:var(--route-edge);
+ background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 12%,#011c1b),#001418eb);
+ height:clamp(34px,7.6cqh,66px);
+ isolation:isolate;
+ color:var(--ink);
+ border-top-color:transparent;
+}
+#app .maneuver-card .hq-result::before{
+ content:'';position:absolute;inset:-1px var(--route-edge) auto;height:1px;
+ background:#f8e6ab55;pointer-events:none;
+}
+#app .maneuver-card .hq-result.is-short{--ink:#ffb397}
+#app .maneuver-card .hq-result>span:first-child svg{color:inherit}
+#app .maneuver-card:has(.hq-result) .maneuver-card-art{object-position:center 65%;height:84%}
+#app .maneuver-card::before{background:linear-gradient(90deg,var(--maneuver-shade) 5%,color-mix(in srgb,var(--maneuver-shade) 92%,transparent) 32%,transparent 86%),linear-gradient(0deg,#021417f7 4%,#02141788 43%,transparent 89%)}
+#app .maneuver-card-arrow{background:linear-gradient(135deg,#102a28ee,#041a1dcc);box-shadow:0 1px 5px #0007,inset 0 0 0 3px #f3de981c}
+#app .maneuver-card .income{color:#ffe09c}
+#app .hq-result .ordinary{color:#efebd8}
+@container maneuver (height < 490px){
+ #app .maneuver-hero>img{mask-image:linear-gradient(90deg,transparent 5%,#000)}
+ #app .maneuver-hero{height:min(14cqh,60px)}
+ #app .maneuver-heading h2{margin:0}
+ #app .maneuver-heading small{display:none}
+ #app .maneuver-card-copy {gap:min(.88cqw,.8cqh)}
+ #app .maneuver-card:has(.hq-result) .maneuver-card-art{height:79%}
+ #app .maneuver-card .hq-result{height:clamp(20px,8.35cqh,32px);padding-bottom:1px}
+ #app .maneuver-card-copy .price{font-size:clamp(11px,min(3.35cqw,4.2cqh),16px)}
+ #app .maneuver-card-copy>strong{font-size:min(6.1cqw,7.75cqh)}
+ #app .maneuver-distance{font-size:min(3cqw,3.8cqh)}
+ #app .maneuver-card .hq-result>span:first-child b{font-size:min(3.5cqw,4.85cqh)}
+ #app .hq-result .hq-votes b{font-size:min(3.9cqw,4.85cqh)}
+ #app .hq-result .ordinary{font-size:min(3.15cqw,4.25cqh)}
+}
+@container maneuver (height < 450px) and (height >= 214px){
+ #app .hq-tools{display:grid;grid-template-columns:1fr auto;align-items:center;margin-inline:3cqw}
+ #app .hq-tools .maneuver-hero{grid-column:1/-1;padding-inline:2cqw}
+ #app .hq-tools .hq-stats{display:flex;height:100%;margin:0 2cqw 0 0;border-bottom:1px solid #d3b47e54}
+ #app .hq-tools .hq-stats span{font-size:0;gap:0}
+ #app .hq-tools .hq-stats svg{height:4.7cqw;width:4.7cqw;margin-right:1.6cqw}
+ #app .hq-tools .hq-stats b{font-size:3.72cqw}
+ #app .hq-panel{width:100%;margin:0;padding:0 2cqw;height:clamp(33px,11cqh,39px);gap:1.7cqw}
+ #app .hq-panel .hq-icon{height:6cqw;width:6cqw}
+ #app .hq-panel .hq-copy,#app .hq-panel i{display:none}
+ #app .hq-panel b{font-size:4.6cqw}
+ #app .hq-panel>svg{width:3.3cqw}
+}
+@container maneuver (height < 295px){
+ #app .maneuver-card{--route-edge:3cqw;padding-inline:var(--route-edge)}
+ #app .maneuver-card .hq-result{height:clamp(17px,8.5cqh,25px)}
+ #app .maneuver-card-copy{gap:1px 2cqw}
+ #app .maneuver-card-copy>strong{font-size:min(5.3cqw,7.8cqh)}
+ #app .maneuver-distance{font-size:clamp(10px,3cqw,12px)}
+ #app .maneuver-card-copy .price{font-size:clamp(10px,3.35cqw,13px)}
+ #app .maneuver-card .hq-result>span:first-child b{font-size:clamp(10px,3.5cqw,14px)}
+ #app .hq-result .hq-votes b,#app .hq-result .ordinary{font-size:clamp(10px,3.35cqw,13px)}
+ #app .maneuver-card:has(.income) .maneuver-distance{max-width:none;flex-flow:column nowrap;align-items:flex-start;gap:1px}
+ #app .maneuver-card .income{font-size:clamp(9px,2.95cqw,12px);white-space:nowrap}
+ #app .hq-tools .maneuver-hero{height:max(28px,14cqh)}
+}
+/* In a short portrait viewport, the stepper gives each control a whole
+   thumb-width. The full distribution remains available on taller panels. */
+.rp-stepper,.rp-compact{display:none}
+@container brief (height < 200px){
+ #app .rp-panel .rp-route .rp-hero{display:flex;align-items:stretch;justify-content:center;gap:2px;padding:0 4cqw}
+ #app .rp-panel .rp-route :is(.rp-origin,.rp-distro,.rp-detail,.rp-address small){display:none}
+ #app .rp-panel .rp-route .rp-address{align-items:center}
+ #app .rp-panel .rp-route .rp-name{font-size:clamp(15px,6cqw,23px)}
+ #app .rp-panel .rp-route .rp-name[data-long=true]{font-size:clamp(14px,5.1cqw,20px)}
+ #app .rp-panel .rp-route .rp-compact{display:flex;justify-content:space-between;font:550 clamp(11px,3.55cqw,14px)/1.12 var(--body);gap:4px;color:#ffdf99;white-space:nowrap}
+ #app .rp-compact b{color:#92efd3}
+ #app .rp-panel .rp-stepper{display:flex;align-items:center;justify-content:space-between;padding:1px 3cqw 5px;text-align:center;gap:5px}
+ #app .rp-panel .rp-stepper button{width:20%;height:clamp(32px,26cqh,44px);min-height:0;padding:0;font:500 24px/1 var(--body);color:#ffe7b0;border:1px solid #caac72;border-radius:7px;background:linear-gradient(#1b5148,#0a2b28)}
+ #app .rp-panel .rp-stepper button:disabled{opacity:.42}
+ #app .rp-stepper strong{display:block;color:#ffdf99;font-size:clamp(13px,4.35cqw,16px);line-height:1.1}
+ #app .rp-stepper small{display:block;font:480 clamp(10px,3.4cqw,12px)/1.2 var(--body)}
+ #app .study .order .rp-panel .rp-route .rp-hero:before{display:none}
+}
+@container brief (height < 124px){
+ #app .rp-panel .rp-route .rp-hero{gap:0}
+ #app .rp-panel .rp-route :is(.rp-name,.rp-name[data-long=true],.rp-odds){font-size:14px;line-height:1}
+ #app .rp-panel .rp-stepper{padding-block:1px 4px}
+ #app .rp-panel .rp-stepper button{height:29px}
+}
+/* A short sheet has no room for the help text in the title. */
+#dialog .dl-idle .dl-capture-hint{display:none}
+@media (max-width:900px) and (max-height:680px) and (orientation:portrait){
+ #dialog .dl-details .dl-idle:has(.dl-capture-hint)>p{display:none}
+ #dialog .dl-details .dl-idle:has(.dl-capture-hint)>p.dl-capture-hint{display:block;color:#f8dfac;line-height:1.23}
+ #dialog .dl-details .dl-idle:has(.dl-capture-hint) .dl-blueprint{height:11dvh}
+}
+/* Let the user return to the card without having to aim at the text. */
+#dialog .fr-title button.cr-inline{min-height:40px}
+@media (orientation:portrait) and (max-height:765px){
+ #dialog .ev-swan[data-card="hotline"] .ev-illustration>img{object-position:center top}
+ #dialog .ev-swan[data-card="hotline"] .ev-series{font-size:10px;letter-spacing:.045em;gap:5px;padding-right:8px}
+ #dialog .ev-swan[data-card="hotline"] .ev-series img{width:22px;height:22px}
+}
+@media (max-width:309px){
+ /* VK has its own safe area and tool row. */
+ body:not(.vk-launch) #app .study .mast .tools{flex:0 1 auto;min-width:0}
+ body:not(.vk-launch) #app .study .mast .mast-tool{min-width:0;flex:0 1 38px}
+ body:not(.vk-launch) #app .study .mast .mast-office.wordmark{min-width:40px;padding-inline:1px}
+ body:not(.vk-launch) #app .study .mast .mast-office.wordmark b{font-size:9px}
+ body:not(.vk-launch) #app .study .mast .mast-office.wordmark img{width:30px}
+ #app .study .standard .brief:has([data-action=reactionNo]) .turn-copy{font-size:11px;line-height:1.1;gap:1px}
+ #app .study .standard .brief:has([data-action=reactionNo]) .turn-copy strong{font-size:15px}
+ #dialog .folio-swan .folio-game-head h2 .folio-mark{display:none}
+ #dialog .folio-swan .folio-game-head h2{font-size:10px!important;gap:.22em;letter-spacing:0}
+ #dialog .folio-swan .folio-swan-details .folio-play-description{font-size:14px;text-wrap:pretty}
+ #dialog .suit-head .suit-step span{font-size:10px;padding-inline:.6em;letter-spacing:.03em}
+ #dialog .suit-head .suit-step i{display:none}
+ #dialog .ev-swan .ev-budget{flex-direction:column;justify-content:center;gap:1px}
+ #dialog .ev-swan .ev-budget strong{white-space:nowrap}
+ #dialog .ev-swan .ev-controls .ev-primary{font-size:14px}
+ #dialog .ev-swan .ev-controls .ev-primary svg{width:17px}
+ #dialog .decision-sheet .dl-mode{font-size:12px;gap:2px}
+ #dialog .decision-sheet .dl-mode img{width:16px}
+ #dialog .decision-sheet .dl-cityhead h2{font-size:16px}
+ #dialog .decision-sheet .dl-cityhead nav{gap:0}
+ #dialog .decision-sheet.dl-infra .dl-citypane .dl-list .dl-city{column-gap:5px;padding-right:10px}
+ #dialog .decision-sheet .dl-city .dl-cityname small{font-size:11px}
+ #dialog .decision-sheet .dl-metrics{font-size:10px}
+ #dialog .decision-sheet.dl-infra .dl-place{font-size:12px;gap:4px}
+ #dialog .decision-sheet.dl-infra .dl-place strong{letter-spacing:-.015em}
+ #dialog .decision-sheet .dl-place small{font-size:11px;padding-left:4px}
+}

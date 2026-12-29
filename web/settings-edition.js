@@ -6,7 +6,7 @@ import {chipPreview,getChipStyle} from './table-chips.js';
 
 const asset=name=>'./assets/collection-settings/'+name+'.webp';
 const tabs=[
- ['audio','Звук'],['news','Сводка'],['motion','Анимация'],['chips','Игра']
+ ['audio','Звук'],['news','Новости'],['motion','Анимация'],['chips','Игра']
 ];
 export const SETTINGS_TABS=tabs.map(([id])=>id);
 const effects=[

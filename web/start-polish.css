@@ -120,7 +120,11 @@
 #app .opening-scene .lore .numbers{display:grid;margin:-4px 0 2px}
 #app .opening-scene .numbers div{font-size:11px}
 #app .opening-scene .numbers b{font-size:17px}
-#app .opening-scene .artifact,#app .opening-scene .lore .rubric{display:none}
+#app .opening-scene .lore .rubric{display:none}
+#app .opening-scene .artifact{width:min(13.5vw,7.3dvh,46px);margin-bottom:-4px}
+}
+@media(orientation:portrait) and (max-height:545px){
+#app .opening-scene .artifact{display:none}
 }
 @media(orientation:landscape) and (max-height:540px){
 #app .opening-scene .lore{width:46%;left:1.2%}
@@ -468,9 +472,19 @@
 @media(orientation:portrait) and (max-height:669px){
  #app .nomination .title h3{font-size:16px}
 }
-@media(orientation:portrait) and (max-height:569px){
- #app .nomination .ability .example{display:none}
- #app .nomination .ability .info{background:none;border:none;box-shadow:none}
+/* On small phones reserve the numerical example whenever the actual print
+   has room for it, including when VK changes the usable viewport. */
+@media(orientation:portrait) and (max-height:740px){
+ #app .nomination .nom-sheet:not(:has(.nom-art[open])){container:ballot-print / size}
+ #app .nomination .poster .nom-art:not([open]) summary{padding-inline:7px;grid-template-columns:minmax(0,1fr)}
+ @container ballot-print (max-height: 232px){
+  #app .nomination .poster .ability{padding-block:5px;gap:3px;justify-content:space-evenly}
+  #app .nomination .poster .example{gap:3px}
+  #app .nomination .poster .example small{gap:4px;letter-spacing:0}
+ }
+ @container ballot-print (max-height: 204px){
+  #app .nomination .poster .example{display:none}
+ }
 }
 
 /* Ability */
@@ -649,7 +663,7 @@ body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(5dvh,24px) - 22px)
  #app .nomination .poster .nom-art h2{font-size:min(21px,3.7vw)}
 }
 #app .nomination .poster .nom-art:not([open]) summary{padding-bottom:clamp(12px,2.4dvh,26px)}
-#app .nomination .poster .nom-art h2{line-height:.98}
+#app .nomination .poster .nom-art h2{line-height:1.08}
 #app .nomination .compare{font-size:13px;gap:4px;color:#dac193}
 #app .nomination .compare b{white-space:nowrap}
 #app .nomination .compare em{line-height:1.16}
@@ -750,3 +764,11 @@ body.vk-launch #app .nomination .nom-art[open] summary:after{
  body.vk-launch #app .nomination .btop .players{grid-area:1/4;gap:2px;font-size:12px}
 }
 #dialog[open]>.modal-body.hero-meaning-dialog .story small a:after{content:"";position:absolute;inset:0}
+
+/* On a short screen the panel grows with the actual seat count. */
+@media(max-width:360px) and (orientation:portrait),(max-height:649px) and (orientation:portrait),
+ (orientation:landscape) and (max-height:560px){
+ #dialog[open]>.modal-body.setup-roster-dialog{height:auto;max-height:100%}
+ #dialog[open]>.modal-body.setup-roster-dialog .entries{grid-auto-rows:minmax(0,1fr)}
+ #dialog[open]>.modal-body.setup-roster-dialog .entries article{min-height:0;height:clamp(48px,10.6dvh,66px)}
+}

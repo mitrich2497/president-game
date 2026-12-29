@@ -4,8 +4,9 @@ import {roomEscape as esc} from './room-grand.js';
 
 import {pluralRu} from './campaign-ui.js';
 import {cityLocative} from './city-cases.js';
-import {CITY_BY_ID} from './engine.js';
-import {AVATAR_ASSETS} from './design-assets.js';
+import {CITY_BY_ID,cityFee,cityVotes,getVotes,money} from './engine.js';
+import {AVATAR_ASSETS,CITY_THUMBNAILS} from './design-assets.js';
+import {ownerReceipts} from './infrastructure-ui.js';
 
 const records=n=>n+' '+pluralRu(n,'запись','записи','записей');
 const keepCitiesTogether=text=>esc(text).replace(/Санкт-Петербург|Ростов[е]?-на-Дону|Улан-Удэ/g,city=>city.replaceAll('-','‑'));
@@ -21,6 +22,34 @@ export function sheet(title,content,kind){
 }
 export function pageNav(){
  return '<nav class="salon-pages" aria-label="Страницы" hidden><button class="round-tool" data-action="salonPage" data-step="-1" aria-label="Предыдущая страница">‹</button><output aria-live="polite"></output><button class="round-tool" data-action="salonPage" data-step="1" aria-label="Следующая страница">›</button></nav>';
+}
+
+// Preview the snapshot without linking into the currently loaded campaign.
+export function archiveContent(s){
+ const id=s.current,p=s.players[id],count=s.players.length;
+ const cities=Object.keys(s.regions).map(Number).filter(n=>s.regions[n].owner===id);
+ const row=n=>{
+  const city=CITY_BY_ID[n],region=s.regions[n];
+  const level={base:'Влияние',headquarters:'Штаб',regional_office:'Отделение'}[region.level];
+  const {amount,label}=ownerReceipts(region);
+  return `<div class="archive-city">
+   <img alt="" src="${CITY_THUMBNAILS[n]}">
+   <div><strong>${keepCitiesTogether(city.city)}</strong><small>${city.district_on_board} · ${level} · ${cityVotes(s,n)}%</small></div>
+   <span>За визит<b>${money(cityFee(s,n))}</b></span>
+   <span>${region.rentPartial?label:'Получено'}<b>${region.rentCollected==null?'Нет данных':amount}</b></span>
+  </div>`;
+ };
+ return `<div class="archive-banner">
+  <img src="${AVATAR_ASSETS[p.persona]}" alt="">
+  <div><small>Раунд ${s.round} · ${count} ${pluralRu(count,'участник','участника','участников')}</small>
+   <strong>${esc(p.name)}</strong>
+   <div class="archive-score"><span>Бюджет<b>${money(p.cash)}</b></span><span>Поддержка<b>${getVotes(s,id)}%</b></span></div>
+  </div>
+ </div>
+ <div class="archive-head"><span>Города</span><strong>${cities.length}</strong></div>
+ <div class="salon-rows">${cities.length?cities.map(row).join(''):'<div class="archive-empty">'+icon('flag')+'У кандидата пока нет городов</div>'}</div>
+ ${pageNav()}
+ <button class="salon-gold" data-action="restorePrevious">${icon('reset')} Восстановить эту партию</button>`;
 }
 
 // Old games store prose. Only split out a figure for a complete, known entry.

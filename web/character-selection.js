@@ -83,7 +83,7 @@ export function setupRosterContent(roster,seat){
     </div>
    </article>`;
   }).join('')}</div>
-  <footer>${startIcon('group')}<span>Передавайте устройство по очереди. <br>Занятые герои меняются местами.</span></footer>`;
+  <footer>${startIcon('group')}<span>${roster.filter(p=>!p.bot).length>1?'Передавайте устройство по очереди.':'Нажмите на портрет, чтобы выбрать героя.'} <br>Занятые герои меняются местами.</span></footer>`;
 }
 
 // The full illustrated diagrams are on the reverse. Keep the two sides of an

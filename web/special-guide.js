@@ -3,6 +3,7 @@ import {referenceCorners} from './reference-art.js';
 
 import {SPECIAL_GUIDES,OPEN_RULES} from './edition-text.js';
 import {infrastructureEmblem} from './infrastructure-ui.js';
+import {money} from './engine.js';
 
 const objects=['bridge','shield','banner','hourglass','dice','train','statue','book'];
 function object(name){
@@ -12,6 +13,7 @@ function object(name){
 
 const infrastructureModes={bridge:'place',shield:'remove',banner:'headquarters'};
 function artwork(name,kind){
+ if(name==='coin')return '<span class="sg-coin"></span>';
  if(kind==='infra')return infrastructureEmblem(infrastructureModes[name]);
  if(objects.includes(name))return object(name);
  if(name==='bail')return object('dice')+'<span class="sg-coin"></span>';
@@ -21,9 +23,10 @@ function artwork(name,kind){
 }
 const flourish='<svg class="sg-flourish" viewBox="0 0 100 38" aria-hidden="true" fill="currentColor"><path d="M2 28C28 4 43 14 64 25S91 35 99 30C82 40 71 33 55 27S30 12 2 28M15 30C39 20 57 34 68 35C51 26 33 20 15 30M94 30C76 28 76 9 59 7C42 5 41 16 49 16C53 16 54 12 50 11C56 10 60 17 67 22Q82 33 94 30M90 28C80 23 85 12 70 3Q77 23 90 28M25 14Q32 6 39 8Q34 16 25 14"/></svg>';
 
-export function specialGuide(kind,persona,players){
+export function specialGuide(kind,persona,players,income){
  if(!Object.hasOwn(SPECIAL_GUIDES,kind))return '';
- const {title,subtitle,subtitles,steps,note,rules:[chapter,page]}=SPECIAL_GUIDES[kind];
+ const {title,subtitle,subtitles,steps,note,bonusNote,rules:[chapter,page]}=SPECIAL_GUIDES[kind];
+ const bonus=kind==='start'&&income>1000;
  const tailored=persona==='khrushchev'&&players<3?null:subtitles?.[persona];
  return `${referenceCorners()}<article class="tile-guide sg-${kind}">
   <header class="sg-heading">
@@ -34,10 +37,10 @@ export function specialGuide(kind,persona,players){
   <div class="sg-content">
    <ul class="sg-steps">${steps.map(([mark,heading,detail])=>`
     <li><div class="sg-icon sg-icon-${mark}" aria-hidden="true">${artwork(mark,kind)}</div>
-     <div class="sg-step"><h3>${heading}</h3><p>${detail}</p></div>
+     <div class="sg-step"><h3>${mark==='coin'&&income?'+'+money(income):heading}</h3><p>${detail}</p></div>
     </li>`).join('')}
    </ul>
-   <aside class="sg-note"><div class="sg-icon sg-icon-book" aria-hidden="true">${object('book')}</div><p>${note}</p></aside>
+   <aside class="sg-note"><div class="sg-icon sg-icon-book" aria-hidden="true">${object('book')}</div><p>${bonus?bonusNote:note}</p></aside>
    <button type="button" class="sg-rules" data-action="ruleChapter" data-chapter="${chapter}" data-rule-page="${page}">${OPEN_RULES}</button>
   </div>
  </article>`;

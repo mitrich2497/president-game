@@ -1,4 +1,4 @@
-/* Only the six illustrated guides. Start, airport and decision dialogs keep their own layout. */
+/* Illustrated guides. Airport and decision dialogs keep their own layout. */
 #dialog:has(.tile-guide){
  width:min(660px,calc(100vw - 18px),calc(73dvh - 16px));max-width:none;
  height:fit-content;max-height:calc(100dvh - 16px);min-height:0;
@@ -7,6 +7,10 @@
  background:#032112;color:#ffefbe;box-shadow:0 12px 70px #000b,0 0 0 3px #241804,0 0 0 4px #c49442
 }
 #dialog:has(.tile-guide)::backdrop{background:#010a09b3;backdrop-filter:blur(5px)}
+/* Avoid interpolating between the two layouts on rotation. */
+@media(prefers-reduced-motion:reduce){
+ #dialog:has(.tile-guide),#dialog .special-city-dialog:has(.tile-guide),#dialog .tile-guide *{transition-duration:0s!important}
+}
 #dialog:has(.tile-guide)>.metal-frame,
 #dialog .special-city-dialog:has(.tile-guide)>.modal-top>div,
 #dialog .special-city-dialog:has(.tile-guide)>.modal-top::after{display:none}
@@ -47,6 +51,11 @@
 .sg-president{--title-size:11.2cqi;--step-size:5.88cqi;--copy-size:clamp(16px,4.2cqi,26px)}
 .sg-lawyer{--title-size:12.3cqi}
 .sg-travel{--title-size:10cqi}
+.sg-start{--title-size:12cqi;--step-size:5.7cqi}
+.sg-start .sg-icon-coin .sg-coin{height:104%;transform:none}
+#dialog .sg-start .sg-icon-coin+.sg-step h3{font-size:calc(var(--step-size) * 1.32)}
+.sg-start .sg-subtitle{letter-spacing:.03em}
+.sg-start .sg-scene{object-position:center 45%}
 .sg-heading{
  display:flex;flex-direction:column;justify-content:end;align-items:center;
  position:relative;isolation:isolate;min-height:min(59.5cqi,38dvh);text-align:center;padding:0 3cqi

@@ -15,6 +15,7 @@ export function collectCampaignNews(before,after,action){
  const add=(kind,player,position,extra={})=>events.push({id:`${after.serial}:${events.length}:${kind}`,round:after.round,actor:player,persona:after.players[player].persona,kind,position,...extra});
  for(const [key,r] of Object.entries(after.regions)){
   const pos=Number(key),old=before.regions[key];
+  if(action.type==='CITY_REPLY'&&old?.owner!==r.owner)continue; // A sale is not an infrastructure takeover.
   if(!old||old.owner!==r.owner){
    add(old?'capture':'acquire',r.owner,pos,{previousOwner:old?.owner??null,level:r.level,cost:paid,count:action.type==='INFRA_PLACE'?infrastructureLimit(after,r.owner):null,limit:infrastructureLimit(after,r.owner)});
   }else if(CITY_DEVELOPMENT_ORDER[r.level]>CITY_DEVELOPMENT_ORDER[old.level]){add(r.level==='regional_office'?'office':'hq',r.owner,pos,{level:r.level,cost:paid});}

@@ -1,0 +1,194 @@
+/* Cabinet artwork is loaded only with the scene. The live note, budget and
+   pins stay separate from the room and follow the current candidate. */
+#dialog .office-scene{
+ --cab-serif:Cormorant,Georgia,serif;--cab-gold:#f1ce87;--cab-text:#ffedc3;--cab-ink:#212312;--cab-accent:#193723;
+ position:relative;isolation:isolate;width:100%;height:100%;container:cab / size;
+ display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ font:650 16px/1.1 var(--cab-serif);color:var(--cab-text);text-align:left;text-shadow:none;background:#031b15;
+ box-sizing:border-box;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%
+}
+#dialog .office-scene.cab-evening{--cab-accent:#811e12}
+#dialog .office-scene *{box-sizing:border-box;min-width:0;min-height:0;word-break:normal;overflow-wrap:normal;hyphens:none}
+#dialog .office-scene button{display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;user-select:none;background:transparent;color:inherit;font:inherit;border:0;border-radius:0;padding:0;position:relative;text-shadow:none;white-space:nowrap;line-height:1.04;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#dialog .office-scene button:focus-visible{outline:2px solid #fffbd0;outline-offset:-3px}
+#dialog .office-scene button svg{flex:none;color:var(--cab-gold);width:1.14em;height:1.14em;pointer-events:none}
+#dialog .office-scene .cab-fit{white-space:nowrap}
+#dialog .cab-bar{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;min-height:clamp(46px,6.65cqh,112px);padding:0 1.15cqw;position:relative;z-index:5;
+ background:radial-gradient(ellipse at 50% 140%,#0d3a2f,transparent 71%),linear-gradient(180deg,#061e1a,#021913 88%);box-shadow:0 2px 6px #0006,inset 0 -1px 0 #f3bb64c4,inset 0 -2px 0 #664723}
+#dialog .cab-bar [data-office=back]{justify-self:start;gap:.22em;padding-inline:.18em .5em;min-width:44px;min-height:44px;font:650 clamp(16px,1.76cqw,38px)/1 var(--cab-serif)}
+#dialog .cab-bar [data-action=toggleFull]{width:clamp(44px,5.6cqh,86px);height:clamp(44px,5.6cqh,86px);font-size:clamp(17px,1.8cqw,35px)}
+#dialog .cab-bar [data-action=toggleFull] svg{width:53%;height:53%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#dialog .cab-bar :is([data-action=toggleFull],[data-office=back]):hover{background:#ffdf8a0d}
+#dialog .cab-bar h2{outline:none;justify-self:center;display:flex;align-items:center;gap:.42em;white-space:nowrap;font:700 clamp(23px,min(3.55cqw,5.5cqh),95px)/1 var(--cab-serif);margin:0;text-shadow:0 .06em .06em #000a;letter-spacing:0;text-transform:none;color:var(--cab-text)}
+#dialog .cab-bar h2 svg{color:#d8aa55;width:1.25em;height:.69em;fill:currentColor}
+#dialog .cab-bar h2 svg:last-child{transform:scaleX(-1)}
+#dialog .cab-numbers{justify-self:end;display:flex;align-items:center;justify-content:center;font:700 clamp(14px,1.72cqw,37px)/1.1 var(--cab-serif);font-variant-numeric:lining-nums;color:#ffefcd;max-width:100%}
+#dialog .cab-numbers>span{display:flex;align-items:center;gap:.32em;padding:0 .8em;white-space:nowrap;flex:none}
+#dialog .cab-numbers>span+span{border-left:1px solid #f1c47bba}
+#dialog .cab-numbers svg{width:1.1em;height:1.1em;flex:none;color:var(--cab-gold)}
+
+#dialog .cab-desk{position:relative;display:grid;grid-template-rows:1fr;isolation:isolate;overflow:hidden;container:desk / size;background:linear-gradient(145deg,#231507,#251206 56%,#120d08)}
+#dialog .cab-view{position:relative;overflow:hidden;container:room / size}
+#dialog .office-scene .cab-deal-link{
+ position:absolute;bottom:2.4%;left:2.1%;isolation:isolate;gap:.45em;
+ min-height:clamp(35px,8cqh,65px);padding:.45em .88em;
+ color:#ffedc5;border:1px solid #f6cf7c;border-radius:.32em;
+ background:linear-gradient(145deg,#144531,#031f19);
+ font:700 clamp(16px,min(2.1cqw,5.3cqh),38px)/1 var(--cab-serif);
+ text-shadow:0 1px 3px #0009;box-shadow:inset 0 0 0 2px #06281d,inset 0 0 0 3px #ffd17a52,0 4px 10px #13090382;
+}
+#dialog .office-scene .cab-deal-link:hover{filter:brightness(1.2)}
+@media(max-aspect-ratio:6/5){
+ #dialog .office-scene .cab-deal-link{bottom:1.55%;left:3%;min-height:clamp(32px,12cqh,52px);font-size:clamp(16px,4.7cqw,26px)}
+}
+#dialog .cab-room{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max(100%,min(177cqh,114cqw));height:max(100%,min(50cqw,118cqh));container:painting / size;
+ background:url('./assets/office/scene/day.webp') center / 100% 100% no-repeat}
+#dialog .cab-evening .cab-room{background-image:url('./assets/office/scene/evening.webp')}
+#dialog .cab-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 14% 26% at 13% 41%,#ffd76777 0%,#ffe49926 45%,transparent 100%),radial-gradient(ellipse 38% 16% at 32% 65%,#fff5b34d,transparent);mix-blend-mode:screen;opacity:.5}
+#dialog .cab-evening .cab-light{opacity:.83}
+#dialog .cab-markers{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+#dialog .cab-pin{--size:max(5px,.72cqw);position:absolute;left:var(--x);top:var(--y);width:var(--size);height:calc(var(--size)*.52);margin-left:calc(-.5 * var(--size));margin-top:calc(-.26 * var(--size));display:block;border-radius:50%;
+ background:linear-gradient(#fff4a8 7%,#c47f17 58%,#754008 75%,#ffe17d);box-shadow:0 0 0 1px #70400d,0 2px 2px #3f180a79}
+#dialog .cab-pin:after{content:'';position:absolute;inset:1px 1px 30%;background:radial-gradient(ellipse at 35% 20%,#efffc0,#035a46 45%,#04332c);border-radius:100%}
+#dialog .cab-hq,#dialog .cab-aim{--size:max(7px,1.06cqw)}
+#dialog :is(.cab-hq,.cab-aim):before{content:'';position:absolute;bottom:40%;left:36%;width:28%;height:calc(var(--size)*1.04);border-radius:6px;background:linear-gradient(90deg,#4c2507,#fff5c3 40%,#d2922c 80%,#693106)}
+#dialog :is(.cab-hq,.cab-aim):after{inset:auto auto calc(var(--size)*.94) 7%;width:86%;height:calc(var(--size)*.86);background:radial-gradient(circle at 30% 23%,#fff 4%,#b4e37b 12%,#00763d 38%,#062f1b 66%,#9fb069 86%);box-shadow:inset 0 0 2px 1px #0e320e,0 1px 2px #351906}
+#dialog .cab-office{--size:max(12px,2.4cqw);background:none;box-shadow:none}
+#dialog .cab-office:after{inset:auto 0 32%;height:calc(var(--size)*1.05);background:url('./assets/works/pavilion.webp') center bottom / contain no-repeat;border-radius:0;filter:sepia(.75) saturate(1.7) brightness(1.07) drop-shadow(1px 2px 1px #4c2809a8)}
+#dialog .cab-many .cab-pin:not(.cab-aim){transform:scale(.72);transform-origin:center}
+#dialog .cab-aim{z-index:3;--size:max(9px,1.14cqw);background:#d59516;box-shadow:0 0 0 1px #985c0f,0 0 0 2px #ffda7e,0 0 9px 5px #ffe99e}
+#dialog .cab-aim:after{filter:none;inset:auto auto calc(var(--size)*.93) 6%;border-radius:100%;height:calc(var(--size)*.9);background:radial-gradient(circle at 34% 26%,#fff 12%,#ffed82 25%,#fd9d04 51%,#b34901 70%,#ffe290);box-shadow:0 0 0 1px #a35404,0 0 0 2px #ffe183,0 0 10px 5px #ffc14c}
+
+#dialog .office-scene .cab-tag{position:absolute;display:block;font:700 clamp(14px,1.7cqw,42px)/1 var(--cab-serif);isolation:isolate}
+#dialog .office-scene .cab-tag span{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0 .68em;white-space:nowrap;min-height:1.56em;background:linear-gradient(155deg,#12362a,#011810);color:#ffebaf;border:1px solid #f6cf7c;border-radius:.28em;box-shadow:inset 0 0 0 1px #784825,0 2px 4px #180900b0;text-shadow:0 1px 2px #0009;letter-spacing:.01em}
+#dialog .office-scene .cab-summary{left:64.4%;top:23%;width:15.8%;height:26%}
+#dialog .office-scene .cab-summary span{left:50.8%;top:20.9%;min-width:62%;min-height:max(1.56em,18.3%)}
+#dialog .office-scene .cab-map{left:14%;top:56%;width:46.5%;height:33%}
+#dialog .office-scene .cab-map span{left:45.1%;top:16.9%;min-width:26.8%;min-height:max(1.56em,15.2%)}
+#dialog .office-scene .cab-tag:focus-visible{outline:none}
+#dialog .office-scene .cab-tag:is(:hover,:focus-visible) span{color:#fffce3;box-shadow:0 0 0 2px #422416,0 0 0 3px #ffd886,0 0 17px #ffc365b3}
+
+#dialog .cab-note{position:absolute;right:.7%;bottom:3.1%;width:38.9%;height:max(44.5cqh,min(23.1cqw,53cqh));color:var(--cab-ink);text-shadow:none;text-align:left;container:note / size;filter:drop-shadow(0 3px 4px #130500c9)}
+#dialog .cab-paper{position:absolute;inset:0;background:linear-gradient(120deg,#fffdfa54,transparent 45%,#b8733329),#faedd4 url('./assets/history/paper.webp') 50% 50%/110% 157%;
+ clip-path:polygon(0 3%,2.2% 0,97.8% 0,100% 3%,100% 97%,97.8% 100%,2.2% 100%,0 97%);box-shadow:inset 0 0 2px #fff3cb,inset 0 0 6px #bf873c}
+#dialog .cab-paper:after{content:'';position:absolute;inset:2.5% 1.45%;border:clamp(2px,.46cqw,6px) double var(--cab-accent);clip-path:inherit;opacity:.77}
+#dialog .cab-paper:before{content:'';position:absolute;inset:1.3% .69%;border:1px solid #9a6d3882;clip-path:inherit}
+#dialog .cab-cut{position:absolute;top:7%;right:3.1%;width:30%;height:63%;background:url('./assets/office/scene/kremlin.webp') center bottom/contain no-repeat;mix-blend-mode:multiply;filter:contrast(1.35) brightness(1.08);pointer-events:none}
+#dialog .cab-cut.cab-cathedral{background-image:url('./assets/office/scene/cathedral.webp')}
+#dialog .cab-cut.cab-landmark{background:none;display:flex;align-items:end;justify-content:center;filter:none}
+#dialog .cab-cut img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:grayscale(1) contrast(1.22) sepia(.28);opacity:.84}
+#dialog .cab-stamp{position:absolute;bottom:5%;right:4%;height:25%;aspect-ratio:1;background:url('./assets/office/scene/star.webp') center/contain no-repeat;border-radius:50%;mix-blend-mode:multiply;filter:contrast(1.17) brightness(1.12)}
+#dialog .cab-evening .cab-stamp{background-image:url('./assets/office/scene/laurel.webp')}
+#dialog .cab-kicker{position:absolute;top:7%;left:6.2%;width:59%;height:9%;display:flex;gap:.64em;align-items:center;color:var(--cab-accent);text-transform:uppercase;letter-spacing:.23em;font:720 min(4.1cqw,8.2cqh)/1 var(--cab-serif)}
+#dialog .cab-kicker:after{content:'';flex:1;height:1px;background:currentColor;opacity:.74}
+#dialog .cab-note h3{position:absolute;left:6%;top:17%;width:59.5%;height:21%;display:flex;align-items:center;margin:0;font:700 min(8.7cqw,18cqh)/1 var(--cab-serif);letter-spacing:-.03em;text-transform:none;text-shadow:none;color:#181d12}
+#dialog .cab-note h3.cab-short{font-size:min(10cqw,19.5cqh)}
+#dialog .cab-rows{position:absolute;top:39%;left:6.2%;width:58.5%;height:27%;display:grid;grid-template-rows:1fr 1fr;color:#242214}
+#dialog .cab-row{display:flex;align-items:center;justify-content:space-between;gap:.5em;border-top:1px solid #916434aa;font:700 min(4.42cqw,8.6cqh)/1.1 var(--cab-serif);font-variant-numeric:lining-nums}
+#dialog .cab-row:last-child{border-bottom:1px solid var(--cab-accent)}
+#dialog .cab-row>*{flex:none}
+#dialog .cab-row strong{font:inherit;font-weight:700;font-size:1.09em}
+#dialog .cab-row b{color:#065727}
+#dialog .office-scene [data-office=advice]{position:absolute;display:flex;justify-content:space-evenly;align-items:center;left:6%;bottom:10%;width:64%;height:19.5%;padding:0 2.7%;gap:.3em;isolation:isolate;
+ color:#ffedba;font:700 min(5.65cqw,10.8cqh)/1.1 var(--cab-serif);text-shadow:0 1px 2px #000b;
+ background:linear-gradient(150deg,#fff9bd,#c38c29 24%,#f6ce5e 60%,#fff5a9 77%,#d6951c 91%);
+ clip-path:polygon(0 18%,3% 0,97% 0,100% 18%,100% 82%,97% 100%,3% 100%,0 82%)}
+#dialog .office-scene [data-office=advice]:before{content:'';position:absolute;inset:clamp(2px,.54cqw,6px);background:linear-gradient(165deg,#195240,#00241a 55%,#03251d);box-shadow:inset 0 0 0 1px #151508,inset 0 0 0 2px #dca94567;clip-path:inherit;z-index:-1}
+#dialog .office-scene [data-office=advice]:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#dialog .office-scene [data-office=advice] svg{width:1em;height:1em}
+#dialog .office-scene [data-office=advice] span{flex:0 1 auto}
+
+
+/* A narrow viewport keeps the full map and a thumb-sized stationery action. */
+@media (max-aspect-ratio: 6/5){
+ #dialog .cab-bar{grid-template-columns:1fr auto 1fr;grid-template-rows:1fr auto;min-height:0;padding:0 1.8cqw}
+ #dialog .cab-bar h2{font-size:clamp(23px,min(7.5cqw,4.6cqh),56px)}
+ #dialog .cab-bar [data-office=back] span,#dialog .cab-bar h2 svg{display:none}
+ #dialog .cab-bar [data-office=back]{padding:0;font-size:clamp(19px,4.9cqw,32px)}
+ #dialog .cab-bar [data-action=toggleFull]{justify-self:end}
+ #dialog .cab-numbers{grid-column:1/-1;grid-row:2;width:100%;height:clamp(32px,4.57cqh,71px);border-top:1px solid #cea760b0;font-size:clamp(16px,min(4.55cqw,2.95cqh),32px)}
+ #dialog .cab-numbers>span{padding-inline:3.3cqw}
+ #dialog .cab-desk{grid-template-rows:minmax(0,1fr) clamp(166px,33.9cqh,49cqw);background:linear-gradient(180deg,#211306 58%,#011e19)}
+ #dialog .cab-room{width:clamp(100%,84cqh,110cqw);height:max(100%,min(107cqw,133cqh));background-image:url('./assets/office/scene/day-portrait.webp')}
+ #dialog .cab-evening .cab-room{background-image:url('./assets/office/scene/evening-portrait.webp')}
+ #dialog .cab-light{background:radial-gradient(ellipse 20% 27% at 15% 48%,#ffb64788,transparent),radial-gradient(ellipse 45% 21% at 31% 66%,#ffdf9377,transparent)}
+ #dialog .cab-pin{left:var(--u);top:var(--v);--size:max(4px,.9cqw)}
+ #dialog .cab-hq{--size:max(6px,1.52cqw)}
+ #dialog .cab-aim{--size:max(8px,2.1cqw)}
+ #dialog .cab-office:not(.cab-aim){--size:max(11px,3.8cqw)}
+ #dialog .office-scene .cab-tag{font-size:clamp(14px,3.72cqw,36px)}
+ #dialog .office-scene .cab-map{left:11%;top:57%;width:79%;height:29%}
+ #dialog .office-scene .cab-map span{left:39.5%;top:17.5%;min-width:30.3%;min-height:max(1.58em,17.4%)}
+ #dialog .office-scene .cab-summary{left:69%;top:33%;width:25.5%;height:29%}
+ #dialog .office-scene .cab-summary span{left:49%;top:19.4%;min-width:78%;min-height:max(1.56em,17.3%);padding-inline:.5em}
+ #dialog .cab-note{position:relative;grid-row:2;inset:auto;width:96%;height:96%;align-self:start;justify-self:center}
+}
+@media (max-aspect-ratio: 3/5){
+ #dialog .cab-desk{grid-template-rows:minmax(0,1fr) clamp(166px,34cqh,64cqw)}
+}
+@media (min-aspect-ratio: 1201/1000) and (max-width:970px){
+ #dialog .cab-bar{grid-template-columns:auto 1fr auto auto}
+ #dialog .cab-note{width:41.5%;height:max(46cqh,min(25cqw,56cqh));bottom:2.5%}
+ #dialog .cab-bar h2 svg{display:none}
+}
+@media (min-aspect-ratio: 1201/1000) and (max-height:510px){
+ #dialog .cab-bar{min-height:42px}
+ #dialog .cab-bar h2{font-size:clamp(20px,3.5cqw,29px)}
+ #dialog .cab-note{width:42%;height:max(52cqh,min(27cqw,58cqh));bottom:2%}
+ #dialog .cab-numbers>span{padding-inline:1.55cqw}
+ #dialog .cab-bar [data-action=toggleFull]{width:44px;height:44px}
+}
+@media (min-aspect-ratio: 1201/1000) and (max-width:575px){
+ #dialog .cab-bar [data-office=back] span{display:none}
+ #dialog .cab-numbers>span{padding-inline:1.3cqw}
+}
+/* The VK panel occupies only the top line, not the budget row below. */
+body.vk-launch #dialog .cab-bar [data-action=toggleFull]{margin-right:var(--vk-menu-width,0px)}
+@media (max-aspect-ratio:6/5) and (max-width:650px){
+ body.vk-launch #dialog .cab-bar{grid-template-columns:44px 1fr auto}
+ body.vk-launch #dialog .cab-bar h2{justify-self:center}
+}
+@media (min-aspect-ratio:1201/1000) and (max-width:670px){
+ body.vk-launch #dialog .cab-bar [data-office=back] span{display:none}
+ body.vk-launch #dialog .cab-numbers>span{padding-inline:.75cqw}
+}
+@container note (max-width:355px){
+ #dialog .cab-note h3{width:65%;font-size:min(9.4cqw,18cqh)}
+ #dialog .cab-cut{width:24%;right:3%}
+ #dialog .cab-rows{width:65%}
+ #dialog .cab-row{font-size:min(4.95cqw,9.3cqh);gap:.22em}
+ #dialog .office-scene [data-office=advice]{height:max(38px,20.5%);width:69%;bottom:8%}
+ #dialog .cab-stamp{height:min(24%,17cqw)}
+}
+@container note (max-width:305px){
+ #dialog .cab-note h3{width:88%;font-size:min(9.4cqw,17.5cqh)}
+ #dialog .cab-kicker{width:88%;font-size:clamp(11px,4.45cqw,14px)}
+ #dialog .cab-cut{display:none}
+ #dialog .cab-rows{width:88%;height:28%;top:38%}
+ #dialog .cab-row{font-size:min(6cqw,10cqh)}
+ #dialog .office-scene [data-office=advice]{font-size:min(6.6cqw,12cqh)}
+}
+@container note (max-height:154px){
+ #dialog .cab-note h3{top:14%;font-size:min(8.7cqw,16cqh)}
+ #dialog .cab-rows{top:34%;height:29%}
+ #dialog .office-scene [data-office=advice]{bottom:6%;height:max(34px,27%)}
+}
+@container note (min-aspect-ratio: 12/5){
+ #dialog .cab-stamp{height:28%;right:7%}
+ #dialog .cab-cut{width:19%;right:3%}
+ #dialog .cab-kicker,#dialog .cab-note h3,#dialog .cab-rows{width:70%}
+ #dialog .office-scene [data-office=advice]{width:70%;height:24%;bottom:7%}
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .cab-room{animation:cab-room-in .47s ease-out both}
+ body:not(.reduce-motion) .cab-note{animation:cab-deliver .53s cubic-bezier(.15,.83,.25,1) both;transform-origin:75% 73%}
+ body:not(.reduce-motion) .cab-light{animation:cab-lamp 6s ease-in-out infinite alternate}
+ body:not(.reduce-motion) .cab-pin{animation:cab-plant .42s cubic-bezier(.22,.75,.23,1.21) calc(125ms + var(--i)*17ms) backwards}
+ body:not(.reduce-motion) .cab-aim:after{animation:cab-lead 2.45s ease-in-out infinite alternate}
+ body:not(.reduce-motion) .cab-tag span{transition:box-shadow .24s,color .24s}
+}
+@keyframes cab-room-in{from{opacity:.55}to{opacity:1}}
+@keyframes cab-lamp{to{opacity:.21}}
+@keyframes cab-deliver{from{opacity:.25;transform:translate(1%,6%) rotate(1.2deg)}to{opacity:1;transform:none}}
+@keyframes cab-plant{from{opacity:0;translate:0 -.7em}to{opacity:1;translate:0 0}}
+@keyframes cab-lead{to{box-shadow:0 0 0 1px #8b4406,0 0 0 3px #ffd45e,0 0 15px 9px #ffa72b,0 0 25px 12px #fff74d70}}

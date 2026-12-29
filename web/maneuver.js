@@ -1,4 +1,5 @@
-import {AIRPORTS,CITY_BY_ID,TILE_BY_ID,lapIncome,money,planMove} from './engine.js';
+import {AIRPORTS,CITY_BY_ID,TILE_BY_ID,getVotes,lapIncome,money,planMove,voteTarget} from './engine.js';
+import {officeAdvice,officePurchaseVotes} from './office-advice.js';
 import {routeBudget} from './city-budget.js';
 import {deckTileLabel} from './deck-ui.js';
 import {EXIT_GATES,GATES} from './airport-hub.js';
@@ -8,8 +9,10 @@ const isChoice=s=>s.phase==='decision'&&s.decision?.kind==='moveChoice';
 const stepsLabel=n=>n<5?'шага':'шагов';
 const icons={
  arrow:'<path d="m9 5 7 7-7 7"/>',
- check:'<circle cx="12" cy="12" r="11" fill="currentColor" opacity=".2" stroke="none"/><path d="m6.5 12 3.5 3.5 7.5-8" stroke-width="2.7"/>',
- warning:'<path d="M10.3 4.3Q12 1 13.7 4.3L22 19q1 2-1.5 2h-17Q1 21 2 19Z" stroke-width="2"/><path d="M12 10v4m0 3v.1" stroke-width="2.5"/>'
+ crown:'<path d="m3.3 7 4.9 4.2L12 4l3.8 7.2L21 7 18 17H6zM7 20h10"/><circle cx="3" cy="6" r=".65"/><circle cx="12" cy="3" r=".65"/><circle cx="21" cy="6" r=".65"/>',
+ votes:'<circle cx="12" cy="7" r="3.3"/><path d="M6.5 20v-1.6a5.5 5.5 0 0 1 11 0V20M4.6 6a2.8 2.8 0 0 0 0 5.6M2 19v-2a3.1 3.1 0 0 1 3.3-3M19.4 6a2.8 2.8 0 0 1 0 5.6M22 19v-2a3.1 3.1 0 0 0-3.3-3"/>',
+ coins:'<ellipse cx="9.5" cy="5.6" rx="6.3" ry="3"/><path d="M3.2 5.6v11.6a6.3 3 0 0 0 12.6 0V5.6M3.2 9.5a6.3 3 0 0 0 12.6 0M3.2 13.4a6.3 3 0 0 0 12.6 0M16 8.3c3 .2 4.8 1.2 4.8 2.5v6.8c0 1.4-2.6 2.4-4.1 2.45M16 13.5c2.4 0 4.8-1.2 4.8-2.7M16 16.8c2.4 0 4.8-1.2 4.8-2.7"/>',
+ start:'<path d="M5 21V4m1 1c5-4 9 2 14-1v9c-5 3-9-3-14 1"/>'
 };
 const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
@@ -33,29 +36,45 @@ function tilePreview(s,route){
  const city=CITY_BY_ID[to];
  const kind=AIRPORTS.includes(to)?'airport':TILE_BY_ID[to].kind;
  const art=city?(to===17?'turn-scenes/kaliningrad.webp':'board-tiles/city-'+to+'.webp'):specialTiles[kind][0];
- let hint='',result='';
+ let hint=budget.label;
  if(budget.kind==='open'||budget.kind==='fee'){
-  const purchase=budget.kind==='open';
-  hint=(purchase?'Открытие':'Плата сопернику')+' · '+money(budget.cost);
-  result=`<span class="maneuver-result ${budget.short?'is-short':'is-funded'}">${icon(budget.short?'warning':'check')}${budget.label}</span>`;
+  hint=(budget.kind==='open'?'Открытие':'Плата сопернику')+' · '+money(budget.cost);
  }else if(budget.kind==='event'){
   hint=kind==='start'?'Бюджет · '+money(budget.cash):specialTiles[kind][1];
- }else hint=budget.label;
- return {art,hint,result,income};
+ }
+ return {art,hint,budget,income};
 }
+
+function projectedResult(budget,votes,goal){
+ if(!['open','fee'].includes(budget.kind))return '';
+
+ return `<span class="hq-result${budget.short?' is-short':''}">
+  <span>${icon('coins')}<b>${budget.label}</b></span>
+  ${votes!==null?`<span class="hq-votes">${icon('votes')}<b>${votes}%</b></span>
+   ${votes>=goal?'<span class="winner">'+icon('crown')+'Победа</span>':'<span class="ordinary">Цель '+goal+'%</span>'}` : ''}
+ </span>`;
+}
+
 function tileCard(s,steps,double,disabled){
  const route=planMove(s.players[s.current].position,steps);
- const {art,hint,result,income}=tilePreview(s,route);
+ const {art,hint,budget,income}=tilePreview(s,route);
+ const votes=budget.kind==='open'&&!budget.short?officePurchaseVotes(s,route.to):null;
+ const goal=voteTarget(s);
+ const result=projectedResult(budget,votes,goal);
  const title=deckTileLabel(route.to);
- return `<button type="button" class="maneuver-card ${double?'maneuver-double':'maneuver-normal'}" data-action="${double?'kolchakDouble':'kolchakNormal'}" ${disabled?'disabled':''}>
+ const distance=steps+' '+stepsLabel(steps),gain=income?'Старт +'+money(income):'';
+ const price=budget.kind==='open'?'Открыть кампанию за <b>'+money(budget.cost)+'</b>':hint;
+ const detail=votes===null?'':'Поддержка после покупки '+votes+'%. '+(votes>=goal?'Победа':'Цель '+goal+'%');
+ const label=[distance,title,gain,hint,result&&budget.label,detail].filter(Boolean).join('. ');
+ return `<button type="button" aria-label="${label}" class="maneuver-card ${double?'maneuver-double':'maneuver-normal'}" data-action="${double?'kolchakDouble':'kolchakNormal'}" ${disabled?'disabled':''}>
   <img class="maneuver-card-art" src="./assets/${art}" alt="" draggable="false">
   <span class="maneuver-card-copy">
-   <span class="maneuver-distance"><i aria-hidden="true"></i>${steps} ${stepsLabel(steps)}</span>
+   <span class="maneuver-distance"><i aria-hidden="true"></i>${distance}${gain?`<span class="income">${icon('start')}${gain}</span>`:''}</span>
    <strong>${title}</strong>
-   <span class="maneuver-card-hint">${income?`<span class="maneuver-income">Старт +${money(income)}</span>`:''}<span>${hint}</span></span>
-   ${result}
+   <span class="price">${price}</span>
   </span>
   <span class="maneuver-card-arrow">${icon('arrow')}</span>
+  ${result}
  </button>`;
 }
 
@@ -65,21 +84,27 @@ export function maneuverPanel(s,disabled=false){
  const dice=s.lastRoll?.dice??s.lastDice;
  return `<section class="maneuver-panel" data-arrival-key="maneuver-${s.serial}-${s.current}-${steps}" aria-label="Решительный манёвр">
   ${referenceCorners()}
-  <div class="maneuver-hero">
-   <img src="./assets/turn-scenes/compass.webp" alt="" draggable="false">
-   <div class="maneuver-heading">
-    <span>Колчак</span>
-    <h2>Решительный манёвр</h2>
-    <small>При сумме меньше 6 можно удвоить путь</small>
+  <div class="hq-tools">
+   <div class="maneuver-hero">
+    <img src="./assets/turn-scenes/compass.webp" alt="" draggable="false">
+    <div class="maneuver-heading">
+     <span>Способность Колчака</span>
+     <h2>Решительный манёвр</h2>
+     <small>При сумме меньше 6 можно удвоить путь</small>
+    </div>
+    <div class="maneuver-dice" role="img" aria-label="На кубиках ${dice.join(' и ')}, сумма ${steps}">
+     <span class="maneuver-dice-faces" aria-hidden="true">${dice.map(die).join('')}</span>
+     <span class="maneuver-equals" aria-hidden="true">=</span><strong aria-hidden="true">${steps}</strong>
+    </div>
    </div>
-   <div class="maneuver-dice" role="img" aria-label="На кубиках ${dice.join(' и ')}, сумма ${steps}">
-    <span class="maneuver-dice-faces" aria-hidden="true">${dice.map(die).join('')}</span>
-    <span class="maneuver-equals" aria-hidden="true">=</span><strong aria-hidden="true">${steps}</strong>
+   <div class="maneuver-budget hq-stats">
+    <span>${icon('coins')} Бюджет <b>${money(s.players[s.current].cash)}</b></span><i></i>
+    <span>${icon('votes')} Поддержка <b>${getVotes(s,s.current)}%</b></span>
    </div>
-  </div>
-  <div class="maneuver-budget">
-   <span><img src="./assets/collection-settings/coins.webp" alt="">Бюджет</span>
-   <b>${money(s.players[s.current].cash)}</b>
+   <button type="button" class="hq-panel" data-action="office">
+    <span class="hq-icon"><img src="./assets/works/pavilion.webp" alt=""></span><b>Кабинет</b>
+    <i></i><span class="hq-copy">${officeAdvice(s).short}</span>${icon('arrow')}
+   </button>
   </div>
   <div class="maneuver-body">
    ${tileCard(s,steps,false,disabled)}

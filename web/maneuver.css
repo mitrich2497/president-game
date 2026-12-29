@@ -8,7 +8,7 @@
   isolation: isolate;
   container: maneuver / size;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0,1fr);
   min-width: 0;
   min-height: 0;
@@ -158,29 +158,6 @@
   text-shadow: 0 1px 6px #000d, 0 0 15px #f7c15666;
 }
 
-.maneuver-budget {
-  display: grid;
-  grid-template-columns: 46% 1fr;
-  place-items: center;
-  position: relative;
-  height: min(9cqh,14cqw);
-  margin: 0 3cqw;
-  border: 1px solid #ecbe79;
-  border-radius: 10px 3px;
-  background: linear-gradient(105deg,#103b36,#061e1d 86%);
-  box-shadow: inset 0 0 0 3px #041b1e, inset 0 0 0 4px #956f3a99,0 3px 9px #0005;
-  font: 700 min(4.5cqw,3.5cqh)/1 var(--maneuver-serif);
-}
-.maneuver-budget::before {
-  content: "";
-  position: absolute;
-  left: 46%;
-  height: 58%;
-  border-left: 1px solid #e2b36f;
-}
-.maneuver-budget > span { display: flex; align-items: center; gap: 2cqw; }
-.maneuver-budget img { width: min(11cqw,8.2cqh); height: min(11cqw,8.2cqh); object-fit: contain; mix-blend-mode: screen; mask-image: radial-gradient(ellipse 53% 32%, #000 64%, transparent 100%); }
-.maneuver-budget b { font-size: min(5.8cqw,4.7cqh); font-variant-numeric: lining-nums; }
 .maneuver-body {
   display: grid;
   grid-template-rows: repeat(2, minmax(0,1fr));
@@ -260,8 +237,7 @@
   overflow-wrap: normal;
 }
 
-.maneuver-distance,
-.maneuver-card-hint {
+.maneuver-distance {
   display: flex;
   align-items: center;
   gap: clamp(6px,1.75cqw,10px);
@@ -301,28 +277,6 @@
   background: currentColor;
 }
 .maneuver-distance > i::before { left: 0; }
-
-.maneuver-card-hint {
-  color: #fffae7;
-  font-size: clamp(12px,min(3.35cqw,2.46cqh),20px);
-  font-weight: 500;
-  line-height: 1.18;
-  flex-direction: column;
-  align-items: start;
-  gap: .38cqh;
-}
-.maneuver-income { color: #ffde9e; }
-.maneuver-result {
-  display: flex;
-  align-items: center;
-  gap: .38em;
-  color: #a4f2b9;
-  font-size: clamp(13px,min(3.7cqw,2.75cqh),22px);
-  font-weight: 680;
-  line-height: 1.1;
-}
-.maneuver-result.is-short { color: #ffca69;
-}
 
 .maneuver-card svg {
   display: block;
@@ -463,16 +417,11 @@
   .maneuver-heading small { font-size: clamp(10px,2.8cqw,13px); }
   .maneuver-dice { --die-size: min(6.15cqw,8cqh); gap: 1.65cqw; }
   .maneuver-dice-faces { gap: 1.65cqw; }
-  .maneuver-budget { height: 11cqh; font-size: min(4.6cqw,5.3cqh); }
-  .maneuver-budget b { font-size: min(5.4cqw,6.6cqh); }
-  .maneuver-budget img { width: 9cqh; height: 9cqh; }
   .maneuver-card { gap: 4px; padding: 2px 3cqw; border-radius: 8px 3px; }
   .maneuver-card::after { inset: 2px; border-radius: 6px 2px; }
   .maneuver-card-copy { gap: min(1cqh,4px); }
   .maneuver-card-copy > strong { font-size: min(6cqw,7.3cqh); }
-  .maneuver-card-hint { font-size: clamp(11px,min(3.35cqw,4cqh),16px); flex-direction: row; gap: 2cqw; }
   .maneuver-distance { font-size: clamp(10px,min(3cqw,3.65cqh),13px); }
-  .maneuver-result { font-size: clamp(12px,min(3.75cqw,4.6cqh),18px); }
   .maneuver-card-art { width: 55%; }
   .maneuver-card::before { background: linear-gradient(90deg,var(--maneuver-shade) 45%,transparent 89%),linear-gradient(0deg,#011014bc,transparent); }
 }
@@ -480,22 +429,15 @@
   .maneuver-hero { height: max(32px,16cqh); padding-inline: 5cqw; }
   .maneuver-heading > h2 { margin: 0; font-size: min(5.8cqw,10cqh); }
   .maneuver-heading small { display: none; }
-  .maneuver-budget { height: max(23px,12cqh); font-size: max(13px,6.4cqh); box-shadow: inset 0 0 0 2px #041b1e; }
-  .maneuver-budget b { font-size: max(15px,7.2cqh); }
-  .maneuver-budget img { height: 11cqh; width: 11cqh; }
   .maneuver-body { gap: 2cqh; padding: 2cqh 2cqw 3cqh; }
   .maneuver-card-copy { grid-template-columns: auto minmax(0,1fr); align-items: center; column-gap: 2cqw; row-gap: .7cqh; }
   .maneuver-card-copy > strong { font-size: min(5cqw,8.8cqh); }
   .maneuver-distance { font-size: max(10px,4.9cqh); letter-spacing: .03em; }
   .maneuver-distance > i { display: none; }
-  .maneuver-result, .maneuver-card-hint { grid-column: 1/-1; line-height: 1.08; }
-  .maneuver-card-hint { font-size: clamp(10px,3.22cqw,5.75cqh); }
-  .maneuver-result { font-size: clamp(11px,6.25cqh,4.65cqw); }
   .maneuver-card-arrow { width: 20px; height: 20px; }
   .maneuver-card { padding-inline: 2.5cqw; }
 }
 @container maneuver (width < 345px) {
-  .maneuver-card-hint { font-size: min(3.28cqw,12px); }
   .maneuver-card-arrow { width: 19px; height: 19px; }
 }
 

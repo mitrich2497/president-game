@@ -87,7 +87,7 @@ export function freedomContent(s){
   <div class="fr-browser">
    <div class="fr-tools">
     <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-     <input type="search" enterkeyhint="search" autocomplete="off" placeholder="Название или №" aria-label="Номер или название клетки">
+     <input type="search" enterkeyhint="search" autocomplete="off" placeholder="Поиск" aria-label="Номер или название клетки">
     </label>
     <button data-fr-page="-1" aria-label="Предыдущие клетки">‹</button>
     <span class="fr-page" aria-live="polite">1 / ${board.length/pageSize}</span>

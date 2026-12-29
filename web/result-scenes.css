@@ -28,3 +28,7 @@
  background:linear-gradient(90deg,transparent,#db9a413d,transparent)
 }
 #dialog[open] .election-stats>.election-back::before{inset:0}
+body.vk-launch #dialog[open] .election-stats>.modal-top{right:var(--vk-menu-width,var(--bar-x))}
+@media(orientation:portrait){
+ body.vk-launch #dialog[open] .election-dialog:not(.election-stats)>.modal-top{right:var(--vk-menu-width,13px)}
+}

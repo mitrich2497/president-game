@@ -110,7 +110,7 @@ export function roomInfoContent(data,state,seatStorage='browser'){
  return `<div class="salon-lobby">
   <div class="salon-code"><div><span>Код комнаты</span><b>${roomEscape(data.code)}</b></div>
    <button class="round-tool" data-action="roomCode" aria-label="Скопировать код комнаты">${copy}</button>
-   <button data-action="roomCopy">Пригласить</button>
+   <span class="room-locked">Состав закреплён</span>
   </div>
   <div class="salon-hint"><b>Игроки · ${data.members.length}</b><button data-action="roomHelp" aria-expanded="false">Как вернуться</button></div>
   <ul class="salon-roster" data-count="${data.members.length}">${roomMembers(data,state)}</ul>

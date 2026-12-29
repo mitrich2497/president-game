@@ -202,8 +202,13 @@ export function infrastructurePanel(s,mode=null,position=null,target=null,page=0
    `<button type="button" class="dl-mode${id===mode?' dl-chosen':''}" data-action="infraMode" data-mode="${id}" aria-pressed="${id===mode}" ${choices[id].length?'':'disabled'} aria-label="${project.label}">
     ${infrastructureEmblem(id)}<span>${id==='headquarters'?'<em>Построить штаб</em><span class="dl-hq-short">Штаб</span>':project.tab}</span>
    </button>`).join('')}</div>`;
+ const limit=infrastructureLimit(s);
+ const next=mode==='place'&&rows.find(({c})=>s.regions[c.position].infrastructure?.[s.current]===limit-1);
+ const hint=next?'Ещё один объект в '+cityLocative[next.c.position]+' — и город ваш.':
+  'Город перейдёт к вам, когда в нём будет '+(limit===2?'два':'три')+' ваших объекта.';
  const empty=`<div class="dl-idle"><div class="dl-blueprint"><img src="${compactArt('./assets/design/infrastructure.png')}" alt=""></div>
   <h2>Выберите город</h2><p>${mode==='place'?'Здесь появятся данные о владельце, доходе и ваших объектах.':projectNotes(s,mode)}</p>
+  ${mode==='place'?`<p class="dl-capture-hint">${hint}</p>`:''}
  </div><button class="dl-gold dl-place" disabled><strong>${projects[mode].label}</strong>${mode==='headquarters'?'':'<small>Бесплатно</small>'}</button>`;
  return decisionSheet({...title,description:projectNotes(s,mode),body:`${modes}
   <div class="dl-citypane" data-mode="${mode}">

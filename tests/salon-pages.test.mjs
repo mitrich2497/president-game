@@ -1,10 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame} from '../web/engine.js';
-import {journalContent} from '../web/salon-pages.js';
+import {newGame,SWAN} from '../web/engine.js';
+import {journalContent,archiveContent} from '../web/salon-pages.js';
 import {AVATAR_ASSETS} from '../web/design-assets.js';
 import {regionPortfolio} from '../web/view.js';
 import {roomInfoContent,roomScreen,roomBadge} from '../web/multiplayer-ui.js';
+
+test('Archived city statements distinguish fees, receipts and missing history without linking into the live board',()=>{
+ const s=newGame({human:'kerensky'});
+ assert.match(archiveContent(s),/пока нет городов/);
+ s.regions={3:{owner:0,level:'base',rentCollected:0},5:{owner:0,level:'base'},45:{owner:0,level:'base',rentCollected:900,rentPartial:true},1:{owner:1,level:'base'}};
+ const original=structuredClone(s),html=archiveContent(s);
+ assert.match(html,/За визит<b>150 млн ₽<\/b><\/span>\s*<span>Получено<b>0 ₽/);
+ assert.match(html,/Получено<b>Нет данных/);
+ assert.match(html,/Доход с обновления<b>900 млн ₽/);
+ assert.equal((html.match(/class="archive-city"/g)||[]).length,3);
+ assert.doesNotMatch(html,/cityDetails|Москва|undefined/);
+ assert.ok(html.indexOf('data-action="restorePrevious"')>html.indexOf('class="salon-pages"'));
+ assert.deepEqual(s,original);
+});
 
 test('Journal retains round boundaries, singular forms, direction and signed payments',()=>{
  const game=newGame();
@@ -67,6 +81,23 @@ test('Portfolio sums only this owner’s cities and distinguishes incomplete rec
  assert.doesNotMatch(panel,/data-position="15"/);
  game.regions[1].rentCollected=null;
  assert.match(regionPortfolio(game,0),/от 300 млн ₽<\/b>учтено/);
+});
+
+test('Portfolio separates the support contributed by cities from net events, including the zero floor',()=>{
+ const game=newGame({players:['kolchak','nicholas'].map(persona=>({persona,bot:false}))});
+ game.regions[5]={owner:0,level:'base',rentCollected:0};
+ game.players[0].bonusVotes=6;
+ const bonus=regionPortfolio(game,0);
+ assert.match(bonus,/<b>7%<\/b> Поддержка/);
+ assert.match(bonus,/Цель 51% <span>Ещё 44 п. п./);
+ assert.match(bonus,/От городов<\/span><b>1%/);
+ assert.match(bonus,/Бонусы<\/span><b>\+6 п. п./);
+ game.players[0].bonusVotes=0;
+ game.players[0].swanDebts=[SWAN.find(c=>c.penalty?.votes>1).id];
+ const penalty=regionPortfolio(game,0);
+ assert.match(penalty,/<b>0%<\/b> Поддержка/);
+ assert.match(penalty,/Штрафы<\/span><b>−1 п. п./);
+ assert.match(penalty,/От городов<\/span><b>1%/);
 });
 
 test('Room status and identity use public data and stay separate from the invite form',()=>{

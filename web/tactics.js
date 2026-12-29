@@ -1,5 +1,5 @@
 import {compactArt} from './asset-variants.js';
-import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,planMove,money,cityVotes,tileName,lapIncome} from './engine.js';
+import {CITY_BY_ID,TILE_BY_ID,AIRPORTS,planMove,money,cityFee,cityVotes,tileName,lapIncome} from './engine.js';
 
 export function rollForecast(s){
  if(s.phase!=='ready')return [];
@@ -9,7 +9,7 @@ export function rollForecast(s){
   let tone='event',detail=({start:'Проход старта · +'+money(lapIncome(s,p.id)),lawyer:'Замена карты или судебное дело',swan:'Карта события',travel:'Карта маршрута',infra:'Развитие кампании',president:p.persona==='lenin'?'Встреча без пропуска хода':'Пропуск следующего хода',court:'Соперники смогут обвинить по закрытой карте'})[tile?.kind]||'Пересадка в следующий ход';
   if(city){
    tone=!region?'free':region.owner===p.id?'own':'rival';
-   detail=!region?'Вложение · '+money(city.acquisition_cost_million_rub):region.owner===p.id?'Ваша кампания · '+cityVotes(s,route.to)+'%':'Сопернику · '+money(city.levels[region.level].money_million_rub);
+   detail=!region?'Вложение · '+money(city.acquisition_cost_million_rub):region.owner===p.id?'Ваша кампания · '+cityVotes(s,route.to)+'%':'Сопернику · '+money(cityFee(s,route.to));
   }
   if(p.persona==='kolchak'&&sum<6)detail+=' · Можно удвоить: '+tileName(planMove(p.position,sum*2).to);
   return {sum,ways,chance:ways/36,position:route.to,path:route.path,startPasses:route.startPasses,name:city?.city||(AIRPORTS.includes(route.to)?'Аэропорт':tile.name.charAt(0)+tile.name.slice(1).toLowerCase()),tone,detail};
@@ -27,14 +27,25 @@ const percent=f=>(f.chance*100).toFixed(1).replace('.',',')+'%';
 export function forecastPanel(s,sum=7){
  const forecasts=rollForecast(s),f=forecasts.find(x=>x.sum===sum)||forecasts[5];if(!f)return '';
  const pos=s.players[s.current].position,from=tileName(pos).toLowerCase();
- const detail=f.detail+(f.startPasses&&f.position!==0?' · За старт +'+money(lapIncome(s)*f.startPasses):'');
+ const income=f.startPasses?'За старт +'+money(lapIncome(s)*f.startPasses):'';
+ const detail=f.detail+(income&&f.position!==0?' · '+income:'');
+ const compact=f.tone==='free'?'Цена '+money(CITY_BY_ID[f.position].acquisition_cost_million_rub):
+  f.tone==='rival'?'Плата '+money(cityFee(s,f.position)):
+  f.tone==='own'?'Ваш город':'';
+ const steps=f.sum+' '+(f.sum>=5?'шагов':'шага');
  return `<section class="rp-route" aria-label="Маршруты броска">
   <div class="rp-hero" style="--scene:url(${routeArt(f.position)})" aria-live="polite">
    <span class="rp-art" aria-hidden="true"></span>
-   <div class="rp-origin" data-long="${from.length>10}"><span>${from}</span><b> · ${number(pos)}</b><i></i> ${f.sum} ${f.sum>=5?'шагов':'шага'}</div>
+   <div class="rp-origin" data-long="${from.length>10}"><span>${from}</span><b> · ${number(pos)}</b><i></i> ${steps}</div>
    <div class="rp-address"><span><small>Клетка ${number(f.position)}</small><em>${number(f.position)}</em><b class="rp-name" data-long="${f.name.length>12}">${f.name}</b></span>
    <span class="rp-odds">${percent(f)}<small>${f.ways} из 36</small></span></div>
    <div class="rp-detail" data-wrap="${detail.length>39}">${detail}</div>
+   ${compact||income?`<div class="rp-compact">${compact}${income?'<b>'+income+'</b>':''}</div>`:''}
+  </div>
+  <div class="rp-stepper" role="group" aria-label="Сумма двух кубиков">
+   <button data-action="forecastStep" data-sum="${f.sum-1}" aria-label="На шаг меньше" ${f.sum===2?'disabled':''}>−</button>
+   <span><strong>Прогноз · ${steps}</strong><small>Бросок случайный</small></span>
+   <button data-action="forecastStep" data-sum="${f.sum+1}" aria-label="На шаг больше" ${f.sum===12?'disabled':''}>+</button>
   </div>
   <div class="rp-distro">
    <div class="rp-rule">Прогноз · бросок случайный</div>

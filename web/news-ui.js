@@ -29,6 +29,23 @@ export function newsCard(e,s,{preview=false,journal=false}={}){
  return `<article class="campaign-news-card ${journal?'news-record':''}" style="--news-player:${CAMPAIGN_COLORS[e.actor%6]}">${referenceCorners()}<div class="news-portrait"><img src="${PORTRAIT_ASSETS[e.persona]}" alt="" draggable="false"><span aria-hidden="true">${e.actor+1}</span></div><div class="news-message"><div class="news-kicker">${journal?'Раунд '+e.round:preview?'Пример уведомления':'Сводка кампании'}${e.kind==='capture'?'<em>СМЕНА ЛИДЕРА</em>':''}</div><h3>${newsEsc(title)}</h3><p>${newsEsc(detail)}</p><div class="news-card-bottom">${progress}${!preview&&e.position!==null?`<button class="news-show" data-action="newsCity" data-position="${e.position}">Показать город <span aria-hidden="true">↗</span></button>`:''}${!preview&&!journal?'<button class="news-all" data-action="log" aria-label="Открыть журнал событий">Журнал</button>':''}</div></div>${!preview&&!journal?'<button class="news-dismiss" data-action="newsDismiss" aria-label="Закрыть уведомление">×</button>':''}${!journal?'<div class="news-lifetime" aria-hidden="true"><i></i></div>':''}</article>`;
 }
 export const NEWS_SAMPLE={id:'sample',actor:1,persona:'nicholas',kind:'acquire',position:19,cost:500,round:1};
+// Minor works leave control of the city unchanged. Keep both shortcuts
+// without obscuring the board, even with full milestone scenes enabled.
+function buildingNotice(e){
+ const city=CITY_BY_ID[e.position].city,actor=PERSONAS[e.persona].short;
+ const action=e.kind==='defense'?'У соперника':'Объекты';
+ return `<article class="campaign-news-card works-notice" style="--news-player:${CAMPAIGN_COLORS[e.actor%6]}">
+   <button class="notice-town" data-action="newsCity" data-position="${e.position}" aria-label="Показать город ${newsEsc(city)}">
+    <img alt="" src="${PORTRAIT_ASSETS[e.persona]}">
+    <span><b>${newsEsc(actor)} · ${newsEsc(city)}</b><span>${action} · ${e.count} из ${e.limit}</span></span>
+   </button>
+   <button class="notice-log" data-action="log" aria-label="Открыть журнал событий">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 4h6l3 2 3-2h6v16h-6l-3 2-3-2H3ZM12 6v16"/></svg>
+   </button>
+   <button class="news-dismiss" data-action="newsDismiss" aria-label="Закрыть уведомление">×</button>
+   <div class="news-lifetime" aria-hidden="true"><i></i></div>
+ </article>`;
+}
 // Ownership is resolved from the recorded event, never from a later board state.
 export function newsEventOwner(e){return e.kind==='infrastructure'?e.previousOwner:['acquire','capture','hq','office','defense'].includes(e.kind)?e.actor:null;}
 export function newsStoryCard(e,s,{preview=false}={}){
@@ -48,10 +65,28 @@ export function createNewsOverlay({document:doc,initial=[],onSound=()=>{}}){
  const host=doc.createElement('aside');host.id='campaign-news';host.setAttribute('aria-label','Сводка кампании');doc.body.append(host);
  const announcer=doc.createElement('div');announcer.className='news-sr';announcer.setAttribute('role','status');announcer.setAttribute('aria-live','polite');announcer.setAttribute('aria-atomic','true');doc.body.append(announcer);
  const queue=createNewsQueue(initial);let currentId=null,currentFormat=null,hovered=false,focused=false,context=null,last=performance.now(),pointer=null;
- function position(){if(context?.settings.format==='full'){host.removeAttribute('style');return;}const board=doc.querySelector('.board-viewport'),r=board?.getBoundingClientRect();if(!r)return;const mobile=window.innerWidth<=700,w=Math.min(mobile?400:430,window.innerWidth-24),h=host.offsetHeight||150;host.style.width=w+'px';host.style.left=Math.max(12,Math.min(window.innerWidth-w-12,mobile?r.left+(r.width-w)/2:r.right-w-16))+'px';host.style.top=Math.max(12,Math.min(window.innerHeight-h-12,mobile?r.top+(r.height-h)/2:r.top+18))+'px';}
+ function position(){
+  if(currentFormat==='full'){host.removeAttribute('style');return}
+  const r=doc.querySelector('.board-viewport')?.getBoundingClientRect();
+  if(!r)return;
+  const mobile=window.innerWidth<=700,brief=currentFormat==='notice';
+  const w=Math.min(mobile?400:430,window.innerWidth-24,brief?Math.max(240,r.width-12):Infinity);
+  host.style.width=w+'px';
+  const h=host.offsetHeight||150;
+  host.style.left=Math.max(12,Math.min(window.innerWidth-w-12,mobile||brief?r.left+(r.width-w)/2:r.right-w-16))+'px';
+  host.style.top=Math.max(12,Math.min(window.innerHeight-h-12,brief?r.top+6:mobile?r.top+(r.height-h)/2:r.top+18))+'px';
+ }
  function draw(snapshot){
-  const e=snapshot.event,format=context?.settings.format||'full';host.hidden=!e||snapshot.hidden;host.dataset.format=format;
-  if(e&&(e.id!==currentId||format!==currentFormat)){const newEvent=e.id!==currentId;currentId=e.id;currentFormat=format;hovered=false;focused=false;host.innerHTML=format==='full'?newsStoryCard(e,context.state):newsCard(e,context.state);announcer.textContent=newsCopy(e,context.state).title;if(newEvent&&context.settings.sound&&!snapshot.hidden)onSound();position();}
+  const e=snapshot.event,format=e?.kind==='infrastructure'||e?.kind==='defense'?'notice':context?.settings.format||'full';
+  host.hidden=!e||snapshot.hidden;host.dataset.format=format;
+  if(e&&(e.id!==currentId||format!==currentFormat)){
+   const newEvent=e.id!==currentId;currentId=e.id;currentFormat=format;hovered=false;focused=false;
+   host.innerHTML=format==='notice'?buildingNotice(e):format==='full'?newsStoryCard(e,context.state):newsCard(e,context.state);
+   const copy=newsCopy(e,context.state);
+   announcer.textContent=format==='notice'?copy.title+'. '+copy.detail:copy.title;
+   if(newEvent&&context.settings.sound&&!snapshot.hidden)onSound();
+   position();
+  }
   if(!e){currentId=null;host.replaceChildren();}
   const timerLabel=host.querySelector('.world-news-timer');if(timerLabel)timerLabel.innerHTML=hovered||focused?'Чтение · таймер приостановлен':'Закроется через <span>'+Math.ceil(snapshot.remaining/1000)+'</span> с';
   const bar=host.querySelector('.news-lifetime i');if(bar)bar.style.transform=`scaleX(${snapshot.progress})`;

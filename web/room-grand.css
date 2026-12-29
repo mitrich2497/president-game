@@ -395,3 +395,45 @@ body[data-screen=room]:has(.grand-lobby) #fullscreen-toggle{
 @media(orientation:landscape) and (min-height:601px){
  #app .salon .room-intro h2{line-height:1.13}
 }
+
+/* Identifiable condition labels and readiness feedback at each seat. */
+.grand-lobby .features small{font:620 max(11px,calc(1.11 * var(--u)))/1.1 var(--body);color:#e4c380;letter-spacing:.02em}
+.grand-lobby .features strong{color:#fff3d4}
+.grand-lobby .ready-count.changed{background:linear-gradient(100deg,#90561342,#45270a08);border-left:2px solid #e8ba6e;padding:.33em .5em;white-space:normal}
+.grand-lobby .ready-count.changed b{font:620 max(12px,calc(1.19 * var(--u)))/1.1 var(--body);display:block}
+.grand-lobby .ready-count.changed small{display:block;color:#ffefcd;margin-top:.17em;font:450 max(11px,calc(1.04 * var(--u)))/1.12 var(--body)}
+@media(orientation:landscape){
+ .grand-lobby .settingshead h2{font-size:calc(2.15 * var(--u))}
+ .grand-lobby .edit{width:auto;padding-inline:.72em;gap:.45em;font:650 max(11px,calc(1 * var(--u)))/1.1 var(--body);margin:0;--pad:0px;--face:2.55em}
+ .grand-lobby .edit:before{background:linear-gradient(165deg,#195644,#041b17);border-color:#d4a959bc}
+ .grand-lobby .ready-count.changed{font-size:max(11px,calc(1.21*var(--u)))}
+}
+@media(orientation:portrait){
+ .grand-lobby{--foot:clamp(152px,29dvh,295px)}
+ .grand-lobby .features small{position:static;clip-path:none;overflow:visible;width:auto;height:auto;display:block;font-size:clamp(10px,2.88vw,14px)}
+ .grand-lobby .features p{display:grid;gap:.17em}
+ .grand-lobby .features strong{font-size:clamp(13px,4.35vw,22px)}
+ .grand-lobby .features #goal{white-space:nowrap;max-width:none;letter-spacing:-.03em;font-size:clamp(12px,3.8vw,22px)}
+ .grand-lobby .features>div{justify-content:flex-start;padding-inline:1.55%;gap:min(1.4vw,8px)}
+ .grand-lobby .features .object{width:min(9vw,4.4dvh)}
+ .grand-lobby .etched:has(.edit) .features>div:last-child{padding-right:7%}
+ .grand-lobby .edit span{display:none}
+ .grand-lobby .ready-count.changed{padding:.1em .45em}
+ .grand-lobby .ready-count.changed b{font-size:clamp(11px,3.35vw,16px)}
+ .grand-lobby .ready-count.changed small{font-size:clamp(11px,3.1vw,15px)}
+ .grand-lobby .conditions:has(.changed){grid-template-rows:minmax(0,1fr) clamp(33px,4.55dvh,58px) clamp(36px,5.88dvh,62px)}
+ .grand-lobby .print.is-me{filter:drop-shadow(0 0 1px #fffed3) drop-shadow(0 0 4px #30ffa480)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .grand-lobby .edit{--target:31px;padding-inline:.44em}
+ .grand-lobby .settingshead h2{font-size:max(13px,calc(1.97 * var(--u)))}
+ .grand-lobby .ready-count.changed{padding:.15em .4em}
+ .grand-lobby .ready-count.changed .lights{display:none}
+ .grand-lobby .ready-count.changed small{font-size:10px}
+ .grand-lobby .conditions{padding-top:2.3%;padding-bottom:2.3%}
+ .grand-lobby .etched{grid-template-rows:33px minmax(0,1fr)}
+}
+.grand-lobby[data-count="1"] #inviteBtn:before{
+ background:linear-gradient(180deg,#42be8a77,#055741 56%,#033d30),var(--leather)
+}
+.salon-code .room-locked{color:#f1d59f;text-align:right;font-size:.86em}

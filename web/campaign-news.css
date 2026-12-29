@@ -1,6 +1,25 @@
 /* Floating news is outside the table's layout: it never changes board geometry. */
 #campaign-news{position:fixed;z-index:120;pointer-events:none;max-width:calc(100vw - 24px);isolation:isolate}
 #campaign-news[hidden]{display:none}
+#campaign-news .works-notice{
+ display:grid;grid-template-columns:1fr 40px 40px;gap:0;align-items:center;
+ padding:4px 3px 6px 6px;border-radius:12px 4px;box-shadow:inset 0 0 0 2px #0e2923,inset 0 0 0 3px #d4ae6755,0 5px 15px #0008;
+ background:radial-gradient(ellipse at 10% 12%,#145042,#06241ff7 74%)
+}
+.works-notice button{position:static;display:grid;place-items:center;min-height:42px;width:100%;height:auto;color:#ffdc95;border:none;background:none;cursor:pointer;padding:0}
+.works-notice .notice-log{border-inline:1px solid #d5b37061}
+.works-notice .notice-log svg{width:21px;height:21px}
+.works-notice .notice-town{grid-template-columns:36px 1fr;gap:8px;text-align:left;justify-items:start}
+.works-notice .notice-town img{width:36px;height:36px;object-fit:cover;border-radius:50%;border:1px solid var(--news-player)}
+.works-notice .notice-town>span{display:grid;gap:3px;color:#ffe9b7;font:600 12px/1.12 var(--body)}
+.works-notice .notice-town b{font:700 clamp(16px,4.7vw,21px)/1 var(--display);color:#fff3d4;text-wrap:balance}
+@media (max-height:355px) and (orientation:landscape){
+ .works-notice .notice-town{grid-template-columns:30px 1fr;gap:6px}
+ .works-notice .notice-town img{width:30px;height:30px}
+ .works-notice .notice-town b{font-size:16px}
+}
+.works-notice .news-lifetime{left:10px;right:10px;height:2px;bottom:3px}
+.works-notice button:is(:hover,:focus-visible){color:#fff8da;text-shadow:0 0 8px #fff3ae70}
 .campaign-news-card{position:relative;display:flex;align-items:center;gap:15px;padding:20px 40px 23px 18px;border:1px solid #ffe2a0;border-radius:13px;color:#fff0ce;background:radial-gradient(ellipse at 0 0,#24646699,transparent 75%),linear-gradient(120deg,#092c32fa,#081c29fc 70%);box-shadow:0 0 0 2px #68512e,0 0 0 3px #f1c475,inset 0 0 0 4px #081f24,inset 0 0 0 5px #9d7a46,0 13px 35px #0009;pointer-events:auto;touch-action:pan-y;animation:news-arrive .24s ease-out}
 .campaign-news-card .reference-corners{pointer-events:none}.campaign-news-card .ref-corner{width:27px;height:27px;color:#d4ad66;opacity:.85}
 .news-portrait{width:60px;min-width:60px;height:76px;position:relative;border:2px solid #ecc77c;border-radius:50%;box-shadow:0 0 0 3px #172323,0 0 0 4px #8a6a35;background:#061c20}

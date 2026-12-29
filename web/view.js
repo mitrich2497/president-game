@@ -4,7 +4,7 @@ import {civicMark} from './engraving.js';
 import {specialGuide} from './special-guide.js';
 import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
-import {canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard} from './engine.js';
+import {canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard,lapIncome} from './engine.js';
 import {arrivalIdentity,arrivalKind,developmentShortfall} from './arrival-ui.js';
 import {turnIdentity,turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
 import {courtChoicePanel} from './court-choice.js';
@@ -445,13 +445,13 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  const c=CITY_BY_ID[position];
  if(!c){
   const kind=AIRPORTS.includes(position)?'airport':TILE_BY_ID[position]?.kind;
-  const guide=specialGuide(kind,s.players[viewerId(s)]?.persona,s.players.length);
+  const viewer=viewerId(s);
+  const guide=specialGuide(kind,s.players[viewer]?.persona,s.players.length,kind==='start'?lapIncome(s,viewer):undefined);
   if(guide)return guide;
   const [chapter,page,text]={
-   start:['turn',0,'За проход этой клетки кампания получает из казны 1 млрд ₽.'],
    airport:['airport',0,s.airportMode==='political'?'При точной остановке ход завершается. В начале следующего хода вас ждут дебаты, выборы, Президент или Юрист.':'При точной остановке ход завершается. В начале следующего хода крутите колесо. Для округа шаги покажут кубики на колесе. В других секторах они не учитываются.']
   }[kind]||['turn',0,''];
-  return `<div class="special-detail ${kind}">${kind!=='start'?designImage(kind,'',tileName(position)):icon('crown')}<span>ОСОБАЯ КЛЕТКА</span></div><p>${text}</p>${secondary('Открыть правила','ruleChapter',`data-chapter="${chapter}" data-rule-page="${page}"`)}`;
+  return `<div class="special-detail ${kind}">${designImage(kind,'',tileName(position))}<span>ОСОБАЯ КЛЕТКА</span></div><p>${text}</p>${secondary('Открыть правила','ruleChapter',`data-chapter="${chapter}" data-rule-page="${page}"`)}`;
  }
  const r=s.regions[position],p=s.players[s.current];
  const plan=cityActionPlan(s,position,interactive);
@@ -597,6 +597,9 @@ export function regionPortfolio(s,id){
  const byRisk=cities.map(([pos,r])=>({pos:+pos,r,threat:closestBuilder(s,+pos)}))
   .sort((a,b)=>(a.threat?.remaining??Infinity)-(b.threat?.remaining??Infinity)||a.pos-b.pos);
  const votes=cities.reduce((v,[pos])=>v+cityVotes(s,+pos),0);
+ const support=getVotes(s,id),target=voteTarget(s),remaining=target-support;
+ // Show the net effect on actual support, including unpaid penalties and the floor at zero.
+ const extra=support-votes,rate=n=>Math.min(100,n*100/target)+'%';
  const total=cities.reduce((sum,[,r])=>sum+(r.rentCollected??0),0);
  const unknown=cities.some(([,r])=>r.rentCollected==null);
  const partial=unknown||cities.some(([,r])=>r.rentPartial);
@@ -607,10 +610,20 @@ export function regionPortfolio(s,id){
    <div><b>${esc(p.name)}</b><span>Бюджет · ${money(p.cash)}</span></div>
    <button data-action="world" data-persona="${p.persona}" aria-label="История и досье кандидата">${icon('book')}Досье</button>
   </div>
-  <div class="salon-totals">
-   <div><b>${cities.length}</b>${pluralRu(cities.length,'город','города','городов')}</div>
-   <div><b>${votes}%</b>голосов</div>
-   <div class="${income.length>11?'long-income':''}"><b>${income}</b>${partial?'учтено':'получено'}</div>
+  <div class="support-ledger${extra<0?' has-penalty':''}" style="--city-votes:${rate(votes)};--all-votes:${rate(support)}">
+   <div class="support-res">
+    <div><b>${support}%</b> Поддержка</div>
+    <div class="support-meter" aria-hidden="true"><i></i><i></i></div>
+    <div class="support-target">${icon('crown')} Цель ${target}% <span>${remaining>0?'Ещё '+remaining+' п. п.':'Достигнута'}</span></div>
+   </div>
+   <div class="support-detail">
+    <div><span>От городов</span><b>${votes}%</b></div>
+    <div><span>${extra<0?'Штрафы':'Бонусы'}</span><b>${extra<0?'−':extra>0?'+':''}${Math.abs(extra)} п. п.</b></div>
+   </div>
+   <div class="support-income${income.length>11?' long-income':''}">${icon('coins')}
+    <span><b>${cities.length}</b>${pluralRu(cities.length,'город','города','городов')}</span>
+    <span><b>${income}</b>${partial?'учтено':'получено'}</span>
+   </div>
   </div>
   <div class="salon-rows">${cities.length?byRisk.map(({pos,r,threat})=>holdingRow(s,pos,r,true,threat)).join(''):'<p>'+icon('flag')+empty+'</p>'}</div>`;
 }

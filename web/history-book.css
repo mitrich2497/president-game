@@ -316,3 +316,17 @@ main{min-height:0;container-type:size}
  .reader .forward{left:auto;right:1%}
  .arrow svg{width:65%;height:65%}
 }
+
+/* The history book owns its header in a shadow root. */
+@media (pointer:coarse),(orientation:portrait),(max-width:1090px),(max-height:732px){
+ :host([data-vk]) .side{right:var(--vk-menu-width,104px)}
+ :host([data-vk]) header{padding-right:var(--vk-menu-width,104px)}
+}
+@media (orientation:portrait){
+ :host([data-vk]) h2{font-size:clamp(15px,4.85vw,32px);letter-spacing:0}
+}
+@media (orientation:landscape) and (max-width:760px){
+ :host([data-vk]) .side{font-size:0}
+ :host([data-vk]) .side :is(strong,i){display:none}
+ :host([data-vk]) .full{font-size:14px}
+}

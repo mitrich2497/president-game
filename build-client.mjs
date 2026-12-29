@@ -13,12 +13,21 @@ export async function buildClient(dir){
  const html=await fs.readFile(index,'utf8');
  const styleLink=/<link rel="stylesheet" href="\.\/([^"]+)">/g;
  const sheets=Array.from(html.matchAll(styleLink),match=>fs.readFile(path.join(dir,match[1]),'utf8'));
- const bundle=async(name,format)=>{
-  const result=await build({entryPoints:[path.join(dir,name)],bundle:true,format,define:{__COMPACT_ART__:'true'},
+ const bundle=async(name,format,define={})=>{
+  const result=await build({entryPoints:[path.join(dir,name)],bundle:true,format,define:{__COMPACT_ART__:'true',...define},
    platform:'browser',target:'es2020',minify:true,write:false,charset:'utf8',legalComments:'inline'});
   return result.outputFiles[0].text;
  };
- const [styles,boot,script]=await Promise.all([Promise.all(sheets),bundle('vk-start.js','iife'),bundle('app.js','esm')]);
+ // Ship each on-demand view as a single module. This also lets a failed
+ // request for the atlas data be retried without reloading the campaign.
+ const officeVersions=await Promise.all(['scene','atlas','deals'].map(async name=>{
+  const file='office-'+name;
+  const [code,css]=await Promise.all([bundle(file+'.js','esm'),fs.readFile(path.join(dir,file+'.css'),'utf8')]);
+  await fs.writeFile(path.join(dir,file+'.js'),code);
+  return [name,createHash('sha256').update(code).update(css).digest('hex').slice(0,16)];
+ }));
+ const versions={__OFFICE_VERSIONS__:JSON.stringify(Object.fromEntries(officeVersions))};
+ const [styles,boot,script]=await Promise.all([Promise.all(sheets),bundle('vk-start.js','iife'),bundle('app.js','esm',versions)]);
  if(!styles.length||!html.includes('<script type="module" src="./app.js"></script>'))throw Error('Missing client entry');
  const {game,css:sourceCss,avif,mobileAvif,narrowMenu,crest}=await buildArt(dir,script,styles.join('\n'));
  const {code:css}=await transform(sourceCss,{loader:'css',minifyWhitespace:true,charset:'utf8',legalComments:'inline'});

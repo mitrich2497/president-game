@@ -53,6 +53,8 @@ export function grandLobby(room,connected){
  const readyCount=presence.filter(status=>status==='ready').length;
  const offlineCount=presence.filter(status=>status==='lost').length;
  const canStart=connected&&count>=2&&readyCount===count;
+ const confirm=connected&&!me.ready&&room.confirmRoster;
+ const totals=`${canStart?'Все готовы':'Готовность'} · ${readyCount} из ${count}`;
  const waiting=canStart?'Ждём ведущего':count<2?'Пригласите друзей':offlineCount?'Ждём восстановления связи':'Ждём остальных игроков';
  const ready=`data-action="roomReady" aria-pressed="${!!me.ready}" ${connected?'':'disabled'}`;
  // A single primary action for every seat. Keep undo away from the original
@@ -90,15 +92,18 @@ export function grandLobby(room,connected){
    </section>
    <section class="conditions"><div class="frame" aria-hidden="true"></div>
     <div class="etched">
-     <div class="settingshead"><h2>Условия партии</h2>${host?`<button class="edit" data-action="airportMode" data-mode="${mode}" aria-label="Выбрать рулетку аэропорта" aria-haspopup="dialog" ${connected?'':'disabled'}>${icon('edit')}</button>`:''}</div>
+     <div class="settingshead"><h2>Условия партии</h2>${host?`<button class="edit" data-action="airportMode" data-mode="${mode}" aria-label="Выбрать рулетку аэропорта" aria-haspopup="dialog" ${connected?'':'disabled'}>${icon('edit')}<span>Изменить</span></button>`:''}</div>
      <div class="features">
-      <div><i class="object bank"></i><p><small>Стартовый капитал</small><strong id="bank">2 млрд ₽</strong></p></div>
-      <div><i class="object wreath"></i><p><small>Для победы</small><strong id="goal">${voteTarget(Math.max(2,count))}% или 15 млрд ₽</strong></p></div>
-      <div><i class="object timer"></i><p><small>Время на ход</small><strong id="time">Без лимита</strong></p></div>
+      <div><i class="object bank"></i><p><small>На старте</small><strong id="bank">2 млрд ₽</strong></p></div>
+      <div><i class="object wreath"></i><p><small>Победа</small><strong id="goal">${voteTarget(Math.max(2,count))}% или 15 млрд ₽</strong></p></div>
+      <div><i class="object timer"></i><p><small>На ход</small><strong id="time">Без лимита</strong></p></div>
       <div><i class="object air"></i><p><small>Аэропорт</small><strong id="airport" data-mode="${mode}">${mode==='political'?'С дебатами':'Классика'}</strong></p></div>
      </div>
     </div>
-    <div class="ready-count" role="status"><span>${canStart?'Все готовы':'Готовность'} · ${readyCount} из ${count}</span><span class="lights" aria-hidden="true">${presence.map(status=>'<i class="'+status+'"></i>').join('')}</span></div>
+    <div class="ready-count${confirm?' changed':''}" role="status">
+     <span>${confirm?'<b>Состав изменился</b><small>Подтвердите готовность заново</small>':totals}</span>
+     <span class="lights" aria-hidden="true">${presence.map(status=>'<i class="'+status+'"></i>').join('')}</span>
+    </div>
     ${primary}
    </section>
   </div>

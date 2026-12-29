@@ -23,7 +23,7 @@ return '<svg class="rosette" viewBox="-101 -101 202 202" stroke="currentColor" f
 
 // These files are deliberately outside the launch bundle. A failed request can
 // be retried on the next visit without reloading or abandoning a network room.
-const edition='2';
+const edition='3';
 let bookFiles;
 async function loadBook(){
  const read=async(file)=>{
@@ -92,6 +92,7 @@ function turn(page,direction){
 export function showHistory(dialog,initial,{online,preview,play,fullscreen,dossier,fallback}){
  const host=document.createElement('div');
  host.className='history-volume';
+ host.toggleAttribute('data-vk',document.body.classList.contains('vk-launch'));
  const root=host.attachShadow({mode:'open'});
  root.innerHTML='<button autofocus style="font:600 18px Golos,sans-serif;border:none;background:#05251e;color:#fff1bc;cursor:pointer;width:100%;height:100%" data-back>Открываем книгу…<br><br>К бюллетеню</button>';
  dialog.replaceChildren(host);

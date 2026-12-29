@@ -94,6 +94,14 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
    if(snapshot&&data.revision<snapshot.revision)return;
    const changed=!snapshot||data.revision!==snapshot.revision,previous=snapshot;
    snapshot={...snapshot,...data};if(!data.game&&previous?.game)snapshot.game=previous.game;
+   // Only the seat that lost its ready flag needs to confirm again. Presence
+   // updates and a deliberate change of candidate must not trigger the hint.
+   if(previous&&!snapshot.started){
+    const mine=room=>room.members?.find(m=>m.id===room.you);
+    const before=mine(previous),after=mine(snapshot);
+    const reset=before?.ready&&before.persona===after?.persona&&previous.rosterRevision!==snapshot.rosterRevision;
+    snapshot.confirmRoster=!after?.ready&&(reset||!!previous.confirmRoster);
+   }
    if(snapshot.game)snapshot.game.network={...snapshot.game.network,members:data.members,connected:true};
    status(true);await onUpdate?.(snapshot,{changed,initial:!previous});
   });return queue;

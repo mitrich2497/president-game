@@ -246,6 +246,30 @@ aside:before{bottom:-2px;top:auto}
  #legend.crowded .portrait .self-label{bottom:0;left:0;transform:none}
  #legend.crowded .candidate{grid-template-columns:0 auto minmax(0,1fr)}
 }
+/* This is the final result, independent of the metric or round being explored. */
+@media (orientation:portrait){
+ :host(.vk-layout) .crest{margin-right:calc(var(--vk-menu-width) + 42px)}
+}
+@media (orientation:portrait) and (max-height:730px){
+ :host(.vk-layout) h1{margin-right:calc(var(--vk-menu-width) + 44px);font-size:clamp(14px,calc(15vw - 34px),23px)}
+}
+@media (orientation:landscape) and (max-height:620px){
+ :host(.vk-layout) header{margin-right:calc(var(--vk-menu-width) + 50px)}
+}
+@media (orientation:landscape) and (max-width:670px){
+ :host(.vk-layout) header{margin-inline:46px calc(var(--vk-menu-width) + 95px)}
+ :host(.vk-layout) h1{display:none}
+}
+@media (orientation:portrait) and (max-height:555px){
+ :host(.vk-layout) header{margin:0;padding-top:45px}
+}
+#legendHint{display:flex;flex-direction:column;gap:.22em;line-height:1.15}
+#legendHint>span:first-child{font-weight:650}
+#legendHint svg{width:1.28em;flex:none}
+@media(max-height:740px),(orientation:portrait){
+ #hint{display:none}
+ #legendHint{font-size:clamp(10px,min(3.35vw,1.55dvh),13px)}
+}
 @media(prefers-reduced-motion:no-preference){
  .candidate,.modes button,.stepper button{transition:box-shadow .16s,background-color .16s,opacity .18s}
  #chart .halo{transition:opacity .16s}

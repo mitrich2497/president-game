@@ -1,5 +1,5 @@
 import {randomBytes,randomInt,createHash} from 'node:crypto';
-import {PERSONAS,newGame,reduce,actionPlayerId,RuleViolation,airportForTicket,airportAction} from './web/engine.js';
+import {PERSONAS,newGame,reduce,actionPlayerId,RuleViolation,airportForTicket,airportAction,incomingCityOffer} from './web/engine.js';
 import {withCampaignNews} from './web/campaign-news.js';
 import {courtResult} from './web/deck-ui.js';
 
@@ -16,6 +16,7 @@ function roomCode(token,attempt){
  return Array.from(hash.subarray(0,6),byte=>alphabet[byte%alphabet.length]).join('');
 }
 const fields={
+ CITY_BANK:['position'],CITY_OFFER:['position','buyer','price'],CITY_CANCEL:['id'],CITY_REPLY:['id','accept'],
  DEBATE_TARGET:['target'],DEBATE_PICK:['strategy'],DEBATE_ROLL:[],DEBATE_CONTINUE:[],POLITICAL_SWAP:['index'],
  ROLL:[],AIRPORT:[],AIRPORT_MOVE:[],AIRPORT_CHOOSE:['position'],JAIL_TRY:[],BUY:[],HQ:['position'],OFFICE:['position'],INFRA_PLACE:['position'],INFRA_REMOVE:['position','target'],KOLCHAK_MOVE:['double'],SWAN:['accept'],SWAN_PASS:['target'],SWAN_SETTLE:['index'],TRAVEL:[],CARD_CHOICE:['value'],LAW_SWAP:['index'],LAW_SUE:['index','target'],COURT_RESPONSE:['accept','index'],KERENSKY_RESPONSE:['accept','index'],LENIN_CONTINUE:[],JAIL_PAY:[],JAIL_WAIT:[],END_TURN:[]};
 const cleanName=value=>String(value||'Игрок').replace(/[\p{C}<>]/gu,'').trim().slice(0,28)||'Игрок';
@@ -33,8 +34,26 @@ function publicVerdict(court){
  return {...court,plaintiff:participant(court.plaintiff),defendant:participant(court.defendant)};
 }
 
+// Offers belong to the seller until the recipient actually starts a turn.
+// Never expose a room-wide sequence number or another buyer's inbox.
+function projectCityOffers(s,viewer){
+ const visible=[],inbox=[];
+ for(const offer of s.cityOffers||[]){
+  if(offer.seller===viewer)visible.push(offer);
+  else if(viewer===s.current&&offer.buyer===viewer&&s.cityInbox?.includes(offer.id)){
+   visible.push(offer);inbox.push(offer.id);
+  }
+ }
+ delete s.cityOfferSerial;
+ if(visible.length)s.cityOffers=visible;else delete s.cityOffers;
+ if(inbox.length)s.cityInbox=inbox;else delete s.cityInbox;
+}
+
 function eventForViewer(room,viewer){
  const {action,court,previousRevision,swapOwner}=room.event;
+ // These actions keep the same current seat. Explicit null clears the
+ // previous event on clients that merge incremental room updates.
+ if(['CITY_OFFER','CITY_CANCEL','CITY_REPLY'].includes(action.type)&&viewer!==room.game.current&&viewer!==room.event.replySeller)return null;
  const visible=structuredClone(action);
  // Old rooms have no swapOwner. Both forms of exchange require the current
  // player, even when Kerensky becomes the next actor immediately afterwards.
@@ -83,6 +102,7 @@ export class RoomCore {
   if(after===room.revision)return result;
   if(room.game){
    const s=structuredClone(room.game);delete s.decks;
+   projectCityOffers(s,member.id);
    s.players.forEach(p=>{if(p.id!==member.id)p.hand=p.hand.map(()=>null);});
    // The next player and observers never receive a pending strategy, even on reconnect.
    const d=s.decision;
@@ -136,6 +156,9 @@ export class RoomCore {
    if(member.id!==actionPlayerId(room.game))fail('Сейчас решение принимает другой участник.',403);
    const source=input.action;if(!source||!Object.hasOwn(fields,source.type))fail('Неизвестное игровое действие.');
    const action={type:source.type};for(const key of fields[source.type])if(Object.hasOwn(source,key))action[key]=source[key];
+   // A blocked roll or wheel spin must not even draw a random outcome.
+   const incoming=incomingCityOffer(room.game);
+   if(incoming&&action.type!=='CITY_REPLY')fail('Сначала ответьте на предложение о покупке города.',422);
    // Old clients confirm with ROLL. Never sample a second pair for that flight.
    if(action.type==='ROLL'&&room.game.airportDice)action.type='AIRPORT_MOVE';
    if(action.type==='ROLL'&&room.game.phase==='ready'||action.type==='JAIL_TRY'&&room.game.phase==='jailed')action.dice=[this.die(),this.die()];
@@ -149,6 +172,7 @@ export class RoomCore {
    // Revealed choices come exclusively from the sanitized game snapshot.
    if(action.type==='DEBATE_PICK')delete action.strategy;
    room.event={action,court,previousRevision:original.revision};
+   if(action.type==='CITY_REPLY')room.event.replySeller=incoming.seller;
    if(action.type==='LAW_SWAP'||action.type==='POLITICAL_SWAP'||(action.type==='CARD_CHOICE'&&before.decision?.purpose==='swap'&&action.value!=='continue'))room.event.swapOwner=member.id;
   }
   room.revision++;room.updated=this.now();room.receipts.push(receipt);room.receipts=room.receipts.slice(-256);this.save(room);

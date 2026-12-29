@@ -52,7 +52,7 @@ export function swanCheck(s){
  const budget=price?`<span>${roll.disabled?'Не хватает средств':'Бюджет после броска'}</span><strong>${money(player.cash)}${roll.disabled?'':` <i>→</i> ${money(player.cash-price)}`}</strong>`:
   `<span>Стоимость броска</span><strong>Бесплатно</strong>`;
  const ability=player.persona==='catherine'&&card.effect==='vote-die'?' · ×2':bonus?' · Поворот судьбы':'';
- return `<div class="ev-swan">
+ return `<div class="ev-swan" data-card="${deckEscape(card.id)}">
   <article class="ev-spread">
    <div class="ev-illustration">
     <img src="${deckAsset('swan-'+String(card.number).padStart(2,'0'))}" alt="" draggable="false">

@@ -13,7 +13,7 @@ Object.assign(game.players[0],{position:45,cash:950});
 const pending=reduce(game,{type:'ROLL',dice:[1,1]});
 const failures=[];
 try{
- for(const [width,height,double] of [[390,844,true],[1440,900,false],[320,480,false],[568,320,true]]){
+ for(const [width,height,double] of [[390,844,true],[1440,900,false],[320,480,false],[568,320,true],[844,390,true]]){
   const page=await browser.newPage({viewport:{width,height},locale:'ru-RU',reducedMotion:'reduce',hasTouch:width<1000,isMobile:width<1000});
   page.setDefaultTimeout(18000);
   await page.route('**/*',r=>new URL(r.request().url()).origin===url.origin?r.continue():r.abort());
@@ -35,7 +35,7 @@ try{
    const errors=await page.locator(selector).evaluate(panel=>{
     const outer=panel.getBoundingClientRect(),problems=[];
     if(outer.bottom>innerHeight+1||outer.top<0||outer.right>innerWidth+1||outer.left<0)problems.push('panel');
-    for(const el of panel.querySelectorAll('button,.maneuver-budget,.maneuver-card-copy,.offer-shortfall,.offer-metric,.offer-price,.offer-contract')){
+    for(const el of panel.querySelectorAll('button,.maneuver-budget,.maneuver-card-copy,.hq-result,.hq-result b,.offer-shortfall,.offer-metric,.offer-price,.offer-contract')){
      const r=el.getBoundingClientRect();
      if(!r.height)continue;
      const parent=el.parentElement.getBoundingClientRect();

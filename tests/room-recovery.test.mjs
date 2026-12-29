@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {RoomService} from '../multiplayer.mjs';
 import {createRoomClient,createRoomStorage} from '../web/multiplayer-client.js';
 import {scenario} from '../web/engine.js';
-import {roomBadge,roomScreen} from '../web/multiplayer-ui.js';
+import {roomBadge,roomScreen,roomInfoContent} from '../web/multiplayer-ui.js';
+import {setupRosterContent} from '../web/character-selection.js';
 
 const key='president.room.v1';
 function memory(){const records=new Map();return {records,getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};}
@@ -25,6 +26,32 @@ function bridge(service){
  };
  return control;
 }
+test('only a previously ready seat gets the roster change reminder until confirming again',async t=>{
+ const service=new RoomService(),api=bridge(service);
+ const make=()=>{const c=createRoomClient({storage:memory(),fetcher:api.fetcher});t.after(()=>c.stop());return c;};
+ const host=make(),guest=make();
+ const prompt=client=>roomScreen(client.snapshot).includes('Состав изменился');
+ await host.create('Ведущий');await host.command('ready',{ready:true});
+ await host.reconnect();assert.equal(prompt(host),false);
+ await guest.join(host.code,'Гость');await host.reconnect();
+ assert.equal(prompt(host),true);assert.equal(prompt(guest),false);
+ await host.reconnect();assert.equal(prompt(host),true);
+ await host.command('ready',{ready:true});assert.equal(prompt(host),false);
+ await host.command('hero',{persona:'stolypin'});assert.equal(prompt(host),false);
+ await host.command('ready',{ready:true});await guest.reconnect();await guest.leave();
+ await host.reconnect();assert.equal(prompt(host),true);
+});
+test('pass-device instructions require more than one local human',()=>{
+ const pair=[{persona:'catherine',bot:false},{persona:'nicholas',bot:true}];
+ assert.doesNotMatch(setupRosterContent(pair,0),/Передавайте устройство/);
+ pair[1].bot=false;assert.match(setupRosterContent(pair,0),/Передавайте устройство/);
+});
+test('a started room offers a return guide and no invitation',async t=>{
+ const {client}=await game(t);
+ const html=roomInfoContent(client.snapshot,client.snapshot.game);
+ assert.doesNotMatch(html,/data-action="roomCopy"/);
+ assert.match(html,/data-action="roomHelp"/);
+});
 async function game(t){
  const service=new RoomService({die:()=>2}),storage=memory(),legacyStorage=memory(),api=bridge(service),errors=[];
  const make=extra=>{const c=createRoomClient({storage,legacyStorage,fetcher:api.fetcher,onError:e=>errors.push(e),...extra});t.after(()=>c.stop());return c;};

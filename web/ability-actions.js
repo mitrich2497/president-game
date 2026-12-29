@@ -1,4 +1,4 @@
-import {canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,TILE_BY_ID,AIRPORTS,randomAirportAction,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome,DEBATE_BEATS} from './engine.js';
+import {incomingCityOffer,winningCitySales,canSwapAfterCourt,actionPlayerId,lawsuitTargets,planMove,CITY_BY_ID,TILE_BY_ID,AIRPORTS,randomAirportAction,getVotes,voteTarget,cityVotes,canHQ,canOffice,infrastructureTurn,botInfrastructureAction,canSettleSwan,LAWYERS,cardChoice,lapIncome,DEBATE_BEATS} from './engine.js';
 
 // Decisions use public board information and the bot's own cards only.
 // The same policy is used by the application and by complete-game tests.
@@ -23,9 +23,21 @@ export function botAbilityAction(s,random=Math.random){
 }
 export function botTurnAction(s,random=Math.random){
  if(s.phase==='finished')return null;
+ const offer=incomingCityOffer(s);
+ if(offer){
+  const {id,position,seller,price}=offer,city=CITY_BY_ID[position],region=s.regions[position];
+  const value=city.acquisition_cost_million_rub+(region.level==='base'?0:city.headquarters_cost_million_rub)
+   +(region.level==='regional_office'?city.regional_office_cost_million_rub:0);
+  const projected={...s,regions:{...s.regions,[position]:{...region,owner:s.current}}};
+  const accept=s.players[s.current].cash>=price&&s.players[seller].cash+price<15000
+   &&(price<=value||getVotes(projected,s.current)>=voteTarget(s));
+  return {type:'CITY_REPLY',id,accept};
+ }
  if(s.phase==='airport')return randomAirportAction(random,s.airportMode);
  if(s.phase==='ready'&&s.airportDice)return {type:'AIRPORT_MOVE'};
  const p=s.players[actionPlayerId(s)],d=s.decision,votes=getVotes(s,p.id),target=voteTarget(s),die=()=>1+Math.floor(random()*6);
+ const [position]=winningCitySales(s);
+ if(position!==undefined)return {type:'CITY_BANK',position};
  const ability=botAbilityAction(s,random);if(ability)return ability;
  if(s.phase==='ready'||s.phase==='decision'&&d.kind==='end'){
   const index=(p.swanDebts||[]).findIndex((_,i)=>canSettleSwan(s,i));if(index>=0)return {type:'SWAN_SETTLE',index};

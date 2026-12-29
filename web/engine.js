@@ -90,7 +90,8 @@ const clone=s=>typeof structuredClone==='function'?structuredClone(s):JSON.parse
 export class RuleViolation extends Error {}
 const assert=(v,m)=>{if(!v)throw new RuleViolation(m);};
 const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
-export function money(n){return Math.abs(n)>=1000?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n/1000)+' млрд ₽':new Intl.NumberFormat('ru-RU').format(n)+' млн ₽';}
+// Four decimal places in billions preserve even a half-million bank payout.
+export function money(n){return Math.abs(n)>=1000?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(n/1000)+' млрд ₽':new Intl.NumberFormat('ru-RU').format(n)+' млн ₽';}
 export function tileName(n){return AIRPORTS.includes(n)?'Аэропорт':TILE_BY_ID[n]?.name||'Старт';}
 function rawVotes(s,id){return s.players[id].bonusVotes-(s.players[id].swanDebts||[]).reduce((sum,key)=>sum+(SWAN.find(c=>c.id===key)?.penalty?.votes||0),0)+Object.entries(s.regions).reduce((sum,[pos,r])=>sum+(r.owner===id?cityVotes(s,+pos,id,r.level):0),0);}
 export function getVotes(s,id){return Math.max(0,rawVotes(s,id));}
@@ -115,7 +116,7 @@ export function campaignHistory(s){
   round:row[0],votes:row.slice(1,split),cash:row.slice(split)
  }));
 }
-export function canSettleSwan(s,index){const p=s.players[s.current],c=SWAN.find(c=>c.id===p.swanDebts?.[index]);return (s.phase==='ready'&&!s.airportDice||s.phase==='decision'&&s.decision?.kind==='end')&&Number.isInteger(index)&&!!c?.penalty&&p.cash>=c.penalty.cash*2;}
+export function canSettleSwan(s,index){const p=s.players[s.current],c=SWAN.find(c=>c.id===p.swanDebts?.[index]);return (s.phase==='ready'&&!s.airportDice&&!incomingCityOffer(s)||s.phase==='decision'&&s.decision?.kind==='end')&&Number.isInteger(index)&&!!c?.penalty&&p.cash>=c.penalty.cash*2;}
 const LEGACY_CARDS={
  swan:['treasury','recognition','growth','debates','work','meeting','celebration','success','blizzard','leak'],
  travel:['industry','luck','humility','practical','resolve']
@@ -149,7 +150,15 @@ export function adoptFullDecks(s){
  s.decks.edition=2;
 }
 function log(s,message){s.log.unshift({id:++s.serial,turn:s.round,player:s.current,text:message});s.log=s.log.slice(0,60);}
-function checkVictory(s){if(s.phase==='finished')return;const p=s.players.find(p=>p.cash>=15000||getVotes(s,p.id)>=voteTarget(s));if(p){s.winner=p.id;s.phase='finished';log(s,p.name+' побеждает: '+(p.cash>=15000?'накоплено 15 млрд ₽.':'получено не менее '+voteTarget(s)+'% поддержки.'));}}
+function checkVictory(s,seller){
+ if(s.phase==='finished')return;
+ // If the same sale wins on both cash and support, the seller wins in any seat order.
+ const p=seller?.cash>=15000?seller:s.players.find(p=>p.cash>=15000||getVotes(s,p.id)>=voteTarget(s));
+ if(!p)return;
+ s.winner=p.id;s.phase='finished';
+ delete s.cityOffers;delete s.cityInbox;delete s.cityOfferSerial;
+ log(s,p.name+' побеждает: '+(p.cash>=15000?'накоплено 15 млрд ₽.':'получено не менее '+voteTarget(s)+'% поддержки.'));
+}
 function current(s){return s.players[s.current];}
 function done(s,title,text){s.phase='decision';s.decision={kind:'end',title,text};}
 function draw(s,deck,exclude=[]){
@@ -305,6 +314,94 @@ export function canOffice(s,pos){const r=s.regions[pos],c=CITY_BY_ID[pos];if(!r|
  if(current(s).persona==='nicholas')return true;
  return CITIES.filter(x=>x.district_on_board===c.district_on_board).every(x=>s.regions[x.position]?.owner===s.current&&s.regions[x.position].level!=='base');
 }
+
+export function incomingCityOffer(s){
+ const id=s.cityInbox?.[0];
+ if(!id||s.cardChain||s.airportDice||!['ready','airport','jailed'].includes(s.phase))return null;
+ return s.cityOffers?.find(offer=>offer.id===id&&offer.buyer===s.current)??null;
+}
+export function canTradeCities(s){
+ return s.phase==='ready'&&!s.airportDice&&!s.cardChain&&!s.cityInbox?.length;
+}
+export function bankPrice(s,position){
+ const rent=s.regions[position]?.rentCollected;
+ return Number.isSafeInteger(rent)&&rent>0?rent/2:0;
+}
+export function validCityPrice(price){
+ return Number.isSafeInteger(price)&&price>=1&&price<15000;
+}
+function ownershipBlock(s,position,seller){
+ if(!Number.isInteger(position)||!Object.hasOwn(CITY_BY_ID,position)||s.regions[position]?.owner!==seller)return 'Выберите свой город.';
+ if(infrastructureEntries(s,position).length)return 'В городе есть чужая инфраструктура.';
+ return '';
+}
+export function citySaleBlock(s,position){
+ if(!canTradeCities(s))return 'Продажа доступна до броска кубиков.';
+ const block=ownershipBlock(s,position,s.current);
+ if(block)return block;
+ if(s.cityOffers?.some(offer=>offer.position===position))return 'Предложение уже отправлено.';
+ return '';
+}
+// Largest eligible buyouts first. Never suggest unwinding the campaign
+// unless this exact sequence can finish the game before the next roll.
+export function winningCitySales(s){
+ if(!canTradeCities(s))return [];
+ const candidates=Object.keys(s.regions).map(Number)
+  .filter(pos=>bankPrice(s,pos)>0&&!citySaleBlock(s,pos))
+  .sort((a,b)=>bankPrice(s,b)-bankPrice(s,a));
+ let budget=current(s).cash;
+ for(let i=0;i<candidates.length;i++){
+  budget+=bankPrice(s,candidates[i]);
+  if(budget>=15000)return candidates.slice(0,i+1);
+ }
+ return [];
+}
+function removeCityOffer(s,position){
+ const offer=s.cityOffers?.find(item=>item.position===Number(position));
+ if(!offer)return;
+ s.cityOffers=s.cityOffers.filter(item=>item.id!==offer.id);
+ if(!s.cityOffers.length)delete s.cityOffers;
+ if(s.cityInbox){
+  s.cityInbox=s.cityInbox.filter(id=>id!==offer.id);
+  if(!s.cityInbox.length)delete s.cityInbox;
+ }
+}
+function sellCity(s,a){
+ const {position,buyer,price}=a,seller=s.current;
+ const block=citySaleBlock(s,position);
+ assert(!block,block);
+ if(a.type==='CITY_BANK'){
+  const credit=bankPrice(s,position);
+  assert(credit>0,'Город ещё не приносил дохода за остановки.');
+  current(s).cash+=credit;
+  delete s.regions[position];
+  log(s,'Город '+CITY_BY_ID[position].city+' снова свободен.');
+  return;
+ }
+ assert(Number.isInteger(buyer)&&s.players[buyer]&&buyer!==seller,'Выберите другого кандидата.');
+ assert(validCityPrice(price),'Укажите цену в целых миллионах. Она должна быть больше нуля и меньше победных 15 млрд ₽.');
+ // Private actions must never advance the public log or animation counter.
+ const id=(s.cityOfferSerial??0)+1;
+ assert(Number.isSafeInteger(id)&&id>0,'Неверный номер предложения.');
+ s.cityOfferSerial=id;
+ (s.cityOffers??=[]).push({id,seller,buyer,position,price});
+}
+function replyToCityOffer(s,a){
+ const offer=incomingCityOffer(s);
+ assert(offer&&offer.id===a.id&&Number.isSafeInteger(a.id)&&a.id>0,'Предложение недоступно.');
+ assert(typeof a.accept==='boolean','Примите или отклоните предложение.');
+ const {seller,position,price}=offer;
+ if(a.accept){
+  assert(Number.isInteger(seller)&&s.players[seller]&&seller!==s.current&&!ownershipBlock(s,position,seller)&&validCityPrice(price),'Предложение недоступно.');
+  assert(current(s).cash>=price,'Не хватает средств.');
+  current(s).cash-=price;
+  s.players[seller].cash+=price;
+  takeOverCity(s.regions[position],s.current);
+  log(s,'Город '+CITY_BY_ID[position].city+' сменил владельца.');
+  checkVictory(s,s.players[seller]);
+ }
+ removeCityOffer(s,position);
+}
 function advanceTurn(s){
  if(nextQueuedCard(s))return;
  const borrowed=s.cardChain?.borrowed;
@@ -319,7 +416,11 @@ function advanceTurn(s){
   if(s.current===0){recordRound(s);s.round++;}
   const n=current(s);
   if(n.skip){n.skip--;log(s,n.name+' пропускает ход.');continue;}
-  s.decision=null;s.phase=n.jail?'jailed':n.airportPending?'airport':'ready';return;
+  s.decision=null;s.phase=n.jail?'jailed':n.airportPending?'airport':'ready';
+  // Only a new, unskipped turn opens the inbox. Extra rolls and borrowed turns do not.
+  const inbox=s.cityOffers?.filter(offer=>offer.buyer===n.id).map(offer=>offer.id);
+  if(inbox?.length)s.cityInbox=inbox;
+  return;
  }
  throw new Error('Не удалось передать ход.');
 }
@@ -494,11 +595,13 @@ function takeOverCity(r,actor){
  r.owner=actor;
  r.rentCollected=0;
  delete r.rentPartial;
+ if(!r.infrastructure)return;
  delete r.infrastructure[actor];
  if(!Object.keys(r.infrastructure).length)delete r.infrastructure;
 }
 function placeInfrastructure(s,actor,pos,count=1){
  const r=s.regions[pos],c=CITY_BY_ID[pos],p=s.players[actor],limit=infrastructureLimit(s,actor),formerOwner=r.owner;
+ removeCityOffer(s,pos);
  r.infrastructure??={};r.infrastructure[actor]=(r.infrastructure[actor]||0)+count;
  if(r.infrastructure[actor]<limit){
   log(s,p.name+' размещает инфраструктуру в городе '+c.city+': '+r.infrastructure[actor]+'/'+limit+'.');
@@ -840,10 +943,20 @@ export function restorePoliticalDecision(s){
 export function reduce(state,a){
  assert(state&&state.version===1,'Сохранение несовместимо.');const s=clone(state);s.transition=null;const p=current(s);
  delete s.cardRoll;
+ assert(a&&typeof a.type==='string','Неизвестное действие.');
+ assert(!incomingCityOffer(s)||a.type==='CITY_REPLY','Сначала ответьте на предложение.');
  if(a.type==='NEW_GAME')return newGame(a.options);
  assert(s.phase!=='finished','Партия уже завершена.');
  adoptFullDecks(s);
  switch(a.type){
+ case 'CITY_BANK':case 'CITY_OFFER':sellCity(s,a);break;
+ case 'CITY_CANCEL':{
+  assert(canTradeCities(s),'Отзыв доступен до броска кубиков.');
+  const offer=s.cityOffers?.find(item=>item.id===a.id&&item.seller===s.current);
+  assert(offer&&Number.isSafeInteger(a.id)&&a.id>0,'Предложение недоступно.');
+  removeCityOffer(s,offer.position);break;
+ }
+ case 'CITY_REPLY':replyToCityOffer(s,a);break;
  case 'AIRPORT_MOVE':
  case 'ROLL':{
   assert(s.phase==='ready','Сначала завершите текущее действие.');
@@ -928,6 +1041,7 @@ export function reduce(state,a){
  case 'INFRA_PLACE':{
   assert(canPlaceInfrastructure(s,a.position),'Разместить инфраструктуру можно на соответствующей клетке, в городе соперника.');
   const previous=s.decision,limit=infrastructureLimit(s),r=s.regions[a.position],c=CITY_BY_ID[a.position],previousOwner=r.owner;
+  removeCityOffer(s,a.position);
   r.infrastructure??={};r.infrastructure[p.id]=(r.infrastructure[p.id]||0)+1;
   if(r.infrastructure[p.id]>=limit){
    takeOverCity(r,p.id);
