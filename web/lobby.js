@@ -1,5 +1,7 @@
 import {menuImage,narrowMenu,compactArt,builtArt} from './asset-variants.js';
-import {characterSelectionScreen} from './character-selection.js';
+import {characterSelectionScreen,firstBallotPortraits} from './character-selection.js';
+import {warmArt} from './art-loading.js';
+import {WORLD_ART} from './world-art.js';
 import {presentationPlayerId} from './campaign-ui.js';
 import {palacePainting} from './palace-art.js';
 import {FACTIONS,factionEmblem} from './factions.js';
@@ -51,7 +53,32 @@ function currentCampaign(s,p){
   </span>
  </button>`;
 }
-export function launchScreen(s,{saved=false,sound=false,online=false,previous=false}={}){
+// Let the current menu finish first. Returning players skip the prologue,
+// so never fetch both its scenery and the ballot on the same screen.
+function prepareMenuChoice(skipPrologue){
+ if(!builtArt||typeof document==='undefined')return;
+ requestAnimationFrame(()=>{
+  const picture=document.querySelector('.palace-menu .reference-menu-panorama');
+  if(!picture)return;
+  const ready=()=>{
+   if(!picture.isConnected)return;
+   warmArt(skipPrologue?firstBallotPortraits:[matchMedia('(orientation:portrait)').matches?WORLD_ART.mobile:WORLD_ART.desktop]);
+  };
+  if(picture.complete)ready();
+  else picture.addEventListener('load',ready,{once:true});
+ });
+}
+export function prepareFirstBallot(){
+ if(!builtArt||typeof document==='undefined')return;
+ setTimeout(()=>{
+  if(document.querySelector('.opening-scene')){
+   warmArt([...firstBallotPortraits,'./assets/nomination/ballot.jpg','./assets/nomination/desk.jpg',
+    './assets/nomination/insignia.webp','./assets/nomination/miniatures.webp']);
+  }
+ },250);
+}
+export function launchScreen(s,{saved=false,sound=false,online=false,previous=false,skipPrologue=false}={}){
+ if(!saved&&!online)prepareMenuChoice(skipPrologue);
  const entries=[
   ['multiplayer',online?'Вернуться в комнату':'Играть с друзьями'],
   ...(saved?[['new','Новая кампания']]:[]),

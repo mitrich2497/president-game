@@ -8,9 +8,11 @@ const options={basePath:new URL('.',url).pathname};
 if(!isLocalTest(url)&&isVkLaunch(url,options)){
  startVkBridge(window.vkBridge,window);
  // On Pages the room service is on a different origin. Warm that connection
- // for a direct lobby launch, without sending the invitation or seat key.
+ // for a direct lobby launch or a signed profile check. The preconnect
+ // carries no launch parameters, invitation, or seat key.
  const backend=document.querySelector('meta[name="president-room-server"]')?.content;
- if(backend&&(url.searchParams.has('multiplayer')||readRoomInvitation(url,options))){
+ const profile=url.searchParams.has('vk_user_id')&&url.searchParams.has('sign')&&url.searchParams.has('vk_app_id');
+ if(backend&&(profile||url.searchParams.has('multiplayer')||readRoomInvitation(url,options))){
   const link=document.createElement('link');
   link.rel='preconnect';
   link.crossOrigin='anonymous';

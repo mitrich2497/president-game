@@ -1,9 +1,10 @@
-// With a local server running: node tests/guest-reload.browser.mjs http://127.0.0.1:4175/ [chromium|webkit]
+// Local server only: node tests/guest-reload.browser.mjs http://127.0.0.1:4175/ [chromium|webkit] [--profiles]
 import assert from 'node:assert/strict';
+import {createHmac,randomUUID} from 'node:crypto';
 import http from 'node:http';
 import {once} from 'node:events';
 import {RoomService,multiplayerHandler} from '../multiplayer.mjs';
-import {VK_ENTRY_PATH} from '../web/vk-platform.js';
+import {VK_ENTRY_PATH,VK_APP_ID} from '../web/vk-platform.js';
 
 const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const source=new URL(process.argv[2]||'http://127.0.0.1:4175/');
@@ -15,7 +16,16 @@ assert(['chromium','webkit'].includes(engine));
 // origin as an isolated room service. A 1 + 2 roll always lands in Voronezh.
 let dice=0;
 const service=new RoomService({die:()=>1+dice++%2});
-const api=multiplayerHandler(service,{vkAppSecret:''});
+// Synthetic users and a throwaway key exist only in this local test process.
+const profiles=process.argv.includes('--profiles');
+const vkAppSecret=profiles?randomUUID():'';
+const api=multiplayerHandler(service,{vkAppSecret});
+function launchPath(i){
+ if(!profiles)return VK_ENTRY_PATH;
+ const query='vk_app_id='+VK_APP_ID+'&vk_ts='+Math.floor(Date.now()/1000)+'&vk_user_id='+(101+i);
+ const sign=createHmac('sha256',vkAppSecret).update(query).digest('base64url');
+ return VK_ENTRY_PATH+'?'+query+'&sign='+sign;
+}
 const server=http.createServer(async(req,res)=>{
  if(await api(req,res))return;
  if(req.method!=='GET'||!req.url.startsWith('/'))return res.writeHead(404).end();
@@ -39,7 +49,7 @@ try{
  server.listen(0,'127.0.0.1');
  await once(server,'listening');
  const origin='http://127.0.0.1:'+server.address().port;
- const pages=[],hands=[],views=[],errors=[];
+ const pages=[],hands=[],views=[],errors=[],verified=[0,0];
  const roles=['elizabeth','stolypin'];
  for(let i=0;i<2;i++){
   const context=await browser.newContext({viewport:i?{width:390,height:844}:{width:1440,height:900},
@@ -59,6 +69,10 @@ try{
    if(!path.startsWith('/api/'))return;
    if(!response.ok())return errors.push('API '+response.status());
    const data=await response.json().catch(()=>null);
+   if(path==='/api/vk/launch'){
+    if(data?.userId===String(101+i))verified[i]++;
+    else errors.push('Wrong local profile');
+   }
    if(!data?.game)return;
    const game=data.game;
    if(data.you!==i||game.network.viewer!==i||game.players.length!==2||'decks' in game||
@@ -91,7 +105,12 @@ try{
   await both(lobby);
  };
  const reload=page=>page.reload({waitUntil:'domcontentloaded'});
- await both(page=>page.goto(origin+VK_ENTRY_PATH,{waitUntil:'domcontentloaded'}));
+ await both((page,i)=>page.goto(origin+launchPath(i),{waitUntil:'domcontentloaded'}));
+ if(profiles)await both(async page=>{
+  if(!await page.locator('meta[name=president-room-server]').count())return;
+  const targets=await page.locator('link[rel=preconnect]').evaluateAll(links=>links.map(l=>l.href));
+  assert.deepEqual(targets,[origin+'/'],'Only the server origin should be preconnected');
+ });
  await join();
  await both(page=>press(page,'roomBack'));
  await both(page=>button(page,'multiplayer').waitFor());
@@ -112,11 +131,16 @@ try{
   await page.locator('.print.is-me[data-hero="'+roles[i]+'"] .status.ready').waitFor();
   assert.equal(await page.locator('.print .status.ready').count(),2);
  });
- // A different tab in the very same browser profile must not inherit the seat.
+ // A guest is tab-scoped. A verified profile should recover even without the room code.
  const fresh=await guest.context().newPage();
- await fresh.goto(guest.url(),{waitUntil:'domcontentloaded'});
- await fresh.locator('#room-code').waitFor();
- assert.equal(await fresh.locator('.grand-lobby').count(),0);
+ await fresh.goto(profiles?origin+launchPath(1):guest.url(),{waitUntil:'domcontentloaded'});
+ if(profiles){
+  await lobby(fresh);
+  await fresh.locator('.print.is-me[data-hero="'+roles[1]+'"] .status.ready').waitFor();
+ }else{
+  await fresh.locator('#room-code').waitFor();
+  assert.equal(await fresh.locator('.grand-lobby').count(),0);
+ }
  await fresh.close();
  console.log(engine,'Both lobby seats, candidates and readiness restored. Empty lobby released.');
  await press(host,'roomStart');
@@ -146,6 +170,7 @@ try{
  assert.equal(views[0].position,3);
  assert.equal(service.rooms.size,1);
  assert.equal(dice,2);
+ assert.deepEqual(verified,profiles?[4,4]:[0,0]);
  assert.deepEqual(errors,[]);
  console.log(engine,'A single roll, handoff, reloaded positions and private hands passed.');
 }finally{

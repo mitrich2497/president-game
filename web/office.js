@@ -2,6 +2,7 @@ import {cityFee,cityVotes,CITY_BY_ID,getVotes,money,PERSONAS,viewerId,voteTarget
  bankPrice,canTradeCities,citySaleBlock,incomingCityOffer,validCityPrice} from './engine.js';
 import {AVATAR_ASSETS,CITY_THUMBNAILS} from './design-assets.js';
 import {officeAdvice} from './office-advice.js';
+import {warmArt} from './art-loading.js';
 
 const engine={cityFee,cityVotes,CITY_BY_ID,getVotes,money,PERSONAS,voteTarget,
  bankPrice,canTradeCities,citySaleBlock,validCityPrice};
@@ -21,7 +22,7 @@ function loadStyle(file){
 // Keep the paintings, regional outlines and gazetteer out of the startup bundle.
 const attempts=new Map();
 const versions=typeof __OFFICE_VERSIONS__==='undefined'?{}:__OFFICE_VERSIONS__;
-async function loadView(name){
+async function loadView(name,advice){
  const base='./office-'+name;
  const version=versions[name]?'?v='+versions[name]:'';
  const retry=attempts.get(base)||0;
@@ -29,7 +30,21 @@ async function loadView(name){
  // Browsers remember rejected imports for the life of this document. Keep
  // using the recovered URL on every subsequent visit, including the ledger.
  const code=import(path).catch(error=>{attempts.set(base,retry+1);throw error;});
- const [module]=await Promise.all([code,loadStyle(base+'.css'+version)]);
+ const style=loadStyle(base+'.css'+version);
+ // Start the selected view's visible textures alongside its code and CSS.
+ // Keep private offers and city illustrations behind the viewer's choice.
+ if(name==='scene'){
+  const aspect=matchMedia('(max-aspect-ratio: 6/5)').matches?'-portrait':'';
+  const room=advice.late?'evening':'day';
+  warmArt(['./assets/office/scene/'+room+aspect+'.webp','./assets/history/paper.webp',
+   './assets/office/scene/'+(advice.late?'laurel':'star')+'.webp']);
+ }else if(name==='atlas'){
+  warmArt(['./assets/office/atlas/terrain.webp','./assets/federal/crests.webp',
+   './assets/history/paper.webp','./assets/board-tiles/emerald-hide.webp']);
+ }else{
+  warmArt(['./assets/office/deals/walnut.webp','./assets/office/deals/stock.webp','./assets/office/deals/ornaments.webp']);
+ }
+ const [module]=await Promise.all([code,style]);
  return {scene:module.mountOfficeScene,atlas:module.mountOfficeAtlas,deals:module.mountOfficeDeals}[name];
 }
 
@@ -99,9 +114,9 @@ export function createOffice({dialog,currentState,syncControls,playPage,showCity
   if(!dialog.open)dialog.showModal();
   playPage();
   try{
-   const mount=await loadView(scene?'scene':deals?'deals':'atlas');
+   const advice=scene?officeAdvice(state,id):null;
+   const mount=await loadView(scene?'scene':deals?'deals':'atlas',advice);
    if(!valid())return;
-   const advice=officeAdvice(state,id);
    const openAtlas=(mode,position)=>{if(valid())show(mode,position);};
    const onDeals=position=>{
     if(valid())show('deals',position,scene||fromDesk,{ledger:scene?null:{city:position,fromDesk}});
@@ -147,7 +162,7 @@ export function createOffice({dialog,currentState,syncControls,playPage,showCity
    host.replaceChildren();
    page.cleanup=mount(host,{
     state,viewerId:id,engine,mode,city,advice,
-    cityArt:CITY_THUMBNAILS[advice.target],funds:money(state.players[id].cash),support:getVotes(state,id),
+    cityArt:CITY_THUMBNAILS[advice?.target],funds:money(state.players[id].cash),support:getVotes(state,id),
     onBack:back,onMap:()=>openAtlas('map'),onSummary:()=>openAtlas('ledger'),onAdvice,
     onDeals,onAction,incoming,handoff,avatars:AVATAR_ASSETS,
     onCity:position=>leave(()=>showCity(position)),onPortfolio:()=>leave(()=>showPortfolio(id))

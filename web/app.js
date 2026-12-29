@@ -40,7 +40,7 @@ import {adaptRuleLayout,ruleReadingLayout} from './rulebook-layout.js';
 import {bindAirportDrag,airportClickGuard} from './airport-drive.js';
 import {airportArrival,airportDirection,routeKey,spinAirportWheel} from './airport-instrument.js';
 import {palaceFlourish} from './palace-art.js';
-import {launchScreen,setupScreen,heroesContent,defaultRoster,resizeRoster,chooseHero} from './lobby.js';
+import {launchScreen,prepareFirstBallot,setupScreen,heroesContent,defaultRoster,resizeRoster,chooseHero} from './lobby.js';
 import {animateDice,settleDice,skipDice} from './dice-motion.js';
 import {createVisualDirector,installVisualInteractions,clearVisualEffects,revealVisualDialog,dismissVisualDialog,showResourceFeedback,emphasizeDevelopment,revealAirportRoute,revealMovementPhase,visualMotionAllowed} from './visual-director.js';
 import {createSoundscape} from './sound.js';
@@ -361,7 +361,11 @@ async function openRoom({automatic=false}={}){
  }
  if(busy)return;if(dialog.open)dialog.close();campaignEpoch++;campaignPaused=false;screen='room';render();
  // Restoring a seat must retry even if the initial server-info request fails.
- if(network.active){await network.resume();return;}
+ if(network.active){
+  const resuming=network.resume();
+  prepareBoard({entering:true});
+  await resuming;return;
+ }
  const epoch=campaignEpoch;
  try{roomServerInfo=await network.info();}catch(error){
   if(epoch!==campaignEpoch||screen!=='room'||network.active)return;
@@ -427,8 +431,17 @@ function render({sheet,direction}={}){
   if(inputId==='room-code')codeInput?.focus({preventScroll:true});
   restoreLobbyFocus();return;
  }
- if(screen==='menu'){app.innerHTML=launchScreen(offlineCampaign?.state||state,{saved:offlineCampaign?.hasSaved??hasSaved,sound:soundscape.enabled,online:network.active,previous:!!parseCampaign(storage.read(PREVIOUS))});restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;}
- if(screen==='world'||screen==='prologue'){app.innerHTML=screen==='prologue'?worldPrologue({onboarding:true}):worldScreen(state,{...worldView,onboarding:worldOnboarding,pageSize:worldReadingCount(window.innerWidth,window.innerHeight)});restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;}
+ if(screen==='menu'){
+  app.innerHTML=launchScreen(offlineCampaign?.state||state,{saved:offlineCampaign?.hasSaved??hasSaved,
+   sound:soundscape.enabled,online:network.active,previous:!!parseCampaign(storage.read(PREVIOUS)),
+   skipPrologue:storage.read(WORLD_SEEN)==='yes'});
+  restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;
+ }
+ if(screen==='world'||screen==='prologue'){
+  app.innerHTML=screen==='prologue'?worldPrologue({onboarding:true}):worldScreen(state,{...worldView,onboarding:worldOnboarding,pageSize:worldReadingCount(window.innerWidth,window.innerHeight)});
+  if(screen==='prologue')prepareFirstBallot();
+  restoreLobbyFocus();visualDirector.rendered(screen);arrivalDirector.rendered(screen);return;
+ }
 
  if(state.decision?.kind==='debate'&&!boardExpanded){
   document.body.dataset.screen='debate';
@@ -774,6 +787,7 @@ function openMenu(){worldOnboarding=false;campaignPaused=false;if(busy){toast('Ð
 async function enterCampaign(fresh=false){
  shownResult=null;
  if(campaignEntrance.active||busy)return;
+ prepareBoard({entering:true});
  const fullscreenReady=fullscreen.enterForGame();
  if(fresh)lastAnnouncement=null;
  lastCourtOffer=null;
@@ -1183,7 +1197,7 @@ async function handleClick(event){
   return;
  }
  if(a==='roomReady'){const data=network.snapshot,ready=!data.members.find(m=>m.id===data.you).ready;if(ready)fullscreen.enterForGame();await network.command('ready',{ready});return;}
- if(a==='roomStart'){fullscreen.enterForGame();await network.command('start');return;}
+ if(a==='roomStart'){fullscreen.enterForGame();prepareBoard({entering:true});await network.command('start');return;}
  if(a==='roomInfo'){showRoomInfo();return;}
  if(a==='roomCopy'||a==='roomCode'){
   const code=network.snapshot.code,codeOnly=a==='roomCode',value=codeOnly?code:roomInvite();

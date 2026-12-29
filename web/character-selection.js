@@ -12,11 +12,20 @@ import {startIcon,startFrame,sprig} from './start-art.js';
 
 const CANDIDATE_ART='./assets/collection-candidates/';
 export const SELECTION_ART={
- catherine:'./assets/reference-v45/catherine-campaign.jpg',
+ catherine:'./assets/reference-v45/catherine-campaign.jpg?width=532',
  catherine_i:CANDIDATE_ART+'catherine-i-wide.webp',
  lenin:'./assets/selection-v27/lenin.png',
  nicholas:'./assets/selection-v27/nicholas.png'
 };
+// Static URLs let build-art convert these JPEGs to WebP. Keep the full
+// source dimensions for high-DPI displays, even in the four smaller slots.
+const empressThumbs={
+ catherine:'./assets/reference-v45/catherine-choice.jpg?width=186',
+ elizabeth:'./assets/reference-v45/elizabeth-choice.jpg?width=186',
+ catherine_i:'./assets/reference-v45/catherine-i-choice.jpg?width=186',
+ anna:'./assets/reference-v45/anna-choice.jpg?width=186'
+};
+export const firstBallotPortraits=[SELECTION_ART.catherine,...Object.values(empressThumbs)];
 const loreEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function heroChoiceState(roster,seat,{faction=null,preview=null}={}){
  const assigned=roster[seat]?.persona||roster[0]?.persona||'catherine';
@@ -174,7 +183,7 @@ export function characterSelectionScreen(roster,seat,options={}){
     <div><h2>Бюллетень</h2><small>${counter}</small></div>
     <div class="nom-roll">${ids.map(id=>{
      const p=PERSONAS[id],taken=roster.findIndex(r=>r.persona===id),{summary,metric,transfer}=NOMINATION_COPY[id];
-     const avatar=choice.faction==='empresses'?`./assets/reference-v45/${id.replace('_','-')}-choice.jpg`:AVATAR_ASSETS[id];
+     const avatar=empressThumbs[id]||AVATAR_ASSETS[id];
      const reserved=taken>=0&&taken!==seat;
      return `<button data-action="previewHero" data-persona="${id}" aria-pressed="${choice.persona===id}" aria-label="Листовка · ${p.name} · ${p.style} · ${summary} ${metric}${reserved?', игрок '+(taken+1):''}">
        <img class="thumb" src="${avatar}" alt="" draggable="false">

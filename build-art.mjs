@@ -11,7 +11,38 @@ const png=/\.\/assets\/[\w/-]+\.png\b/g;
 const webp=url=>url.replace(/\.png$/,'.webp');
 const compact=url=>url.replace('./assets/','./assets/compact/');
 const crest='./assets/interface-v24/president-crest.png';
-export async function buildArt(dir,game,css){
+export function createDecorations(){
+ // Keep full-size artwork for the album and generate smaller UI decorations on demand.
+ const decorations=new Map();
+ function decoration(src,width){
+  const dest=compact(src.replace(/\.[^.]+$/,'.webp'));
+  // Several screens share the same icons. Encode once, for the largest slot.
+  const previous=decorations.get(dest);
+  if(!previous||previous.width<width)decorations.set(dest,{src,width});
+  return dest;
+ }
+ // These compactArt calls assemble the URL at runtime. Keep the full
+ // paintings for the atlas, and emit the variants used in decision dialogs.
+ for(const [file,width] of [
+  ['design/black-swan.png',128],['design/court.png',448],
+  ['design/infrastructure.png',384],['works/bridge.webp',1440],
+  ['collection-decks/back-lawyer.webp',380]
+ ])decoration('./assets/'+file,width);
+ const sizes=new Map([
+  ['nomination/ballot.jpg',864],['nomination/desk.jpg',1152],
+  ['board-tiles/emerald-hide.webp',512],['board-tiles/golden-hour.webp',448],
+  ['salon/itinerary.webp',768],['federal/crests.webp',896],
+  ['edition/pause.webp',1152],['edition/pause-icons.webp',800],['edition/special-icons.webp',800],
+  ['turn-scenes/kaliningrad.webp',1152],['turn-scenes/compass.webp',640]
+ ]);
+ const optimize=source=>source.replace(/\.\/assets\/([\w/-]+\.(?:png|webp|jpg))(?:\?(?:room|width)=(\d+))?/g,(original,file,width)=>{
+  const size=width?Number(width):sizes.get(file);
+  return size?decoration('./assets/'+file,size):original;
+ });
+ return {decorations,optimize};
+}
+
+export async function buildArt(dir,game,css,{decorations,optimize}=createDecorations()){
  const images=new Set([...(game+css).matchAll(png)].map(m=>m[0]));
  if(!images.has(menu)||!images.has(crest))throw Error('Missing start screen illustrations');
  const queue=[()=>buildBoardArt(dir)];
@@ -55,33 +86,6 @@ export async function buildArt(dir,game,css){
    :root{--menu-background:${imageSet(avif,webp(menu))}}
    @media ${narrowMenu}{:root{--menu-background:${imageSet(compact(avif),mobileMenu)}}}
  }`;
- // Keep full-size artwork for the album and generate smaller UI decorations on demand.
- const decorations=new Map();
- function decoration(src,width){
-  const dest=compact(src.replace(/\.[^.]+$/,'.webp'));
-  // Several screens share the same icons. Encode once, for the largest slot.
-  const previous=decorations.get(dest);
-  if(!previous||previous.width<width)decorations.set(dest,{src,width});
-  return dest;
- }
- // These compactArt calls assemble the URL at runtime. Keep the full
- // paintings for the atlas, and emit the variants used in decision dialogs.
- for(const [file,width] of [
-  ['design/black-swan.png',128],['design/court.png',448],
-  ['design/infrastructure.png',384],['works/bridge.webp',1440],
-  ['collection-decks/back-lawyer.webp',380]
- ])decoration('./assets/'+file,width);
- const sizes=new Map([
-  ['nomination/ballot.jpg',864],['nomination/desk.jpg',1152],
-  ['board-tiles/emerald-hide.webp',512],['board-tiles/golden-hour.webp',448],
-  ['salon/itinerary.webp',768],['federal/crests.webp',896],
-  ['edition/pause.webp',1152],['edition/pause-icons.webp',800],['edition/special-icons.webp',800],
-  ['turn-scenes/kaliningrad.webp',1152],['turn-scenes/compass.webp',640]
- ]);
- const optimize=source=>source.replace(/\.\/assets\/([\w/-]+\.(?:png|webp|jpg))(?:\?(?:room|width)=(\d+))?/g,(original,file,width)=>{
-  const size=width?Number(width):sizes.get(file);
-  return size?decoration('./assets/'+file,size):original;
- });
  game=optimize(game);
  css=optimize(css);
  const book=path.join(dir,'history-book.css');

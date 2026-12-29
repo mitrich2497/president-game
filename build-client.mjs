@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build,transform} from 'esbuild';
-import {buildArt} from './build-art.mjs';
+import {buildArt,createDecorations} from './build-art.mjs';
 
 export async function buildClient(dir){
  // Neither the private design atlas nor a local network address belongs in
@@ -20,16 +20,20 @@ export async function buildClient(dir){
  };
  // Ship each on-demand view as a single module. This also lets a failed
  // request for the atlas data be retried without reloading the campaign.
+ const art=createDecorations();
  const officeVersions=await Promise.all(['scene','atlas','deals'].map(async name=>{
   const file='office-'+name;
-  const [code,css]=await Promise.all([bundle(file+'.js','esm'),fs.readFile(path.join(dir,file+'.css'),'utf8')]);
-  await fs.writeFile(path.join(dir,file+'.js'),code);
+  const sheet=path.join(dir,file+'.css');
+  const [code,source]=await Promise.all([bundle(file+'.js','esm'),fs.readFile(sheet,'utf8')]);
+  // Match the warm-up URLs in the main bundle before computing the cache key.
+  const css=art.optimize(source);
+  await Promise.all([fs.writeFile(path.join(dir,file+'.js'),code),fs.writeFile(sheet,css)]);
   return [name,createHash('sha256').update(code).update(css).digest('hex').slice(0,16)];
  }));
  const versions={__OFFICE_VERSIONS__:JSON.stringify(Object.fromEntries(officeVersions))};
  const [styles,boot,script]=await Promise.all([Promise.all(sheets),bundle('vk-start.js','iife'),bundle('app.js','esm',versions)]);
  if(!styles.length||!html.includes('<script type="module" src="./app.js"></script>'))throw Error('Missing client entry');
- const {game,css:sourceCss,avif,mobileAvif,narrowMenu,crest}=await buildArt(dir,script,styles.join('\n'));
+ const {game,css:sourceCss,avif,mobileAvif,narrowMenu,crest}=await buildArt(dir,script,styles.join('\n'),art);
  const {code:css}=await transform(sourceCss,{loader:'css',minifyWhitespace:true,charset:'utf8',legalComments:'inline'});
  if(/<\/script/i.test(boot))throw Error('Unsafe end tag in VK bootstrap');
  // VK changes its launch parameters between visits. Give each payload
@@ -47,17 +51,20 @@ export async function buildClient(dir){
 if(!Object.hasOwn)Object.defineProperty(Object,'hasOwn',{value:(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key),configurable:true,writable:true});
 ${boot}
 </script>
-<link id="campaign-code" rel="modulepreload" href="${scriptUrl}">
-<link rel="preload" as="style" href="${styleUrl}">
+<link id="campaign-code" rel="modulepreload" fetchpriority="high" href="${scriptUrl}">
+<link rel="preload" as="style" fetchpriority="high" href="${styleUrl}">
 <style>body{margin:0;background:#031916}body:not([data-screen]) #fullscreen-toggle{visibility:hidden}</style>`;
  const hints=`<link rel="preload" as="image" type="image/avif" href="${mobileAvif}" media="${narrowMenu}">
 <link rel="preload" as="image" type="image/avif" href="${avif}" media="not all and ${narrowMenu}">
 <link rel="preload" as="image" href="${crest}">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/CormorantGaramond-core.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/GolosText-core.woff2">`;
- const start=launcher(styleUrl,scriptUrl,hints);
+ const start=launcher(styleUrl,scriptUrl);
+ // Let the browser select the right painting using the device viewport.
+ // Start it and the two small font subsets while the app is in flight.
  const page=html.replace(styleLink,'')
   .replace('<meta charset="utf-8">',tag=>tag+early)
+  .replace(/<meta name="viewport"[^>]*>/,tag=>tag+hints)
   .replace('<div id="app"></div>',()=>'<div id="app">'+loading+'</div>')
   .replace('<script type="module" src="./app.js"></script>',()=>start);
  await fs.writeFile(index,page);
@@ -73,7 +80,7 @@ const loading=`<div id="launch-status" role="status" style="position:fixed;inset
 
 // WebKit can execute inline modules before a body stylesheet is ready.
 // Attach both handlers before inserting the link and only start once styled.
-function launcher(styleUrl,scriptUrl,hints){
+function launcher(styleUrl,scriptUrl){
  return `<script>
 (()=>{
  const status=document.getElementById('launch-status');
@@ -109,21 +116,9 @@ function launcher(styleUrl,scriptUrl,hints){
    link.remove();
    failed(()=>styles(retryUrl('${styleUrl}')));
   };
-  link.onload=()=>{
-   preloadMenu();
-   start('${scriptUrl}');
-  };
+  link.onload=()=>start('${scriptUrl}');
   document.head.append(link);
  }
- // Keep the first requests for the game and its styles. Either can finish
- // first, including on a release with a cached stylesheet and a new script.
- const code=document.getElementById('campaign-code');
- function preloadMenu(){
-  if(!code.onload)return;
-  code.onload=null;
-  document.head.insertAdjacentHTML('beforeend',${JSON.stringify(hints)});
- }
- code.onload=preloadMenu;
  wait();
  styles('${styleUrl}');
 })();

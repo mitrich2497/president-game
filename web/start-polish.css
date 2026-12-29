@@ -43,7 +43,8 @@
 #app .opening-scene .rubric{display:flex;gap:18px;align-items:center;letter-spacing:.35em;color:#eac383;font-size:14px}
 #app .opening-scene .lore h1{font-size:min(5.34vw,8.2dvh);line-height:.98;font-weight:620;letter-spacing:-.037em;color:#fff4d7}
 #app .opening-scene .lore em{font-size:1.12em;font-style:normal;color:var(--gold)}
-#app .opening-scene .lore .rule{width:80%;margin-top:0}
+/* The decorative diamond alone would pull in the full fallback typeface. */
+#app .opening-scene .lore .rule{width:80%;margin-top:0;font-family:system-ui,sans-serif}
 #app .opening-scene .lore p{max-width:85%;color:#e9e9dc;font:470 min(1.43vw,2.4dvh)/1.46 Golos;text-wrap:pretty}
 #app .opening-scene .lore .numbers{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;width:86%;margin:-8px 0 1.7dvh}
 #app .opening-scene .numbers div{font:580 min(1.1vw,1.8dvh)/1.2 Golos;color:#f5e6ca;position:relative}
@@ -260,7 +261,7 @@
 #app .nomination nav [aria-pressed=true]:after{content:'';position:absolute;bottom:-4px;left:calc(50% - 5px);height:9px;width:9px;transform:rotate(45deg);background:#ffd287;box-shadow:0 0 9px #f4bf6c}
 #app .nomination .ballot{justify-self:center;align-self:stretch;width:var(--w);display:grid;grid-template-columns:.94fr 1fr;gap:min(3vw,4dvh);padding:3.1dvh 0;min-height:0}
 #app .nomination .list,#app .nomination .poster{position:relative;min-width:0;box-shadow:0 5px 16px #0f07069e}
-#app .nomination .list{background:url('./assets/nomination/ballot.jpg') center/100% 100% no-repeat;color:#291c0e;display:grid;grid-template-rows:1.05fr repeat(4,1fr) .95fr;padding:16.5% 6.7% 7%;box-shadow:2px 3px 0 #ae8960,4px 5px 0 #c6a678,5px 6px 0 #715733,0 6px 17px #0009}
+#app .nomination .list{background:#efdfbf url('./assets/nomination/ballot.jpg') center/100% 100% no-repeat;color:#291c0e;display:grid;grid-template-rows:1.05fr repeat(4,1fr) .95fr;padding:16.5% 6.7% 7%;box-shadow:2px 3px 0 #ae8960,4px 5px 0 #c6a678,5px 6px 0 #715733,0 6px 17px #0009}
 #app .nomination .list>div:first-child,#app .nomination .list button{display:flex;align-items:center;justify-content:center}
 #app .nomination .list>div:first-child{flex-direction:column;gap:6px}
 #app .nomination .list h2,#app .nomination .list>div:first-child small{color:#342414}

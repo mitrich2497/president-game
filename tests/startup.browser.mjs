@@ -11,9 +11,11 @@ async function visit(ts,fail='',delay='.css'){
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  page.setDefaultTimeout(12000);
  const calls=new Set();
+ const panoramas=new Set();
  await page.route('**/*',async route=>{
   const u=new URL(route.request().url());
   if(u.origin!==url.origin)return route.abort();
+  if(u.pathname.includes('/menu-panorama.'))panoramas.add(u.pathname);
   if(/\/campaign\.(js|css)$/.test(u.pathname)){
    u.searchParams.delete('retry');
    calls.add(u.href);
@@ -51,6 +53,8 @@ async function visit(ts,fail='',delay='.css'){
  });
  assert(result.documentSize>0&&result.documentSize<16384);
  assert.match(result.source,/\/compact\/reference-v30\/menu-panorama\.(webp|avif)$/);
+ // Early hints must not also download the full desktop picture on phones.
+ assert.deepEqual([...panoramas],[new URL(result.source).pathname]);
  assert(Math.abs(parseFloat(result.style)-result.viewport)<2);
  await menu.tap();
  await page.locator('button[data-action=worldBegin]:visible').first().waitFor();

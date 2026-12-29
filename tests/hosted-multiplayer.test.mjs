@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHmac,randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import fs from 'node:fs';
 import {roomApi} from '../worker/index.js';
 import {RoomCore} from '../multiplayer-core.mjs';
 import {actionPlayerId} from '../web/engine.js';
+import {createRoomClient,createRoomStorage} from '../web/multiplayer-client.js';
+import {verifyVkLaunch} from '../web/vk-launch-validation.js';
+import {VK_APP_ID} from '../web/vk-platform.js';
 
 // Execute the actual migration and SQL against SQLite, matching D1's API.
 function database(){
@@ -25,6 +29,97 @@ test('cloud rooms survive a new Worker instance and hide keys and cards',async()
  assert.equal((await poll(b,{...host,token:'a'.repeat(48)})).status,401);
  db.raw.close();
 });
+function memoryStorage(){
+ const records=new Map();
+ return {getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
+}
+
+for(const shared of [false,true])test(`two verified VK users reload together with ${shared?'shared':'separate'} localStorage`,async t=>{
+ const env={DB:database(),VK_APP_SECRET:randomUUID()};
+ const origin='https://mitrich2497.github.io',apiOrigin='https://game.example';
+ const ids=['101','202'],heroes=['elizabeth','stolypin'],clients=[],errors=[];
+ const local=ids.map(memoryStorage),tabs=ids.map(memoryStorage);
+ if(shared)local[1]=local[0];
+ t.after(()=>{clients.forEach(c=>c.stop());env.DB.raw.close();});
+ let now=1800000000000,creates=0,joins=0,rolls=0;
+ const coreOptions={die:()=>1+rolls++%2};
+ function fetcher(url,options){
+  const u=new URL(url);
+  assert.equal(u.origin,apiOrigin);
+  if(u.pathname==='/api/rooms')creates++;
+  if(u.pathname.endsWith('/join'))joins++;
+  return roomApi(new Request(u,{...options,headers:{...options.headers,Origin:origin}}),env,{now,coreOptions});
+ }
+ async function open(i,roomCode=null){
+  const query=`vk_app_id=${VK_APP_ID}&vk_ts=${now/1000}&vk_user_id=${ids[i]}`;
+  const sign=createHmac('sha256',env.VK_APP_SECRET).update(query).digest('base64url');
+  const launch=new URL('/president-game/vk.html?'+query+'&sign='+sign,origin);
+  const id=await verifyVkLaunch(launch,{apiOrigin,fetcher});
+  assert.equal(id,ids[i]);
+  clients[i]=createRoomClient({apiOrigin,fetcher,roomCode,onError:e=>errors.push(e),
+   storage:createRoomStorage(()=>local[i],id,{inVk:true}),legacyStorage:createRoomStorage(()=>tabs[i],id,{inVk:true})});
+  return clients[i];
+ }
+ const sync=()=>Promise.all(clients.map(c=>c.reconnect()));
+ const host=await open(0);
+ await host.create('Первый');
+ const code=host.code,guest=await open(1,code);
+ assert(!guest.active,'another VK user must not inherit the host seat');
+ await guest.join(code,'Второй');
+ await sync();
+ for(const [i,persona] of heroes.entries()){
+  assert(await clients[i].command('hero',{persona}));
+  await sync();
+ }
+ assert.deepEqual(await Promise.all(clients.map(c=>c.command('ready',{ready:true}))),[true,true]);
+ await sync();
+
+ async function reload(newTabs=false){
+  const before=clients.map(c=>c.snapshot);
+  clients.forEach(c=>c.stop());
+  now+=16000; // Both seats go offline before their next heartbeat.
+  await Promise.all(ids.map(async(_,i)=>{
+   if(newTabs)tabs[i]=memoryStorage();
+   const client=await open(i); // Restore without the invitation or another join.
+   assert(client.active);
+   await client.resume();
+  }));
+  await sync();
+  for(const [i,client] of clients.entries()){
+   const s=client.snapshot;
+   assert(client.connected);
+   assert.deepEqual([s.code,s.you,s.host,s.revision],[code,i,0,before[i].revision]);
+   assert.deepEqual(s.members.map(m=>m.persona),heroes);
+   assert(s.members.every(m=>m.ready&&m.connected));
+   assert.equal(s.started,before[i].started);
+   if(!s.game)continue;
+   assert.deepEqual(s.game.players,before[i].game.players);
+   assert.equal(s.game.network.viewer,i);
+   assert.equal(s.game.current,before[i].game.current);
+   assert.equal(s.game.phase,before[i].game.phase);
+   assert.equal(s.game.players[i].hand.length,2);
+   assert(s.game.players[i].hand.every(Boolean));
+   assert.deepEqual(s.game.players[1-i].hand,[null,null]);
+   assert(!s.game.decks);
+  }
+  assert.deepEqual([creates,joins],[1,1]);
+  assert.deepEqual(errors,[]);
+ }
+ await reload();
+ assert(await clients[0].command('start'));
+ for(const type of ['ROLL','END_TURN']){
+  assert(await clients[0].play({type}));
+  await sync();
+  await reload();
+ }
+ await reload(true);
+ assert.equal(rolls,2);
+ for(const client of clients){
+  assert.equal(client.snapshot.game.current,1);
+  assert.equal(client.snapshot.game.players[0].position,3);
+ }
+});
+
 test('hosted guests and a reconnected host see the saved lobby wheel before the campaign starts',async t=>{
  const db=database(),a=api(db),host=await create(a),guest=await join(a,host);
  t.after(()=>db.raw.close());

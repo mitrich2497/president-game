@@ -304,7 +304,7 @@ export function mountOfficeAtlas(container,{
     describeDistrict(null,true);
   }
   if(!old||c.id!==old.id){
-    paint(c.id);
+    if(nextImage)paint(c.id);
     cityAction.setAttribute('aria-label','Открыть город '+c.city);
     for(const node of $$('[data-city]'))setPressed(node,+node.dataset.city===c.id);
     if(old)$('#area-'+old.region).classList.remove('inspected');
@@ -570,6 +570,9 @@ export function mountOfficeAtlas(container,{
  for(const b of $$('button:not([tabindex])'))b.tabIndex=0;
  choose(initial);
  displayMode(initialMode==='ledger'?'ledger':'map');
+ // Opening the ledger can replace the map selection with our first city.
+ // Start the first painting only once both choices have settled.
+ paint(active.id);
  const observer=new ResizeObserver(()=>mode==='ledger'?fitLedger():queue());
  observer.observe(mapBox);observer.observe(ledger);
  document.fonts?.ready.then(()=>{if(!disposed)mode==='ledger'?fitLedger():queue()});
