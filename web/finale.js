@@ -3,6 +3,7 @@ import {PORTRAIT_ASSETS} from './design-assets.js';
 import {deckEscape as esc} from './deck-folio.js';
 import {referenceCorners} from './reference-art.js';
 import {mountHistory,resultBudget,victoryReason} from './round-chart.js';
+import {coinOrVote,engravings} from './gilt-emblems.js';
 
 // In a shared hot-seat game no single human owns the results screen.
 export function electionResult(s){
@@ -23,7 +24,6 @@ const emblems={
  podium:'M2 28h28M4 26V15h6v11m12 0V19h6v7m-16 0V6h8v20',
  clock:'M6 3h20M6 29h20M8 4c0 10 7 9 7 12s-7 2-7 12M24 4c0 10-7 9-7 12s7 2 7 12M12 9h8l-4 4zM11 26l5-6 5 6z',
  support:'M3 9l6 5 7-10 7 10 6-5-4 15H7zM8 28h16M16 14v4',
- coins:'M2 13a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12c0 4 16 4 16 0V13M2 17c0 4 16 4 16 0M2 21c0 4 16 4 16 0M13 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v3M29 6v15q0 3-8 3M29 10q0 3-8 3M29 15q0 3-8 3',
  chart:'M2 3v26h28M5 22l8-8 6 3 10-12M23 5h6v6'
 };
 const emblem=k=>'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="'+emblems[k]+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -31,9 +31,20 @@ export function finaleMarkup(s,result=electionResult(s)){
  const {won,player,winner,place,votes,title}=result;
  const detail=victoryReason(getVotes(s,winner.id),winner.cash);
  const winningMetric=winner.cash>=15000?'coins':'support';
- const score=(k,v)=>'<span'+(won&&k===winningMetric?' class="winning-metric" aria-label="Условие победы — '+v+'"':'')+'>'+emblem(k)+v+'</span>';
- return referenceCorners()+`<section class="election-scene ${won?'election-win':'election-loss'}">
+ const byBudget=winningMetric==='coins',goal=byBudget?'15 млрд ₽':voteTarget(s)+'%';
+ const token=coinOrVote(byBudget?'bank':'votes');
+ const leaf='<svg aria-hidden="true" class="score-branch" viewBox="0 0 40 100"><use href="#sw-laurel"/></svg>';
+ const score=(k,v,label,speech)=>{
+  const decisive=won&&k===winningMetric;
+  const fit=v.length>=14?'long':v.length>=11?'medium':'';
+  return `<span class="score-${k}${decisive?' winning-metric':''}" role="img"
+    aria-label="${decisive?'Условие победы — ':''}${speech}" data-width="${fit}">
+    ${k==='coins'?coinOrVote('bank'):emblem(k)}<strong>${v}</strong><small>${label}</small>
+   </span>`;
+ };
+ return engravings+referenceCorners()+`<section class="election-scene ${won?'election-win':'election-loss'}">
   <h1>${title}</h1>
+  ${won?`<div class="election-goal">${token}<div><b>${byBudget?'По бюджету':'По голосам'}</b><span>Цель ${goal}</span></div>${token}</div>`:''}
   <div class="election-portrait">
    <img alt="" class="election-face" src="${PORTRAIT_ASSETS[player.persona]}">
    ${won?'<img alt="" class="election-award" src="./assets/finale/laurel.webp">':''}
@@ -41,11 +52,14 @@ export function finaleMarkup(s,result=electionResult(s)){
   <div class="election-summary">
    <h2>${esc(player.name)}</h2>
    <div class="election-scores">
-    ${!won?score('podium',place+'-е место'):''}
-    ${score('support',votes+'% поддержки')}${score('coins',resultBudget(player.cash))}
-    ${won?score('clock',rounds(s.round)):''}
+    ${leaf}
+    ${!won?score('podium',String(place),'Место',place+'-е место'):''}
+    ${score('support',votes+'%','Поддержка',votes+'% поддержки')}
+    ${score('coins',resultBudget(player.cash),'Бюджет',resultBudget(player.cash))}
+    ${won?score('clock',String(s.round),'Раунды',rounds(s.round)):''}
+    ${leaf}
    </div>
-   ${won?'':'<p>Победитель — <b>'+esc(winner.name)+'</b><span>'+detail+'</span></p>'}
+   ${won?'':`<p>Победитель — <b>${esc(winner.name)}</b><span>${detail} при цели ${goal}</span></p>`}
   </div>
   <div class="election-links">
    <button class="election-chart" data-action="roundChart">${emblem('chart')}Статистика партии</button>

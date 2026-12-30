@@ -3,10 +3,15 @@ import {CAMPAIGN_COLORS} from './campaign-ui.js';
 import {PERSONAS,actionPlayerId} from './engine.js';
 import {grandLobby,roomEscape} from './room-grand.js';
 export const ROOM_ACTIONS=new Set(['debateTarget','debateSelect','debateConfirm','debateRoll','debateContinue','politicalPass','roll','buy','end','buildHQ','buildOffice','infraPlace','infraRemove','infraOpen','infraMode','infraTarget','hqSelect','travel','cardChoice','swanYes','swanNo','swanPass','swanTarget','swanSettle','swap','swapCard','sue','sueTarget','sueCard','courtAccuse','courtDecline','reactionNo','leninContinue','jailPay','jailTry','jailWait','kolchakDouble','kolchakNormal','spin','airportChoose']);
-export function returnHint(seatStorage){
+export function returnHint(seatStorage,finished=false){
+ if(finished){
+  if(seatStorage==='memory')return 'Посмотрите итоги до выхода в меню. Браузер не сохранил место.';
+  if(seatStorage==='tab')return 'Сохраните код. Для просмотра итогов введите его в этой же вкладке.';
+  return 'Сохраните код. Для просмотра итогов введите его в том же профиле и браузере.';
+ }
  if(seatStorage==='memory')return 'Не обновляйте страницу и не закрывайте вкладку. Браузер не сохранил место.';
  if(seatStorage==='tab')return 'Страницу можно обновить. Для возврата в игру оставьте эту вкладку открытой.';
- return 'Откройте игру или ссылку в этом браузере. Герой, карты и ход сохранятся.';
+ return 'Откройте игру в том же профиле и браузере. Можно войти по коду или ссылке.';
 }
 export function roomScreen(snapshot,{info=null,connected=true,code='',recovering=false,entering=false,seatStorage='browser'}={}){
  if(recovering)return recoveryScreen(code,entering,seatStorage);
@@ -91,21 +96,34 @@ function invitationScreen(code,info,storage){
  </main>`;
 }
 
+function memberStatus(online,mine,turn,choosing){
+ if(online==null)return '';
+ if(!online)return mine?'Вы · нет связи':turn?'Ждём связи':'Нет связи';
+ if(!turn)return mine?'Вы':'';
+ if(choosing)return mine?'Ваш выбор':'Решает';
+ return mine?'Ваш ход':'Ходит';
+}
 export function roomMembers(data,state){
- const actor=state.phase==='finished'?null:actionPlayerId(state);
+ const live=state.network.connected;
+ const actor=state.phase==='finished'||!live?null:actionPlayerId(state);
+ const choosing=actor!=null&&actor!==state.current;
  return data.members.map(m=>{
   const player=state.players[m.id],hero=PERSONAS[player.persona];
-  const mine=m.id===data.you,turn=m.id===actor,online=mine?state.network.connected:m.connected;
-  const status=mine?(turn?'Ваш ход':'Вы'):(turn?'Ходит':'');
+  // On a local disconnect the other seats are only a cached snapshot.
+  const mine=m.id===data.you,turn=m.id===actor;
+  const online=mine?live:live?m.connected:null;
+  const [signal,title]=online==null?['unknown','Статус неизвестен']:online?['online','На связи']:['offline','Нет связи'];
+  const status=memberStatus(online,mine,turn,choosing);
   const name=roomEscape(m.name);
-  return `<li class="salon-person${turn?' active':''}" style="--seat-color:${CAMPAIGN_COLORS[m.id]}">
+  return `<li class="salon-person${turn?online?' active':' waiting':''}" style="--seat-color:${CAMPAIGN_COLORS[m.id]}">
    <div class="salon-face"><img src="${AVATAR_ASSETS[player.persona]}" alt=""><i>${m.id+1}</i></div>
    <div class="salon-names"><b title="${name}">${name}</b><span>${hero.name}</span><span class="short-hero">${hero.name.length<13?hero.name:hero.short}</span></div>
-   <div class="salon-status">${status?'<strong>'+status+'</strong>':''}<em class="${online?'online':'offline'}" role="img" aria-label="${online?'На связи':'Нет связи'}" title="${online?'На связи':'Нет связи'}"></em></div>
+   <div class="salon-status">${status?'<strong>'+status+'</strong>':''}<em class="${signal}" role="img" aria-label="${title}" title="${title}"></em></div>
   </li>`;
  }).join('');
 }
 export function roomInfoContent(data,state,seatStorage='browser'){
+ const finished=state.phase==='finished';
  const copy=symbol('M5 15H3V3h12v2 M8 8h13v13H8z');
  return `<div class="salon-lobby">
   <div class="salon-code"><div><span>Код комнаты</span><b>${roomEscape(data.code)}</b></div>
@@ -115,14 +133,14 @@ export function roomInfoContent(data,state,seatStorage='browser'){
   <div class="salon-hint"><b>Игроки · ${data.members.length}</b><button data-action="roomHelp" aria-expanded="false">Как вернуться</button></div>
   <ul class="salon-roster" data-count="${data.members.length}">${roomMembers(data,state)}</ul>
   <div class="salon-help" hidden>
-   <p>Пока открыто меню, игра продолжается.</p>
-   <p>${returnHint(seatStorage)}</p>
-   <p>После обрыва связи игра подключится сама. Партия хранится семь дней после последнего действия.</p>
+   <p>${finished?'Партия завершена.':'В сетевой игре нет паузы. После обрыва связи игра подключится сама.'}</p>
+   <p>${returnHint(seatStorage,finished)}</p>
+   <p>Партия хранится семь дней после последнего действия.</p>
   </div>
   <div class="salon-tools">
    <button data-action="rules">Правила игры</button><button data-action="settings">Настройки</button>
    <button data-action="world">Мир кампании</button><button data-action="roomBack">В главное меню</button>
   </div>
-  <button class="salon-gold" data-action="close">Вернуться в игру</button>
+  <button class="salon-gold" data-action="close">${finished?'К полю':'Вернуться в игру'}</button>
  </div>`;
 }

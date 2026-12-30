@@ -108,11 +108,53 @@ function heading(text){
  return h;
 }
 
+// The next sheet can put a different decision under a finger that's still
+// double-tapping. Its host is replaced between offers, but the dialog persists.
+// Keep only the tap coordinates and time, never a letter or its participants.
+const lastDealTap=new WeakMap();
+const commitments=new Set(['confirm','offer','cancel','accept','decline']);
+function protectDecision(event){
+ const button=event.target.closest('button[data-deal]');
+ if(!button||!event.detail||button.disabled)return; // keyboard and assistive activation
+ const action=button.dataset.deal;
+ const dialog=button.closest('dialog')||event.currentTarget;
+ const last=lastDealTap.get(dialog);
+ const {clientX:x,clientY:y}=event,time=performance.now();
+ if(last&&commitments.has(action)&&time-last.time<400&&Math.hypot(x-last.x,y-last.y)<18){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  return;
+ }
+ if(commitments.has(action)||action==='reveal'||action==='review')lastDealTap.set(dialog,{x,y,time});
+ else lastDealTap.delete(dialog);
+}
+
+// The outer envelope only knows the recipient. In a shared-device game
+// the sender, city, terms and actionable controls belong inside the letter.
+function sealedLetter(recipient,portraitUrl,open){
+ const flap=node('div','mail-fold',corners(),ornament('private'));
+ flap.setAttribute('aria-hidden','true');
+ const face=node('img','');
+ face.alt='';
+ face.draggable=false;
+ face.src=portraitUrl;
+ const address=heading(recipient.name);
+ address.style.setProperty('--letters',recipient.name.length);
+ const cover=node('div','deal-cover mail-address',
+  node('span','mail-label','Личное письмо'),
+  node('div','mail-who',node('div','deal-medallion',face),address),
+  node('p','mail-note','Передайте устройство игроку\u00a0'+(recipient.id+1)),
+  signedButton('reveal','letter','Открыть письмо',open));
+ return node('div','deal-letter',flap,cover);
+}
+
 export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onAction,incoming,handoff,avatars={}}){
  const {CITY_BY_ID,PERSONAS,cityFee,getVotes,voteTarget,money,bankPrice,citySaleBlock,canTradeCities,validCityPrice}=engine;
  const {players,regions}=state;
  const root=node('section','office-deals');
  root.setAttribute('aria-labelledby','deals-title');
+ root.addEventListener('click',protectDecision,true);
+ root.addEventListener('change',()=>lastDealTap.delete(root.closest('dialog')||root));
  const paper=node('div','deal-paper');
  const me=players[viewerId];
  if(incoming&&(incoming.buyer!==viewerId||viewerId!==state.current)){
@@ -122,7 +164,10 @@ export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onActio
  const owned=Object.values(CITY_BY_ID).filter(c=>regions[c.position]?.owner===viewerId);
  const offers=new Map((state.cityOffers||[]).filter(o=>o.seller===viewerId).map(o=>[o.position,o]));
  const others=players.filter(p=>p.id!==viewerId);
- let position=incoming?.position??owned.find(c=>c.position===Number(city))?.position??owned[0]?.position;
+ // Preserve explicit picks. After a buyout the old city is gone, so offer
+ // the next winning sale for review instead of an unrelated blocked city.
+ let position=incoming?.position??owned.find(c=>c.position===Number(city))?.position
+  ??(state.current===viewerId?engine.winningCitySales(state)[0]:null)??owned[0]?.position;
  let mode='bank',buyer=others[0]?.id,amount='';
  const focus=el=>el?.focus({preventScroll:true});
  const title=()=>focus(root.querySelector('#deals-title'));
@@ -169,7 +214,7 @@ export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onActio
   const total=me.cash+price;
   return [
    row('После продажи',price?money(total):'—'),
-   total>=15000&&price?row('Победа по бюджету','15 млрд ₽',true):row('До победы',price?money(15000-total):'—')
+   total>=15000&&price?row('Победа по бюджету','15 млрд ₽',true):row('До победы',money(Math.max(0,15000-total)))
   ];
  }
  function priceBlock(value,bank=false){
@@ -185,15 +230,16 @@ export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onActio
   const region=regions[position],credit=bankPrice(state,position),confirm=mode==='confirm';
   const partial=region.rentPartial||region.rentCollected==null;
   const reason=blocked()||(!credit?'Нет сборов за визиты. Предложите город кандидату.':'');
+  const payout=reason?0:credit;
   const consequence=region.level==='base'?'Город станет свободным.':'Город станет свободным. Постройки снесут.';
   const review=signedButton('review','state','Продать государству',()=>{mode='confirm';render();title()});
   review.disabled=!!reason;
   if(confirm)paper.append(node('h3','deal-subtitle','Подтвердите продажу'));
   const progress=node('div','deal-progress',node('i',''));
-  progress.style.setProperty('--share',Math.min(1,Math.max(0,(me.cash+credit)/15000)));
+  progress.style.setProperty('--share',Math.min(1,Math.max(0,(me.cash+payout)/15000)));
   progress.setAttribute('aria-hidden','true');
   paper.append(priceBlock(credit,true),
-   node('div','deal-ledger',row('Сборы за визиты',money(region.rentCollected??0)),...budget(credit)),
+   node('div','deal-ledger',row('Сборы за визиты',region.rentCollected==null?'Нет данных':money(region.rentCollected)),...budget(payout)),
    progress,note((partial&&!confirm?'Только новые визиты. ':'')+(reason||consequence),reason?'deal-alert':''),
    confirm?node('div','deal-actions',
     signedButton('edit','cross','Отмена',()=>{mode='bank';render();focus(paper.querySelector('[data-deal="review"]'))},'deal-secondary'),
@@ -232,11 +278,14 @@ export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onActio
    const p=players[pending?.buyer??buyer],price=pending?.price??Number(amount);
    const valid=validCityPrice(price);
    action.disabled=!!block||!valid;
-   ledger.replaceChildren(row('Бюджет покупателя',money(p.cash)),...budget(valid?price:0));
+   // A price above today's balance can still be sent, but is not spendable now.
+   const payable=valid&&price<=p.cash&&(!block||pending);
+   ledger.replaceChildren(row('Бюджет покупателя',money(p.cash)),...budget(payable?price:0));
    let warning=block;
    if(!warning&&!valid&&(amount||input.validity.badInput))warning='Введите целое число от 1 до 14 999 млн ₽.';
    if(!warning&&valid&&price>p.cash)warning='Сейчас покупателю не хватает '+money(price-p.cash)+'.';
-   if(!warning&&valid&&me.cash+price<15000&&support(p.id)>=voteTarget(state))warning='Если покупатель согласится, он победит по голосам.';
+   if(!warning&&valid&&support(p.id)>=voteTarget(state))warning=me.cash+price>=15000?
+    'Оба достигнете цели. При продаже победите вы.':'При продаже покупатель победит по голосам.';
    status.classList.toggle('deal-alert',!!warning);
    status.textContent=warning||'Ответ в начале хода покупателя. Постройки сохранятся.';
   }
@@ -276,7 +325,7 @@ export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onActio
   const from=players[seller],total=from.cash+price,balance=me.cash-price;
   const sellerWins=total>=15000,buyerWins=support(viewerId)>=voteTarget(state);
   let text='Город и постройки перейдут к вам. Сборы начнутся с нуля.';
-  if(sellerWins)text=buyerWins?'Оба достигнете цели, но победит продавец с бюджетом от 15 млрд ₽.':'Покупка принесёт продавцу победу по бюджету в 15 млрд ₽.';
+  if(sellerWins)text=buyerWins?'Оба достигнете цели, но победит продавец с бюджетом от 15 млрд ₽.':'При покупке продавец победит по бюджету.';
   else if(buyerWins)text='Покупка принесёт вам победу по голосам.';
   if(balance<0)text='Средств недостаточно. Купить город в долг нельзя.';
   const answer=accept=>send({type:'CITY_REPLY',id,accept});
@@ -289,6 +338,10 @@ export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onActio
    node('div','deal-actions',signedButton('decline','cross','Отказаться',()=>answer(false),'deal-secondary'),buy));
  }
  function render(){
+  // Count from the new decision appearing, even on a slow phone where
+  // rerendering the previous purchase took longer than a double tap.
+  const last=lastDealTap.get(root.closest('dialog')||root);
+  if(last&&performance.now()-last.time<1500)last.time=performance.now();
   const view=incoming?'reply':offers.has(position)?'pending':mode;
   root.dataset.view=view;
   const bar=node('div','deal-header',heading(incoming?'Личное предложение':'Продажа города'));
@@ -319,8 +372,7 @@ export function mountOfficeDeals(host,{state,viewerId,engine,city,onBack,onActio
  // Do not create the city artwork, terms or reply controls until the recipient
  // reveals them. This also keeps them out of the accessibility tree.
  if(handoff&&incoming){
-  root.append(node('div','deal-cover',ornament('private'),heading('Передайте устройство'),node('strong','',me.name),
-   signedButton('reveal','wing','Открыть письмо',()=>{render();title()})));
+  root.append(sealedLetter(me,avatars[me.persona]||'./assets/history/'+me.persona+'.webp',()=>{render();title()}));
  }else render();
  title();
  return ()=>root.remove();

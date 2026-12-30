@@ -1,0 +1,241 @@
+/* Card destinations. The picture, controls and typeset financial data are separate layers. */
+#dialog .swan-scene.project-scene{
+ grid-template-columns:41% 1fr auto;
+ grid-template-areas:'label identity tools' 'art body body';
+ grid-template-rows:auto minmax(0,1fr);
+ gap:clamp(7px,1.8dvh,17px) clamp(10px,1.55vw,28px);
+ padding:clamp(11px,2.4dvh,22px) clamp(12px,1.8vw,27px) clamp(13px,3.2dvh,27px);
+ background:radial-gradient(ellipse at 30% 4%,#12568191,transparent 58%),linear-gradient(130deg,#081f32d9,#021421ee 70%),url(./assets/reference-v45/emerald-grain.jpg) center/cover
+}
+#dialog .project-scene::after{display:none}
+#dialog .project-scene[data-deck=lawyer]{background-color:#082729;background-blend-mode:luminosity,multiply,overlay}
+#dialog .project-scene[data-deck=travel]{background:linear-gradient(118deg,#113e2dc4,#011915f2),url(./assets/reference-v45/emerald-grain.jpg)}
+#dialog .project-scene h2.sw-label{
+ grid-area:label;align-self:center;gap:.45em;background:none;padding:0;border:none;text-align:left;
+ margin:0;font-size:clamp(11px,1.83cqw,22px);white-space:nowrap;line-height:1;letter-spacing:.045em
+}
+#dialog .project-scene .sw-identity{padding:0;justify-self:end}
+#dialog .project-scene .sw-identity b{font-size:clamp(17px,2.75cqw,32px)}
+#dialog .project-scene .sw-identity img{width:clamp(30px,min(5cqw,8cqh),56px)}
+#dialog .project-scene .sw-tools{padding:0}
+#dialog .project-scene .sw-tools>button{width:clamp(38px,4.35cqw,50px)}
+#dialog .pr-art{
+ grid-area:art;position:relative;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;
+ background:#102331;border:1px solid #ffdc8c;border-radius:clamp(8px,2.1cqmin,20px);overflow:hidden;
+ box-shadow:0 6px 12px #0007,0 0 0 1px #704f26,0 0 0 3px #011321
+}
+#dialog .pr-art>img,#dialog .pr-art>picture,#dialog .pr-art>picture img{
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-2
+}
+#dialog .pr-art::after,#dialog .pr-art::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(180deg,#0d131833,transparent 24%,transparent 42%,#04132645 60%,#01121bee 93%)
+}
+#dialog .pr-art::after{
+ inset:4px;box-shadow:inset 0 0 0 1px #f4c679bb,0 0 0 4px #071a2bb5;z-index:2;
+ background:none;border-radius:clamp(5px,1.65cqmin,16px)
+}
+#dialog .pr-art button.cr-inline{
+ position:absolute;top:3.2%;left:4%;padding:0 1em;
+ height:clamp(35px,6cqh,48px);font-size:clamp(12px,min(1.6cqw,3cqh),18px);z-index:3;gap:.45em;
+ background:linear-gradient(110deg,#12342df7,#001923fc);border-radius:8px;
+}
+#dialog .pr-art .cr-inline .cr-label span{display:inline}
+#dialog .pr-art>div{padding:0 4% 5cqh;width:100%;text-align:center;text-shadow:0 3px 4px #000}
+#dialog .project-scene .pr-art h3{
+ font:700 clamp(25px,min(5.2cqw,7.8cqh),67px)/.93 var(--sw-font);
+ letter-spacing:-.03em;color:#ffefc3;text-wrap:balance
+}
+#dialog .project-scene .pr-art p{font-size:clamp(13px,2cqw,22px);font-weight:550;line-height:1.15;text-wrap:balance}
+#dialog .project-scene .folio-divider{display:flex;width:80%;margin:1cqh auto;color:#ffc96f;height:clamp(11px,3.35cqh,29px)}
+#dialog .project-scene .folio-divider svg{width:2.6em}
+#dialog .project-scene .pr-art .folio-divider{width:56%}
+#dialog .pr-body{grid-area:body;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1cqh}
+#dialog .project-scene .pr-body h3{
+ font:700 clamp(24px,min(4.5cqw,6.6cqh),54px)/1 var(--sw-font);text-align:center;letter-spacing:-.025em;text-shadow:0 2px 6px #0008
+}
+#dialog .pr-body .folio-divider{margin:.65cqh auto}
+#dialog .pr-optional{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding-bottom:clamp(2px,.55cqh,6px)}
+#dialog .project-scene .pr-optional h3{
+ text-align:left;text-wrap:balance;font-size:clamp(17px,min(3.35cqw,5.7cqh),41px)
+}
+#dialog .pr-optional>button{
+ font:550 clamp(13px,min(1.75cqw,3.8cqh),18px)/1 Golos,sans-serif;
+ border:1px solid #ebc078aa;border-radius:8px;color:#ffedc8;
+ padding:0 .72em;min-height:clamp(36px,6.6cqh,46px);
+ background:linear-gradient(#173c3d,#052226)
+}
+#dialog .pr-optional>button:enabled:is(:hover,:focus-visible){background:#126659;border-color:#fff1b1}
+@media(orientation:portrait){
+ #dialog .project-scene .pr-optional h3{font-size:clamp(16px,min(5.4cqw,3.7cqh),30px)}
+}
+#dialog .pr-body .fp-projects{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;min-height:0}
+#dialog .pr-body .fp-projects:has(.fp-nav[hidden]){gap:0;grid-template-rows:minmax(0,1fr)}
+#dialog .pr-body .fp-nav:not([hidden]){width:min(100%,max(270px,76%));justify-self:center;max-width:380px}
+#dialog .pr-body .fp-nav span{font:600 clamp(13px,2cqw,19px)/1 Golos,sans-serif}
+#dialog .pr-body .fp-nav button{
+ min-width:54px;width:auto;height:clamp(38px,6cqh,46px);border:1px solid #f4c679;border-radius:9px;
+ color:#ffdd96;box-shadow:0 4px 10px #0005,inset 0 0 0 2px #0e1520;background:linear-gradient(150deg,#174354,#061822);
+ font:500 27px/.75 Golos,sans-serif;padding:0
+}
+#dialog .pr-tickets{
+ display:grid;align-content:center;grid-template-rows:repeat(var(--spread-rows,1),minmax(0,1fr));gap:clamp(6px,1.6cqh,18px);
+ container-type:normal;grid-template-columns:minmax(0,1fr)
+}
+#dialog .project-scene .pr-ticket:not([hidden]){
+ display:grid;position:relative;grid-template-columns:45% 1fr auto;align-self:center;align-items:center;
+ height:100%;max-height:clamp(135px,min(20vw,27dvh),245px);width:100%;container-type:size;
+ overflow:hidden;isolation:isolate;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual;
+ padding:0;border-radius:clamp(9px,2cqmin,18px);color:#fff3d4;text-align:left;letter-spacing:normal;text-transform:none;
+ border:1px solid #e7ae54;background:linear-gradient(118deg,#102c39,#00151eed),url(./assets/reference-v45/emerald-grain.jpg);
+ box-shadow:0 6px 15px #0007,inset 0 0 0 2px #01121a,inset 0 0 0 3px #c389373b;
+ font:500 15px/1.1 Golos,sans-serif;text-shadow:0 2px 2px #0007;cursor:pointer;touch-action:manipulation
+}
+#dialog .pr-ticket>*,#dialog .pr-body .fp-nav button>*{pointer-events:none}
+#dialog .project-scene .pr-ticket.pr-take{
+ border-color:#cafaab;background:linear-gradient(120deg,#0b3346,#052621);
+ box-shadow:0 0 7px #6dd37f91,inset 0 0 0 1px #61ce84,inset 0 0 10px #82ff7c54
+}
+#dialog .pr-ticket .pr-city{
+ position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+ padding:0 1.1cqw clamp(7px,9cqh,18px);gap:clamp(4px,9cqh,18px);isolation:isolate;text-align:center
+}
+#dialog .pr-city img{
+ position:absolute;inset:0;height:100%;width:112%;max-width:none;object-fit:cover;object-position:50% 46%;
+ mask-image:linear-gradient(to right,#000b,#000 50%,transparent 99%);z-index:-2
+}
+#dialog .pr-city:after{
+ content:'';position:absolute;inset:0 -12% 0 0;z-index:-1;
+ background:linear-gradient(180deg,transparent 10%,#0210199e 52%,#03141dfc 97%);
+ mask-image:linear-gradient(to right,black 70%,transparent)
+}
+#dialog .project-scene .pr-ticket strong{
+ font:700 clamp(18px,min(5.6cqw,26cqh),44px)/.94 var(--sw-font);
+ color:#fff6da;letter-spacing:-.028em;text-wrap:balance;text-shadow:0 2px 3px #020e11,0 0 10px #020e11
+}
+#dialog .project-scene .pr-ticket.pr-long strong{font-size:clamp(16px,min(4.94cqw,24cqh),40px)}
+#dialog .pr-city .pr-sites{
+ display:flex;align-items:center;justify-content:center;gap:1.25cqw;color:#ffdf9a;
+ white-space:nowrap;font:bold clamp(11px,min(2.55cqw,14cqh),21px)/1.13 Golos,sans-serif
+}
+#dialog .pr-take .pr-sites{color:#caffd8}
+#dialog .pr-sites span{display:flex;gap:.6cqw}
+#dialog .pr-sites i{display:flex;align-items:center;justify-content:center}
+#dialog .pr-sites .new{color:#ffc870;filter:drop-shadow(0 0 4px #ffca60a6)}
+#dialog .pr-sites .built{color:#a7e6d1}
+#dialog .pr-sites .vacant{color:#b69c76}
+#dialog .pr-sites svg{width:1.45em;height:1.45em}
+#dialog .pr-info{
+ display:flex;flex-direction:column;align-items:stretch;gap:clamp(4px,6cqh,12px);padding:3cqh .8cqw;
+ font:500 clamp(11px,min(2.22cqw,12cqh),17px)/1.12 Golos,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:-.012em;color:#ffe9b6
+}
+#dialog .pr-info .pr-district{
+ font-weight:700;font-size:1.075em;padding:0 0 clamp(4px,6cqh,10px);border-bottom:1px solid #d5af6557;color:#ffdf99
+}
+#dialog .pr-info .pr-stat{display:grid;grid-template-columns:auto 1fr auto;gap:.46em;align-items:center;color:#fff4db}
+#dialog .pr-stat svg{color:#ffc469;height:1.35em;width:1.35em}
+#dialog .pr-info .pr-stat b{font-size:1.19em;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+#dialog .pr-info .pr-builder{font-size:1.12em;color:#fff5da}
+#dialog .pr-info>b{font-weight:650}
+#dialog .pr-ticket .pr-arrow{width:clamp(11px,2cqw,18px);margin:0 2cqw 0 1cqw;color:#ffd378}
+#dialog .pr-ribbon{
+ position:absolute;top:0;right:0;font-weight:700;color:white;padding:.3em 1em .36em 1.3em;background:linear-gradient(#347d49,#104130);
+ clip-path:polygon(0 0,100% 0,100% 100%,0 100%,.6em 50%);border-bottom:1px solid #c0e67b
+}
+#dialog .project-scene .pr-ticket.pr-other{grid-template-columns:22% 1fr auto}
+#dialog .pr-other>svg:first-child{width:min(10cqw,52cqh);justify-self:center;color:#ffcf74}
+#dialog .pr-other>span{display:grid;gap:5cqh;justify-items:start}
+#dialog .pr-other>span small{font-size:clamp(12px,3.45cqw,20px);color:#ffd590}
+#dialog .pr-other:disabled{opacity:.68}
+#dialog .project-scene .pr-ticket:is(:focus-visible,:hover):enabled{outline:2px solid #ffecad;outline-offset:1px}
+#dialog .project-scene .pr-ticket:active:enabled{filter:brightness(1.16)}
+@container (width<520px){
+ #dialog .pr-ticket .pr-city{padding-bottom:10cqh;gap:9cqh}
+ #dialog .pr-ticket .pr-sites svg{width:1.22em;height:1.22em}
+ #dialog .pr-ticket .pr-info{gap:4cqh;padding-inline:0}
+ #dialog .pr-ticket .pr-info .pr-district{padding-bottom:4cqh;font-size:1em}
+ #dialog .pr-ticket .pr-info .pr-stat svg{display:none}
+ #dialog .pr-ticket .pr-info .pr-stat{grid-template-columns:1fr auto;gap:.22em}
+ #dialog .pr-ticket .pr-info .pr-stat b{font-size:1.06em}
+ #dialog .pr-ticket .pr-ribbon{font-size:.91em;padding:.35em .6em .38em 1.1em}
+}
+@container (width<425px){
+ #dialog .pr-ticket .pr-info .pr-stat{display:flex;align-items:baseline;justify-content:space-between}
+ #dialog .pr-ticket .pr-info .pr-stat:has(span+b){flex-wrap:wrap}
+ #dialog .pr-ticket .pr-info .pr-stat b{margin-left:auto}
+ #dialog .pr-ticket .pr-info .pr-stat span{font-size:11px}
+ #dialog .pr-ticket .pr-ribbon{top:0;left:0;right:auto;clip-path:none;border-radius:0 0 8px 0}
+ #dialog .pr-ticket .pr-city{padding-bottom:8cqh}
+ #dialog .pr-ticket .pr-info .pr-district{font-size:clamp(10.5px,3.45cqw,14px)}
+}
+@container (width<320px){
+ #dialog .pr-ticket .pr-info .pr-stat{flex-direction:column;align-items:start;gap:1px}
+ #dialog .pr-ticket .pr-info .pr-stat b{margin-left:0;font-size:12px}
+ #dialog .pr-ticket .pr-sites span{display:none}
+ #dialog .pr-ticket .pr-city{padding-bottom:14cqh}
+}
+@media (max-aspect-ratio:11/10){
+ #dialog .swan-scene.project-scene{
+  grid-template-areas:'label tools' 'identity identity' 'art art' 'body body';
+  grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 29% minmax(0,1fr);
+  gap:clamp(4px,1dvh,10px) 2px;padding:clamp(9px,1.8dvh,15px) clamp(9px,2.7vw,20px)
+ }
+ #dialog .project-scene h2.sw-label{font-size:clamp(10px,3.47cqw,18px)}
+ #dialog .project-scene .sw-identity{padding:0;justify-self:center}
+ #dialog .project-scene .sw-identity b{font-size:clamp(19px,6.4cqw,32px)}
+ #dialog .project-scene .sw-identity img{width:clamp(27px,4.75cqh,52px)}
+ #dialog .pr-art>div{width:100%;text-align:left;padding:0 5% 2cqh}
+ #dialog .pr-art>div .folio-divider{width:34%;margin:.5cqh 0}
+ #dialog .pr-art::before{background:linear-gradient(48deg,#011321fa,#0113219c 29%,transparent 67%)}
+ #dialog .project-scene .pr-art h3{font-size:clamp(23px,min(10.5cqw,5.6cqh),43px)}
+ #dialog .project-scene .pr-art p{font-size:clamp(12px,3.9cqw,20px)}
+ #dialog .pr-art button.cr-inline{left:3%;top:5%}
+ #dialog .pr-body{gap:.42cqh}
+ #dialog .project-scene .pr-body h3{font-size:clamp(22px,min(7.85cqw,4.1cqh),36px)}
+ #dialog .project-scene .folio-divider{height:clamp(9px,1.6cqh,16px)}
+ #dialog .project-scene .pr-ticket:not([hidden]){max-height:clamp(134px,19dvh,205px)}
+ #dialog .pr-body .fp-nav:not([hidden]){width:min(100%,max(259px,85%))}
+}
+@media(max-aspect-ratio:11/10) and (max-height:710px){
+ #dialog .swan-scene.project-scene{grid-template-rows:auto auto 24% minmax(0,1fr);gap:4px 1px;padding:9px}
+ #dialog .project-scene .sw-identity img{width:24px}
+ #dialog .pr-art>div .folio-divider{display:none}
+ #dialog .pr-art>div{padding-bottom:2cqh}
+ #dialog .project-scene .pr-art h3{font-size:clamp(20px,min(10cqw,5.45cqh),30px);margin-bottom:3px}
+ #dialog .project-scene .pr-body .folio-divider{display:none}
+ #dialog .pr-art button.cr-inline{top:7px;right:7px;left:auto;min-width:36px;font-size:11px}
+}
+@media(aspect-ratio>11/10) and (max-width:835px),(aspect-ratio>11/10) and (max-height:470px){
+ #dialog .swan-scene.project-scene{
+  grid-template-columns:35% 1fr auto;gap:6px 10px;padding:9px 10px;
+ }
+ #dialog .project-scene .sw-tools button{width:35px}
+ #dialog .project-scene h2.sw-label{font-size:clamp(9px,1.7cqw,14px);gap:.4em;letter-spacing:.01em}
+ #dialog .pr-art button.cr-inline{font-size:11px;left:6%;padding-inline:.7em}
+ #dialog .project-scene .pr-body h3{font-size:clamp(18px,7cqh,33px)}
+ #dialog .project-scene .pr-body .folio-divider{display:none}
+ #dialog .project-scene .pr-art h3{font-size:clamp(21px,4.31cqw,36px)}
+ #dialog .pr-body .fp-nav button{min-height:35px;height:35px}
+ #dialog .pr-art>div{padding-bottom:5cqh}
+ #dialog .pr-body{gap:1.7cqh}
+}
+@media(aspect-ratio>11/10) and (max-width:665px){
+ body.vk-launch #dialog .project-scene .sw-identity img{display:none}
+ body.vk-launch #dialog .project-scene .sw-identity b{font-size:15px;text-align:center}
+ #dialog .pr-art .cr-inline .cr-label span{display:none}
+}
+@container (width<284px){
+ #dialog .project-scene h2.sw-label{font-size:10px;letter-spacing:0;gap:.32em}
+ #dialog .project-scene .sw-label .folio-mark{display:none}
+ #dialog .pr-body .fp-nav{gap:4px}
+ #dialog .pr-body .fp-nav span{white-space:nowrap;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .pr-ticket:not([hidden]){animation:project-enter .23s ease-out both}
+ body:not(.reduce-motion) #dialog .pr-ticket.pr-take:not([hidden]) .pr-ribbon{animation:project-stamp .34s .13s ease-out both}
+ body:not(.reduce-motion) #dialog .pr-ticket:not([hidden]) .pr-sites .new{animation:project-stamp .34s .06s ease-out both}
+ body:not(.reduce-motion) #dialog .pr-ticket:not([hidden]) .pr-sites .new+.new{animation-delay:.19s}
+}
+@keyframes project-enter{from{opacity:.48}to{opacity:1}}
+@keyframes project-stamp{from{opacity:.45;scale:.62}65%{opacity:1;scale:1.08}to{scale:1}}

@@ -1,4 +1,5 @@
 import {createCardReview} from './card-review.js';
+import {transferContent} from './swan-transfer.js';
 import {createOffice} from './office.js';
 import {firstTurn,advanceLesson,lessonView,helpDesk} from './first-turn.js';
 import {installVkResultsBanner} from './vk-results-banner.js';
@@ -19,7 +20,7 @@ import {worldScreen,worldPrologue,worldChoice,worldStep,worldReadingCount} from 
 import {arrivalKind} from './arrival-ui.js';
 import {prepareBoard,warmArt} from './art-loading.js';
 import {installBoardArtRecovery} from './concept-board.js';
-import {cityOfferArt} from './city-offer.js';
+import {publicArrivalArt} from './arrival-art.js';
 import {newsPreferences,withCampaignNews} from './campaign-news.js';
 import {createNewsOverlay,newsStoryCard,newsCard,NEWS_SAMPLE} from './news-ui.js';
 import {installNominationInput,showNomination} from './nomination-motion.js';
@@ -42,7 +43,7 @@ import {airportArrival,airportDirection,routeKey,spinAirportWheel} from './airpo
 import {palaceFlourish} from './palace-art.js';
 import {launchScreen,prepareFirstBallot,setupScreen,heroesContent,defaultRoster,resizeRoster,chooseHero} from './lobby.js';
 import {animateDice,settleDice,skipDice} from './dice-motion.js';
-import {createVisualDirector,installVisualInteractions,clearVisualEffects,revealVisualDialog,dismissVisualDialog,showResourceFeedback,emphasizeDevelopment,revealAirportRoute,revealMovementPhase,visualMotionAllowed} from './visual-director.js';
+import {createVisualDirector,installVisualInteractions,clearVisualEffects,revealVisualDialog,dismissVisualDialog,showActorChange,showResourceFeedback,emphasizeDevelopment,revealAirportRoute,revealMovementPhase,visualMotionAllowed} from './visual-director.js';
 import {createSoundscape} from './sound.js';
 import {momentFor,showMoment,clearMoments,floatIncome} from './experience.js';
 import {actionSoundCues} from './audio-events.js';
@@ -57,7 +58,7 @@ import {CITIES,TILES} from './data.js';
 import {debateScreen} from './debate-ui.js';
 import {airportModeContent} from './airport-mode.js';
 import {incomingCityOffer,cardChoice,isDieCard,CITY_BY_ID,TILE_BY_ID,AIRPORTS,airportExits,randomAirportAction,canChooseAirportTile,PERSONAS,SWAN,LAWYERS,newGame,reduce,scenario,getVotes,money,canHQ,canOffice,tileName,viewerId,cityVotes,actionPlayerId,canControl,infrastructureTurn,canSettleSwan} from './engine.js';
-import {flightPlan,choosingDestination,updateDestinationPreview,renderGameInto,portrait,primary,secondary,icon,frame,point,tileRect,GATES,EXIT_GATES,cityDetails,overviewContent,regionPortfolio} from './view.js';
+import {flightPlan,choosingDestination,updateDestinationPreview,renderGameInto,primary,secondary,icon,frame,point,tileRect,GATES,EXIT_GATES,cityDetails,overviewContent,regionPortfolio} from './view.js';
 const $=s=>document.querySelector(s),app=$('#app'),dialog=$('#dialog');
 const fullscreen=installFullscreen(document,{notify:message=>toast(message)});
 installBoardArtRecovery(app);
@@ -185,10 +186,10 @@ const office=createOffice({
  },
  continueTurn:()=>{showPendingEvent();runBot();},
  dialog,currentState:()=>state,syncControls:syncFullscreenControls,playPage:()=>soundscape.play('page'),
- showCity:position=>{
+ showCity:(position,origin)=>{
   const before=selected;
   selected=position;
-  openCity();
+  openCity(origin);
   return ()=>{selected=before;};
  },showPortfolio:openCandidate
 });
@@ -225,7 +226,12 @@ function entryError(message='',code=false){
  const el=app.querySelector('.room-error');
  if(!el){if(message)toast(message);return;}
  const invalid=message.startsWith('Комната не найдена');
- el.textContent=invalid?'Комната не найдена. Проверьте код.':message;
+ // A guest seat is bound to the original tab. Reopening its invitation in
+ // another tab of the same browser cannot restore that seat.
+ if(message.startsWith('Партия уже началась. Вернитесь'))message=network.seatStorage==='browser'?
+  'Партия уже идёт. Участники могут вернуться через тот же профиль и браузер.':
+  'Партия уже идёт. Участники могут вернуться к игре в той же вкладке.';
+ el.textContent=invalid?'Код неверен или срок истёк.':message;
  const field=app.querySelector('#room-code');
  if(field){
   if(message&&(code||invalid))field.setAttribute('aria-invalid','true');
@@ -370,7 +376,9 @@ async function openRoom({automatic=false}={}){
  try{roomServerInfo=await network.info();}catch(error){
   if(epoch!==campaignEpoch||screen!=='room'||network.active)return;
   if(['127.0.0.1','localhost'].includes(location.hostname)){try{const response=await fetch('./network-launch.json',{cache:'no-store'}),config=await response.json(),target=new URL(config.url);if(target.protocol==='http:'&&(['127.0.0.1','localhost'].includes(target.hostname)||/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(target.hostname))){target.searchParams.set('multiplayer','1');if(invitationCode)target.searchParams.set('room',invitationCode);location.assign(target.href);return;}}catch{}}
-  entryError(error.message);return;
+  // Room discovery is a one-off request. Automatic reconnect starts with a seat.
+  entryError(/Восстанавливаем подключение|восстановится автоматически/.test(error.message)?
+   'Сервер недоступен. Повторите вход.':error.message);return;
  }
  // Server discovery should not replace a field under the user's cursor.
  if(epoch===campaignEpoch&&screen==='room'&&!network.active){
@@ -491,9 +499,14 @@ function visualFeedback(before,after,action){
  const person=before.current,pos=action.position??after.players[person].position;
  if(['HQ','OFFICE','BUY','INFRA_PLACE','INFRA_REMOVE'].includes(action.type)){celebrateArrival(pos,point(pos,person,after),true);emphasizeDevelopment(pos);}
  showResourceFeedback(before,after);
- if(before.current!==after.current) $('.score .candidate.current')?.classList.add('new-turn');
+ if(after.phase!=='finished'&&(before.current!==after.current||actionPlayerId(before)!==actionPlayerId(after)))showActorChange();
 }
-function openCity(){if(screen!=='game'&&CITY_BY_ID[selected]){openCities(selected);return;}soundscape.play('page');modal(CITY_BY_ID[selected]?.city||tileName(selected),cityDetails(state,selected,{interactive:screen==='game'&&!busy&&!botRunning&&canControl(state),atlas:screen!=='game'}),'Регионы кампании',CITY_BY_ID[selected]?'city-dialog palace-city-dialog':'special-city-dialog');}
+function openCity(origin){
+ if(screen!=='game'&&CITY_BY_ID[selected]){openCities(selected);return;}
+ soundscape.play('page');
+ const content=cityDetails(state,selected,{interactive:screen==='game'&&!busy&&!botRunning&&canControl(state),atlas:screen!=='game',origin});
+ modal(CITY_BY_ID[selected]?.city||tileName(selected),content,'Регионы кампании',CITY_BY_ID[selected]?'city-dialog palace-city-dialog':'special-city-dialog');
+}
 function openHistoryBook(initial){
  if(busy||dialog.open)return;
  const online=!!roomBallot;
@@ -522,25 +535,28 @@ function playLesson(){
 }
 function closePanel(done=false){
  if(office.back())return;
+ // Rebuilding a nested page detaches its button. Native dialog focus restoration
+ // only knows the launcher outside the dialog, not the previous page's control.
+ const returnTo=action=>dialog.querySelector('[data-action="'+action+'"]')?.focus({preventScroll:true});
  const settings=dialog.querySelector('.edition-settings-shell');
  if(settings){
   const origin=settings.dataset.origin;
   if(origin==='pause'&&!done){
    openPause();
-   dialog.querySelector('.pause-key[data-action="settings"]')?.focus({preventScroll:true});return;
+   returnTo('settings');return;
   }
-  if(origin==='journal'){openJournal(true);return;}
-  if(origin==='room'&&state.network){showRoomInfo();return;}
+  if(origin==='journal'){openJournal(true);returnTo('newsSettings');return;}
+  if(origin==='room'&&state.network){showRoomInfo();returnTo('settings');return;}
  }
  const previousTab=dialog.querySelector('.settings-help')?.dataset.tab;
- if(previousTab){openSettings(previousTab);return;}
+ if(previousTab){openSettings(previousTab);returnTo('helpDesk');return;}
  if(dialog.querySelector('.history-volume')){dialog.close();return;}
  if(dialog.querySelector('.atlas-guide')){
   openCities();
   dialog.querySelector('[data-action="atlasGuide"]')?.focus({preventScroll:true});
   return;
  }
- if(dialog.querySelector('.settings-example')){openNewsSettings();return;}
+ if(dialog.querySelector('.settings-example')){openNewsSettings();returnTo('newsPreview');return;}
  dismissVisualDialog(dialog);
  if(campaignPaused){campaignPaused=false;setTimeout(runBot,350);}
 }
@@ -631,8 +647,17 @@ function openCandidate(id){
  if(!state.players[id])return;
  openSheet(id===viewerId(state)?'Доходы городов':'Доходы соперника',regionPortfolio(state,id)+pageNav(),'salon-regions');
 }
+// A settings change can rebuild #app while it is inert. Native dialogs cannot
+// return keyboard focus to a launcher whose original DOM node has been removed.
+let dialogLauncher=null;
+function rememberLauncher(){
+ if(dialog.open)return;
+ const owner=document.activeElement;
+ dialogLauncher=app.contains(owner)&&owner.dataset.action?{screen,data:{...owner.dataset}}:null;
+}
 function openSheet(title,content,kind){
  if(busy){toast('Дождитесь завершения перемещения.');return;}
+ rememberLauncher();
  const changingTab=dialog.open&&dialog.querySelector('.salon-journal')&&kind==='salon-journal';
  if(dialog.open&&!changingTab)dialog.close();
  dialog.setAttribute('aria-label',title);
@@ -658,6 +683,7 @@ function archiveCampaign(){
 function toast(text){const el=$('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),4000);}
 function modal(title,body,eyebrow='Президент',extraClass=''){
  if(busy){toast('Дождитесь завершения перемещения.');return;}
+ rememberLauncher();
  if(dialog.open)dialog.close();
  dialog.setAttribute('aria-label',title);
  dialog.innerHTML=frame()+'<div class="modal-body '+extraClass+'"><div class="modal-top"><div><div class="eyebrow">'+eyebrow+'</div><h2>'+title+'</h2></div><button class="icon-button" data-action="close" aria-label="Закрыть">×</button></div>'+body+'</div>';dialog.showModal();syncFullscreenControls();fitTablePanel(dialog);dialog.scrollTop=0;revealVisualDialog(dialog);
@@ -668,12 +694,18 @@ function openDecks(next={kind:null,selected:null,filter:'',side:'face'}){
  const body=deckCollection(deckView),root=dialog.querySelector('.deck-library-dialog');
  if(dialog.open&&root){
   const index=root.querySelector('.folio-reading')?.dataset.index;
-  const previous=root.querySelector('.folio-collection-lobby,.folio-index,.folio-reading')?.dataset.deck;
+  const active=document.activeElement;
+  const direction=active?.matches('[data-action=deckStep]')?active.dataset.direction:null;
+  if(root.querySelector('.folio-collection-lobby')){
+   root.dataset.shelf=active?.matches('[data-action=deckSearchOpen]')?'search':deckView.kind;
+  }
   root.querySelector('.folio-collection-lobby,.folio-index,.folio-reading').outerHTML=body;syncFullscreenControls();
   // Opening a collection or returning to a card must not raise the mobile keyboard.
   const selected=index!=null?root.querySelectorAll('[data-action=deckCard]')[Number(index)]:null;
-  const shelf=previous&&root.querySelector('.folio-collection-lobby [data-deck="'+previous+'"]');
-  const focus=selected||shelf||root.querySelector('[data-action=deckFlip],.folio-library-tabs [aria-pressed=true],.folio-back');
+  const shelf=root.dataset.shelf==='search'?root.querySelector('[data-action=deckSearchOpen]'):
+   root.querySelector('.folio-collection-lobby [data-deck="'+root.dataset.shelf+'"]');
+  const step=direction&&root.querySelector('[data-action=deckStep][data-direction="'+direction+'"]:enabled');
+  const focus=selected||shelf||step||root.querySelector('[data-action=deckFlip],.folio-library-tabs [aria-pressed=true],.folio-back');
   focus?.focus({preventScroll:true});
  }else modal('Колоды кампании',body,'','deck-dialog deck-library-dialog');
 }
@@ -690,7 +722,7 @@ function sameSwanCheck(check){
 
 function openEvent(announce=true){
  const d=state.decision;
- if(screen!=='game'||busy||!['swan','travel','cardChoice'].includes(d?.kind))return;
+ if(screen!=='game'||state.phase!=='decision'||busy||!['swan','travel','cardChoice'].includes(d?.kind))return;
  if(announce)soundscape.play('cardFlip');
  const swapping=d.kind==='cardChoice'&&d.deck==='travel'&&d.purpose==='swap';
  modal(swapping?'Замена карты «Юрист»':DECK_NAMES[d.deck||d.kind],deckEventContent(state),'',swapping||isDieCard(d.card)?'decision-dialog':'deck-dialog deck-event-dialog folio-event-dialog');
@@ -755,10 +787,25 @@ function advanceRules(direction){
  if(step>=0&&step<(ruleView.count||1)){openRules(ruleView.chapter,ruleView.page,ruleView.hero,step);return;}
  const next=ruleStep(ruleView.chapter,ruleView.page,direction);openRules(next.chapter,next.page,0,direction<0?-1:0);
 }
-let ruleResizeTimer;window.addEventListener('resize',()=>{clearTimeout(ruleResizeTimer);ruleResizeTimer=setTimeout(()=>{
- const layout=ruleReadingLayout(window.innerWidth,window.innerHeight);
+function refreshRuleLayout(){
  // A phone keyboard can cross a layout breakpoint. Keep the active search and its input intact.
- if(dialog.open&&dialog.querySelector('.visual-rulebook')&&!dialog.querySelector('.rb-search-panel:not([hidden])')&&(ruleView.compact!==layout.compact||ruleView.shortLandscape!==layout.shortLandscape))openRules(ruleView.chapter,ruleView.page,ruleView.hero,ruleView.step);
+ if(!dialog.open||!dialog.querySelector('.visual-rulebook')||dialog.querySelector('.rb-search-panel:not([hidden])'))return;
+ const layout=ruleReadingLayout(window.innerWidth,window.innerHeight);
+ if(ruleView.compact===layout.compact&&ruleView.shortLandscape===layout.shortLandscape)return;
+ // Remember which diagram was being read if a rotation temporarily shows the whole spread.
+ const step=ruleView.savedStep??ruleView.step;
+ openRules(ruleView.chapter,ruleView.page,ruleView.hero,step);
+ if(ruleView.count===1)ruleView.savedStep=step;
+}
+function closeRuleSearch(panel){
+ panel.hidden=true;
+ refreshRuleLayout();
+ const trigger=dialog.querySelector('.rb-search-trigger');
+ trigger.setAttribute('aria-expanded','false');
+ (trigger.getClientRects().length?trigger:dialog.querySelector('[data-rule-select]'))?.focus({preventScroll:true});
+}
+let ruleResizeTimer;window.addEventListener('resize',()=>{clearTimeout(ruleResizeTimer);ruleResizeTimer=setTimeout(()=>{
+ refreshRuleLayout();
  if(screen==='world'&&worldView.tab==='chronicle')render();
 },100);});
 function openNew(){campaignPaused=false;if(busy)return;campaignEpoch++;if(dialog.open)dialog.close();screen=storage.read(WORLD_SEEN)==='yes'?'setup':'prologue';worldOnboarding=screen==='prologue';worldView={tab:'premise',faction:'empresses',persona:'catherine',detail:'ability',page:0,origin:'setup'};activeSeat=0;selectedFaction=null;previewPersona=null;roster=defaultRoster();clearMoments();render();window.scrollTo(0,0);}
@@ -813,7 +860,19 @@ function displayedRoster(){
  return choice.pending?chooseHero(roster,activeSeat,choice.persona):roster;
 }
 function openSetupRoster(){modal('Участники',setupRosterContent(displayedRoster(),activeSeat),'За одним экраном','setup-roster-dialog');}
-function refreshSetupRoster(){if(dialog.open&&dialog.querySelector('.setup-roster-dialog'))openSetupRoster();}
+function refreshSetupRoster(){
+ const panel=dialog.open&&dialog.querySelector('.setup-roster-dialog');
+ if(!panel)return;
+ // Keep the native dialog and its header in place when changing seats.
+ const control=panel.contains(document.activeElement)?document.activeElement.dataset:null;
+ panel.replaceChildren(panel.querySelector('.modal-top'));
+ panel.insertAdjacentHTML('beforeend',setupRosterContent(displayedRoster(),activeSeat));
+ if(control?.action){
+  const replacement=[...panel.querySelectorAll('button[data-action]:enabled')].find(
+   el=>Object.entries(control).every(([k,v])=>el.dataset[k]===v));
+  replacement?.focus({preventScroll:true});
+ }
+}
 function openHeroes(){modal('Личности кампании',heroesContent(),'История и характер','hero-library-dialog');}
 function openDemo(){modal('Проверить механику',(isolatedTest?'<div class="demo-list">'+['court-visit','catherine_i','anna','witte','stolypin','kirov','trotsky','lawyer-deck','swan-deck','swan-blizzard','travel-deck','kolchak','milyukov','khrushchev','kerensky'].map(id=>'<button class="demo-button" data-action="scenario" data-scenario="'+id+'">'+(PERSONAS[id]?'Способность: '+PERSONAS[id].name:({'court-visit':'Судебная клетка: предложение обвинить','lawyer-deck':'Карты: Юрист','swan-deck':'Карты: Чёрный лебедь','swan-blizzard':'Карты: Метель','travel-deck':'Карты: Командировка'})[id])+'</button>').join('')+'</div>':'')+'<p>Эти короткие сценарии помогут проверить правила. Текущая партия сохранится, к ней можно будет вернуться.</p><div class="demo-list"><button class="demo-button" data-action="scenario" data-scenario="debate"><strong>Дебаты</strong><p>Колчак и Николай II. Выберите тайные стратегии и разыграйте 2% голосов.</p></button><button class="demo-button" data-action="scenario" data-scenario="infrastructure"><strong>Инфраструктура и перехват</strong><p>Шесть кандидатов, флаги штабов и отделения. Завершите кампанию в Ярославле третьим объектом или защитите свой город.</p></button><button class="demo-button" data-action="scenario" data-scenario="multiplayer"><strong>Партия на четверых</strong><p>Четыре кандидата на поле. Постройте штаб в Ярославле и передайте ход следующему игроку.</p></button><button class="demo-button" data-action="scenario" data-scenario="airport"><strong>Пересадка в аэропорту</strong><p>Фишка уже в аэропорту. Крутите колесо и следуйте подсказке.</p></button><button class="demo-button" data-action="scenario" data-scenario="yaroslavl"><strong>Штаб в Ярославле</strong><p>Город ваш. Проверьте, как 250 млн ₽ превращают 1% поддержки в 2% всего.</p></button><button class="demo-button" data-action="scenario" data-scenario="rent"><strong>Платёж сопернику</strong><p>Вы остановились в Ярославле со штабом другого кандидата: 500 млн ₽ переводятся напрямую.</p></button></div>','Сценарии','scenarios-dialog');}
 function openHand(kind='view',target=null){
@@ -862,7 +921,7 @@ function showPendingAirport(){
  lastAirportPrompt=identity;
  if(arrived){
   soundscape.airport.prepare();
-  modal('Пересадка',airportArrival(primary,state.airportMode),'Аэропорт','airport-reference airport-arrival');
+  modal('Пересадка',airportArrival(primary,state.airportMode,state),'Аэропорт','airport-reference airport-arrival');
  }
  else openAirport();
  focusAirportHeading();
@@ -1015,8 +1074,6 @@ async function commit(action,{remote=null}={}){
  if(busy)return false;
  if(state.network&&!remote)return network.play(action);
  const before=state,remoteEpoch=campaignEpoch;let next;try{next=remote?remote.game:withCampaignNews(before,reduce(state,action),action);}catch(e){toast(e.message);return false;}
- // A cost from the previous action must not cover the next set of choices.
- document.querySelector('#effects-layer .vfx-resource')?.remove();
  const dice=turnDice(action,next);
  busy=true;forecast=false;clearMoments();if(dice)soundscape.play(document.body.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches?'diceLand':'roll');
  await presentTurn(next,{
@@ -1025,9 +1082,7 @@ async function commit(action,{remote=null}={}){
    // Debate dice are shown on the two strategy cards. Keep the current
    // stage intact until the atomic reveal and skip the board's dice overlay.
    if(action.type.startsWith('DEBATE_'))return;
-   if(next.transition&&next.decision?.kind==='city'&&visualMotionAllowed()){
-    warmArt(cityOfferArt(next.players[next.current].position));
-   }
+   if(next.transition&&visualMotionAllowed())warmArt(publicArrivalArt(next));
    stagedDice=dice;
    stagedDicePurpose=dice?.length===1?'card':action.type==='JAIL_TRY'?'jail':'move';
    render();
@@ -1100,7 +1155,10 @@ async function handleClick(event){
  if(repeatedAirportClick(event)){event.preventDefault();return;}
  if(event.target.closest('[data-action="toggleFull"]')){fullscreen.toggle();return;}
  if(event.composedPath().some(node=>node.classList?.contains('office-host')))return;
- soundscape.unlock();
+ const b=event.target.closest('[data-action]'),a=b?.dataset.action;
+ // The master switches unlock on enable. Muting must not open the audio device.
+ // Resuming can consume the gesture by entering fullscreen.
+ if(a!=='sound'&&a!=='settingsSound')soundscape.unlock({afterPaint:screen==='menu'&&!dialog.open&&a!=='resume'});
  if(campaignEntrance.active)return;
  if(wheelBusy)return;
  const crest=event.target.closest('[data-district]');if(crest){openDistrict(crest.dataset.district);return;}
@@ -1112,7 +1170,7 @@ async function handleClick(event){
   selected=position;render();openCity();return;
  }
  if(event.target.closest('[data-airport]')){openAirport();return;}
- const b=event.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;
+ if(!b||b.disabled)return;
  if(a==='airportSignal'){soundscape.airport.play('signal');return;}
  if(a==='chooseLawyer'){
   const index=Number(b.dataset.index);
@@ -1168,7 +1226,14 @@ async function handleClick(event){
    entryError('Введите 6 символов из A–Z и 2–9.',true);
    app.querySelector('#room-code')?.focus({preventScroll:true});return;
   }
-  entryError();b.disabled=true;try{if(a==='roomCreate')await network.create(name);else await network.join(code,name);}finally{b.disabled=false;}return;
+  entryError();b.disabled=true;
+  try{
+   const request=a==='roomCreate'?network.create(name):network.join(code,name);
+   // A saved code resumes the existing seat without emitting a new-entry event.
+   if(network.active&&!network.entering&&!network.snapshot)render();
+   await request;
+  }finally{b.disabled=false;}
+  return;
  }
  if(a==='roomReconnect'){
   b.disabled=true;b.setAttribute('aria-busy','true');
@@ -1207,7 +1272,8 @@ async function handleClick(event){
     const label=dialog.querySelector('.salon-code span');
     label.setAttribute('role','status');label.textContent=codeOnly?'Код скопирован':'Ссылка скопирована';
     clearTimeout(label.timer);label.timer=setTimeout(()=>label.textContent='Код комнаты',2400);
-   }else toast(codeOnly?'Код комнаты скопирован.':'Ссылка скопирована. Отправьте её друзьям.');
+   }else toast(codeOnly?'Код комнаты скопирован.':network.snapshot?.members.length===6?
+    'Ссылка для участников скопирована.':'Ссылка скопирована. Отправьте её друзьям.');
   }catch{modal('Приглашение','<p>Код комнаты <strong>'+escape(code)+'</strong></p>'+(codeOnly?'':'<p class="room-info-link">'+escape(value)+'</p>'),'Игра с друзьями');}
   return;
  }
@@ -1409,7 +1475,12 @@ async function handleClick(event){
  }
  if(a==='miniatures'){openMiniatures();return;}
  if(a==='rules'){openRules(ruleView.chapter,ruleView.page,ruleView.hero,ruleView.step);return;}
- if(a==='ruleSearch'){const panel=dialog.querySelector('.rb-search-panel'),trigger=dialog.querySelector('.rb-search-trigger');panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)panel.querySelector('input').focus();else if(trigger.getClientRects().length)trigger.focus();else dialog.querySelector('[data-rule-select]')?.focus();return;}
+ if(a==='ruleSearch'){
+  const panel=dialog.querySelector('.rb-search-panel');
+  if(!panel.hidden){closeRuleSearch(panel);return;}
+  panel.hidden=false;dialog.querySelector('.rb-search-trigger').setAttribute('aria-expanded','true');
+  panel.querySelector('input').focus();return;
+ }
  if(a==='ruleChapter'){openRules(b.dataset.chapter,Number(b.dataset.rulePage)||0,Number(b.dataset.heroIndex)||0);return;}
  if(a==='ruleAdvance'){advanceRules(Number(b.dataset.direction));return;}
  if(a==='ruleHero'){openRules(ruleView.chapter,ruleView.page,Number(b.dataset.heroIndex)||0);return;}
@@ -1535,7 +1606,9 @@ async function handleClick(event){
  if(a==='courtAccuse'){if(state.phase==='decision'&&state.decision?.kind==='courtAccusation')openHand('sue',state.decision.target);return;}
  if(a==='sue'){openHand('sue');return;}
  if(a==='swanPass'){
-  modal('Кому передать событие?','<p class="dialog-lead">Получатель применит событие к своей кампании. Вложения останутся добровольными.</p><div class="law-target-list">'+state.players.filter(p=>p.id!==state.current).map(p=>'<button data-action="swanTarget" data-target="'+p.id+'">'+portrait(p.persona)+'<strong>'+p.name+'</strong><small>'+getVotes(state,p.id)+'% поддержки · '+money(p.cash)+'</small></button>').join('')+'</div>','Способность Милюкова');return;
+  const offer=transferContent(state);
+  if(offer)modal('Кому передать событие?',offer,'Способность Милюкова','deck-dialog deck-event-dialog folio-event-dialog');
+  return;
  }
  if(a==='sueTarget'){openHand('sue',Number(b.dataset.target));return;}
  if(a==='swap'){openHand('swap');return;}
@@ -1663,7 +1736,7 @@ dialog.addEventListener('keydown',e=>{
  if(step&&!step.disabled){e.preventDefault();step.click();}
 });
 dialog.addEventListener('keydown',e=>{
- const search=dialog.querySelector('.rb-search-panel:not([hidden])');if(search&&e.key==='Escape'){e.preventDefault();e.stopPropagation();search.hidden=true;const trigger=dialog.querySelector('.rb-search-trigger');trigger.setAttribute('aria-expanded','false');trigger.focus();return;}
+ const search=dialog.querySelector('.rb-search-panel:not([hidden])');if(search&&e.key==='Escape'){e.preventDefault();e.stopPropagation();closeRuleSearch(search);return;}
  if(search)return;
  if(!dialog.querySelector('.visual-rulebook')||e.target.matches('select,input,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advanceRules(e.key==='ArrowLeft'?-1:1);}
@@ -1688,6 +1761,14 @@ dialog.addEventListener('input',event=>{
 dialog.addEventListener('cancel',e=>{e.preventDefault();if(!wheelBusy)closePanel();});
 // Reading a city, card or reference pauses computer decisions until the window closes.
 dialog.addEventListener('close',()=>{
+ if(!dialog.open&&dialogLauncher){
+  const launcher=dialogLauncher;dialogLauncher=null;
+  if(screen===launcher.screen&&(document.activeElement===document.body||dialog.contains(document.activeElement))){
+   const replacement=[...app.querySelectorAll('button[data-action]:enabled')].find(
+    el=>Object.entries(launcher.data).every(([k,v])=>el.dataset[k]===v)&&el.getClientRects().length);
+   replacement?.focus({preventScroll:true});
+  }
+ }
  if(!dialog.open||!dialog.querySelector('.lesson-page'))lesson=null;
  // A modal replaced in the same frame can already have a new open event.
  if(!dialog.open||!dialog.querySelector('.airport-direction')){

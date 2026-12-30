@@ -103,12 +103,15 @@ test('Portfolio separates the support contributed by cities from net events, inc
 test('Room status and identity use public data and stay separate from the invite form',()=>{
  const game=newGame();
  const members=[{id:0,name:'Катя',connected:true},{id:1,name:'<Гость>',connected:true}];
- game.network={viewer:1,members,connected:false,code:'ABCD23'};
+ game.network={viewer:1,members,connected:true,code:'ABCD23'};
  const content=roomInfoContent({members,you:1,code:'ABCD23'},game);
  assert.match(content,/&lt;Гость&gt;/);
  assert.match(content,/Ходит/);
  assert.match(content,/>Вы</);
- assert.match(content,/Нет связи/);
+ game.network.connected=false;
+ const offline=roomInfoContent({members,you:1,code:'ABCD23'},game);
+ assert.match(offline,/Нет связи/);
+ assert.doesNotMatch(offline,/Ходит|На связи/);
  assert.match(roomBadge(game),/Восстанавливаем связь/);
  assert.equal((roomScreen(null).match(/id="room-error"/g)||[]).length,1);
 });

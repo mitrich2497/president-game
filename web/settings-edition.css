@@ -468,3 +468,25 @@
 @media (max-height:740px){
  .edition-slider>input{margin:-10px 0 -4px}
 }
+
+/* Preserve the swan's face when the panoramic painting is cropped to a tall preview. */
+.edition-settings-art.edition-motion-preview>img{object-position:60% center}
+.edition-motion-preview::after{
+ content:"";position:absolute;inset:50% 0 0;pointer-events:none;
+ background:linear-gradient(transparent,#04121675 75%,#041216aa)
+}
+.edition-motion-demo{z-index:1}
+
+/* On narrow panels, give the headline its own line above the portrait and news sample. */
+.edition-newspaper{container:news-art / inline-size}
+@container news-art (max-width:287px){
+ #dialog .edition-settings-shell .edition-newspaper .edition-news-preview{
+  grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"title title go" "face sample sample";
+  gap:4px 5px;padding:7px 8px;border-radius:9px
+ }
+ .edition-news-preview>span:not(.edition-news-portrait){display:contents}
+ .edition-news-preview .edition-news-portrait{grid-area:face;width:clamp(32px,17cqi,42px)}
+ .edition-news-preview strong{grid-area:title;font-size:clamp(14px,7cqi,18px)}
+ .edition-news-preview b{grid-area:go;padding:0;font-size:15px;line-height:1;color:#f4cd8d}
+ .edition-news-preview small{grid-area:sample;margin:0;font:500 13px/1.16 var(--body);text-wrap:balance}
+}

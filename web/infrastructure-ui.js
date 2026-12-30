@@ -1,5 +1,7 @@
 import {reviewButton} from './card-review.js';
-import {cityLocative} from './city-cases.js';
+import {endTurnLabel} from './arrival-ui.js';
+import {unavailableInfrastructure} from './office-advice.js';
+import {cityAt} from './city-cases.js';
 import {decisionSheet,decisionIcon,decisionPortrait,decisionSeal} from './decision-sheet.js';
 import {CITIES} from './data.js';
 import {cityFee,cityVotes,money,canControl,infrastructureEntries,infrastructureLimit,infrastructureTurn,infrastructureProtected,canPlaceInfrastructure,canRemoveInfrastructure,canHQ} from './engine.js';
@@ -111,17 +113,17 @@ function cityEconomy(s,pos){
   <div><dt>${label}</dt><dd>${amount}</dd></div>
  </dl>`;
 }
-function projectNotes(s,mode){
+function projectNotes(s,mode,choices){
  const hero=s.players[s.current].persona;
  if(s.decision.followup)return 'Выберите другой город для дополнительного действия.';
  if(s.cardChain?.used?.travel?.at(-1)==='skepticism')return 'В ваших городах нет чужих объектов. Выберите другое действие.';
  if(mode==='place'){
-  if(hero==='stolypin')return 'Разместите бесплатно по одному объекту в двух разных городах соперников.';
-  return 'Разместите '+(infrastructureLimit(s)===2?'два':'три')+' объекта, чтобы получить город соперника.';
+  if(hero==='stolypin')return choices.place.length>1?'Разместите бесплатно по одному объекту в двух разных городах соперников.':'Доступен один город. Разместите в нём один объект бесплатно.';
+  return 'Разместите один объект бесплатно. Для перехвата нужно '+(infrastructureLimit(s)===2?'два':'три')+'.';
  }
  if(mode==='remove'){
-  if(hero==='anna')return 'Уберите бесплатно по одному чужому объекту из двух разных своих городов.';
-  if(hero==='witte')return 'Уберите чужой объект бесплатно, затем поставьте свой в городе соперника.';
+  if(hero==='anna'&&new Set(choices.remove.map(x=>x.c.position)).size>1)return 'Уберите бесплатно по одному чужому объекту из двух разных своих городов.';
+  if(hero==='witte'&&choices.place.length)return 'Уберите чужой объект бесплатно, затем поставьте свой в городе соперника.';
   return 'Уберите один объект соперника из своего города.';
  }
  return 'Штаб увеличит поддержку и плату за остановку.';
@@ -154,7 +156,7 @@ function proposal(s,mode,{c,target}){
  else if(mode==='remove')note='Застройщик · '+infraEscape(s.players[target].name);
  else if(capture)note=({regional_office:'Город и отделение перейдут к вам.',headquarters:'Город и штаб перейдут к вам.',base:'Город перейдёт к вам.'})[r.level];
  else note='До перехвата '+(limit-after===1?'останется один объект.':'останутся два объекта.');
- const selectedAction=capture?'Перехватить · '+c.city:mode==='remove'?'Убрать · '+c.city:(hq?'Штаб':'Разместить')+' в '+cityLocative[pos];
+ const selectedAction=capture?'Перехватить · '+c.city:mode==='remove'?'Убрать · '+c.city:(hq?'Штаб':'Разместить')+' '+cityAt(pos);
  const panorama=compactArt('./assets/federal/'+DISTRICT_IDS[c.district_on_board]+'.webp');
  const art=hq?infrastructureEmblem(mode):Array.from({length:limit},(_,n)=>{
   const change=n===(mode==='remove'?after:count);
@@ -182,11 +184,11 @@ export function infrastructurePanel(s,mode=null,position=null,target=null,page=0
  const choices=optionsFor(s),p=s.players[s.current],followup=s.decision?.followup;
  if(followup)mode=followup.mode;
  if(!choices[mode]?.length)mode=Object.keys(choices).find(id=>choices[id].length);
- const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip?'Бросить ещё раз':'Завершить ход';
+ const endLabel=endTurnLabel(s);
  const tag=followup?'Способность кандидата':s.cardChain?.used?.travel?.length?'Командировка':'Градостроительство';
  const title={kind:'infra',art:'works/bridge.webp',title:'Инфраструктура',tag,review:reviewButton(s,'sheet'),persona:p.persona,name:infraEscape(p.name),round:s.round};
  if(!mode){
-  const reason=Object.keys(s.regions).length?'Сейчас нет городов, где можно разместить объект, убрать чужой или построить штаб.':'Пока никто не открыл кампанию в городе. Объекты и штабы станут доступны позже.';
+  const {reason}=unavailableInfrastructure(s);
   return decisionSheet({...title,description:'',body:`<div class="dl-idle dl-unavailable"><div class="dl-blueprint">${infrastructureEmblem('place')}</div>
    <h2>Нет доступных действий</h2><p>${reason}</p>
    <button class="dl-gold dl-place" data-action="end"><strong>${endLabel}</strong></button>
@@ -204,13 +206,14 @@ export function infrastructurePanel(s,mode=null,position=null,target=null,page=0
    </button>`).join('')}</div>`;
  const limit=infrastructureLimit(s);
  const next=mode==='place'&&rows.find(({c})=>s.regions[c.position].infrastructure?.[s.current]===limit-1);
- const hint=next?'Ещё один объект в '+cityLocative[next.c.position]+' — и город ваш.':
+ const hint=next?'Ещё один объект '+cityAt(next.c.position)+' — и город ваш.':
   'Город перейдёт к вам, когда в нём будет '+(limit===2?'два':'три')+' ваших объекта.';
+ const description=projectNotes(s,mode,choices);
  const empty=`<div class="dl-idle"><div class="dl-blueprint"><img src="${compactArt('./assets/design/infrastructure.png')}" alt=""></div>
-  <h2>Выберите город</h2><p>${mode==='place'?'Здесь появятся данные о владельце, доходе и ваших объектах.':projectNotes(s,mode)}</p>
+  <h2>Выберите город</h2><p>${mode==='place'?'Здесь появятся данные о владельце, доходе и ваших объектах.':description}</p>
   ${mode==='place'?`<p class="dl-capture-hint">${hint}</p>`:''}
  </div><button class="dl-gold dl-place" disabled><strong>${projects[mode].label}</strong>${mode==='headquarters'?'':'<small>Бесплатно</small>'}</button>`;
- return decisionSheet({...title,description:projectNotes(s,mode),body:`${modes}
+ return decisionSheet({...title,description,body:`${modes}
   <div class="dl-citypane" data-mode="${mode}">
    <section class="dl-cities">
     <div class="dl-cityhead dl-flex"><h2>${projects[mode].heading}</h2>

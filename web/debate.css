@@ -33,7 +33,7 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 .db-brand strong,.db-phoneTitle{font:700 calc(3.35 * var(--t))/1 var(--serif);letter-spacing:.1em;color:#ffe7b0}
 .db-brand span{border-left:1px solid #a48b56;padding-left:1.65vw;font-size:calc(1.95 * var(--t));color:#e7daba;letter-spacing:.015em}
 .db-help{width:calc(3.65 * var(--t));aspect-ratio:1;border-radius:50%;border:1px solid #d5b679;font:700 calc(2.6 * var(--t))/1 var(--serif);color:var(--gold);box-shadow:0 1px 5px #0007,inset 0 0 0 2px #001115}
-.db-live{text-transform:uppercase;gap:.69em;font-size:calc(1.47 * var(--t));font-weight:600;letter-spacing:.17em;color:#ffddcd}
+.db-live{text-transform:uppercase;gap:.69em;font-size:max(10px,1.47 * var(--t));font-weight:600;letter-spacing:.17em;color:#ffddcd}
 .db-live i{width:.77em;height:.77em;border-radius:50%;border:1px solid #ffceb3aa;background:#ff584a;box-shadow:0 0 5px 1px #fe3928,0 0 20px #ff4033bb}
 .db-phoneTitle{display:none}
 .db-scene{position:absolute;inset:var(--h) 0 auto;height:calc(var(--base) - var(--h) + 10cqh);z-index:-1;mask-image:linear-gradient(#000 0 81%,transparent 100%)}
@@ -90,7 +90,7 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 .db-played{width:min(37vw,61cqh);height:100%;display:flex;align-items:center;padding:0 2.2vw;gap:1.55vw;text-align:left}
 .db-played .db-medal{position:relative;inset:auto;height:auto;width:34%;aspect-ratio:1}
 .db-played .db-art{width:107%;height:auto}.db-played.db-a1 .db-art{width:96%;height:auto}
-.db-who{font:650 calc(1.47 * var(--t))/1 var(--sans);text-transform:uppercase;letter-spacing:.15em;color:var(--mint)}
+.db-who{font:650 max(10px,1.47 * var(--t))/1 var(--sans);text-transform:uppercase;letter-spacing:.15em;color:var(--mint)}
 .db-played:nth-child(2) .db-who{color:#ffb596}
 .db-caption h3{margin:.65cqh 0 1.5cqh;font-size:calc(4.5 * var(--t))}
 .db-boost{font-size:calc(2.07 * var(--t))}
@@ -107,7 +107,7 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 .debate[data-step="2"] .db-rating strong,.db-down{color:#ffa798}
 .debate[data-step="2"] .db-winner .db-rating strong,.db-up{color:var(--mint)}
 .debate[data-step="2"] .db-played{display:grid;grid-template-columns:30% 1fr;grid-template-rows:1fr .83fr;padding:1.35cqh 1.7vw 1.67cqh;gap:0 1.35vw}
-.debate[data-step="2"] .db-medal{grid-row:1/3;width:100%;position:relative}
+.debate[data-step="2"] .db-played .db-medal{grid-row:1/3;width:100%;position:relative}
 .debate[data-step="2"] .db-caption h3{font-size:calc(3.55 * var(--t));margin:.35cqh 0}
 .debate[data-step="2"] .db-boost{font-size:calc(1.75 * var(--t))}
 .debate[data-step="2"] .db-who{display:none}
@@ -132,7 +132,7 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 .db-brand span,.db-brand strong,.db-middle h1,.db-upper{display:none}
 .db-brand i{width:calc(8.35 * var(--t));margin:0}
 .db-phoneTitle{display:block;font:700 calc(3.35 * var(--t))/1 var(--serif);position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.13em}
-.db-live{font-size:calc(1.08 * var(--t));letter-spacing:.1em;gap:.45em}
+.db-live{font-size:max(10px,1.08 * var(--t));letter-spacing:.1em;gap:.45em}
 .db-help{width:calc(3.24 * var(--t));font-size:calc(2.4 * var(--t))}
 .db-scene{height:calc(var(--base) - var(--h) + 1.65cqh);mask-image:linear-gradient(black 88%,transparent)}
 .db-sides{top:calc(var(--base) - 9.95cqh);padding:0}
@@ -176,12 +176,12 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 .debate[data-step="2"] .db-head h2{font-size:min(3.85cqh,6.89vw)}
 .debate[data-step="2"] .db-duel{top:10.61cqh;height:35.88cqh}
 .debate[data-step="2"] .db-played{display:flex;padding:1.66cqh 0 0;justify-content:flex-start;gap:.82cqh}
-.debate[data-step="2"] .db-medal{width:10.5cqh;height:10.5cqh}
+.debate[data-step="2"] .db-played .db-medal{width:10.5cqh;height:10.5cqh}
 .debate[data-step="2"] .db-caption h3{font-size:min(3.26cqh,6.4vw);margin:0 0 .45cqh}
 .debate[data-step="2"] .db-boost{font-size:min(1.7cqh,3.67vw)}
 .debate[data-step="2"] .db-sum{font-size:min(2.75cqh,5.6vw);gap:1.5vw;height:7.4cqh}
 .db-die{font-size:calc(4.58 * var(--t))}
-.debate[data-step="2"] .db-shift{border-top:1px solid #c7975866;top:auto;bottom:0;right:9%;left:9%;height:6.15cqh;padding-top:1.28cqh;text-align:center;font-size:min(2.13cqh,4.35vw)}
+.debate[data-step="2"] .db-shift{border-top:1px solid #c7975866;top:auto;bottom:0;right:9%;left:9%;height:6.15cqh;padding-top:1.28cqh;text-align:center;font-size:max(10px,min(2.13cqh,4.35vw))}
 }
 @media (min-aspect-ratio:53/100) and (max-aspect-ratio:13/10){
  .db-scene{background-size:cover!important;background-position:center 25%!important}
@@ -215,7 +215,7 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
  .db-name{width:39.1%}
  .db-name h2{margin:.06em 0;font-size:calc(4.01 * var(--t))}
  .db-name:before{inset:-25% 0 -12%;background:radial-gradient(ellipse,#000c,transparent 71%)}
- .db-owner{font-size:calc(1.31 * var(--t))}
+ .db-owner{font-size:max(11px,1.31 * var(--t))}
  .db-rating{font-size:calc(1.91 * var(--t))}
  .db-rating svg{font-size:1.04em}
  .db-head .db-orn{width:14vw}
@@ -345,9 +345,51 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
  .db-rules h2{font-size:min(6.5cqh,34px)}
  .db-rules p{font-size:min(3.5cqh,15px)}
  .db-rules p{line-height:1.2}
- .db-cycle{grid-template-columns:repeat(3,1fr);gap:1vw}
- .db-cycle .db-panel{padding:.35em;gap:.35em;line-height:1.1;font-size:min(3.2cqh,2.4vw,14px)}
+ .db-cycle{grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw}
+ .db-cycle .db-panel{padding:.35em;gap:.35em;line-height:1.1;font-size:clamp(10.5px,min(3.2cqh,2.4vw),14px)}
+ .db-cycle .db-medal{width:min(6vw,8cqh);height:min(6vw,8cqh)}
  .db-confirm{min-height:34px;height:9.5cqh;font-size:min(3.5cqh,15px)}
+}
+
+/* Keep the stake separate from each player's total, including asymmetric
+   stakes when one participant has less than two points to lose. */
+.db-stake .db-up{color:var(--mint)}
+.db-stake .db-down{color:#ffb6a2}
+.db-diff{display:inline-flex;align-items:baseline;gap:.32em}
+.db-diff + .db-diff{margin-inline-start:.6em}
+@media (max-aspect-ratio:13/10){
+ .db-name{width:37.5%}
+ .db-sides{padding:0 2vw}
+ .db-middle{width:26%;left:37%}
+ .db-owner{font-size:clamp(10px,1.36cqh,15px);letter-spacing:.11em}
+ .db-owner:before,.db-owner:after{width:1em}
+ .db-rating{font-size:clamp(11px,min(3.2vw,1.85cqh),17px);gap:.25em}
+ .db-stake{font-size:clamp(10px,1.45cqh,17px)}
+ .db-diff{display:flex;align-items:center;justify-content:space-between;font-size:clamp(10px,3vw,16px);text-transform:none;letter-spacing:0}
+ .db-diff + .db-diff{margin-inline-start:0}
+ .db-diff strong{font-size:1.28em}
+ .db-contender>span{display:grid;line-height:1.04}
+ .db-contender small{font-size:max(11px,min(3.55vw,1.83cqh))}
+ .db-opponents[data-count="5"]{bottom:2.55cqh;gap:.92cqh}
+ .db-opponents[data-count="5"] .db-contender strong{font-size:min(5.58vw,3.3cqh)}
+ .db-locked span,.db-note,.debate:not([data-step="0"]) .db-note{font-size:clamp(11px,min(1.75cqh,3.54vw),17px)}
+ .db-who,.db-boost,.debate[data-step="2"] .db-boost{font-size:clamp(10px,min(1.7cqh,3.4vw),17px)}
+ .db-accept,.debate:not([data-step="0"]) .db-accept{font-size:clamp(14px,2.4cqh,26px)}
+}
+@media (max-width:330px){
+ .db-rating>svg:first-child,.db-owner:before,.db-owner:after{display:none}
+ .db-sides{top:calc(var(--base) - 10.75cqh)}
+ .db-name h2{font-size:min(5.8vw,3.5cqh)}
+}
+@media (min-aspect-ratio:4/5) and (max-width:500px){
+ .db-cycle .db-medal{display:none}
+ .db-cycle .db-panel{justify-content:center;text-align:center}
+}
+@media (max-aspect-ratio:4/5) and (max-height:630px){
+ .db-rules{padding:2.85cqh 4vw}
+ .db-rules p{font-size:clamp(12px,min(4vw,2.73cqh),16px);line-height:1.24;margin:1.5cqh 0}
+ .db-cycle .db-panel{font-size:clamp(11.5px,3.64vw,14px)}
+ .db-confirm{margin-top:2cqh}
 }
 
 /* On short landscape screens, reserve a common baseline for the candidates
@@ -355,12 +397,12 @@ body[data-screen=debate] #fullscreen-toggle svg{width:63%;height:63%}
 @media (max-height:600px) and (aspect-ratio > 13/10){
  .debate{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .db-brand span,.db-stake,.db-locked span,.db-observe{font-size:clamp(11px,2.5cqh,14px)}
- .db-upper,.db-live,.db-owner,.db-who{font-size:clamp(9px,1.92cqh,11px);letter-spacing:.12em}
+ .db-upper,.db-live,.db-owner,.db-who{font-size:clamp(10px,1.92cqh,11px);letter-spacing:.1em}
  .db-sides{top:auto;bottom:52%;align-items:flex-start}
  .db-rating{font-size:clamp(11px,2.5cqh,14px)}
  .db-name h2,.db-locked strong{font-size:max(15px,4cqh)}
  .db-opponents{width:min(94%,170cqh)}
- .db-contender small{font-size:clamp(9px,min(1.55vw,2.5cqh),13px)}
+ .db-contender small{font-size:clamp(10px,min(1.55vw,2.5cqh),13px)}
  .db-opponents[data-count="5"] small svg{display:none}
  .db-contender strong{font-size:max(12px,3.1cqh)}
  .db-head h2{font-size:max(16px,4.78cqh)}

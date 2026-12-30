@@ -1,4 +1,15 @@
-import {CITY_BY_ID,reduce,cityVotes,getVotes,actionPlayerId,canHQ,canOffice} from './engine.js';
+import {CITY_BY_ID,reduce,cityVotes,getVotes,actionPlayerId,canHQ,canOffice,hasQueuedCard} from './engine.js';
+
+// advanceTurn resolves pending cards before returning to a double or passing
+// the turn. The queue names the recipients without revealing a future card.
+export function endTurnLabel(s,fallback){
+ if(hasQueuedCard(s))return 'Следующая карта';
+ // On a delegated trip the original player's roll resumes, not the traveller's.
+ if(s.cardChain?.borrowed)return fallback??'Завершить действие';
+ const p=s.players[s.current];
+ return s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip
+  ?(s.cardRoll?'Ход за дубль':'Бросить ещё раз'):fallback??'Завершить ход';
+}
 
 // Read-only forecasts use the same transition as the confirmed action. No
 // synthetic numbers or ownership changes are introduced by the presentation.
@@ -23,8 +34,8 @@ export function developmentShortfall(s,position){
  if(canHQ(s,position,true)&&p.cash<hq)return {action:'buildHQ',label:'Штаб',cost:hq,missing:hq-p.cash};
  if(!office||p.cash>=office)return null;
  const players=s.players.slice();
- players[s.current]={...p,cash:office};
- return canOffice({...s,players},position)?{action:'buildOffice',label:'Отделение',cost:office,missing:office-p.cash}:null;
+ players[s.current]={persona:p.persona,cash:office};
+ return canOffice({current:s.current,regions:s.regions,players},position)?{action:'buildOffice',label:'Отделение',cost:office,missing:office-p.cash}:null;
 }
 
 export function arrivalKind(s){
@@ -36,7 +47,7 @@ export function arrivalKind(s){
  return null;
 }
 
-export function arrivalIdentity(s){
- const kind=arrivalKind(s);if(!kind)return null;
+export function arrivalIdentity(s,kind=arrivalKind(s)){
+ if(!kind)return null;
  return [s.round,s.current,s.players[s.current].position,kind,s.decision?.card?.id||'',actionPlayerId(s)].join(':');
 }

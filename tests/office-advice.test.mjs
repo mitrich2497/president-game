@@ -111,3 +111,109 @@ test('Кабинет • участник комнаты видит свою ц�
  assert.equal(officeAdvice(s).target,null);
  assert.equal(officeAdvice(many,2).rows[0][1],'31%');
 });
+
+test('Кабинет • у Колчака выделяет проигрышную плату, даже если первая остановка безопасна',()=>{
+ const s=game('kolchak','nicholas','lenin');
+ s.players[0].position=35;
+ s.regions={37:{owner:1,level:'base'},39:{owner:2,level:'base'}};
+ s.players[2].cash=14750;
+ const fork=reduce(s,{type:'ROLL',dice:[1,1]});
+ assert.equal(move(fork,false).winner,null);
+ assert.equal(move(fork,true).winner,2);
+ assert.equal(officeAdvice(fork).target,39);
+ assert.equal(officeAdvice(fork).rows[1][1],money(move(fork,true).players[2].cash));
+ fork.players[1].cash=14800;
+ assert.match(officeAdvice(fork).short,/Оба хода/);
+ fork.players[2].cash-=.5;
+ assert.equal(officeAdvice(fork).target,37);
+});
+
+test('Кабинет • перехват через инфраструктуру даёт победу при манёвре и прямом перелёте',()=>{
+ for(const air of [true,false]){
+  const s=game(air?'trotsky':'kolchak','nicholas');
+  Object.assign(s.players[0],{cash:air?0:2000,bonusVotes:48,position:air?6:10,airportPending:air});
+  if(air)s.phase='airport';
+  s.regions[45]={owner:1,level:'base',infrastructure:{0:air?1:2}};
+  const fork=reduce(s,air?{type:'AIRPORT',value:8}:{type:'ROLL',dice:[1,2]});
+  const tip=officeAdvice(fork);
+  assert.equal(tip.target,45);
+  assert.match(tip.title,/Инфраструктура/);
+  const stop=air?reduce(fork,{type:'AIRPORT_CHOOSE',position:14}):move(fork,true);
+  assert.ok(tip.title.endsWith(String(stop.players[0].position)));
+  assert.equal(officeAdvice(stop).target,tip.target);
+  const win=reduce(stop,{type:'INFRA_PLACE',position:tip.target});
+  assert.equal(win.winner,0);
+  assert.equal(tip.rows[1][1],'48% → '+getVotes(win,0)+'%');
+  delete fork.regions[45].infrastructure;
+  assert.notEqual(officeAdvice(fork).target,45);
+ }
+});
+
+test('Кабинет • перед выигрышным проходом старта не предлагает тратить деньги после дубля',()=>{
+ const s=game('brezhnev','kolchak');
+ Object.assign(s.players[0],{cash:13500,position:45});
+ const city=reduce(s,{type:'ROLL',dice:[1,1]}),again=reduce(city,{type:'END_TURN'});
+ for(const state of [city,again])assert.equal(officeAdvice(state).short,'Победа по бюджету');
+ assert.equal(reduce(again,{type:'ROLL',dice:[1,1]}).winner,0);
+ s.players[0].cash-=.5;
+ s.players[0].bonusVotes=46;
+ assert.equal(officeAdvice(s).target,1);
+ const moscow=reduce(s,{type:'ROLL',dice:[1,3]});
+ assert.equal(reduce(moscow,{type:'BUY'}).winner,0);
+});
+
+test('Кабинет • победа после оплаты долга доступна только при достаточном бюджете',()=>{
+ const s=game('nicholas','lenin');
+ Object.assign(s.players[0],{cash:1000,bonusVotes:51,swanDebts:['blizzard']});
+ const paid=reduce(s,{type:'SWAN_SETTLE',index:0});
+ assert.equal(paid.winner,0);
+ assert.deepEqual(officeAdvice(s).rows,[['«Мои карты»','Метель'],['Оплатить 1 млрд ₽','49% → 51%']]);
+ s.players[0].swanDebts=['leak','gossip'];
+ const settle={type:'SWAN_SETTLE',index:0};
+ assert.equal(reduce(reduce(s,settle),settle).winner,0);
+ assert.deepEqual(officeAdvice(s).rows,[['«Мои карты»','Все штрафы'],['Оплатить 1 млрд ₽','49% → 51%']]);
+ s.players[0].cash-=.5;
+ assert.doesNotMatch(JSON.stringify(officeAdvice(s)),/Все штрафы/);
+});
+
+test('Кабинет • выкуп после дубля не открывает сделку раньше времени',()=>{
+ const s=game('lenin','kolchak');
+ Object.assign(s.players[0],{cash:14500,position:1});
+ s.regions[19]={owner:0,level:'base',rentCollected:1000};
+ const city=reduce(s,{type:'ROLL',dice:[1,1]}),tip=officeAdvice(city);
+ assert.equal(tip.target,19);
+ assert.equal(tip.action,'back');
+ const next=reduce(city,{type:'END_TURN'});
+ assert.equal(officeAdvice(next).action,'deals');
+ assert.equal(reduce(next,{type:'CITY_BANK',position:19}).winner,0);
+ const spent=reduce(reduce(city,{type:'BUY'}),{type:'END_TURN'});
+ assert.notEqual(officeAdvice(spent).action,'deals');
+});
+
+test('Кабинет • два победных штаба сравниваются по цене до броска и при размещении',()=>{
+ const s=game('lenin','kolchak');
+ Object.assign(s.players[0],{position:10,bonusVotes:43});
+ s.regions={1:{owner:0,level:'base'},19:{owner:0,level:'base'}};
+ const infra=reduce(s,{type:'ROLL',dice:[2,2]});
+ for(const position of [1,19])assert.equal(reduce(infra,{type:'HQ',position}).winner,0);
+ for(const stage of [s,infra]){
+  assert.equal(officeAdvice(stage).target,19);
+  assert.deepEqual(officeAdvice(stage).rows,[['Победа','49% → 51%'],['Стоимость','250 млн ₽']]);
+ }
+});
+
+test('Кабинет • Николай II может выиграть дешевле. Проверка нехватки не читает руку и колоды',()=>{
+ const s=game('nicholas','lenin');
+ Object.assign(s.players[0],{position:46,bonusVotes:41});
+ s.regions[1]={owner:0,level:'base'};
+ const city=reduce(s,{type:'ROLL',dice:[1,2]});
+ for(const type of ['HQ','OFFICE'])assert.equal(reduce(city,{type,position:1}).winner,0);
+ assert.equal(officeAdvice(city).title,'Штаб в Москве');
+ city.players[0].bonusVotes=40;
+ assert.equal(officeAdvice(city).title,'Отделение в Москве');
+ city.players[0].cash=1200;
+ city.regions[1].level='headquarters';
+ Object.defineProperty(city.players[0],'hand',{get(){assert.fail('Private hand read')}});
+ Object.defineProperty(city,'decks',{get(){assert.fail('Future card read')}});
+ assert.deepEqual(officeAdvice(city).rows[1],['Не хватает','800 млн ₽']);
+});

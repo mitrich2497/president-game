@@ -60,7 +60,7 @@ function mountCampaignEntrance(root,{fresh=false,player='',round=1},skip){
    animate(layer.querySelector('.entrance-identity'),[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],{duration:250,delay:211});
    animate(skipButton,[{opacity:1},{opacity:0}],{duration:150,delay:770});
    animate(root.querySelector('.board-window'),[{opacity:.1,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:680,delay:200});
-   animate(root.querySelector('.order'),[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:460,delay:330});
+   animate(root.querySelector('.order'),[{opacity:.4},{opacity:1}],{duration:410,delay:275});
   },
   remove(){
    if(removed)return;removed=true;

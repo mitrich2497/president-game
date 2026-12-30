@@ -28,6 +28,9 @@
 .rp-crest{flex:0 0 19cqw;aspect-ratio:1/1.055;filter:drop-shadow(0 3px 4px #000a);background:url(./assets/federal/crests.webp) no-repeat var(--dx) var(--dy)/400% 200%}
 .rp-goals,.rp-distro,.rp-notice{display:grid;min-width:0;align-items:center;padding:3.7cqh 5cqw;gap:2.5cqh 6cqw}
 .rp-goals{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Half-million payments can take four decimals in the billion-rouble gauge. */
+#app .rp-panel .rp-home .rp-goals[data-long="true"]{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}
+#app .rp-panel .rp-home .rp-goals[data-long="true"]:after{left:43.4%}
 .rp-rule{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
 .rp-rule:before,.rp-rule:after {content:'';height:5px;flex:1;background:linear-gradient(90deg,transparent,#ecc580);clip-path:polygon(0 40%,calc(100% - 5px) 40%,calc(100% - 3px) 0%,100% 50%,calc(100% - 3px) 100%,calc(100% - 5px) 60%,0 60%)}
 .rp-rule:after{transform:rotate(180deg)}

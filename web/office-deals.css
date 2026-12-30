@@ -475,3 +475,91 @@
  body.vk-launch #dialog .office-deals .deal-recipient{grid-column:1/3}
  body.vk-launch #dialog .office-deals .deal-recipient .art-wing{display:none}
 }
+
+/* Correspondence at a shared table. A closed letter precedes the deed. */
+#dialog .office-deals .deal-letter{
+ position:relative;container:letter / inline-size;width:min(92cqw,97cqh,940px);
+ filter:drop-shadow(0 1.4cqh 1.4cqh #110600c2);
+}
+#dialog .office-deals .mail-fold{
+ position:relative;z-index:1;width:100%;height:32cqw;
+ background:linear-gradient(0deg,#020a03c7,#04150631),var(--leather);
+ border-radius:1.75cqw 1.75cqw 0 0;
+ box-shadow:inset 0 0 0 1px #813f0b,inset 0 0 0 .45cqw #f6d88c,inset 0 0 0 1.08cqw #002a21,inset 0 0 0 1.22cqw #bf8a44
+}
+#dialog .office-deals .mail-fold:before,#dialog .office-deals .mail-fold:after{
+ content:"";position:absolute;inset:0;border-radius:inherit
+}
+#dialog .office-deals .mail-fold:before{
+ background:linear-gradient(180deg,#06170400 0 57%,#000b),#704319;
+ clip-path:polygon(0 5%,100% 5%,100% 14%,50% 104%,0 14%)
+}
+#dialog .office-deals .mail-fold:after{
+ background:linear-gradient(135deg,#fff1bc29,#15513245 40%,#0006),var(--leather);
+ box-shadow:inset 0 0 0 .45cqw #655028,inset 0 0 0 .62cqw #ffe08d,
+ inset 0 0 0 1.1cqw #0d331f,inset 0 0 0 1.28cqw #d19b49;
+ clip-path:polygon(0 0,100% 0,100% 5%,50% 98%,0 5%)
+}
+#dialog .office-deals .mail-fold .deal-filigree{
+ inset:.87cqw;z-index:1;pointer-events:none
+}
+#dialog .office-deals .mail-fold .deal-filigree svg{width:9cqw}
+#dialog .office-deals .mail-fold .deal-filigree:before{
+ content:"";position:absolute;inset:-1cqw;
+ background:var(--metal);clip-path:polygon(0 6%,50% 99%,100% 6%,100% 7.6%,50% 100.6%,0 7.6%)
+}
+#dialog .office-deals .mail-fold .deal-filigree svg:nth-child(n+3){display:none}
+#dialog .office-deals .mail-fold .art-private{
+ position:absolute;z-index:2;left:50%;height:107%;width:auto;top:-2%;transform:translateX(-50%);
+ filter:drop-shadow(0 2px 3px #100300ec);pointer-events:none
+}
+#dialog .office-deals .deal-cover.mail-address{
+ container-type:normal;position:relative;width:100%;border-radius:2.5cqw;
+ padding:4.7cqw 5cqw 5.2cqw;gap:1.8cqw;
+ box-shadow:0 -1px 5px #1c090299,0 4px 0 #8e5925;
+ background:linear-gradient(114deg,#fff4ce40,transparent 48%,#dd9b4224),var(--parchment)
+}
+#dialog .office-deals .mail-label{
+ display:flex;align-items:center;gap:.7em;text-transform:uppercase;
+ font:700 clamp(12px,3.54cqw,34px)/1.2 var(--display);letter-spacing:.065em;color:#672b09
+}
+#dialog .office-deals .mail-label:before,#dialog .office-deals .mail-label:after{
+ content:"";width:10cqw;height:1px;background:#a5732a
+}
+#dialog .office-deals .mail-who{
+ display:flex;align-items:center;justify-content:center;gap:3.3cqw;width:100%
+}
+#dialog .office-deals .mail-who h2{
+ font:700 max(20px,min(10cqw,117cqw / var(--letters)))/1.2 var(--display);text-wrap:balance;
+ letter-spacing:-.02em;color:#112e1e
+}
+#dialog .office-deals .mail-who .deal-medallion{width:16.5cqw;padding:.52cqw}
+#dialog .office-deals .mail-note{
+ font:italic 600 max(15px,4.35cqw)/1.12 var(--display);color:#322115;text-wrap:balance
+}
+#dialog .office-deals .mail-address>button{
+ margin-top:1.6cqw;width:85%;font-size:max(18px,4.9cqw);
+ padding:.43em .1em;gap:.52em;border-radius:.39em .19em
+}
+#dialog .office-deals .mail-address .deal-icon{width:1.34em;height:1.34em}
+@container deals (max-aspect-ratio:3/4){
+ #dialog .office-deals .deal-letter{width:min(92cqw,65cqh,660px)}
+ #dialog .office-deals .mail-fold{height:54cqw}
+ #dialog .office-deals .mail-fold .art-private{height:99%;top:3%}
+ #dialog .office-deals .deal-cover.mail-address{padding:9cqw 5cqw;gap:5.7cqw;border-radius:4cqw}
+ #dialog .office-deals .mail-label{font-size:4.85cqw}
+ #dialog .office-deals .mail-who .deal-medallion{width:23cqw;padding:.85cqw}
+ #dialog .office-deals .mail-who h2{font-size:max(7.7cqw,min(12.2cqw,108cqw / var(--letters)))}
+ #dialog .office-deals .mail-note{font-size:max(15px,5.75cqw)}
+ #dialog .office-deals .mail-address>button{margin-top:3cqw;font-size:7.3cqw;width:92%}
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .office-deals .mail-fold .art-private{
+  animation:letter-seal .56s cubic-bezier(.16,.85,.27,1) both
+ }
+}
+@keyframes letter-seal{
+ 0%{opacity:0;transform:translate(-50%,-6%) scale(1.09)}
+ 65%{opacity:1;transform:translateX(-50%) scale(.98)}
+ 100%{opacity:1;transform:translateX(-50%)}
+}

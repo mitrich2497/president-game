@@ -27,15 +27,30 @@ function readEntry(storage,code){
  return null;
 }
 function readSeat(storage,code){
- try{
-  const value=JSON.parse((code&&storage?.getItem(SESSION_KEY+'.'+code))||storage?.getItem(SESSION_KEY)||'null');
-  if(!value||!validCode(value.code)||!/^[a-f0-9]{48}$/.test(value.token)||(code&&value.code!==code))return null;
-  return value;
- }catch{return null;}
+ // A damaged shortcut must not mask a valid copy for the requested room.
+ for(const key of code?[SESSION_KEY+'.'+code,SESSION_KEY]:[SESSION_KEY])try{
+  const value=JSON.parse(storage?.getItem(key)||'null');
+  if(value&&validCode(value.code)&&/^[a-f0-9]{48}$/.test(value.token)&&(!code||value.code===code))return value;
+ }catch{}
+ return null;
 }
+// A later server revision supersedes a lost acknowledgement. With equal
+// revisions, keep the first request ID so a retry cannot mean a new move.
+const newerCommand=(next,prior)=>next&&(!prior||next.revision>prior.revision);
 export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,onError,onStorageWarning=onError,onExpired,onEntryChange,onLeft,fetcher=fetch,roomCode=null,apiOrigin}={}){
  const invited=validCode(String(roomCode||'').toUpperCase())?String(roomCode).toUpperCase():null;
- let credential=readSeat(storage,invited)||readSeat(legacyStorage,invited);
+ function restoreSeat(code){
+  let seat=readSeat(storage,code)||readSeat(legacyStorage,code);
+  if(!seat)return null;
+  // The pending request can fit in just the per-room record or session
+  // storage. Never borrow a command from a different seat or account.
+  for(const target of [storage,legacyStorage]){
+   const copy=readSeat(target,seat.code);
+   if(copy?.token===seat.token&&newerCommand(copy.command,seat.command))seat=copy;
+  }
+  return seat;
+ }
+ let credential=restoreSeat(invited);
  let entry=readEntry(storage,invited)||readEntry(legacyStorage,invited);
  if(!entry&&invited&&!credential){
   const latest=readEntry(storage)||readEntry(legacyStorage);
@@ -43,7 +58,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
  }
  if(entry?.seat===credential?.token||(invited&&credential))entry=null;
  if(entry)credential=null;
- let snapshot=null,connected=false,pending=false,stopped=true,timer=null,queue=Promise.resolve(),generation=0,polling=null;
+ let snapshot=null,connected=false,pending=false,stopped=true,timer=null,queue=Promise.resolve(),generation=0,polling=null,commandSerial=0;
  let seatStorage=storage?.temporary?'tab':'browser',lastWarning='';
  const controllers=new Set();
  const status=value=>{if(connected!==value){connected=value;onConnection?.(value);}};
@@ -70,13 +85,25 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
   if(warning&&warning!==lastWarning)onStorageWarning?.(warning);
   lastWarning=warning;
  }
- function saveSeat(makeLatest=false){
+ function saveSeat(makeLatest=false,completedRequest){
   if(!credential)return;
   const value=JSON.stringify(credential);
   remember(target=>{
+   // A restored tab can predate a rejoin or an unacknowledged move in
+   // another tab. Only the matching entry or command can replace its record.
+   const saved=readSeat(target,credential.code);
+   if(saved&&saved.token!==credential.token){
+    if(!entry||readEntry(target,entry.code)?.seat!==entry.seat)return;
+   }else if(saved?.command&&saved.command.request!==(completedRequest??credential.command?.request)
+    &&!newerCommand(credential.command,saved.command))return;
    target.setItem(SESSION_KEY+'.'+credential.code,value);
    if(makeLatest||readSeat(target)?.code===credential.code)target.setItem(SESSION_KEY,value);
   });
+ }
+ function clearCommand(){
+  const completed=credential.command?.request;
+  delete credential.command;
+  saveSeat(false,completed);
  }
  async function request(url,body,token=credential?.token){
   const controller=new AbortController(),deadline=setTimeout(()=>controller.abort(),8000);controllers.add(controller);
@@ -88,11 +115,18 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
   }catch(error){if(error.name==='AbortError'||error instanceof TypeError)throw new Error('Нет связи с сервером. Восстанавливаем подключение…');throw error;}
   finally{clearTimeout(deadline);controllers.delete(controller);}
  }
+ function hiddenBatch(previous,next){
+  // Several private offers can arrive between polls. The last event alone
+  // cannot tell us whether this viewer also sold a city or received a reply.
+  if(next.event!==null||!previous.game||!next.game||next.revision<=previous.revision+1||next.game.serial!==previous.game.serial)return false;
+  const visible=game=>JSON.stringify({...game,network:undefined});
+  return visible(previous.game)===visible(next.game);
+ }
  function deliver(data,epoch=generation){
   queue=queue.catch(()=>{}).then(async()=>{
    if(epoch!==generation||stopped||!credential||data.code!==credential.code)return;
    if(snapshot&&data.revision<snapshot.revision)return;
-   const changed=!snapshot||data.revision!==snapshot.revision,previous=snapshot;
+   const changed=!snapshot||data.revision!==snapshot.revision&&!hiddenBatch(snapshot,data),previous=snapshot;
    snapshot={...snapshot,...data};if(!data.game&&previous?.game)snapshot.game=previous.game;
    // Only the seat that lost its ready flag needs to confirm again. Presence
    // updates and a deliberate change of candidate must not trigger the hint.
@@ -123,7 +157,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
   }
   if(epoch!==generation||stopped)return false;
   if(data.left){reset();onLeft?.();return true;}
-  delete credential.command;saveSeat();await deliver(data,epoch);return true;
+  clearCommand();await deliver(data,epoch);return true;
  }
  async function poll(){
   if(stopped)return;
@@ -131,7 +165,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
   if(pending){schedule();return;}
   if(entry)return submitEntry();
   if(!credential)return;
-  const epoch=generation;
+  const epoch=generation,serial=commandSerial;
   const run=(async()=>{
    try{
     if(credential.command){
@@ -139,14 +173,17 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
       if(epoch!==generation)return;
       if(!error.status||error.status>=500||error.status===429)throw error;
       if(terminal(error))return;
-      delete credential.command;saveSeat();onError?.(error.message);
+      clearCommand();onError?.(error.message);
      }
     }
-    if(epoch===generation&&credential&&!stopped)await deliver(await request('/api/rooms/'+credential.code+'?after='+(snapshot?.revision??-1)),epoch);
+    if(epoch===generation&&credential&&!stopped&&serial===commandSerial){
+     const data=await request('/api/rooms/'+credential.code+'?after='+(snapshot?.revision??-1));
+     if(serial===commandSerial)await deliver(data,epoch);
+    }
    }catch(error){
-    // A GET sent before leave may see a removed seat (401) or lobby (404)
-    // before the POST response arrives. Let the departure finish the session.
-    if(epoch!==generation||pending&&credential?.command?.kind==='leave')return;
+    // A poll sent before a command cannot decide that command's connection
+    // status. During leave it can even see the removed seat before the POST.
+    if(epoch!==generation||serial!==commandSerial)return;
     status(false);terminal(error);
    }
   })();
@@ -156,7 +193,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
  async function connect(code,name){
   if(pending)return;
   // Entering a known room's code also restores its existing seat.
-  const existing=code&&(readSeat(storage,code)||readSeat(legacyStorage,code));
+  const existing=code&&restoreSeat(code);
   if(existing){stop();credential=existing;snapshot=null;return resume();}
   const saved=readEntry(storage,code)||readEntry(legacyStorage,code);
   if(entry?.code!==code){
@@ -199,7 +236,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
  }
  async function command(kind,details={}){
   if(pending||!credential||!snapshot||stopped||credential.command)return false;
-  pending=true;const epoch=generation;
+  pending=true;commandSerial++;const epoch=generation;
   credential.command={kind,...details,revision:snapshot.revision,request:requestId()};
   if(kind==='ready')credential.command.rosterRevision=snapshot.rosterRevision;
   saveSeat();
@@ -211,7 +248,7 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
   }catch(error){
    if(epoch===generation){
     if(terminal(error))return false;
-    if(error.status&&error.status<500&&error.status!==429){delete credential.command;saveSeat();}
+    if(error.status&&error.status<500&&error.status!==429)clearCommand();
     else status(false);
     onError?.(error.message);
    }return false;
@@ -228,18 +265,27 @@ export function createRoomClient({storage,legacyStorage,onUpdate,onConnection,on
   const code=credential.code;
   stop();
   for(const target of [storage,legacyStorage])try{
-   if(readSeat(target)?.code===code)target.removeItem(SESSION_KEY);
+   const latest=readSeat(target);
+   if(latest?.code===code&&latest.token===credential.token)target.removeItem(SESSION_KEY);
   }catch{}
   credential=null;snapshot=null;status(false);return true;
  }
  function reset(){
   const old=credential;stop();clearEntry();credential=null;snapshot=null;status(false);
   for(const target of [storage,legacyStorage])try{
-   if(old)target?.removeItem(SESSION_KEY+'.'+old.code);
-   if(readSeat(target)?.code===old?.code)target?.removeItem(SESSION_KEY);
+   if(!old)continue;
+   if(readSeat(target,old.code)?.token===old.token)target.removeItem(SESSION_KEY+'.'+old.code);
+   const latest=readSeat(target);
+   if(latest?.code===old.code&&latest.token===old.token)target.removeItem(SESSION_KEY);
   }catch{}
  }
- function resume(){stopped=false;saveSeat(true);return poll();}
+ function resume(){
+  if(stopped&&credential&&snapshot){
+   const saved=restoreSeat(credential.code);
+   if(saved?.token===credential.token&&newerCommand(saved.command,credential.command))credential.command=saved.command;
+  }
+  stopped=false;saveSeat(true);return poll();
+ }
  return {
   get seatStorage(){return seatStorage;},
   get active(){return !!(credential||entry);},get entering(){return !!entry;},get code(){return credential?.code||entry?.code||null;},get snapshot(){return snapshot;},get connected(){return connected;},get pending(){return pending||!!credential?.command;},

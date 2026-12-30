@@ -8,14 +8,16 @@ const RELEASE_COST=250;
 const WAIT_TURNS=3;
 const paths={
  info:'M12 2a10 10 0 1 1-.001 0M12 16V11M11 11H12M11 16H13M12 7V7.5',
- wallet:'M3 7H21V21H3ZM3 7V5L16 2V7M21 11H15Q12 11 12 14T15 17H21M16 14H16.1',
- dice:'M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3ZM7.5 7.5H7.55M16.5 16.5H16.55M12 12H12.05M7.5 16.5H7.55M16.5 7.5H16.55',
  hourglass:'M5 2H19M5 22H19M7 2V6Q7 9 12 12Q17 15 17 18V22M17 2V6Q17 9 12 12Q7 15 7 18V22M9 19L12 17L15 19Z',
  scales:'M12 3V20M6 21H18M5 6H19M2 14L5 6L8 14Q5 18 2 14H8M16 14L19 6L22 14Q19 18 16 14H22',
  right:'M8 5L15 12L8 19'
 };
 
 function glyph(name){
+ if(name==='wallet'||name==='dice'){
+  const src=name==='wallet'?'leather-wallet':'dice-pair';
+  return `<img class="court-glyph court-${name}" src="./assets/turn-scenes/${src}.webp" alt="" draggable="false">`;
+ }
  return `<svg class="court-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 }
 
@@ -31,8 +33,8 @@ function progress(remaining){
  const served=WAIT_TURNS-remaining;
  return `<div class="court-choice-progress">
   <span>Ожидание</span>
-  <span class="court-choice-track" aria-hidden="true">${Array.from({length:WAIT_TURNS},(_,i)=>`<i class="${i<served?'filled':''}"></i>`).join('')}</span>
-  <strong>${served} из ${WAIT_TURNS} ходов</strong>
+  <span class="court-choice-track" aria-hidden="true">${Array.from({length:WAIT_TURNS},(_,i)=>`<i class="${i<served?'filled':''}">${i+1}</i>`).join('')}</span>
+  <strong aria-label="${served} из ${WAIT_TURNS} ходов">${served} из ${WAIT_TURNS}</strong>
  </div>`;
 }
 
@@ -41,11 +43,16 @@ function detention(p,blocked,locked){
  const canPay=p.cash>=RELEASE_COST;
  const main=free
   ?option('leninContinue','scales','Выйти бесплатно','Способность Ленина',blocked)
-  :option('jailPay','wallet',`Выйти за ${money(RELEASE_COST)}`,canPay?`Останется ${money(p.cash-RELEASE_COST)}`:'Недостаточно средств',blocked||!canPay);
- return progress(p.jail)+main+
-  `<p class="court-choice-intro">${locked?`Под следствием · ${deckEscape(p.name)}`:free?'После выхода можно сразу бросить кубики.':'После оплаты можно сразу бросить кубики.'}</p>`+
+  :option('jailPay','wallet',`Выйти за ${money(RELEASE_COST)}`,canPay?`Останется ${money(p.cash-RELEASE_COST)}`:`Не хватает ${money(RELEASE_COST-p.cash)}`,blocked||!canPay);
+ const caption=locked?`Под следствием · ${deckEscape(p.name)}`:free?'После выхода можно сразу бросить кубики.':
+  canPay?'После оплаты можно сразу бросить кубики.':'Дубль позволит выйти бесплатно.';
+ const hint=p.jail===1?'Без дубля движение в следующий ход.':'Без дубля пройдёт один ход ожидания.';
+ const brief=locked?deckEscape(p.name):free?'Сразу к броску':canPay?'После оплаты бросьте кубики':'Бросок на дубль бесплатный';
+ return `<div class="court-balance"><img src="./assets/collection-settings/coins.webp" alt="" draggable="false"><span>Бюджет</span> <b>${money(p.cash)}</b></div>`+
+  progress(p.jail)+main+
+  `<p class="court-choice-intro"><span>${caption}</span><span>${brief}</span></p>`+
   option('jailTry','dice','Попробовать дубль','Бесплатно · шанс 1 из 6',blocked,'dark')+
-  '<p class="court-choice-hint">Без дубля пройдёт один ход ожидания.</p>'+
+  `<p class="court-choice-hint"><span>${hint}</span><span>${p.jail===1?'Без дубля ход закончится':'Без дубля пройдёт ход'}</span></p>`+
   option('jailWait','hourglass','Пропустить ход',null,blocked,'quiet');
 }
 
@@ -72,7 +79,7 @@ export function courtHelp(s){
  return `<article class="court-help-copy">
   <img src="${compactArt('./assets/design/court.png')}" alt="" draggable="false">
   <h2>Судебное следствие</h2>
-  <p>${exit} Или попробуйте выбросить дубль. У вас одна попытка за ход.</p>
+  <p>${exit} Можно попытаться выбросить дубль раз за ход. При успехе бросьте кубики ещё раз для движения.</p>
   <p>Каждый пропуск или неудачный бросок засчитывается как ход ожидания. После трёх таких ходов следствие заканчивается.</p>
   <button data-action="close">К решению</button>
  </article>`;

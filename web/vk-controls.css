@@ -70,14 +70,16 @@
  body.vk-launch #app .study .mast:has(.cr-board) .mast-office.wordmark{width:34px;padding:0}
  body.vk-launch #app .study .mast:has(.cr-board) .round{display:none}
  body.vk-launch #app .study .mast .mast-cards b{right:0;top:2px}
- body.vk-launch #dialog .fr-picker .fr-head .edition-head-actions{margin-right:0;align-self:end}
+ body.vk-launch #dialog .fr-picker .fr-head .edition-head-actions{margin:31px 0 0;align-self:end}
  body.vk-launch #dialog .fr-picker .fr-head .edition-head-actions button{height:39px}
 }
-@media (orientation:landscape) and (min-height:511px) and (max-width:1090px){
- body.vk-launch #dialog .ev-swan .ev-toolbar{padding-right:var(--vk-menu-width)}
+@media (max-width:319px){
+ /* Both shortcuts are also in the pause menu. Preserve the office,
+    card review, hand, full screen and menu as full-size tap targets. */
+ body.vk-launch #app .study .mast .mast-log,
+ body.vk-launch #app .study .mast:has(.cr-board) .mast-holdings{display:none}
 }
 @media (orientation:portrait) and (max-width:760px){
- body.vk-launch #dialog .ev-swan .ev-toolbar{padding-top:36px}
  body.vk-launch #dialog .decision-sheet.dl-infra .dl-mainhead .dl-toolbar{left:0;right:auto}
  body.vk-launch #dialog .decision-sheet.dl-infra .dl-mainhead{padding-left:50px}
  body.vk-launch #dialog .decision-sheet.dl-infra .dl-mainhead>h1{font-size:clamp(20px,6.1vw,38px)}
@@ -168,6 +170,14 @@
  body.vk-launch #dialog .departure-tools{grid-area:2/3/3/4;align-self:start}
  body.vk-launch #dialog .departure-person strong{font-size:clamp(16px,5vw,25px)}
 }
+@media (aspect-ratio>11/10) and (max-width:570px){
+ /* Keep the review label, card number and player name inside the space left by VK. */
+ body.vk-launch #dialog .departure-folio[data-card=flexibility] .departure-deck button.cr-inline{height:36px;padding-inline:5px}
+ body.vk-launch #dialog .departure-folio[data-card=flexibility] .departure-deck button.cr-inline svg{display:none}
+ body.vk-launch #dialog .departure-folio[data-card=flexibility] .departure-deck b{padding-left:.45em}
+ body.vk-launch #dialog .departure-folio[data-card=flexibility] .departure-person{margin-left:1cqw}
+ body.vk-launch #dialog .departure-folio[data-card=flexibility] .departure-tools{margin-right:0}
+}
 @media (orientation:landscape) and (max-width:1090px),(orientation:landscape) and (max-height:548px){
  body.vk-launch #dialog :is(.salon-archive,.salon-journal) .folio-title{padding-right:var(--vk-menu-width)}
 }
@@ -177,8 +187,9 @@
  body.vk-launch #dialog .suit-head .edition-head-actions{right:var(--vk-menu-width)}
 }
 @media(orientation:landscape) and (max-height:548px){
- body.vk-launch #dialog .decision-sheet .dl-mainhead button.cr-sheet{right:calc(var(--vk-menu-width) + 54px);max-width:42px}
+ body.vk-launch #dialog .decision-sheet .dl-mainhead button.cr-sheet{position:absolute;align-self:center;right:calc(var(--vk-menu-width) + 54px);max-width:42px;padding:0;width:40px;height:40px}
  body.vk-launch #dialog .decision-sheet .dl-mainhead button.cr-sheet .cr-label{display:none}
+ body.vk-launch #dialog .decision-sheet .dl-mainhead button.cr-sheet .cr-source{display:none}
  body.vk-launch #dialog .decision-sheet.dl-infra .dl-mainhead:has(.cr-sheet)>p{right:calc(var(--vk-menu-width) + 102px)}
  body.vk-launch #dialog .civic-ledger .cl-rail{gap:6px;padding-left:7px}
  body.vk-launch #dialog .civic-ledger .cl-brand{font-size:clamp(15px,2.4vw,25px)}
@@ -189,6 +200,13 @@
  body.vk-launch #dialog .campaign-hand>.modal-top h2{font-size:clamp(21px,3.7vw,30px)}
  body.vk-launch #app main.world-shell.world-library .world-header{gap:4px;min-height:48px}
  body.vk-launch #app main.world-shell.world-library .world-header .world-button{padding-inline:.55vw;font-size:clamp(12px,1.8vw,17px)}
+}
+@media(aspect-ratio>1/1) and (max-height:510px){
+ /* Here the owner, title and controls share the header. The reader
+    has no owner badge, so its longer title still gets the full width. */
+ body.vk-launch #dialog .campaign-hand:has(.ch-owner)>.modal-top>div{left:34cqi;right:84px}
+ body.vk-launch #dialog .campaign-hand:has(.ch-owner)>.modal-top h2{font-size:clamp(16px,3.8cqi,27px);text-align:center}
+ body.vk-launch #dialog .campaign-hand .ch-owner strong{text-wrap:balance;line-height:1.04}
 }
 @media(orientation:landscape) and (max-width:650px){
  body.vk-launch #dialog .salon-archive h2{font-size:22px}

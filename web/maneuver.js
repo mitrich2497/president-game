@@ -1,5 +1,5 @@
 import {AIRPORTS,CITY_BY_ID,TILE_BY_ID,getVotes,lapIncome,money,planMove,voteTarget} from './engine.js';
-import {officeAdvice,officePurchaseVotes} from './office-advice.js';
+import {officeAdvice,officePurchaseVotes,infrastructureForecast} from './office-advice.js';
 import {routeBudget} from './city-budget.js';
 import {deckTileLabel} from './deck-ui.js';
 import {EXIT_GATES,GATES} from './airport-hub.js';
@@ -41,6 +41,7 @@ function tilePreview(s,route){
   hint=(budget.kind==='open'?'Открытие':'Плата сопернику')+' · '+money(budget.cost);
  }else if(budget.kind==='event'){
   hint=kind==='start'?'Бюджет · '+money(budget.cash):specialTiles[kind][1];
+  if(kind==='infra')hint=infrastructureForecast(s,to,budget.cash).compact||hint;
  }
  return {art,hint,budget,income};
 }

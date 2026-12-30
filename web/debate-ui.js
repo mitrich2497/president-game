@@ -39,7 +39,7 @@ function rules(){
     <p>Каждый тайно выбирает стратегию. До подтверждения её можно изменить.</p>
     <div class="db-cycle">${Object.values(strategies).map(c=>`<div class="db-panel db-a${c.index}">${medal}<span>${c.title} сильнее ${c.against}</span></div>`).join('')}</div>
     <p>У каждого свой кубик. Сильная стратегия даёт +2 к броску. Одинаковые стратегии бонуса не дают. При ничьей бросьте снова.</p>
-    <p>Победитель получает от соперника 2% голосов. Если у соперника осталось меньше, он отдаёт все свои голоса.</p>
+    <p>Победитель забирает до 2% голосов соперника. Если у проигравшего 1%, перейдёт 1%. При 0% голоса не изменятся.</p>
     <button type="button" class="db-confirm" data-action="debateHelp">К дебатам</button>
   </section></div>`;
 }
@@ -56,6 +56,17 @@ function scene(kind,players){
     `<img src="./assets/history/${p.persona}.webp" alt="" draggable="false">`:
     `<div class="db-unknown">${icon('people')}</div>`).join(''):'';
   return `<div class="db-scene" aria-hidden="true">${artwork}</div>`;
+}
+
+function stake(s,viewer){
+  const d=s.decision;
+  const amounts=(d.before??s.players.map(p=>getVotes(s,p.id))).map(value=>Math.min(value,2));
+  const high=Math.max(...amounts),low=Math.min(...amounts);
+  if(d.before&&low!==high&&(viewer===s.current||viewer===d.target)){
+    const mine=viewer===s.current?0:1,win=amounts[1-mine],loss=amounts[mine];
+    return `<span class="db-diff">Победа <strong class="db-up">${win?'+'+win:0}%</strong></span> <span class="db-diff">Проигрыш <strong class="db-down">${loss?'−'+loss:0}%</strong></span>`;
+  }
+  return `На кону <strong>${low===high?'':'<small>до</small> '}${high}%</strong> голосов`;
 }
 
 function nameplate(s,p,index,viewer){
@@ -122,7 +133,7 @@ function revealed(d,players,viewer,canAct,busy,notice,trial){
     'Победа · '+short(players.find(p=>p.id===d.winner));
   const played=cards.map((c,i)=>{
     const p=players[i],won=p.id===d.winner,bonus=i===stronger;
-    const shift=d.transfer?`${won?'+':'−'}${d.transfer}% голосов`:'0% голосов';
+    const shift=d.transfer?`${won?'+':'−'}${d.transfer}% голосов`:'Без перемен';
     return `<div class="db-played db-panel db-a${c.index}${bonus?' db-edge':''}">
       ${trim}${medal}
       <div class="db-caption"><div class="db-who">${short(p)}</div><h3>${c.title}</h3>
@@ -156,7 +167,6 @@ export function debateScreen(s,ui={}){
   else if(d.stage==='target')content=opponents(s,ui.busy);
   else content=pick(ui.choice||'defense',ui.busy);
 
-  const upTo=players.some(p=>!p||getVotes(s,p.id)<2)?'<small>до</small> ':'';
   return `<section class="debate" data-seen="${!!ui.seen}" data-stage="${d.stage}" data-step="${step}" data-scene="${kind}" aria-label="Предвыборные дебаты">
     ${symbols}
     <div class="db-stage" ${ui.help?'inert':''}>
@@ -170,7 +180,7 @@ export function debateScreen(s,ui={}){
       <div class="db-middle">
         <div class="db-upper"><span class="db-line"></span><b>${scored?'СЧЁТ ДЕБАТОВ':'ПРЕДВЫБОРНЫЕ'}</b><span class="db-line"></span></div>
         <h1>ДЕБАТЫ</h1>
-        <div class="db-stake">На кону <strong>${upTo}2%</strong> голосов</div>
+        ${scored?'':`<div class="db-stake">${stake(s,handoff?null:viewer)}</div>`}
       </div>
       <div class="db-sides">${players.map((p,i)=>nameplate(s,p,i,handoff?null:viewer)).join('')}</div>
       <div class="db-body" aria-live="polite">${content}</div>

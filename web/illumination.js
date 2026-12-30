@@ -10,14 +10,49 @@ export function fireworkPoint(age,index,count,radius){
 }
 // Only the upper sky/window is painted. Portraits, typography and all
 // controls are separate layers and never transformed by this effect.
-function skyline(host,won,motionAllowed){
+// One short weather cue per scene. Keep a little depth variation and carry
+// the snow in the same direction as the strokes of the painted blizzard.
+export function snowPoint(i,time){
+ const depth=.27+((i*37)%97)/134;
+ const fall=time*(.085+.28*depth)+i*.7548776662;
+ const dx=time*depth*.27+Math.sin(time*1.7+i)*.017;
+ const x=(i*.61803398875-dx+2)%1;
+ return [x,fall%1,depth];
+}
+
+function flurry(ctx,w,h,unit,time){
+ const light=Math.min(1,time*2.7,Math.max(0,4-time));
+ const count=Math.max(40,Math.min(126,Math.round(unit/5.5)));
+ ctx.lineCap='round';ctx.strokeStyle='#e2f5ff';
+ for(let i=0;i<count;i++){
+  const [x,y,z]=snowPoint(i,time);
+  const radius=(.54+unit/810)*z;
+  const alpha=light*z*Math.min(1,y*12,Math.max(0,(.96-y)*5));
+  ctx.lineWidth=1.5*radius;
+  ctx.globalAlpha=alpha*.69;
+  ctx.beginPath();
+  ctx.moveTo(x*w,y*h);
+  ctx.lineTo(x*w+radius*(i%3===0?2:4.7),y*h-radius*4);
+  ctx.stroke();
+  if(i%6===0){
+   ctx.fillStyle='#fffbec';ctx.globalAlpha=alpha*.22;
+   ctx.beginPath();ctx.arc(x*w,y*h,2.1*radius,0,TAU);ctx.fill();
+  }
+ }
+ ctx.globalAlpha=1;
+}
+
+function skyline(host,kind,motionAllowed){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  if(!ctx)return;
- canvas.className='sky-light';canvas.setAttribute('aria-hidden','true');
+ const dialog=host.closest('dialog');
+ const snow=kind==='snow';
+ canvas.className=snow?'sw-snow':'sky-light';canvas.setAttribute('aria-hidden','true');
  host.prepend(canvas);
  let frame,w,h,unit;
  function resize(){
-  const density=Math.min(1.65,devicePixelRatio,1340/Math.max(1,canvas.clientWidth));
+  const ceiling=snow?820:1340;
+  const density=Math.min(1.65,devicePixelRatio,ceiling/Math.max(1,canvas.clientWidth,canvas.clientHeight));
   w=canvas.width=Math.round(canvas.clientWidth*density);h=canvas.height=Math.round(canvas.clientHeight*density);
   unit=Math.min(w,2*h);
  }
@@ -70,27 +105,43 @@ function skyline(host,won,motionAllowed){
   cancelAnimationFrame(frame);canvas.remove();
   window.removeEventListener('resize',resize);
   document.removeEventListener('visibilitychange',stop);
-  host.closest('dialog')?.removeEventListener('close',stop);
+  dialog?.removeEventListener('close',onClose);
  }
+ // The app reuses the same dialog. A close event queued for the last
+ // decision may arrive after the next one has already opened.
+ function onClose(){if(!dialog?.open||!host.isConnected)stop();}
  function tick(now){
   const time=(now-start)/1000;
-  if(!host.isConnected||!host.closest('dialog[open]')||!motionAllowed()||time>4){stop();return;}
+  if(!host.isConnected||!dialog?.open||!motionAllowed()||time>4){stop();return;}
   if(now-last>29&&unit){
    last=now;ctx.clearRect(0,0,w,h);
-   if(won)shower(time);else rain(time);
+   if(snow)flurry(ctx,w,h,unit,time);
+   else if(kind==='fireworks')shower(time);
+   else rain(time);
   }
   frame=requestAnimationFrame(tick);
  }
  window.addEventListener('resize',resize);
  document.addEventListener('visibilitychange',stop);
- host.closest('dialog')?.addEventListener('close',stop,{once:true});
+ dialog?.addEventListener('close',onClose);
  frame=requestAnimationFrame(tick);
 }
 
 export function accentDialog(dialog,animate,motionAllowed){
  if(!motionAllowed())return;
  const hero=dialog.querySelector('.election-scene');
- if(hero)skyline(hero,hero.classList.contains('election-win'),motionAllowed);
+ if(hero)skyline(hero,hero.classList.contains('election-win')?'fireworks':'rain',motionAllowed);
+ const snow=dialog.querySelector('.swan-scene[data-card="blizzard"] .sw-art');
+ if(snow)skyline(snow,'snow',motionAllowed);
+ const panel=dialog.querySelector('.swan-scene');
+ if(panel){
+  for(const ornament of panel.querySelectorAll('.sw-fleur,.folio-divider')){
+   animate(ornament,[{opacity:.45,scale:'.24 1'},{opacity:1,scale:'1 1'}],{duration:480,delay:35});
+  }
+  panel.querySelectorAll('.sw-option .sw-symbol,.ev-budget svg').forEach((item,i)=>{
+   animate(item,[{opacity:.6,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:340,delay:115+65*i});
+  });
+ }
  // Scoped selectors prevent shared button styles from changing other scenes.
  for(const selector of ['.turn-menu .pause-art','.sg-steps .sg-icon','.guide-place .guide-name','.ledger .race-meter i','.election-scores svg','.edition-effect-buttons img']){
   const items=dialog.querySelectorAll(selector);

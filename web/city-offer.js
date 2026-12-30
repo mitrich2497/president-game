@@ -1,5 +1,5 @@
 import {canControl,CITY_BY_ID,getVotes,money} from './engine.js';
-import {arrivalCityOptions} from './arrival-ui.js';
+import {arrivalCityOptions,endTurnLabel} from './arrival-ui.js';
 import {deckEscape as esc} from './deck-folio.js';
 
 const scenery={
@@ -33,7 +33,6 @@ export function cityOffer(s,{icon,busy=false}){
  const [offer]=arrivalCityOptions(s);
  if(!offer)return '';
  const local=canControl(s),disabled=busy||!local;
- const canRollAgain=s.extraRoll&&!player.airportPending&&!player.jail&&!player.skip;
  const art=panorama(position);
  const shortfall=offer.cost>player.cash?'Не хватает '+money(offer.cost-player.cash):'';
  const payment=offer.allowed?offer.payment:city.levels.base.money_million_rub;
@@ -56,7 +55,7 @@ export function cityOffer(s,{icon,busy=false}){
   </div>
   <div class="offer-actions main-command">
    <button type="button" class="offer-buy offer-primary" data-action="buy" data-position="${position}" ${disabled||!offer.allowed?'disabled':''}>${shortfall?`${lock}<span>${offer.label}</span><b>${shortfall}</b>`:offer.label}</button>
-   <button type="button" class="offer-pass${shortfall?' offer-primary':''}" data-action="end" ${disabled?'disabled':''}>${canRollAgain?'Бросить ещё раз':'Отказаться'}</button>
+   <button type="button" class="offer-pass${shortfall?' offer-primary':''}" data-action="end" ${disabled?'disabled':''}>${offer.allowed?'Отказаться':endTurnLabel(s)}</button>
   </div>
  </section>`;
 }

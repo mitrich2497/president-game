@@ -104,11 +104,6 @@
 }
 /* Let the user return to the card without having to aim at the text. */
 #dialog .fr-title button.cr-inline{min-height:40px}
-@media (orientation:portrait) and (max-height:765px){
- #dialog .ev-swan[data-card="hotline"] .ev-illustration>img{object-position:center top}
- #dialog .ev-swan[data-card="hotline"] .ev-series{font-size:10px;letter-spacing:.045em;gap:5px;padding-right:8px}
- #dialog .ev-swan[data-card="hotline"] .ev-series img{width:22px;height:22px}
-}
 @media (max-width:309px){
  /* VK has its own safe area and tool row. */
  body:not(.vk-launch) #app .study .mast .tools{flex:0 1 auto;min-width:0}
@@ -123,10 +118,6 @@
  #dialog .folio-swan .folio-swan-details .folio-play-description{font-size:14px;text-wrap:pretty}
  #dialog .suit-head .suit-step span{font-size:10px;padding-inline:.6em;letter-spacing:.03em}
  #dialog .suit-head .suit-step i{display:none}
- #dialog .ev-swan .ev-budget{flex-direction:column;justify-content:center;gap:1px}
- #dialog .ev-swan .ev-budget strong{white-space:nowrap}
- #dialog .ev-swan .ev-controls .ev-primary{font-size:14px}
- #dialog .ev-swan .ev-controls .ev-primary svg{width:17px}
  #dialog .decision-sheet .dl-mode{font-size:12px;gap:2px}
  #dialog .decision-sheet .dl-mode img{width:16px}
  #dialog .decision-sheet .dl-cityhead h2{font-size:16px}

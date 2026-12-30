@@ -6,7 +6,8 @@ import {parseCampaign} from '../web/storage.js';
 import {reviewButton,reviewCards,reviewPage} from '../web/card-review.js';
 import {infrastructurePanel} from '../web/infrastructure-ui.js';
 import {deckEventContent} from '../web/deck-ui.js';
-import {renderScreen} from '../web/view.js';
+import {cityDetails,renderScreen} from '../web/view.js';
+import {turnMast,updateTurnMast} from '../web/turn-roster.js';
 
 function setup(travel,persona='nicholas'){
  const game=newGame({players:[persona,'lenin'].map(persona=>({persona,bot:false}))});
@@ -22,6 +23,40 @@ const choose=(game,value)=>reduce(game,{type:'CARD_CHOICE',value});
 const restore=game=>parseCampaign(JSON.stringify(game));
 const ids=game=>reviewCards(game).map(x=>x.card.id);
 const read=game=>reviewPage(game,reviewCards(game),ids(game).length-1);
+
+test('Окно города сохраняет исходную карту после перехода, размещения объекта и смены уровня',()=>{
+ const direct=choose(trip(draw(setup(['freedom']))),'3:forward');
+ const placed=reduce(trip(draw(setup(['industry']))),{type:'INFRA_PLACE',position:5});
+ for(const [game,position,title] of [[direct,3,'Свобода'],[placed,5,'Трудолюбие']]){
+  const s=restore(game),before=structuredClone(s);
+  for(const previewLevel of ['base','headquarters']){
+   const html=cityDetails(s,position,{previewLevel});
+   assert.equal(html.match(/data-action="reviewCard"/g)?.length,1);
+   assert.ok(html.includes('Перечитать карту «'+title+'»'));
+  }
+  assert.doesNotMatch(cityDetails(s,position,{atlas:true}),/reviewCard/);
+  assert.doesNotMatch(cityDetails({...s,phase:'finished'},position),/reviewCard/);
+  assert.deepEqual(s,before);
+ }
+});
+
+test('Повторная отрисовка не заменяет кнопку перечитывания между нажатием и отпусканием',()=>{
+ const game=trip(draw(setup(['industry']))),visuals={icon:()=>''};
+ const initial=turnMast(game,{},visuals);
+ const writes=[];
+ const link={dataset:{cardKey:initial.match(/data-card-key="([^"]+)"/)?.[1]},set innerHTML(html){writes.push(html);}};
+ const nodes={
+  '.mast-review':link,'.round b':{},'.scene-actor':{},
+  '.mast-cards':{querySelector:()=>({}),setAttribute(){}},'.mast-sound':{getAttribute:()=>'true'}
+ };
+ const update=s=>updateTurnMast({querySelector:k=>nodes[k]},s,{},visuals);
+ update(structuredClone(game));
+ assert.deepEqual(writes,[]);
+ update(trip(draw(setup(['practical']))));
+ assert.match(writes[0],/reviewCard/);
+ update(setup([]));
+ assert.deepEqual(writes.slice(1),['']);
+});
 
 test('Командировка остаётся доступной из мастерской и с поля до конца хода, просмотр не повторяет действие',()=>{
  for(const id of ['industry','practical','resolve','diplomacy','freedom','skepticism']){

@@ -1,4 +1,5 @@
-import {EXITS,POLITICAL_EXITS,TILE_BY_ID} from './engine.js';
+import {EXITS,POLITICAL_EXITS,TILE_BY_ID,airportTransferInfo} from './engine.js';
+import {endTurnLabel} from './arrival-ui.js';
 import {createCasts} from './airport-casts.js';
 import {arrivalScenes,compactArt} from './asset-variants.js';
 export {castPosition} from './airport-casts.js';
@@ -447,7 +448,8 @@ export function airportDirection(exits,primary,lenin=false,round=1){
  </div>`;
 }
 
-export function airportArrival(primary,mode='classic') {
+export function airportArrival(primary,mode='classic',state) {
+ const {note}=airportTransferInfo(state,mode);
  return `<div class="airport-arrival-card">
   <picture class="airport-arrival-art">
    <source media="(max-width:700px) and (orientation:portrait)" srcset="${AIRPORT_ART}transfer-portrait.webp">
@@ -457,8 +459,8 @@ export function airportArrival(primary,mode='classic') {
    <span class="airport-arrival-crest" aria-hidden="true">${airportPlane('airport-arrival-plane')}</span>
    <span class="airport-arrival-kicker">Аэропорт</span>
    <h2>Пересадка</h2>
-   <p>В начале следующего хода колесо определит ${mode==='political'?'событие':'направление'}.</p>
-   ${primary('Завершить ход','end')}
+   <p>${note}</p>
+   ${primary(state?endTurnLabel(state):'Завершить ход','end')}
   </div>
  </div>`;
 }

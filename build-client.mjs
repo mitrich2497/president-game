@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {build,transform} from 'esbuild';
 import {buildArt,createDecorations} from './build-art.mjs';
+import {openingCover} from './build-opening.mjs';
 
 export async function buildClient(dir){
  // Neither the private design atlas nor a local network address belongs in
@@ -60,6 +61,7 @@ ${boot}
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/CormorantGaramond-core.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/fonts/GolosText-core.woff2">`;
  const start=launcher(styleUrl,scriptUrl);
+ const loading=openingCover({avif,mobileAvif,narrowMenu,crest});
  // Let the browser select the right painting using the device viewport.
  // Start it and the two small font subsets while the app is in flight.
  const page=html.replace(styleLink,'')
@@ -71,13 +73,6 @@ ${boot}
  return page;
 }
 
-// The first real render replaces #app, including this status and retry button.
-const loading=`<div id="launch-status" role="status" style="position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at center,#113f36,#031916);color:#f5dc9e">
-<strong style="font:600 clamp(26px,6vw,48px) Georgia,serif;letter-spacing:.06em">ПРЕЗИДЕНТ</strong>
-<span id="launch-message" style="color:#fff3d4">Открываем игру…</span>
-<button hidden id="launch-retry" type="button" style="color:inherit;background:#0a4739;padding:12px 26px;border:1px solid #deb76d;border-radius:8px">Попробовать снова</button>
-</div>`;
-
 // WebKit can execute inline modules before a body stylesheet is ready.
 // Attach both handlers before inserting the link and only start once styled.
 function launcher(styleUrl,scriptUrl){
@@ -88,6 +83,7 @@ function launcher(styleUrl,scriptUrl){
  const button=document.getElementById('launch-retry');
  let timer;
  function wait(){
+  status.removeAttribute('data-error');
   button.hidden=true;
   message.textContent='Открываем игру…';
   timer=setTimeout(()=>failed(()=>location.reload()),12000);
@@ -95,6 +91,7 @@ function launcher(styleUrl,scriptUrl){
  function failed(again){
   clearTimeout(timer);
   if(!status.isConnected)return;
+  status.setAttribute('data-error','');
   message.textContent='Не удалось открыть игру. Проверьте соединение и повторите попытку.';
   button.hidden=false;
   button.onclick=()=>{wait();again()};

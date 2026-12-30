@@ -561,8 +561,77 @@ body:has(dialog[open] .visual-rulebook)>#app{height:100dvh;overflow:hidden}
  #dialog .visual-rulebook .rb-hero-picker{flex-basis:33px!important}
  #dialog .visual-rulebook .rb-hero-picker button>span:not(.portrait){font-size:14px}
  #dialog .visual-rulebook .rb-sliced>.rb-goal-preview .rb-number strong{font-size:20px}
+ #dialog .visual-rulebook .rb-sliced .rb-comparison .rb-city-stats>span{display:flex;flex-wrap:wrap;gap:0 3px}
+ #dialog .rb-sliced .rb-comparison .rb-city-caption :is(.rb-flag>b,.rb-owner){min-width:0;padding:1px 5px;font-size:12px}
+ #dialog .rb-sliced .rb-comparison .rb-flag>i{height:16px}
+ #dialog .visual-rulebook .rb-sliced .rb-comparison .rb-city-stats small{margin-left:auto;text-align:right;font-size:10px}
+ #dialog .visual-rulebook .rb-sliced .rb-comparison .rb-city-stats>span+span small{width:100%}
+ #dialog .rb-sliced>.rb-panel .rb-goals{gap:8px}
+ #dialog .rb-sliced .rb-goals>div{grid-template-columns:1fr;text-align:center;gap:3px}
+ #dialog .rb-sliced>.rb-panel .rb-goals strong{font-size:26px}
 }
 @media(min-width:380px) and (max-width:460px) and (min-height:700px) and (orientation:portrait){
  #dialog .visual-rulebook .rb-goal-preview .rb-number>:is(.rb-object,.ui-icon){width:24px;height:24px}
  #dialog .visual-rulebook .rb-goal-preview .rb-number strong{font-size:clamp(20px,5.6vw,25px)}
+}
+/* Give the longer card names the space left by the shorter «Юрист» tab. */
+@media(max-width:640px){
+ #dialog .rb-crafted .rb-tabs>button[data-chapter=cards]{
+  flex:1 1 auto;padding-inline:2px;white-space:nowrap;font-size:clamp(14px,4.2vw,17px)
+ }
+}
+/* Keep the regnal number with the name and give the longer eras more space. */
+@media(max-width:700px){
+ #dialog .rb-crafted .rb-hero-picker>button[data-hero-index]{
+  flex:1 1 auto;justify-content:center;padding-inline:1px;white-space:nowrap
+ }
+}
+@media(max-width:700px) and (orientation:landscape){
+ #dialog .rb-crafted .rb-tabs>button[data-chapter=abilities]{flex:1 1 auto;padding-inline:1px}
+}
+/* The portrait, flag and counters must leave the page tabs and the lesson's note free. */
+@media(orientation:landscape) and (max-height:400px){
+ #dialog .rb-sliced>.rb-panel:has(>.rb-display):has(>:is(.rb-face-row,.rb-flag-demo,.rb-infra-row)),
+ #dialog .rb-sliced>.rb-panel:has(>.rb-equation){
+  display:grid;grid-template-columns:clamp(130px,29vw,220px) minmax(0,1fr);
+  grid-auto-rows:auto;align-content:center;align-items:center;
+  padding:4px 8px;gap:4px 8px
+ }
+ #dialog .rb-sliced>.rb-panel:has(>.rb-display)>:is(.rb-face-row,.rb-flag-demo,.rb-infra-row){
+  grid-area:1/1/4/2
+ }
+ #dialog .rb-sliced>.rb-panel>.rb-face-row{gap:0}
+ #dialog .rb-sliced>.rb-panel>.rb-face-row>.portrait{width:clamp(40px,8vw,60px);height:auto;aspect-ratio:4/5}
+ #dialog .rb-sliced>.rb-panel>.rb-flag-demo{min-height:0}
+ #dialog .rb-sliced>.rb-panel>.rb-infra-row{gap:5px;padding:4px;min-width:0}
+ #dialog .rb-sliced>.rb-panel>.rb-infra-row .rb-objects{gap:2px}
+ #dialog .rb-sliced>.rb-panel>.rb-infra-row .rb-objects>i{width:clamp(18px,4vw,27px);height:auto;aspect-ratio:1}
+ #dialog .rb-sliced>.rb-panel>.rb-infra-row :is(b,strong){font-size:17px;min-width:0}
+ #dialog .rb-sliced>.rb-panel:has(>.rb-equation) h4{grid-column:1/-1}
+ #dialog .rb-sliced>.rb-panel:has(>.rb-equation)>.rb-infra-row{grid-column:1}
+ #dialog .rb-sliced>.rb-panel>.rb-equation{grid-area:2/2;font-size:23px}
+ #dialog .rb-sliced>.rb-panel>.rb-display{font-size:clamp(19px,3.8vw,25px)}
+}
+/* Portrait webviews can lose a row of height to the surrounding application. */
+@media(orientation:portrait) and (max-height:555px){
+ #dialog .rb-crafted .rb-page-heading h3{font-size:19px;line-height:1.04}
+ #dialog .rb-crafted .rb-body.rb-sliced{gap:6px}
+ #dialog .rb-sliced>.rb-note{padding:4px;gap:4px}
+ #dialog .rb-sliced>.rb-panel:has(>.rb-equation),
+ #dialog .rb-sliced>.rb-capture-focus{padding:5px 8px;gap:4px}
+ #dialog .rb-sliced>.rb-panel:has(>.rb-equation) h4{font-size:19px}
+ #dialog .rb-sliced>.rb-panel>.rb-equation{font-size:23px}
+ #dialog .rb-sliced>.rb-panel>.rb-infra-row{padding:3px 7px}
+ #dialog .rb-sliced .rb-city-caption{margin:0 auto;padding:2px 4px;clip-path:none;gap:2px 5px}
+ #dialog .rb-sliced .rb-city-caption h4{font-size:15px}
+ #dialog .rb-sliced .rb-city-caption .rb-tier{width:auto;font-size:11px}
+ #dialog .rb-sliced .rb-city-caption .rb-flag.raised{position:relative;right:auto;bottom:auto}
+ #dialog .rb-sliced .rb-city-caption .rb-flag>i{height:20px}
+ #dialog .rb-sliced .rb-city-caption .rb-flag>b{font-size:13px;min-width:28px;padding:2px 4px}
+ #dialog .rb-sliced .rb-city-stats>span{padding:2px 4px;gap:2px 4px}
+ #dialog .rb-sliced .rb-city-stats b{font-size:17px}
+ #dialog .rb-sliced .rb-city-stats .rb-object{width:18px;height:18px}
+ #dialog .rb-sliced .rb-city>.rb-art{min-height:0}
+ #dialog .rb-sliced .rb-deck-scene>div{padding:5px 8px;gap:6px}
+ #dialog .rb-sliced .rb-deck-scene h4{font-size:21px}
 }

@@ -596,11 +596,51 @@ body:has(#app .opening-scene) #fullscreen-toggle{top:calc(max(5dvh,24px) - 22px)
 #app .nomination .poster summary{display:grid;place-items:end center;cursor:zoom-in;list-style:none}
 #app .nomination .poster summary::-webkit-details-marker{display:none}
 #app .nomination .poster summary:before{content:'';position:absolute;inset:0}
-#app .nomination .poster .nom-art[open]{position:fixed;inset:0;z-index:20;background:#010f10e8;display:grid;place-items:center;padding:0}
+#app .nomination .poster .nom-art[open]{
+ --left-edge:max(8px,env(safe-area-inset-left));--right-edge:max(8px,env(safe-area-inset-right));
+ --top-edge:max(8px,env(safe-area-inset-top));--bottom-edge:max(8px,env(safe-area-inset-bottom));
+ --sheet-space-x:calc(100vw - var(--left-edge) - var(--right-edge));
+ --sheet-space-y:calc(100dvh - var(--top-edge) - var(--bottom-edge));
+ --sheet-w:min(var(--sheet-space-x),calc(.66 * var(--sheet-space-y)),548px);
+ --sheet-h:min(var(--sheet-space-y),calc(var(--sheet-w) * 2));
+ position:fixed;inset:0;z-index:20;padding:0;display:block;
+ background:
+  radial-gradient(ellipse at center,transparent 42%,#000814bd 100%),
+  linear-gradient(126deg,#06112a,#102440 10%,#030f22 19%,#0d213c 33%,#030c1b 66%,#16294a 75%,#061125 84%);
+}
+@media(orientation:landscape){
+ #app .nomination .poster .nom-art[open]{
+  --sheet-w:min(var(--sheet-space-x),clamp(117dvh,calc(79dvh + 316px),185dvh),1120px);
+  --sheet-h:min(var(--sheet-space-y),calc(var(--sheet-w) * .81));
+ }
+}
 #app .nomination .nom-art[open]:before,#app .nomination .nom-art[open] summary>*{display:none}
 #app .nomination .nom-art[open] summary{position:absolute;inset:0;display:block;cursor:zoom-out;z-index:1}
-#app .nomination .nom-art[open] summary:after{content:'×';position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#06281e;color:#ffeac2;border:1px solid #ffeac2;font:30px/1 Golos,sans-serif}
-#app .nomination .nom-art[open] candidate-flyer{width:min(94vw,54dvh,580px);height:min(166.4vw,95.6dvh,1026px);display:block;pointer-events:none}
+#app .nomination .nom-art[open] summary:after{
+ content:'×';position:absolute;box-sizing:border-box;
+ top:calc(var(--top-edge) + (var(--sheet-space-y) - var(--sheet-h)) / 2 + 5px);
+ right:calc(var(--right-edge) + (var(--sheet-space-x) - var(--sheet-w)) / 2 + 5px);
+ width:clamp(44px,5.8dvh,54px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(ellipse at 38% 12%,#253554,#031027 75%);color:#fff3cb;
+ border:1.5px solid #f3cf86;box-shadow:0 2px 6px #030817a1,inset 0 0 0 3px #011029;
+ font:500 27px/1 Golos,sans-serif
+}
+#app .nomination .nom-art[open] summary:is(:hover,:focus-visible):after{border-color:#ffefb2;color:#fff4d5}
+#app .nomination .nom-art[open] summary:focus-visible:after{outline:2px solid #fff4d5;outline-offset:2px}
+#app .nomination .nom-art[open] candidate-flyer{
+ position:absolute;inset:var(--top-edge) var(--right-edge) var(--bottom-edge) var(--left-edge);margin:auto;
+ width:var(--sheet-w);height:var(--sheet-h);display:block;pointer-events:none;box-shadow:0 16px 75px #000b
+}
+body.reduce-motion #app .nomination .nom-art[open] candidate-flyer{--flyer-motion:none}
+/* These three printed surnames occupy the top right of the original artwork. */
+@media(orientation:portrait){
+ body:not(.vk-launch) #app .nomination .poster .nom-art[open]:has(candidate-flyer:is([hero=kerensky],[hero=milyukov],[hero=khrushchev])){
+  --top-edge:calc(54px + env(safe-area-inset-top));
+ }
+ body:not(.vk-launch) #app .nomination .nom-art[open]:has(candidate-flyer:is([hero=kerensky],[hero=milyukov],[hero=khrushchev])) summary:after{
+  top:calc(var(--top-edge) - 49px + (var(--sheet-space-y) - var(--sheet-h)) / 2);width:44px
+ }
+}
 #dialog[open]:has(>.modal-body:is(.setup-roster-dialog,.hero-meaning-dialog)){
  margin:auto;position:fixed;inset:0;padding:0;display:grid;place-items:center;
  width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;
@@ -716,8 +756,9 @@ body:has(.nomination .nom-art[open]) #fullscreen-toggle{visibility:hidden!import
 
 /* Leave the system controls in the upper right unobstructed, also inside rooms. */
 body:has(#app .nomination) #fullscreen-toggle::before{inset:0}
+body.vk-launch #app .nomination .poster .nom-art[open]{--top-edge:calc(54px + env(safe-area-inset-top));--flyer-close-space:0px}
 body.vk-launch #app .nomination .nom-art[open] summary:after{
- right:auto;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top))
+ right:auto;left:var(--left-edge);top:calc(5px + env(safe-area-inset-top));width:44px
 }
 @media (pointer:coarse),(orientation:portrait),(max-width:1090px),(max-height:732px){
  body.vk-launch:has(#app .nomination){--vk-menu-width:calc(clamp(100px,28vw,112px) + env(safe-area-inset-right))}

@@ -16,7 +16,7 @@ export function airportModeContent(mode,online){
  }
  return `<section class="mode-picker" aria-label="Рулетка на всю партию">
   ${option('classic','Классическая','8 секторов','Четыре округа, Президент, два исхода суда и свободный выбор клетки.')}
-  ${option('political','Политическая','4 сектора по 25%','Дебаты за 2% голосов, выборы, Президент и обмен карты «Юрист».')}
+  ${option('political','Политическая','4 сектора по 25%','Дебаты (до 2% голосов), выборы, Президент и обмен карты «Юрист».')}
   ${online?'<p>Выбранная рулетка действует для всех участников партии.</p>':'<button class="mode-trial" data-action="tryDebate">Попробовать дебаты <span>→</span></button>'}
  </section>`;
 }

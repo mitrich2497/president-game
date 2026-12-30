@@ -15,12 +15,15 @@
 @media (orientation:portrait) and (max-height:730px),(orientation:landscape) and (max-height:620px){
  #dialog[open] .election-dialog.election-stats{--bar-y:7px;--bar-x:7px}
 }
-@container election (min-aspect-ratio:1/1) and (max-height:620px){
- #dialog[open] .election-scene h1{font-size:min(5.2cqw,8.1cqh);margin-right:7cqw}
- #dialog[open] .election-dialog:not(.election-stats)>.modal-top{top:8px;right:9px}
+@container election (aspect-ratio>1/1) and (max-height:620px){
+ #dialog[open] .election-scene h1{font-size:min(5.8cqw,8.1cqh)}
+ #dialog[open] .election-dialog:not(.election-stats)>.modal-top{top:8px;left:9px;right:9px;justify-content:space-between}
+ #dialog[open] .election-goal{max-width:68cqw;gap:.45em;padding-inline:1.05em}
+ #dialog[open] .election-goal::before,#dialog[open] .election-goal::after{width:1.7em}
 }
 @container election (max-aspect-ratio:1/1){
- #dialog[open] .election-scene{padding-top:max(58px,6.8cqh,env(safe-area-inset-top) + 48px)}
+ #dialog[open] .election-dialog:not(.election-stats)>.modal-top{top:max(9px,1.8cqh,env(safe-area-inset-top))}
+ #dialog[open] .election-scene{padding-top:max(60px,7.7cqh,env(safe-area-inset-top) + 50px)}
 }
 
 #dialog[open] .election-scene .election-scores .winning-metric{
@@ -29,6 +32,19 @@
 }
 #dialog[open] .election-stats>.election-back::before{inset:0}
 body.vk-launch #dialog[open] .election-stats>.modal-top{right:var(--vk-menu-width,var(--bar-x))}
-@media(orientation:portrait){
+@container election (max-aspect-ratio:1/1){
  body.vk-launch #dialog[open] .election-dialog:not(.election-stats)>.modal-top{right:var(--vk-menu-width,13px)}
+}
+/* The native VK menu floats over the top right of a landscape webview.
+   Dock both targets at the free edge without narrowing the podium. */
+@container election (aspect-ratio>1/1){
+ body.vk-launch #dialog[open] .election-dialog:not(.election-stats)>.modal-top{
+  left:max(10px,env(safe-area-inset-left),1.6cqw);right:auto;flex-direction:column;gap:6px
+ }
+ body.vk-launch #dialog[open] .election-scene h1{font-size:min(6cqw,8cqh)}
+}
+@container election (aspect-ratio>1/1) and (width<565px){
+ #dialog[open] .election-goal .sw-engraving{display:none}
+ #dialog[open] .election-goal{padding-inline:1.5em}
+ #dialog[open] .election-goal::before,#dialog[open] .election-goal::after{width:1.45em}
 }

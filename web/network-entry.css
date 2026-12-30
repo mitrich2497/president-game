@@ -91,7 +91,7 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
 @media (hover:hover){.join-hall button:enabled:hover{filter:brightness(1.18)}}
 .join-hall button:enabled:active{filter:brightness(.91)}
 /* Reconnection is a single status group, including the storage-specific warning. */
-.room-recovery:before{background:linear-gradient(90deg,#001615 1%,#00161575 30%,transparent 73%),url('./assets/reference-v30/menu-panorama.png') center/cover}
+.room-recovery:before{background:linear-gradient(90deg,#001615 1%,#00161575 30%,transparent 73%),var(--menu-background) center/cover}
 .room-recovery>.net-tools{position:absolute;inset:var(--top) max(4vw,env(safe-area-inset-right)) auto max(4vw,env(safe-area-inset-left));z-index:1}
 .net-return{width:min(44vw,620px);text-align:center;gap:clamp(11px,2.1dvh,22px);padding-inline:clamp(26px,3vw,52px);margin-top:5dvh}
 #app .net-return h1{font-size:min(3.73vw,54px)}
@@ -137,7 +137,7 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
  .net-return{margin:0;padding-top:0;gap:clamp(14px,2.4dvh,28px)}
  .net-instrument{margin-top:max(-7dvh,-72px)}
  .net-dial{width:clamp(84px,14dvh,144px)}
- .room-recovery:before{background:linear-gradient(180deg,transparent 32%,#031612 72%),url('./assets/reference-v30/menu-panorama.png') 89% top/auto max(50dvh,63vw) no-repeat}
+ .room-recovery:before{background:linear-gradient(180deg,transparent 32%,#031612 72%),var(--menu-background) 89% top/auto max(50dvh,63vw) no-repeat}
  #app .net-return h1{font-size:min(7.7vw,48px)}
 }
 @media(max-height:700px){
@@ -187,7 +187,7 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
  .net-form{width:min(64vw,510px);padding-inline:3.5vw}
  #app .net-form h1{font-size:min(4vw,31px)}
  #app .room-recovery{justify-items:start}
- .room-recovery:before{background:linear-gradient(90deg,#001615,transparent 72%),url('./assets/reference-v30/menu-panorama.png') center/cover}
+ .room-recovery:before{background:linear-gradient(90deg,#001615,transparent 72%),var(--menu-background) center/cover}
  .net-return{width:min(60vw,490px);padding-inline:3.8vw}
  #app .net-return h1{font-size:min(4.35vw,32px)}
 }
@@ -228,4 +228,28 @@ body:has(.join-hall) #fullscreen-toggle{display:none!important}
 @container keyboard (max-height:295px){
  .net-form .net-tools,#app .net-form h1,.net-form .wifi-link{display:none}
  .net-form{--tap:clamp(30px,17cqh,40px);padding-block:7px;--gap:4px}
+}
+
+/* A stale room snapshot cannot confirm the other players' presence. */
+.salon-network .salon-person em.unknown{background:#9eafb4;box-shadow:none}
+.salon-network .salon-person.waiting{border-color:#d5a663}
+.salon-network .salon-person.waiting strong{color:#ffe2ae}
+/* Fit all six seats below the VK header. Keep the return button inside the frame. */
+@media (orientation:portrait) and (max-height:535px){
+ .salon-network .salon-person{min-height:clamp(46px,calc((var(--available) - 296px) / 3),54px)}
+ .salon-network .salon-names{gap:0;line-height:1.05}
+ .salon-network .salon-person strong{bottom:2px}
+}
+@media (orientation:landscape) and (max-width:650px){
+ .salon-network .salon-code{gap:4px}
+ .salon-network .salon-code .room-locked{max-width:min-content;font-size:10px;line-height:1.1}
+ .salon-network .salon-code b{font-size:13px;letter-spacing:.025em}
+}
+/* Six wide letters (e.g. W) must clear the copy control. */
+@media (orientation:portrait) and (max-width:354px){
+ .salon-network .salon-code b{font-size:1.28em;letter-spacing:.045em}
+}
+@media (orientation:landscape) and (max-width:530px){
+ .salon-network .salon-code b{font-size:12px;letter-spacing:0}
+ .salon-network .salon-tools button{white-space:normal;text-wrap:balance;padding-inline:5px;line-height:1.1}
 }

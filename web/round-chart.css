@@ -275,3 +275,93 @@ aside:before{bottom:-2px;top:auto}
  #chart .halo{transition:opacity .16s}
  .stepper button:active,.modes button:active{transform:translateY(1px)}
 }
+
+/* The gold rail is always available to scrub. Replay is explicitly started
+   by the viewer and paused by touching any manual control. */
+[hidden]{display:none!important}
+#graph.past:after{
+ content:'';pointer-events:none;position:absolute;inset:5px 0 29px var(--until);
+ background:linear-gradient(to right,#031916c2,#03191677);border-radius:0 6px 6px 0
+}
+#crosshair{z-index:1;border-left:1.5px solid #ffec92;box-shadow:0 0 7px #ffbd4f}
+#crosshair:before,#crosshair:after{
+ content:'';position:absolute;left:-3.5px;top:-3px;height:6px;width:6px;
+ background:#fff0b3;box-shadow:0 0 0 1px #bc7223,0 0 6px #ffc033;transform:rotate(45deg)
+}
+#crosshair:after{top:auto;bottom:-2px}
+#rail{z-index:1}
+.stepper{container-type:inline-size;min-width:0;gap:clamp(7px,1.1vw,22px);padding-top:2px;isolation:isolate}
+.stepper .skyline{z-index:-1;max-width:18%;opacity:.39}
+.stepper button{flex:none}
+.stepper #round{padding-inline:.38em;min-width:0;line-height:1.08;white-space:nowrap;font-size:clamp(16px,5.25cqw,35px)}
+.stepper #replay{
+ position:relative;border:1px solid #fff3ae;
+ background:radial-gradient(ellipse at 30% 17%,#fff7b2b5,transparent 58%),linear-gradient(160deg,#fbd070,#b95a0d 74%,#f4af49);
+ box-shadow:inset 0 0 0 2px #8e5215,inset 0 0 0 3px #f7d58a,0 0 0 1px #d5983c,0 0 16px #f5992b59,0 4px 8px #030e07
+}
+#replay svg{width:45%;fill:#fff6c1;stroke:#fffadc;stroke-width:.7;filter:drop-shadow(0 1px 2px #422405)}
+#replay[aria-pressed=false] .pause,#replay[aria-pressed=true] .play{display:none}
+#replay[aria-pressed=true]{background:linear-gradient(140deg,#bb6e15,#723705);box-shadow:inset 0 0 0 2px #573006,inset 0 0 0 3px #f7d58a,0 0 0 1px #ffd376,0 0 13px #d38e3066}
+#replay:focus-visible{outline-offset:3px}
+#replay:hover{filter:brightness(1.13)}
+@container (width<300px){
+ .stepper #round{font-size:clamp(13px,5.55cqw,16px);padding-inline:.14em}
+}
+@container (width<260px){
+ .stepper #round{white-space:normal;max-width:4.7em;font-size:clamp(12px,6cqw,15px)}
+ .stepper #round span{white-space:nowrap}
+ .stepper #before,.stepper #after{width:36px;min-width:36px;height:36px;min-height:36px}
+}
+@media(min-width:1060px) and (min-height:621px) and (orientation:landscape){
+ .stepper{
+  padding:clamp(5px,.85dvh,12px);border:1px solid #e8ba6e;border-radius:3em;
+  background:linear-gradient(180deg,#0b35259c,transparent 85%),#031610;
+  box-shadow:inset 0 0 0 2px #06120b,inset 0 0 0 3px #dea44866,0 6px 12px #01090588
+ }
+ .stepper .skyline{bottom:18%;left:4%}
+ .stepper .skyline:last-child{right:4%;left:auto}
+}
+.swing{
+ font:700 .83em/1.1 var(--sans);color:#85f8d3;letter-spacing:-.02em;
+ font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:.22em
+}
+.swing.down{color:#ffa489}
+#legend[data-metric=support] .swing:not([hidden]){
+ display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;
+ font-size:max(.76em,10px);padding:.17em .38em;border-radius:4px;
+ background:#5deac014;box-shadow:inset 0 0 0 1px #5deac045
+}
+#legend[data-metric=support] .swing.down:not([hidden]){
+ background:#ff935012;box-shadow:inset 0 0 0 1px #ff935053
+}
+@media(min-width:1250px) and (min-height:660px) and (orientation:landscape){
+ #legend[data-metric=support] .swing:not([hidden]):after{content:" п. п.";margin-left:.24em;font-size:.81em}
+}
+.score:has(.swing:not([hidden])) svg{display:none}
+#legend[data-metric=finance] .score:has(.swing:not([hidden])){
+ display:grid;justify-items:end;gap:2px
+}
+#legend[data-metric=finance] .swing{grid-row:2;margin:0}
+#legend[data-metric=finance] .score span{grid-row:1}
+#legend[data-metric=finance] .person strong{min-width:0}
+@media(orientation:portrait) and (max-height:730px),(orientation:landscape) and (max-height:424px){
+ #legend.crowded[data-metric=finance] .swing{display:none}
+ #legend.crowded[data-metric=finance] .score{justify-items:start}
+ #legend.crowded .person strong{line-height:.98}
+}
+@media(max-height:360px) and (orientation:landscape),(orientation:portrait) and (max-height:555px){
+ #legend.crowded .swing{font-size:11px}
+ #legend.crowded[data-metric=finance] .score{font-size:11px}
+ #round{border:none}
+}
+@media(max-width:330px) and (orientation:portrait){
+ .stepper{gap:7px}
+}
+@media(max-width:590px) and (orientation:landscape){
+ .stepper{gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :host(:not(.still-chart)) .stepper #replay:not([aria-pressed=true]):enabled:active{transform:scale(.97)}
+ :host(.replaying:not(.still-chart)) #crosshair:before{animation:cursor-light 1.3s ease-in-out infinite alternate}
+}
+@keyframes cursor-light{to{box-shadow:0 0 0 1px #da8e2a,0 0 10px 3px #ffba37}}

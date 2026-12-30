@@ -1,0 +1,28 @@
+/* Shared leather, filigree and keyboard focus for the three inline scenes. */
+.study :is(.audience,.rail-pass,.counsel){
+ --g:#ffcf77;--ivory:#ffeec5;--serif:var(--font,Cormorant,Georgia,serif);
+ position:relative;container-type:size;min-height:0;
+ display:flex;flex-direction:column;margin:1px;isolation:isolate;
+ color:var(--ivory);overflow:hidden;border-radius:13px 6px;border:1px solid #deb96b;
+ box-shadow:0 0 0 2px #321e0c,0 0 0 3px #ffd276ae,0 8px 18px #000b;
+ background:linear-gradient(103deg,#001510bf,#03131070,#00120fcc),
+ url(./assets/collection-airport/panel-leather.webp) 50% / cover
+}
+:is(.audience,.rail-pass,.counsel)>.reference-corners{inset:4px;z-index:2;color:#efc575;pointer-events:none}
+:is(.audience,.rail-pass,.counsel) .ref-corner{width:min(12cqw,6cqh,48px)}
+.study :is(.audience,.rail-pass,.counsel) button{
+ position:relative;display:flex;align-items:center;min-height:0;
+ border:0;background:none;color:inherit;padding:0;box-shadow:none;
+ text-shadow:0 2px 3px #000;cursor:pointer;touch-action:manipulation
+}
+.study :is(.audience,.rail-pass,.counsel) button>*{pointer-events:none}
+.study :is(.audience,.rail-pass,.counsel) button:disabled{cursor:default}
+.study :is(.audience,.rail-pass,.counsel) button:focus-visible{outline-offset:-4px;outline:2px solid #b5ffdd}
+.aud-signet{
+ position:relative;width:28%;height:1px;
+ background:linear-gradient(90deg,transparent,#c2873f,#fff3ad,#c2873f,transparent)
+}
+.aud-signet::before{
+ content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);
+ width:.39em;height:.39em;background:#281809;border:1px solid var(--g);box-shadow:0 0 0 2px #20160a
+}

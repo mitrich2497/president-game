@@ -129,11 +129,27 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
    if(context===current)studio=recording;
   }).catch(()=>{});
  }
- async function unlock(){
+ let pendingFrame=null;
+ async function unlock({afterPaint=false}={}){
   if(!enabled||hidden())return false;
   if(unlocked&&context?.state==='running'){startMusic();return true;}
   if(unlocking)return unlocking;
   const version=generation;
+  const nav=globalThis.navigator;
+  // Opening the audio device can block the main thread. Let the menu paint
+  // once first. Keep the gesture synchronous on touch browsers without
+  // Client Hints (including mobile WebKit), which may reject a later resume.
+  if(pendingFrame===version){
+   // A second gesture must take precedence over a delayed click.
+   pendingFrame=null;pending=null;
+  }else if(afterPaint&&!context&&nav?.userActivation?.isActive&&globalThis.requestAnimationFrame&&
+           (nav.userAgentData||!(nav.maxTouchPoints>0||'ontouchstart' in globalThis))){
+   pendingFrame=version;
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   if(version!==generation||pendingFrame!==version)return false;
+   pendingFrame=null;
+   if(hidden()||!nav.userActivation.isActive){pending=null;return false;}
+  }
   const task=(async()=>{
    try{
     const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return false;
@@ -159,7 +175,7 @@ export function createSoundscape({enabled=false,effectsVolume=.65,musicVolume=.2
  }
  function play(name,options={}){
   if(!enabled||hidden()||effectsVolume===0||!Object.hasOwn(SOUND_SCORE,name))return;
-  if(!unlocked||context?.state!=='running'){if(unlocking)pending={name,options,at:Date.now()};return;}
+  if(!unlocked||context?.state!=='running'){if(unlocking||pendingFrame===generation)pending={name,options,at:Date.now()};return;}
   try{scheduleCue(name,options);}catch{stopVoices('effects');}
  }
  return {

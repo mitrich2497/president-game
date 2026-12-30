@@ -41,3 +41,30 @@ test('Catherine’s guide demonstrates the real Debates card and its doubled cos
     +' → +'+getVotes(accepted, 0)+'% за '+money(game.players[0].cash - accepted.players[0].cash);
   assert.ok(rulesContent('abilities').includes(example));
 });
+
+test('У Елизаветы в правилах показаны разные базовые голоса Омска и Красноярска', () => {
+  const text = rulesContent('abilities', {hero: 1}).replace(/\s+/g, ' ');
+  assert.match(text, /Ваши города в СФО без штаба/);
+  for (const position of [19, 23]) {
+    const game = newGame({human: 'elizabeth'});
+    const city = CITY_BY_ID[position];
+    game.regions[position] = {owner: 0, level: 'base'};
+    assert.ok(text.includes(city.city + ' ' + city.levels.base.votes_percent + '% → ' + getVotes(game, 0) + '%.'), city.city);
+  }
+});
+
+test('При общей выплате суда приоритет у меньшего номера, даже если первым действует другой игрок', () => {
+  const game = newGame({mode: 'manual'});
+  game.current = 1;
+  game.players[0].cash = 14900;
+  game.players[1].cash = 14999;
+  const hand = game.players[0].hand;
+  const source = [hand, game.players[1].hand, game.decks.lawyer].find(cards => cards.includes('mutual-triumph'));
+  const index = source.indexOf('mutual-triumph');
+  [hand[0], source[index]] = [source[index], hand[0]];
+  const court = reduce(game, {type: 'ROLL', dice: [1, 1]});
+  const finished = reduce(court, {type: 'LAW_SUE', target: 0, index: 0});
+  assert.deepEqual(finished.players.map(player => player.cash), [15100, 15199]);
+  assert.equal(finished.winner, 0);
+  assert.match(rulesContent('victory'), /продавец.*меньшим номером/);
+});

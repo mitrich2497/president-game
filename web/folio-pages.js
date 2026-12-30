@@ -35,21 +35,33 @@ if(globalThis.customElements&&!customElements.get('folio-pages')){
    const page=Math.floor(this.first/this.capacity)+direction;
    if(page<0||page>=this.pages)return;
    this.first=page*this.capacity;
-   this.layout();
-   if(e.type==='keydown')this.grid.querySelector('button:not([hidden]):enabled')?.focus({preventScroll:true});
+   this.layout(true);
+   if(e.type==='keydown'){
+    const active=this.grid.querySelector('button:not([hidden]):enabled')||this.nav.querySelector('button:enabled');
+    active?.focus({preventScroll:true});
+   }
   }
-  layout(){
+  layout(turningPage=false){
    const w=this.clientWidth,h=this.clientHeight;
    if(!w||!h)return;
+   const focus=this.getRootNode().activeElement;
+   const inNav=this.nav.contains(focus);
+   // A rotation can turn a spread of three into one. Keep the candidate's
+   // keyboard selection visible without ever activating an option.
+   if(!turningPage&&this.grid.contains(focus)){
+    const index=Array.prototype.indexOf.call(this.grid.children,focus);
+    if(index>=0)this.first=index;
+   }
    const library=this.classList.contains('fp-library');
    const total=this.grid.childElementCount;
    if(!total){this.nav.hidden=true;return;}
-   const cols=library?Math.min(5,Math.max(2,Math.floor(w/146))):Math.min(2,total);
-   const itemHeight=library?126:this.grid.querySelector('.works-earned')?100:74;
-   const pagesNeeded=library||Math.ceil(total/cols)*itemHeight>h;
+   const projects=this.classList.contains('fp-projects');
+   const cols=projects?1:library?Math.min(5,Math.max(2,Math.floor(w/146))):Math.min(2,total);
+   const itemHeight=projects?(w<320?107:w<485?102:118):library?126:74;
+   const pagesNeeded=library||(projects&&total>3)||Math.ceil(total/cols)*itemHeight>h;
    this.nav.hidden=!pagesNeeded;
    const free=h-(pagesNeeded?this.nav.offsetHeight+6:0);
-   const rows=Math.min(Math.ceil(total/cols),Math.max(1,Math.floor(free/itemHeight)));
+   const rows=Math.min(projects?3:total,Math.ceil(total/cols),Math.max(1,Math.floor(free/itemHeight)));
    this.capacity=rows*cols;
    this.pages=Math.ceil(total/this.capacity);
    const page=Math.floor(Math.min(Math.max(0,this.first),total-1)/this.capacity);
@@ -62,8 +74,13 @@ if(globalThis.customElements&&!customElements.get('folio-pages')){
    }
    this.nav.querySelector('[data-spread="-1"]').disabled=page===0;
    this.nav.querySelector('[data-spread="1"]').disabled=page===this.pages-1;
-   const range=end===start+1?(library?'Карта ':'Вариант ')+end:(library?'Карты ':'Варианты ')+(start+1)+'–'+end;
-   this.nav.querySelector('span').textContent=range+' из '+total;
+   if(inNav&&(this.nav.hidden||focus.disabled)){
+    const next=this.nav.hidden?this.grid.querySelector('button:not([hidden]):enabled'):this.nav.querySelector('button:enabled');
+    next?.focus({preventScroll:true});
+   }
+   const range=end===start+1?(library?'Карта ':'Вариант ')+end:(library?'Карты ':projects?'':'Варианты ')+(start+1)+'–'+end;
+   const label=this.nav.querySelector('span'),text=range+' из '+total;
+   if(label.textContent!==text)label.textContent=text;
   }
  });
 }

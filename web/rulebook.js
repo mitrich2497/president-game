@@ -2,7 +2,7 @@ import {icon,portrait} from './view.js';
 import {referenceCorners,referenceTexture} from './reference-art.js';
 import {palaceFlourish} from './palace-art.js';
 import {AIRPORT_ART,dialPlate,flightIcon} from './airport-instrument.js';
-import {EXITS,POLITICAL_EXITS,CITY_BY_ID,PERSONAS,SWAN,money} from './engine.js';
+import {EXITS,POLITICAL_EXITS,CITY_BY_ID,PERSONAS,SWAN,cityVotes,money} from './engine.js';
 import {CITY_ICON_ASSETS,DESIGN_ASSETS} from './design-assets.js';
 import {FACTIONS,factionEmblem,factionOf} from './factions.js';
 
@@ -133,10 +133,15 @@ function rbCards(page){
  return '<div class="rb-deck-scene">'+rbArt('./assets/collection-decks/back-travel.webp')+'<div><span class="rb-eyebrow">КОМАНДИРОВКА</span><h4>«Трудолюбие»</h4><p>К ближайшей следующей инфраструктуре.</p></div></div>'+rbPanel('Пример маршрута','<div class="rb-track">'+[22,23,24,25,26,27,28].map(n=>'<span class="'+(n===28?'active':'')+'">'+n+'</span>').join('')+'</div><div class="rb-sequence"><span>Карта</span>'+rbArrow()+'<span>Перемещение</span>'+rbArrow()+'<span>Действие клетки</span></div>')+rbNote('По прибытии выполните действие инфраструктуры. Карта не даёт дополнительную постройку.','hq');
 }
 const debates=SWAN.find(card=>card.id==='debates');
+const siberianExamples=[19,23].map(position=>{
+ const city=CITY_BY_ID[position];
+ const boosted=cityVotes({players:[{persona:'elizabeth'}]},position,0,'base');
+ return city.city+'\u00a0'+city.levels.base.votes_percent+'%\u00a0→\u00a0'+boosted+'%.';
+}).join(' ');
 const RB_HERO_EXAMPLES={
  catherine:['Положительный эффект события','«'+debates.name+'»: +'+debates.votes+'% за '+money(debates.cost)+' → +'+(debates.votes*2)+'% за '+money(debates.cost*2)+'.'],
  catherine_i:['Штрафное событие','«Метель»: +500 млн ₽ ИЛИ +2% вместо штрафа.'],
- elizabeth:['Город в СФО под вашим контролем','Базовые 2% города → 4%. Потеряли город — потеряли бонус.'],
+ elizabeth:['Ваши города в СФО без штаба',siberianExamples],
  anna:['Клетка «Инфраструктура»','Убрать 1 объект из своего города → можно убрать 1 из другого своего.'],
  nicholas:['Остановка в своей столице','Москва: отделение за 2 млрд ₽ даже без Воронежа и Ярославля.'],
  witte:['Клетка «Инфраструктура»','Убрать 1 чужой объект → можно поставить 1 свой в чужом городе.'],
@@ -154,10 +159,10 @@ const RB_HERO_EXAMPLES={
 function rbAbilities(page,heroIndex){
  const faction=Object.keys(FACTIONS)[page],heroes=Object.keys(PERSONAS).filter(id=>factionOf(PERSONAS[id])===faction);
  const n=Number.isInteger(Number(heroIndex))?Math.max(0,Math.min(heroes.length-1,Number(heroIndex))):0,hero=heroes[n],p=PERSONAS[hero],example=RB_HERO_EXAMPLES[hero];
- return '<div class="rb-hero-picker" role="group" aria-label="Герои фракции '+FACTIONS[faction].name+'">'+heroes.map((id,i)=>'<button data-action="ruleHero" data-hero-index="'+i+'" aria-pressed="'+(i===n)+'">'+portrait(id)+'<span>'+PERSONAS[id].short+'</span></button>').join('')+'</div><section class="rb-hero-detail" data-rule-hero="'+hero+'"><div class="rb-hero-art">'+portrait(hero)+factionEmblem(faction)+'</div><div class="rb-hero-copy"><span class="rb-eyebrow">'+FACTIONS[faction].name+'</span><h4>'+p.name+'</h4><div class="rb-ability">'+rbIcon('crown')+'<span>'+p.ability+'</span></div><div class="rb-hero-example"><small>'+example[0]+'</small><p>'+example[1]+'</p></div></div></section>'+rbNote('Игровая способность — отдельный блок от истории героя. Действует и у компьютера.','book');
+ return '<div class="rb-hero-picker" role="group" aria-label="Герои фракции '+FACTIONS[faction].name+'">'+heroes.map((id,i)=>'<button data-action="ruleHero" data-hero-index="'+i+'" aria-label="'+PERSONAS[id].name+'" aria-pressed="'+(i===n)+'">'+portrait(id)+'<span>'+(id==='catherine'?PERSONAS[id].name:PERSONAS[id].short)+'</span></button>').join('')+'</div><section class="rb-hero-detail" data-rule-hero="'+hero+'"><div class="rb-hero-art">'+portrait(hero)+factionEmblem(faction)+'</div><div class="rb-hero-copy"><span class="rb-eyebrow">'+FACTIONS[faction].name+'</span><h4>'+p.name+'</h4><div class="rb-ability">'+rbIcon('crown')+'<span>'+p.ability+'</span></div><div class="rb-hero-example"><small>'+example[0]+'</small><p>'+example[1]+'</p></div></div></section>'+rbNote('Игровая способность — отдельный блок от истории героя. Действует и у компьютера.','book');
 }
 function rbVictory(page){
- if(page===0)return '<div class="rb-victory-layout">'+rbPanel('Поддержка избирателей','<div class="rb-goals">'+[[2,51],['3–4',41],['5–6',31]].map(([n,v])=>'<div><span>'+n+' '+(n==='5–6'?'игроков':'игрока')+'</span><strong>'+v+'%</strong><i style="--goal:'+v+'%"></i></div>').join('')+'</div>')+'<span class="rb-or">ИЛИ</span>'+rbPanel('Бюджет кампании',rbNumber('15 млрд ₽','накопленных денег')+'<div class="rb-trophy">'+rbIcon('crown')+'</div>')+'</div>'+rbPanel('Партия на четверых','<div class="rb-win-example"><span>40%</span><b>+1%</b><span>41%</span><strong>ПОБЕДА</strong></div>')+rbNote('Достаточно достичь одной цели.','crown');
+ if(page===0)return '<div class="rb-victory-layout">'+rbPanel('Поддержка избирателей','<div class="rb-goals">'+[[2,51],['3–4',41],['5–6',31]].map(([n,v])=>'<div><span>'+n+' '+(n==='5–6'?'игроков':'игрока')+'</span><strong>'+v+'%</strong><i style="--goal:'+v+'%"></i></div>').join('')+'</div>')+'<span class="rb-or">ИЛИ</span>'+rbPanel('Бюджет кампании',rbNumber('15 млрд ₽','накопленных денег')+'<div class="rb-trophy">'+rbIcon('crown')+'</div>')+'</div>'+rbPanel('Партия на четверых','<div class="rb-win-example"><span>40%</span><b>+1%</b><span>41%</span><strong>ПОБЕДА</strong></div>')+rbNote('Достаточно одной цели. Если её достигли сразу двое, в сделке побеждает продавец, в суде — игрок с меньшим номером.','crown');
  return rbPanel('Из чего складывается поддержка','<div class="rb-sequence"><span>'+rbIcon('flag')+'Голоса городов</span><b>+</b><span>'+rbIcon('cards')+'Эффекты карт</span><b>−</b><span>'+rbIcon('minus')+'Активные штрафы</span></div>')+'<div class="rb-two">'+rbPanel('Развитие','<strong class="rb-display">1% → 2% всего</strong><p>Новое значение заменяет прежнее.</p>')+rbPanel('Смена владельца','<div class="rb-face-row">'+portrait('nicholas')+rbArrow()+portrait('catherine')+'</div><p>Голоса переходят новому владельцу.</p>')+'</div>'+rbNote('Победа по бюджету — деньги на руках. Стоимость городов и построек не прибавляется.','coins');
 }
 function rbBody(chapter,page,hero){return ({preparation:rbPreparation,turn:rbTurn,cities:rbCities,infrastructure:rbInfrastructure,airport:rbAirport,cards:rbCards,abilities:rbAbilities,victory:rbVictory})[chapter](page,hero);}

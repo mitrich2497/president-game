@@ -14,6 +14,25 @@ function campaign(cash=950,position=45){
 const choice=s=>reduce(s,{type:'ROLL',dice:[1,1]});
 const move=(s,double)=>reduce(s,{type:'KOLCHAK_MOVE',double});
 
+test('Свободный город • отказ от покупки обозначен до дубля и до следующей карты',()=>{
+ const double=choice(campaign());
+ const available=move(double,false),unaffordable=move(double,true);
+ assert.match(cityOffer(available,{icon}),/data-action="end"[^>]*>Отказаться</);
+ const ready=reduce(available,{type:'END_TURN'});
+ assert.equal(ready.phase,'ready');
+ assert.equal(ready.current,available.current);
+ assert.equal(ready.regions[47],undefined);
+ assert.match(cityOffer(unaffordable,{icon}),/data-action="end"[^>]*>Бросить ещё раз</);
+
+ const s=newGame({players:['catherine','nicholas'].map(persona=>({persona,bot:false}))});
+ s.decks.swan=['assignment'];s.decks.travel=['risk','freedom'];
+ const at=[{type:'ROLL',dice:[1,3]},{type:'SWAN'},{type:'TRAVEL'},{type:'CARD_CHOICE',value:'5:forward'}].reduce(reduce,s);
+ assert.match(cityOffer(at,{icon}),/data-action="end"[^>]*>Отказаться</);
+ assert.equal(reduce(at,{type:'END_TURN'}).decision.card.id,'risk');
+ at.players[0].cash=0;
+ assert.match(cityOffer(at,{icon}),/data-action="end"[^>]*>Следующая карта</);
+});
+
 test('Манёвр • до выбора видны оба расчёта, после переезда на открытие может не хватать',()=>{
  const s=choice(campaign()),copy=structuredClone(s),html=maneuverPanel(s);
  assert.deepEqual(copy,s);

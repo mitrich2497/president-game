@@ -269,6 +269,27 @@ test('a room left by its final member cannot be rejoined without a host',async t
  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM rooms').get().n,0);
  assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM room_presence').get().n,0);
 });
+test('a late poll cannot recreate the presence row of a guest who left',async t=>{
+ const db=database(),a=api(db),host=await create(a),guest=await join(a,host);
+ t.after(()=>db.raw.close());
+ a.advance(5000);
+ const prepare=db.prepare.bind(db),started=Promise.withResolvers(),release=Promise.withResolvers();
+ db.prepare=sql=>{
+  const statement=prepare(sql);
+  if(sql.startsWith('INSERT INTO room_presence')){
+   db.prepare=prepare;
+   const run=statement.run.bind(statement);
+   statement.run=async()=>{started.resolve();await release.promise;return run();};
+  }
+  return statement;
+ };
+ const pending=poll(a,guest);await started.promise;
+ const left=await cmd(a,guest,'leave',{},guest.revision);
+ release.resolve();await pending;
+ assert.equal(left.status,200);
+ assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM room_presence WHERE code=?').get(host.code).n,1);
+ assert.equal((await poll(a,guest)).status,401);
+});
 test('simultaneous departures at the same revision remove all seats and presence records',async t=>{
  const db=database();t.after(()=>db.raw.close());const a=api(db);
  for(const count of [2,6]){

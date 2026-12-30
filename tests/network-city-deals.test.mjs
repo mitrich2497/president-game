@@ -4,6 +4,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {RoomService} from '../multiplayer.mjs';
+import {createRoomClient} from '../web/multiplayer-client.js';
 import {newGame,reduce,incomingCityOffer} from '../web/engine.js';
 import {parseCampaign} from '../web/storage.js';
 
@@ -36,7 +37,22 @@ function room(t){
   if(i<2)act(i,{type:'BUY'});
   act(i,end);
  }
- return {poll,rejoin,restart,act,dice};
+ const observe=i=>{
+  let changed;
+  const saved=JSON.stringify({code,token:seats[i].token});
+  const client=createRoomClient({
+   storage:{getItem:k=>k==='president.room.v1'?saved:null,setItem(){}},
+   fetcher:async()=>({ok:true,json:async()=>poll(i)}),
+   onUpdate(data,flags){changed=flags.changed;data.game.network.revision=data.revision;}
+  });
+  t.after(()=>client.stop());
+  return async()=>{
+   changed=undefined;
+   if(client.snapshot)await client.reconnect();else await client.resume();
+   return changed;
+  };
+ };
+ return {poll,rejoin,restart,act,dice,observe};
 }
 
 function hidden(snapshot){
@@ -69,6 +85,30 @@ test('Отправка и отзыв скрыты от двух других м�
  assert.throws(()=>act(0,cancel(1)),{status:422});
 });
 
+test('Несколько скрытых действий за один опрос не закрывают кабинет зрителя и не прячут состоявшуюся продажу',async t=>{
+ const {act,poll,observe}=room(t),read=observe(1);
+ await read();
+ act(0,offer(5,2,500));act(0,cancel(1));
+ assert.equal(await read(),false);
+ act(0,offer(5,2,500));act(0,roll);act(0,end);act(1,roll);act(1,end);
+ await read();
+ act(2,reply(2,true));act(2,offer(5,0,600));
+ hidden(poll(1));
+ assert.equal(await read(),true);
+ assert.equal(poll(1).game.regions[5].owner,2);
+});
+test('Два отказа за один опрос обновляют предложение первого продавца без раскрытия второго',async t=>{
+ const {act,poll,observe}=room(t),seller=observe(0);
+ act(0,offer(5,2,977));act(0,roll);act(0,end);
+ act(1,offer(3,2,439));act(1,roll);act(1,end);
+ await seller();
+ const before=poll(0).game;
+ act(2,reply(1,false));act(2,reply(2,false));
+ const after=poll(0);
+ hidden(after);
+ assert.equal(after.game.serial,before.serial);
+ assert.equal(await seller(),true);
+});
 test('Два продавца видят только свои сделки, а покупатель получает обе в начале хода и платит один раз',t=>{
  const {act,poll,restart,rejoin,dice}=room(t);
  const first=act(0,offer(5,2,977)).game.cityOffers[0];

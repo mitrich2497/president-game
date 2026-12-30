@@ -1,0 +1,228 @@
+/* Предложение обвинить соперника на судебной клетке. */
+#dialog[open]:has(>.court-offer-dialog){
+ --edge-x:max(7px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --edge-y:max(6px,env(safe-area-inset-top));
+ --foot:max(6px,env(safe-area-inset-bottom));
+ container:hearing / size;
+ inset:var(--edge-y) var(--edge-x) var(--foot);margin:auto;padding:0;
+ width:min(1360px,94vw,140dvh);height:min(870px,90dvh,73vw);
+ max-width:calc(100vw - 2 * var(--edge-x));max-height:calc(100dvh - var(--edge-y) - var(--foot));
+ border:2px solid transparent;border-radius:clamp(12px,2vmin,22px);outline:1px solid #6c3e1a;
+ background:linear-gradient(#1b0c09,#081611) padding-box,var(--foil) border-box;
+ box-shadow:0 12px 64px #000b;overflow:hidden
+}
+#dialog[open]:has(>.court-offer-dialog)::backdrop{background:#010609db;backdrop-filter:blur(5px) brightness(.6)}
+@media (max-aspect-ratio:10/11){
+ #dialog[open]:has(>.court-offer-dialog){width:min(640px,96vw);height:min(970px,96dvh,187vw)}
+ body.vk-launch #dialog[open]:has(>.court-offer-dialog){--edge-y:max(50px,env(safe-area-inset-top))}
+}
+@media (min-aspect-ratio:10/11) and (max-height:560px){
+ #dialog[open]:has(>.court-offer-dialog){width:min(96vw,185dvh);height:96dvh}
+}
+#dialog[open]>.modal-body.court-offer-dialog{
+ --brass:linear-gradient(120deg,#8e491b,#ffdc75 19%,#c47b24 33%,#ffefbb 48%,#dd963c 66%,#b06326 75%,#ffe8a6);
+ --rule:linear-gradient(90deg,transparent,#ecb65c 36%,#fff0c1,#ecb65c 64%,transparent);
+ --head:clamp(51px,8.6cqh,80px);--tool:clamp(38px,5.6cqh,52px);--end:3cqw;
+ position:relative;width:100%;height:100%;margin:0;padding:0;isolation:isolate;
+ background:linear-gradient(#190708ef,#230909ca 47%,#160504d9 59%,#03141076 86%,#020a08bd),url(./assets/collection-airport/panel-leather.webp);
+ color:#fff1cf;text-align:center;text-shadow:0 2px 6px #000
+}
+#dialog .court-offer-dialog>.modal-top>div,#dialog .court-offer-dialog>.modal-top::after{display:none}
+#dialog .modal-body.court-offer-dialog>.modal-top{
+ position:absolute;inset:4px var(--end) auto auto;z-index:3;display:flex;align-items:center;
+ height:var(--head);gap:clamp(4px,.9cqw,12px);padding:0;margin:0;border:0
+}
+#dialog .modal-body.court-offer-dialog>.modal-top :is(.icon-button,.dialog-fullscreen){
+ display:grid;place-items:center;align-self:center;position:relative;inset:auto;
+ width:var(--tool);height:var(--tool);padding:0;margin:0;border:1.5px solid transparent;border-radius:50%;
+ background:linear-gradient(155deg,#49211a,#100506 78%) padding-box,var(--brass) border-box;
+ color:#ffdf94;font:500 calc(.6 * var(--tool))/1 var(--body);box-shadow:inset 0 0 0 2px #190706,0 2px 6px #000a
+}
+#dialog .court-hearing{
+ display:grid;grid-template-rows:var(--head) minmax(0,1fr) auto;
+ height:100%;padding:4px;border:1px solid #54250a;border-radius:inherit
+}
+#dialog .court-hearing h2{
+ display:flex;align-items:center;justify-content:center;gap:1em;position:relative;
+ margin:0 16%;color:#ffd785;text-transform:uppercase;letter-spacing:.18em;
+ font:700 clamp(13px,1.8cqw,25px)/1.12 var(--display);font-variant-numeric:lining-nums
+}
+#dialog .court-hearing h2 span{width:.32em;aspect-ratio:1;transform:rotate(45deg);background:var(--brass)}
+#dialog .court-hearing h2::before,#dialog .court-hearing h2::after{
+ content:'';height:5px;flex:1;background:radial-gradient(closest-side,#ffebac,transparent) right/9px 5px no-repeat,linear-gradient(90deg,transparent,#e3a34c) center/100% 1px no-repeat
+}
+#dialog .court-hearing h2::after{transform:scaleX(-1)}
+#dialog .court-gilt{position:absolute;inset:3px;border:1px solid #c38a42;border-radius:clamp(8px,2cqh,16px);pointer-events:none;z-index:2;box-shadow:inset 0 0 0 1px #341400}
+/* Engraving from the very same card back used by the action and the blind draw. */
+#dialog .court-gilt i{
+ position:absolute;top:1px;left:1px;width:min(10cqw,15cqh);aspect-ratio:1;
+ mask-image:radial-gradient(circle at 0 0,#000 42%,transparent 73%)
+}
+@supports (mask-mode:luminance){
+ #dialog .court-gilt i::before{
+  content:'';display:block;width:100%;height:100%;background:var(--brass);
+  mask:url(./assets/collection-decks/back-lawyer.webp) 6.4% 3.4% / 258% auto no-repeat luminance;
+  filter:brightness(1.3) saturate(1.25)
+ }
+}
+@supports not (mask-mode:luminance){
+ #dialog .court-gilt{border-image:url(./assets/works/corners.svg) 56/min(9cqw,14cqh) stretch}
+}
+#dialog .court-gilt i:nth-child(2){left:auto;right:1px;transform:scaleX(-1);width:min(5.2cqw,9cqh)}
+#dialog .court-gilt i:nth-child(3){top:auto;bottom:1px;transform:scaleY(-1)}
+#dialog .court-gilt i:nth-child(4){inset:auto 1px 1px auto;transform:scale(-1)}
+
+/* Preserve the entire set of scales between the two independent portraits. */
+#dialog .court-bench{
+ position:relative;display:grid;grid-template: minmax(0,1fr) auto / 37% 37%;justify-content:space-between;
+ gap:1.75cqh 0;padding:4.15cqh 0 4cqh;
+ background:var(--rule) center top / 57% 1px no-repeat
+}
+#dialog .court-bench::before{
+ content:'';position:absolute;top:-2px;left:46%;width:8%;height:5px;
+ background:radial-gradient(closest-side,#fffbd6,#ffb84dab 29%,transparent 90%);pointer-events:none
+}
+#dialog .court-hall{
+ position:absolute;inset:1px 0 0;overflow:hidden;
+ mask-image:linear-gradient(transparent,#000 5%,#000 88%,transparent)
+}
+#dialog .court-hall img{
+ position:absolute;top:44.2%;left:50%;transform:translate(-50%,-50%);
+ width:auto;max-width:none;height:min(154%,65cqw);max-height:none;pointer-events:none;
+ mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)
+}
+#dialog .court-hall::after{
+ content:'';position:absolute;inset:0;
+ background:radial-gradient(ellipse at 50% 32%,transparent 43%,#19050485 78%,#1d0605d9)
+}
+/* Both captions use the same row, even when only one name wraps. */
+#dialog .court-party{display:contents}
+#dialog .court-party:last-child>*{grid-column:2}
+#dialog .court-seat{grid-row:1;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center}
+#dialog .court-medallion{
+ display:block;position:relative;min-width:0;min-height:0;height:min(100%,20cqw);aspect-ratio:1;
+ padding:clamp(2px,.37cqw,5px);border-radius:50%;background:var(--brass);
+ box-shadow:0 0 0 1px #4e2811,0 2px 5px #000,0 5px 24px #080200d9
+}
+#dialog .court-medallion img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 24%;border-radius:50%;border:1px solid #320f04}
+#dialog .court-caption{position:relative;grid-row:2;display:flex;flex-direction:column;align-items:center;text-shadow:0 1px 2px #180800,0 2px 7px #000,0 0 15px #000}
+#dialog .court-caption small{display:block;color:#ffcf74;text-transform:uppercase;letter-spacing:.085em;font:550 clamp(11px,1.38cqw,20px)/1.16 var(--body)}
+#dialog .court-caption strong{display:grid;flex:auto;place-items:center;font:700 3.22cqw/1.06 var(--display);letter-spacing:-.01em;text-wrap:balance;margin:.06em 0 .32em}
+#dialog .court-caption::after{content:'';display:block;width:32%;height:1px;margin:auto;background:var(--rule);box-shadow:0 1px 2px #0008}
+#dialog .court-caption::before{content:'';position:absolute;bottom:-1.5px;left:calc(50% - 2px);width:4px;height:4px;transform:rotate(45deg);background:var(--brass)}
+
+#dialog .court-question{position:relative;display:grid;justify-items:center;padding:2cqh 0 4.9cqh}
+#dialog .court-question .folio-divider{position:absolute;top:0;left:17%;width:66%;height:3.3cqh;transform:translateY(-50%);color:#ffc86b}
+#dialog .court-question .folio-divider::before,#dialog .court-question .folio-divider::after{flex:1;transform-origin:right;background:linear-gradient(90deg,#fca44355,#ffdc96)}
+#dialog .court-question .folio-divider::after{transform:none;transform-origin:left;background:linear-gradient(90deg,#ffdc96,#fca44355)}
+#dialog .court-question .folio-divider svg{width:6cqh}
+#dialog .court-question h3{
+ margin:0;letter-spacing:-.008em;font:650 min(5.6cqw,8.6cqh)/1.08 var(--display);
+ color:#ffdd97;background:linear-gradient(#fff7d1 16%,#ffdf85 42%,#da842d 85%);
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 1px #763309) drop-shadow(0 3px 4px #000);text-shadow:none
+}
+#dialog .court-question p{margin:.65cqh 0 0;color:#fff4db;font:540 2.45cqw/1.1 var(--display);text-wrap:balance}
+#dialog .court-question p.court-risk{
+ display:flex;justify-content:center;align-items:center;gap:.55em;
+ margin-top:1.65cqh;color:#ffcc74;font:450 1.65cqw/1.23 var(--body)
+}
+#dialog .court-risk svg{width:1.32em;flex:none;fill:none;stroke:#ffb638;stroke-width:1.9;stroke-linecap:round}
+#dialog .court-actions{display:grid;grid-template-columns:1.3fr 1fr;width:66%;gap:1.8cqw;height:clamp(44px,10.45cqh,90px);margin-top:3.2cqh}
+#dialog .court-actions button{
+ position:relative;display:flex;align-items:center;justify-content:center;margin:0;padding:0;
+ border:2px solid transparent;border-radius:clamp(8px,1.2cqw,16px);color:#ffeac0;
+ background:linear-gradient(170deg,#21342c,#09120f 73%) padding-box,var(--brass) border-box;
+ box-shadow:0 2px 0 #251001,0 5px 12px #000a,inset 0 0 0 2px #110c04,inset 0 2px 5px #fff1cc57;
+ font:700 2.95cqw/1 var(--display);letter-spacing:-.015em;text-shadow:0 1px 4px #000;
+ touch-action:manipulation;white-space:nowrap;cursor:pointer
+}
+#dialog .court-actions [data-action=courtAccuse]{
+ isolation:isolate;color:#281308;text-shadow:0 1px 1px #fff4bf;background:
+  radial-gradient(ellipse at 50% 0%,#fff6c1a8,transparent 80%) padding-box,
+  linear-gradient(172deg,#e7a54f,#ffde89 28%,#ebae56 75%,#a65d25) padding-box,var(--brass) border-box;
+ box-shadow:0 2px 0 #4e2108,0 5px 12px #000a,inset 0 0 0 1px #472006,inset 0 0 0 3px #ffd879,inset 0 0 0 4px #99612b,inset 0 -7px 15px #9346108a
+}
+#dialog .court-actions [data-action=courtAccuse]::after{
+ content:'';position:absolute;inset:4px;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:url(./assets/collection-airport/panel-leather.webp);filter:grayscale(1);opacity:.28;mix-blend-mode:soft-light
+}
+#dialog .court-actions button span{position:relative;width:2.86em;height:64%;margin-right:.52em;border-right:1px solid #955a22;box-shadow:1px 0 #fff0ab;pointer-events:none}
+#dialog .court-actions .folio-back-picture{
+ position:absolute;left:10%;top:-4%;height:108%;width:auto;aspect-ratio:2/3;border-radius:7%;
+ transform:rotate(-17deg);box-shadow:0 0 0 1px #381101,0 2px 4px #3a130a
+}
+#dialog .court-actions .folio-back-picture+img{left:34%;top:-1%;transform:rotate(11deg)}
+#dialog .court-offer-dialog button:hover{filter:brightness(1.13)}
+#dialog .court-offer-dialog button:active{filter:brightness(.92)}
+@media (forced-colors:active){
+ #dialog .court-question h3{-webkit-text-fill-color:currentColor;filter:none}
+}
+
+@container hearing (max-aspect-ratio:11/10){
+ #dialog .court-hearing h2{margin:0 calc(2 * var(--tool) + var(--end) + 1.4cqw) 0 9cqw;font-size:clamp(10px,3.54cqw,20px);letter-spacing:.095em;gap:.65em}
+ #dialog .court-hearing h2::before,#dialog .court-hearing h2::after{display:none}
+ #dialog .court-gilt i{width:13cqw}
+ #dialog .court-gilt i:nth-child(2){width:8cqw}
+ #dialog .court-bench{grid-template-columns:49% 49%;gap:.65cqh 0;padding:0 0 2.5cqh;background-size:80% 1px}
+ #dialog .court-hall{grid-area:1 / 1/2 / -1;bottom:-1cqh;mask-image:linear-gradient(transparent,#000 9%,#000 84%,transparent)}
+ #dialog .court-hall img{height:min(76cqw,128%);top:50%}
+ #dialog .court-seat{width:67%;justify-self:start}
+ #dialog .court-party:last-child .court-seat{justify-self:end}
+ #dialog .court-medallion{height:min(25.8cqw,94%)}
+ #dialog .court-caption small{font-size:clamp(11px,3cqw,17px)}
+ #dialog .court-caption strong{font-size:6.25cqw}
+ #dialog .court-caption::after{width:52%}
+ #dialog .court-question{padding:2.1cqh 0 3.8cqh}
+ #dialog .court-question .folio-divider{width:88%;left:6%;height:2.65cqh}
+ #dialog .court-question h3{font-size:8.35cqw}
+ #dialog .court-question p{max-width:84%;font-size:5.1cqw;margin-top:1.5cqh;text-wrap:pretty}
+ #dialog .court-question p.court-risk{max-width:84%;font-size:max(12px,3.77cqw);margin-top:1.9cqh}
+ #dialog .court-actions{width:88%;margin-top:2.35cqh;grid-template-columns:1fr;grid-template-rows:1.2fr 1fr;height:max(16.7cqh,103px);gap:1.35cqh}
+ #dialog .court-actions button{font-size:6.5cqw}
+ #dialog .court-actions [data-action=courtDecline]{font-size:5.95cqw}
+}
+@container hearing ((min-aspect-ratio:7/10) or (max-height:430px)) and (max-aspect-ratio:11/10){
+ #dialog .court-actions{grid-template-columns:1.3fr 1fr;grid-template-rows:1fr;height:clamp(44px,11cqh,74px)}
+ #dialog .court-actions :is(button,[data-action=courtDecline]){font-size:4.85cqw}
+ #dialog .court-caption strong{font-size:5.5cqw}
+ #dialog .court-question h3{font-size:7.7cqw}
+ #dialog .court-question p{max-width:92%;font-size:4.6cqw;margin-top:.7cqh}
+ #dialog .court-question p.court-risk{margin-top:1.2cqh}
+}
+@container hearing (max-aspect-ratio:11/10) and (max-height:430px){
+ #dialog[open]>.modal-body.court-offer-dialog{--head:44px}
+ #dialog .court-bench{padding:0 0 2cqh;gap:.3cqh 0}
+ #dialog .court-caption strong{font-size:clamp(14px,4.6cqw,19px)}
+ #dialog .court-question{padding:.95cqh 0 2.8cqh}
+ #dialog .court-question h3{font-size:7.1cqw}
+ #dialog .court-question p{font-size:clamp(14px,4cqw,17px)}
+ #dialog .court-question p.court-risk{font-size:12px;margin-top:1cqh;max-width:90%}
+ #dialog .court-actions button span{display:none}
+}
+@media(min-aspect-ratio:10/11) and (max-height:740px){
+ body.vk-launch #dialog[open]>.modal-body.court-offer-dialog{--end:max(3cqw,calc(var(--vk-menu-width,0px) - (100vw - 100cqw) / 2 + 5px))}
+}
+@container hearing (min-aspect-ratio:11/10) and (max-height:560px){
+ #dialog[open]>.modal-body.court-offer-dialog{--head:46px}
+ #dialog .court-hearing h2{margin:0 calc(2 * var(--tool) + var(--end) + 2cqw) 0 11cqw;letter-spacing:.11em;font-size:clamp(12px,2.25cqw,18px)}
+ #dialog .court-bench{padding:1cqh 0 2.75cqh;gap:1cqh 0}
+ #dialog .court-medallion{height:min(17cqw,100%)}
+ #dialog .court-caption strong{font-size:min(3.55cqw,6cqh)}
+ #dialog .court-question{padding:1.55cqh 0 3cqh}
+ #dialog .court-question h3{font-size:min(5.1cqw,8cqh)}
+ #dialog .court-question p{font-size:clamp(14px,2.6cqw,21px)}
+ #dialog .court-question p.court-risk{margin-top:1cqh;font-size:clamp(12px,2cqw,16px)}
+ #dialog .court-actions{width:76%;margin-top:1.85cqh;height:clamp(44px,11cqh,56px)}
+ #dialog .court-actions button{font-size:min(3.5cqw,5.8cqh)}
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) #dialog .court-offer-dialog button{transition:filter .16s}
+ body:not(.reduce-motion) #dialog .court-bench::before{animation:court-glint 1.2s .15s ease-out backwards}
+ body:not(.reduce-motion) #dialog .court-actions img{animation:court-fan .55s .15s ease-out backwards}
+ body:not(.reduce-motion) #dialog .court-question .folio-divider::before,
+ body:not(.reduce-motion) #dialog .court-question .folio-divider::after{animation:court-light .65s .1s ease-out backwards}
+}
+@keyframes court-glint{from{opacity:0;transform:translateX(-270%)}60%{opacity:1;transform:translateX(15%)}}
+@keyframes court-fan{from{transform:rotate(0);opacity:.2}}
+@keyframes court-light{from{opacity:0;scale:.35 1}}

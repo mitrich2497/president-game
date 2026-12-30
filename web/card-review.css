@@ -1,8 +1,19 @@
 /* A book link in the existing heading leaves the city list and actions in place. */
 #app .study .mast-review:empty{display:none}
-#app .study .mast:has(.cr-board) .wordmark b{display:none}
-@media(max-width:1399px){
+/* The office and review buttons coexist on a chain of revealed cards.
+   Keep the last control (menu) on-screen even with three-digit rounds. */
+@media(max-width:1359px){
  #app .study .mast:has(.cr-board) .goal{display:none}
+}
+@media(min-width:1171px) and (max-width:1919px){
+ #app .study .mast:has(.cr-board) .goal span{display:none}
+ #app .study .mast:has(.cr-board) .tools .mast-tool{padding-inline:.62vw}
+ #app .study .mast:has(.cr-board) .tools .mast-tool:is(.mast-sound,.mast-toggleFull){padding-inline:.4vw}
+ #app .study .mast:has(.cr-board){gap:1vw}
+}
+@media(min-width:681px) and (max-width:930px){
+ #app .study .mast:has(.cr-board) .cr-label span{display:none}
+ #app .study .mast:has(.cr-board) .cr-board{padding-inline:9px}
 }
 #app .study .mast-review{flex:none}
 #app .study button.cr-link,#dialog button.cr-link{
@@ -16,29 +27,50 @@
 #app .study button.cr-link svg,#dialog button.cr-link svg{width:1.35em;height:1.35em;pointer-events:none}
 #app .study button.cr-link:is(:hover,:focus-visible),#dialog button.cr-link:is(:hover,:focus-visible),
 #card-review button:is(:hover,:focus-visible):not([aria-disabled=true]){filter:brightness(1.23)}
-#dialog .dl-mainhead button.cr-sheet .cr-source{
+#dialog :is(.dl-mainhead,.cl-rail) button.cr-sheet .cr-source{
  color:#fff1ce;letter-spacing:.04em;font-size:.94em;
  border-right:1px solid #f3cb8b70;padding-right:.8em;margin-right:.2em
 }
 #dialog .cr-sheet .cr-label span,#dialog .cr-inline .cr-label span{display:none}
+#dialog .cl-rail button.cr-sheet{align-self:center;min-height:36px;margin-right:auto}
+#dialog .cl-rail:has(.cr-sheet) .cl-brand{margin-right:0;line-height:1.24}
+#dialog .cl-rail:has(.cr-sheet) .cl-wallet strong{flex:none}
+@media(orientation:portrait),(max-width:1120px){
+ #dialog .cl-rail:has(.cr-sheet) .cl-brand{display:none}
+ #dialog .cl-rail button.cr-sheet{margin-inline:auto;height:36px;font-size:12px;padding:0 10px}
+}
+@media(orientation:portrait) and (max-width:485px){
+ #dialog .cl-rail button.cr-sheet{
+  display:grid;grid-template-columns:auto auto;gap:1px 8px;align-content:center;
+  justify-items:start;height:38px;line-height:1.04
+ }
+ #dialog .cl-rail button.cr-sheet svg{grid-row:1/3}
+ #dialog .cl-rail button.cr-sheet .cr-source{
+  border:0;padding:0;margin:0;font:500 clamp(9px,2.7vw,12px)/1.08 Golos,sans-serif;
+  color:#eac484;letter-spacing:0
+ }
+}
+@media(orientation:portrait) and (max-width:350px){
+ #dialog .cl-rail button.cr-sheet{grid-template-columns:auto;justify-items:center}
+ #dialog .cl-rail button.cr-sheet svg{display:none}
+}
+@media(orientation:landscape) and (max-width:900px){
+ #dialog .cl-rail button.cr-sheet .cr-source{display:none}
+}
+@media(orientation:landscape) and (max-width:670px){
+ #dialog .cl-rail button.cr-sheet .cr-label{display:none}
+}
 #dialog .folio-swan-illustration:has(.cr-art){position:relative}
 #dialog button.cr-art{position:absolute;z-index:3;top:10px;left:10px;height:40px;font-size:13px}
 #dialog button.cr-inline{font-size:12px;padding:0 9px;height:34px;gap:6px;vertical-align:middle}
-#dialog .fr-title:has(.cr-inline) small,#dialog .departure-deck:has(.cr-inline)>.folio-mark,
-#dialog .ev-swan .ev-series:has(.cr-inline) img{display:none}
+#dialog .fr-title:has(.cr-inline) small,#dialog .departure-deck:has(.cr-inline)>.folio-mark{display:none}
 #dialog .departure-deck:has(.cr-inline){gap:.6em;letter-spacing:.04em}
 #dialog .departure-deck:has(.cr-inline)>span:not(.folio-mark){display:none}
-#dialog .ev-swan .ev-series:has(.cr-inline){padding:0 8px 0 0;z-index:3;gap:5px}
-#dialog .ev-swan .ev-series .cr-link span{font:inherit;color:inherit;padding:0;border:0;letter-spacing:0}
-#dialog .ev-swan:has(.cr-inline) .ev-toolbar{pointer-events:none}
-#dialog .ev-swan:has(.cr-inline) .ev-toolbar button{pointer-events:auto}
 @media(max-width:900px),(max-height:690px){
  #dialog .dl-mainhead button.cr-sheet{font-size:12px;padding:0 10px;height:32px}
  #dialog .dl-mainhead:has(.cr-sheet)>h1{margin-top:4px}
  #dialog .departure-deck button.cr-inline{height:25px;font-size:11px}
  #dialog .fr-title button.cr-inline{height:25px;font-size:11px}
- #dialog .ev-series button.cr-inline{height:32px}
- #dialog .ev-series:has(.cr-inline)>span{display:none}
  #dialog button.cr-art{font-size:12px;top:6px;left:6px;height:34px}
 }
 @media(max-width:680px){
@@ -51,13 +83,19 @@
  #app .study .mast:has(.cr-board){gap:3px;padding-inline:3px}
  #app .study .mast:has(.cr-board) .mast-tool{min-width:0;width:11vw}
  #app .study .mast:has(.cr-board) .round{font-size:11px}
- #app .study button.cr-board{padding:0 6px;font-size:10px;gap:3px}
+ #app .study button.cr-board{min-width:34px;padding:0 6px;font-size:10px;gap:3px}
  #dialog .departure-deck:has(.cr-inline)>b{display:none}
  #dialog .dl-mainhead button.cr-sheet{height:27px;font-size:10.5px}
 }
 @media(max-height:550px) and (orientation:portrait){
  #dialog .dl-infra .dl-mainhead:has(.cr-sheet)>h1{font-size:25px;margin:2px 0 0}
- #dialog .dl-lawyer .dl-mainhead:has(.cr-sheet)>h1{font-size:26px;margin:1px 0}
+ #dialog .dl-lawyer .dl-mainhead:has(.cr-sheet)>h1{font-size:24px;margin:3px 0}
+}
+@media(max-width:319px){
+ #dialog .dl-lawyer .dl-mainhead button.cr-sheet .cr-source{display:none}
+}
+@media(max-height:560px) and (min-height:481px) and (orientation:landscape){
+ #dialog .dl-lawyer .dl-mainhead:has(.cr-sheet)>h1{margin:4px 0;font-size:26px}
 }
 @media(max-height:480px) and (orientation:landscape){
  #dialog .dl-mainhead button.cr-sheet{position:absolute;right:53px;align-self:center;height:36px}
@@ -65,7 +103,6 @@
  #dialog .dl-infra .dl-mainhead:has(.cr-sheet)>p{right:185px;width:35%;font-size:11px}
  #dialog .dl-mainhead:has(.cr-sheet)>h1{margin-top:0;width:max-content}
  #dialog .dl-lawyer .dl-mainhead:has(.cr-sheet)>p{max-width:62%}
- #dialog .ev-series button.cr-inline .cr-label{display:none}
 }
 @media(max-height:480px) and (min-width:901px){
  #dialog .dl-mainhead:has(.cr-sheet) .dl-hero-profile{display:none}

@@ -1,5 +1,5 @@
 import {accentDialog} from './illumination.js';
-import {getVotes,money,viewerId,voteTarget} from './engine.js';
+import {getVotes,viewerId,voteTarget} from './engine.js';
 
 // Presentation is observational: it never changes the campaign or consumes dice.
 const visualAnimations=new Map(),visualEphemera=new Set();
@@ -21,7 +21,13 @@ export function clearVisualEffects(){
 }
 function visualPrune(){for(const [animation,entry] of [...visualAnimations])if(!entry.element.isConnected){animation.cancel();entry.finish();}}
 function visualReveal(root,selector,stagger=45){
- [...root.querySelectorAll(selector)].forEach((element,i)=>playVisual(element,[{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{delay:Math.min(i,6)*stagger}));
+ const interactive='button,a[href],input,select,[role="button"],[data-action]';
+ [...root.querySelectorAll(selector)].forEach((element,i)=>{
+  const fixed=element.matches(interactive)||element.querySelector(interactive);
+  const duration=fixed?235:420;
+  const frames=fixed?[{opacity:.55},{opacity:1}]:[{opacity:.15,translate:'0 9px'},{opacity:1,translate:'0 0'}];
+  playVisual(element,frames,{duration,delay:Math.min(i,6)*stagger});
+ });
 }
 export function presentationPlan(before,after){
  if(!before||before.screen!==after.screen)return ['screen'];
@@ -84,7 +90,7 @@ export function createVisualDirector(root){
    if(changes.includes('hero'))visualReveal(root,'.selection-portrait,.selection-dossier',65);
    if(changes.includes('faction'))visualReveal(root,'.selection-thumbnails>button',60);
    if(changes.includes('roster'))visualReveal(root,'.selection-players,.selection-footer',0);
-   if(changes.includes('location'))visualReveal(root,'.standard .picture',30);
+   if(changes.includes('location')&&!root.querySelector('.order[data-arrival-key]'))visualReveal(root,'.standard .picture',30);
    if(changes.includes('decision')&&!root.querySelector('.order[data-arrival-key],.rp-panel'))visualReveal(root,'.standard .turn-copy,.standard .turn-actions>button',45);
   }
   if(screen==='game'&&!skipEntrance)revealTurnPanel(root,prior,current);
@@ -97,12 +103,18 @@ export function revealVisualDialog(dialog){
  delete dialog.dataset.vfxClosing;
  for(const [animation,entry] of [...visualAnimations])if(entry.element===dialog||dialog.contains(entry.element)||!entry.element.isConnected){animation.cancel();entry.finish();}
  accentDialog(dialog,playVisual,visualMotionAllowed);
+ // Register large decisions at their final hit coordinates from frame one.
+ // The inner ornaments and score markers have their own entrance.
+ if(dialog.querySelector('.swan-scene,.election-scene,.decision-sheet,.court-offer-dialog')){
+  playVisual(dialog,[{opacity:.62},{opacity:1}],{duration:215});
+  return;
+ }
  // Keep the city panorama off a full-screen scaling surface on mobile GPUs.
  if(dialog.querySelector('.city-dialog')&&globalThis.matchMedia?.('(pointer:coarse), (max-width:900px)').matches){
   visualReveal(dialog,'.city-dialog .primary',30);
   return;
  }
- playVisual(dialog,[{opacity:0,translate:'0 14px',scale:'.98'},{opacity:1,translate:'0 0',scale:'1'}],{duration:330});
+ playVisual(dialog,[{opacity:.58},{opacity:1}],{duration:230});
  visualReveal(dialog,'.modal-top,.city-model-hero,.district-landscape,.law-card,.special-detail,.faction-library>section',30);
  if(dialog.querySelector('.victory-dialog')){
   const crown=dialog.querySelector('.victory');
@@ -114,7 +126,7 @@ export function dismissVisualDialog(dialog){
  if(dialog.querySelector('.city-dialog')&&globalThis.matchMedia?.('(pointer:coarse), (max-width:900px)').matches){dialog.close();return;}
  const version=visualDialogVersions.get(dialog);
  dialog.dataset.vfxClosing='true';
- playVisual(dialog,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 8px'}],{duration:160,fill:'forwards'},()=>{
+ playVisual(dialog,[{opacity:1},{opacity:0}],{duration:135,fill:'forwards'},()=>{
   if(visualDialogVersions.get(dialog)===version){delete dialog.dataset.vfxClosing;dialog.close();}
  });
 }
@@ -140,31 +152,37 @@ export function resourceDeltas(before,after){
  return after.players.map(p=>({id:p.id,name:p.name,cash:p.cash-before.players[p.id].cash,votes:getVotes(after,p.id)-getVotes(before,p.id)})).filter(p=>p.cash||p.votes);
 }
 export function showResourceFeedback(before,after){
- const changes=resourceDeltas(before,after);if(!changes.length||document.hidden)return;
- const owner=viewerId(after),visible=changes.find(p=>p.id===owner),actor=changes.find(p=>p.id===before.current),notice=actor||visible;
- if(visible){
-  for(const [selector,delta] of [[`.score .candidate[data-player="${owner}"] .seat-budget`,visible.cash],[`.score .candidate[data-player="${owner}"] .seat-votes`,visible.votes]]){
-   const stat=document.querySelector(selector);if(!stat||!stat.getClientRects().length||!delta)continue;
-   playVisual(stat,[{boxShadow:'inset 0 0 0 1px '+(delta>0?'#b2dfb9':'#d8a18b')+',0 0 24px '+(delta>0?'#8bdab044':'#d8a18b33')},{boxShadow:getComputedStyle(stat).boxShadow}],{duration:1000});
-   playVisual(stat,[{opacity:.45,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:550});
-   if(delta>0)visualSparks(stat,7);
+ if(!visualMotionAllowed()||after.phase==='finished')return;
+ // Highlight both ends of a payment in the existing scoreboard. Never replace
+ // a balance with its delta, even during a very short turn or a mobile reflow.
+ const owner=viewerId(after);
+ for(const {id,cash,votes} of resourceDeltas(before,after)){
+  const seat=document.querySelector(`.score .candidate[data-player="${id}"]`);
+  const bar=document.querySelector(`.turnhead .turn-identity[data-actor="${id}"]`)?.parentElement.querySelector('.balance');
+  const targets=[[seat?.querySelector('.seat-budget'),cash],[seat?.querySelector('.seat-votes'),votes],[bar,cash]];
+  for(const [stat,delta] of targets){
+   if(!stat||!delta||!stat.getClientRects().length)continue;
+   const glow=delta>0?'#abffe1':'#ffb490';
+   playVisual(stat,[
+    {color:glow,textShadow:'0 0 7px '+glow+'9c',offset:0},
+    {color:glow,textShadow:'0 0 4px '+glow+'3d',offset:.42},
+    {color:getComputedStyle(stat).color,textShadow:'none'}
+   ],{duration:1060});
+   if(delta>0&&id===owner&&stat!==bar)visualSparks(stat,5);
   }
-  if(visible.votes){
-   const progress=document.querySelector(`.score .candidate[data-player="${owner}"] .gauge>span`),target=voteTarget(after),from=Math.min(100,getVotes(before,owner)/target*100),to=Math.min(100,getVotes(after,owner)/target*100);
-   playVisual(progress,[{width:from+'%'},{width:to+'%'}],{duration:850});
+  if(votes){
+   const progress=seat?.querySelector('.gauge>span'),target=voteTarget(after);
+   const from=Math.min(100,getVotes(before,id)/target*100),to=Math.min(100,getVotes(after,id)/target*100);
+   playVisual(progress,[{width:from+'%'},{width:to+'%'}],{duration:740});
   }
  }
- // The single-die recap already shows the cost and support. Keep the end button clear.
- if(!notice||after.cardRoll)return;
- const flash=document.createElement('div');flash.className='resource-flash vfx-resource';flash.setAttribute('role','status');
- const label=document.createElement('small');label.textContent=notice.name;flash.append(label);
- for(const [delta,text,kind] of [[notice.cash,money(Math.abs(notice.cash)),'funds'],[notice.votes,Math.abs(notice.votes)+'% поддержки']]){
-  if(!delta)continue;const part=document.createElement('span');part.className=delta>0?'gain':'loss';if(kind)part.classList.add(kind);part.textContent=(delta>0?'+':'−')+text;flash.append(part);
+}
+export function showActorChange(){
+ for(const label of document.querySelectorAll('.turnhead .kicker,.mast .scene-actor .kicker')){
+  if(!label.getClientRects().length)continue;
+  playVisual(label,[{color:'#fff6c1',textShadow:'0 0 12px #fff3a477'},{color:'#fff6c1',offset:.32},{}],{duration:1040});
  }
- const host=document.querySelector('#effects-layer');if(!host)return;
- host.querySelectorAll('.vfx-resource').forEach(el=>el.remove());host.append(flash);
- if(!visualMotionAllowed()){setTimeout(()=>flash.remove(),2300);return;}
- visualTransient(flash,[{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0',offset:.12},{opacity:1,translate:'0 0',offset:.82},{opacity:0,translate:'0 -8px'}],{duration:2300});
+ document.querySelector('.score .candidate.current')?.classList.add('new-turn');
 }
 export function emphasizeDevelopment(position){
  const tile=document.querySelector(`[data-tile="${position}"]`);if(!tile)return;

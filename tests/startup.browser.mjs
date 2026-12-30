@@ -31,11 +31,16 @@ async function visit(ts,fail='',delay='.css'){
  if(fail){
   await retry.waitFor();
   assert.equal(await menu.count(),0);
+  assert.ok(await page.locator('#launch-status[data-error]').isVisible());
+  assert.match(await page.locator('#launch-message[role=status]').innerText(),/соединение/);
+  const {x,y,width,height}=await retry.boundingBox();
+  assert.ok(x>=0&&y>=0&&x+width<=390&&y+height<=844&&height>=44,'Retry visible and tappable');
   fail='';
-  await retry.click();
+  await retry.tap();
  }
  await menu.waitFor();
  assert.equal(await retry.count(),0);
+ assert.equal(await page.locator('#launch-status').count(),0);
  assert.equal(await page.locator('link[rel=preload][as=font]').count(),2);
  assert.equal(await page.locator('link[rel=preconnect]').count(),0);
  const keys=[...calls].sort();

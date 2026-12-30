@@ -40,6 +40,15 @@ try{
   };
   await page.goto(url.href,{waitUntil:'domcontentloaded'});
   await press('[data-action=resume]:visible');
+  await page.locator('.mast .cr-board').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const outside=await page.locator('.mast button').evaluateAll(buttons=>buttons.flatMap(button=>{
+   const {x,y,width,height,right}=button.getBoundingClientRect();
+   if(!width||!height)return [];
+   const hit=button.contains(document.elementFromPoint(x+width/2,y+height/2));
+   return x<-.5||right>innerWidth+.5||!hit?[button.dataset.action]:[];
+  }));
+  assert.deepEqual(outside,[],'Header actions must be reachable after a second draw at '+width+'×'+height);
   await press('#app [data-action=travel]:visible');
   await press('#dialog [data-action=infraPage][data-page="1"]');
   await press('#dialog [data-action=infraTarget][data-position="13"]');
@@ -71,6 +80,12 @@ try{
   assert.equal(result.regions[5].infrastructure[0],1);
   assert.equal(result.players[0].position,44);
   assert.equal(result.decision.kind,'end');
+  await press('#dialog [data-action=cityLevel][data-level=headquarters]');
+  const afterPlacement=await saved();
+  assert.equal(await review('#dialog .civic-ledger [data-action=reviewCard]'),'Трудолюбие');
+  await press('#card-review .cr-return');
+  await page.locator('#dialog .cl-terms[data-preview-level=headquarters]').waitFor();
+  assert.equal(await saved(),afterPlacement);
   await press('#dialog [data-action=close]:visible');
   await press('#app [data-action=end]:visible');
   await page.locator('#app [data-action=reviewCard]').waitFor({state:'detached'});

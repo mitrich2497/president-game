@@ -299,6 +299,12 @@ body.vk-launch #atlas .atlas-close{flex:none}
  #atlas .town-choice{min-height:34px;padding:.27em 0;font-size:clamp(10px,3.44cqw,13px)}
  #atlas .city-choices{padding:4px 7px 7px}
 }
+/* Keep each city shortcut tactile in a compact atlas without moving its frame.
+   The 1px button border and 4px / 7px row padding make room for a 44px target. */
+@media (orientation:portrait) and (max-height:730px),(orientation:landscape) and (max-height:510px){
+ #atlas .town-choice{position:relative}
+ #atlas .town-choice::after{content:'';position:absolute;inset:-5px 0 -8px}
+}
 @media(orientation:landscape) and (max-height:370px){
  #atlas .topic{display:none}
  #atlas .atlas-copy{gap:2px}

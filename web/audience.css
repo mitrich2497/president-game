@@ -1,0 +1,121 @@
+/* Appointment at the Kremlin. All dates remain live. */
+.study .audience{container-name:appointment}
+.study .audience .aud-mural{
+ flex:1 1 0;flex-direction:column;justify-content:flex-end;gap:1.55cqh;
+ margin:3px 3px 0;padding:0 4cqw 2.8cqh;overflow:hidden;border-radius:10px 4px 0 0;
+ background:linear-gradient(0deg,#021914 1%,#03110de0 15%,#07161285 24%,transparent 42%),
+  url(./assets/turn-scenes/kremlin-desk.webp) 55% 60% / cover
+}
+.aud-mural::after{
+ content:"";position:absolute;inset:auto 4% 0;height:1px;
+ background:linear-gradient(90deg,transparent,#bc843a,#ffeeb9,#bc843a,transparent)
+}
+.aud-mural>small{font:650 clamp(11px,3.8cqw,20px)/1 var(--type,Golos,sans-serif);letter-spacing:.15em;text-transform:uppercase;color:#ffe29d}
+.aud-mural>strong{font:700 clamp(23px,10.36cqw,62px)/.95 var(--serif);letter-spacing:-.025em;white-space:nowrap}
+.aud-mural>.ui-icon{
+ position:absolute;right:5.7cqw;top:min(8.15cqw,4.1cqh);border:1px solid #e8c479;color:#ffdd91;
+ width:clamp(23px,7cqw,40px);height:auto;padding:.1em;
+ border-radius:50%;background:#140e04e8;box-shadow:0 1px 5px #0009
+}
+.aud-body{
+ display:flex;align-items:stretch;flex:none;flex-direction:column;
+ gap:2.55cqh;padding:2.6cqh 5.3cqw;font-family:var(--serif);text-shadow:0 2px 2px #000a
+}
+.aud-label,.study .audience .aud-cta button{justify-content:center;gap:.45em;display:flex;align-items:center}
+.aud-label{
+ font:700 clamp(17px,6.6cqw,35px)/1 var(--serif);color:#ffdc91
+}
+.aud-label svg,.aud-cta svg{width:1.12em;height:auto}
+.aud-label svg:last-child,.aud-cta svg:last-child{transform:scaleX(-1)}
+.aud-rounds{
+ --seal:min(14.5cqw,8.35cqh,80px);
+ position:relative;list-style:none;padding:0;margin:0;
+ display:flex;justify-content:space-evenly;isolation:isolate;line-height:1
+}
+.aud-rounds::before{
+ content:"";position:absolute;top:calc(var(--seal)*.5);height:2px;inset-inline:1.4%;
+ box-shadow:0 1px 2px #000a;background:linear-gradient(90deg,transparent,#e19844 8%,#ffed97,#e19844 92%,transparent);z-index:-1
+}
+.aud-rounds li{display:grid;justify-items:center;gap:1cqh;width:33.33%;align-content:start}
+.aud-rounds li>span{font:650 clamp(15px,4.97cqw,26px)/1 var(--serif);white-space:nowrap;letter-spacing:-.025em}
+.aud-rounds b{
+ display:grid;place-items:center;position:relative;
+ width:var(--seal);height:var(--seal);line-height:1;letter-spacing:-.03em;
+ border:2px solid #ffe6a1;border-radius:50%;color:#fff3cb;
+ font-size:calc(var(--seal)*.66);
+ background:linear-gradient(120deg,#86501c,#3a1c04 58%,#794513);
+ box-shadow:0 3px 6px #000d,inset 0 0 0 1px #5a3109,inset 0 0 0 2px #ffc261,inset 0 2px 6px #000
+}
+.aud-rounds .aud-now b::after{
+ content:"";position:absolute;bottom:-.115em;width:.22em;aspect-ratio:1;border:1px solid #fff9d2;
+ border-radius:50%;background:#fffadc;box-shadow:0 0 4px #ffcd53,0 0 9px 2px #f4a12d
+}
+.aud-rounds .aud-skip b{
+ border:2px solid #eb9062;background:radial-gradient(ellipse at 30% 34%,#b84428 4%,#7c2419 47%,#54130c 66%,#b63923 69%);
+ box-shadow:0 0 0 1px #2e0c05,0 3px 4px #000d,inset 0 1px 2px #ffac7b,inset 0 -3px 2px #5a0e00
+}
+.aud-rounds .aud-back b{
+ border-color:#ffdc89;border-radius:24% 10%;background:linear-gradient(115deg,#065043,#0c231f 84%);
+ box-shadow:0 2px 4px #000e,inset 0 0 0 1px #503006,inset 0 0 0 2px #ffde8c85
+}
+.aud-rounds b[data-digits="2"]{font-size:calc(var(--seal)*.568)}
+.aud-rounds b[data-digits="3"]{font-size:calc(var(--seal)*.425)}
+.aud-rounds b[data-digits="4"]{font-size:calc(var(--seal)*.33)}
+.aud-body p{
+ margin:0;text-align:center;text-wrap:balance;color:#fff4de;
+ font:500 clamp(13px,min(4.44cqw,3.8cqh),23px)/1.22 var(--type,Golos,sans-serif)
+}
+.aud-body p strong{display:block;color:#ffdc8a}
+.study .audience .aud-cta{
+ flex:none;display:block;padding:0 5.45cqw min(5.5cqw,3cqh)
+}
+.study .audience .aud-cta button{
+ width:100%;min-height:clamp(45px,10.57cqh,94px);
+ background:linear-gradient(115deg,transparent 26%,#fff7be75 58%,transparent 75%),linear-gradient(#fff5b4,#eec16a 59%,#cc8239);
+ box-shadow:0 3px 5px #000d,0 0 0 1px #51290e,inset 0 0 0 2px #986630,inset 0 0 0 3px #ffe0a2,0 0 16px #f8bf521a;
+ border:2px solid #ffde96;border-radius:.32em;color:#311903;
+ font:700 clamp(17px,7.44cqw,41px)/1 var(--serif);text-shadow:0 1px #fffa
+}
+.aud-cta svg{color:#8e501a}
+.study .audience .aud-cta button:disabled{filter:saturate(.6)}
+@media(hover:hover){
+ .study .audience button:enabled:hover{filter:brightness(1.09)}
+}
+@container appointment (height < 490px) or (aspect-ratio > 1/1){
+ .study .audience .aud-mural{
+  align-items:flex-start;justify-content:center;padding:1.5cqh 6cqw;gap:2.3cqh;min-height:0;
+  background:linear-gradient(90deg,#02150feb 10%,#021610df 34%,#02161055 59%,transparent 76%),
+    url(./assets/turn-scenes/kremlin-desk.webp) right 60%/65% auto no-repeat
+ }
+ .aud-signet{margin-left:7cqw}
+ .aud-mural>small{padding-left:9cqw;font-size:clamp(10px,min(3.35cqw,4.25cqh),15px)}
+ .aud-mural>strong{font-size:clamp(19px,min(7.7cqw,10cqh),36px)}
+ .aud-mural>.ui-icon{top:3cqh;right:4.7cqw}
+ .aud-body{padding:2cqh 5cqw 3.65cqh;gap:3.1cqh}
+ .aud-label{font-size:clamp(16px,min(5.55cqw,7.3cqh),27px)}
+ .aud-rounds{--seal:min(14.4cqw,14cqh,61px)}
+ .aud-rounds li>span{font-size:clamp(14px,min(5.08cqw,5.7cqh),23px)}
+ .aud-body p{font-size:clamp(13px,min(4.15cqw,5.45cqh),18px)}
+ .study .audience .aud-cta button{min-height:clamp(42px,16.75cqh,77px);font-size:clamp(18px,min(7.15cqw,8.74cqh),34px)}
+}
+@container appointment (height < 260px){
+ .aud-label,.aud-signet{display:none}
+ .aud-body{padding:2.32cqh 4cqw;gap:2.74cqh}
+ .aud-mural>.ui-icon{top:50%;transform:translateY(-50%)}
+ .aud-mural>small{padding-left:0}
+ .aud-rounds{--seal:min(15.32cqw,16cqh)}
+ .aud-rounds li>span{font-size:clamp(13px,min(5.1cqw,7.1cqh),18px)}
+ .aud-body p{font-size:clamp(12px,min(3.97cqw,6cqh),14px)}
+ .study .audience .aud-cta button{min-height:clamp(36px,18.64cqh,46px)}
+}
+@container appointment (height < 208px){
+ .aud-body{padding:2.3cqh 4cqw;gap:1.88cqh}
+ .study .audience .aud-mural{padding-block:0;gap:4px}
+ .audience[data-gift=true] .aud-mural>small{display:none}
+ .audience[data-gift=true] .aud-rounds li>span{font-size:13px}
+}
+@container appointment (width < 304px){
+ .aud-rounds li>span{font-size:12px}
+ .aud-cta svg{display:none}
+ .aud-body p{font-size:12px}
+}

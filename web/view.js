@@ -4,15 +4,19 @@ import {civicMark} from './engraving.js';
 import {specialGuide} from './special-guide.js';
 import {resultBudget} from './round-chart.js';
 import {GATES,EXIT_GATES} from './airport-hub.js';
-import {canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard,lapIncome} from './engine.js';
-import {arrivalIdentity,arrivalKind,developmentShortfall} from './arrival-ui.js';
+import {airportTransferInfo,canChooseAirportTile,canSwapAfterCourt,canControl,SWAN,cardChoice,cardDieOutcome,cardDieCost,isDieCard,lapIncome} from './engine.js';
+import {arrivalIdentity,arrivalKind,developmentShortfall,endTurnLabel} from './arrival-ui.js';
+import {audiencePanel} from './audience.js';
+import {counselPanel} from './counsel.js';
 import {turnIdentity,turnMast,turnRoster,updateTurnMast} from './turn-roster.js';
 import {courtChoicePanel} from './court-choice.js';
 import {routeBudget} from './city-budget.js';
+import {infrastructureForecast} from './office-advice.js';
 import {maneuverPanel,maneuverOverlay} from './maneuver.js';
 import {cityOffer} from './city-offer.js';
+import {reviewButton} from './card-review.js';
 import {turnBrief} from './turn-brief.js';
-import {deckAsset} from './deck-folio.js';
+import {deckAsset,swanPainting} from './deck-folio.js';
 import {regionMarkers,infrastructureSummary,campaignFlag,ownerReceipts} from './infrastructure-ui.js';
 import {DECK_NAMES,deckTileLabel,swanTerms} from './deck-ui.js';
 import {rollForecast,forecastPanel,routeArt} from './tactics.js';
@@ -75,7 +79,7 @@ export function die(value,rolling=false){
 }
 function cardToss(s,value){
  const player=s.players[actionPlayerId(s)],card=s.decision.card;
- const {delta,summary}=cardDieOutcome(player,card,value);
+ const {delta,summary}=cardDieOutcome(player,card,value,s);
  const rule=cardChoice(s).find(option=>option.value==='roll').details;
  // All six faces belong to one physical die. Opposite faces add up to seven.
  const [right,top]=[null,[2,3],[3,1],[1,2],[2,1],[1,3],[3,2]][value];
@@ -164,8 +168,7 @@ function command(s,busy,rolling=false){
  const primary=actionButton;
  const secondary=(text,a,extra,disabled)=>actionButton(text,a,disabled,true,extra);
  const p=s.players[actionPlayerId(s)],disabled=busy||!canControl(s),d=s.decision;let actions='',context='';
- const endLabel=s.extraRoll&&!p.airportPending&&!p.jail&&!p.skip
-  ?(s.cardRoll?'Ход за дубль':'Бросить ещё раз'):'Завершить ход';
+ const endLabel=endTurnLabel(s);
  if(s.phase==='finished'){context=`<strong>${esc(s.players[s.winner].name)} побеждает</strong><span>${getVotes(s,s.winner)}% поддержки · ${resultBudget(s.players[s.winner].cash)}</span>`;actions=primary('Итоги партии','results');}
  else if(s.phase==='ready'&&s.airportDice){
   const flight=flightPlan(s.lastExit,s.airportDice,p.persona);
@@ -186,9 +189,6 @@ function command(s,busy,rolling=false){
  }else if(d.kind==='courtAccusation'){
   context=`<strong>Обвинение: ${esc(s.players[d.target].name)}</strong><span>Выберите закрытую карту соперника или откажитесь. Суд может решить дело против вас.</span><small>Решает ${esc(p.name)}.</small>`;
   actions=primary('Обвинить · выбрать карту','courtAccuse',disabled)+secondary('Не обвинять','courtDecline','',disabled);
- }else if(d.kind==='reaction'){
-  context=`<strong>Ответный иск Керенского</strong><span>${esc(d.text)}</span><small>После решения продолжается ход: ${esc(s.players[s.current].name)}.</small>`;
-  actions=primary('Предъявить ответный иск','sue',disabled)+secondary('Отказаться от иска','reactionNo','',disabled);
  }else if(d.kind==='cardChoice'){
   context=`<span>${esc(d.prompt||d.card.text)}</span>`;
   actions=primary(d.purpose==='freedom'?'Выбрать маршрут':'Открыть варианты','eventCard',disabled);
@@ -200,13 +200,15 @@ function command(s,busy,rolling=false){
   context=`<span>${esc(d.card.text)}</span>`;
   actions=primary('Открыть командировку','eventCard',disabled);
  }else{
-  context=`<strong>${esc(d.title||deckTileLabel(p.position))}</strong><span>${esc(d.text||'')}</span>`;
+  // Older saves promised a flight even when another card was still pending.
+  const transfer=p.airportPending&&d.kind==='end'&&d.title==='Пересадка в аэропорту';
+  context=`<strong>${esc(d.title||deckTileLabel(p.position))}</strong><span>${esc(transfer?airportTransferInfo(s).text:d.text||'')}</span>`;
   if(infrastructureTurn(s)){
-   if(!d.followup)context='<span>'+esc(d.text)+'</span>';
-   actions=primary(d.followup?'Продолжить':'Выбрать действие','infraOpen',disabled)+secondary(endLabel,'end','',disabled);
+   const stop=!d.followup&&infrastructureForecast(s,p.position,p.cash);
+   if(!d.followup)context='<span>'+esc(stop.blocked?stop.text:d.text)+'</span>';
+   actions=primary(d.followup?'Продолжить':stop.blocked?'Подробнее':'Выбрать действие','infraOpen',disabled)+secondary(endLabel,'end','',disabled);
   }
   else if(d.kind==='lawyerSecond'){context+=`<small>Можно предъявить второй иск другому сопернику.${d.costsPaid?' Повторные издержки оплачивать не придётся.':''}</small>`;actions=primary('Второй иск · способность','sue',disabled)+secondary(endLabel,'end','',disabled);}
-  else if(d.kind==='lawyer'){context='<span>'+esc(d.text)+'</span>';actions=primary('Предъявить иск','sue',disabled)+`<div class="turn-pair">${secondary('Заменить карту','swap','',disabled)}${secondary(endLabel,'end','',disabled)}</div>`;}
   else actions=primary(endLabel,'end',disabled);
  }
  return {actions,context};
@@ -263,11 +265,12 @@ export const choosingDestination=s=>s.phase==='decision'&&s.decision?.kind==='ai
 
 function destinationHint(s,position){
  if(CITY_BY_ID[position])return 'Ваш город · '+cityVotes(s,position)+'% поддержки';
+ if(TILE_BY_ID[position].kind==='infra')return infrastructureForecast(s,position,s.players[s.current].cash).text||'Выберите действие с объектом.';
  return {
   start:'Без выплаты за проход «Старта».',court:'Соперники смогут вас обвинить.',
   president:s.players[s.current].persona==='lenin'?'Ленин не пропустит ход.':'Вы пропустите следующий ход.',
   swan:'Возьмите карту события.',travel:'Возьмите карту маршрута.',
-  lawyer:'Предъявите иск или замените карту.',infra:'Постройте объект или уберите чужой.'
+  lawyer:'Предъявите иск или замените карту.'
  }[TILE_BY_ID[position].kind];
 }
 
@@ -316,16 +319,17 @@ function goalMeter(symbol,label,current,target,value,goal){
 }
 function turnHome(s,{title,caption,detail,summary,busy}){
  const p=s.players[s.current],votes=getVotes(s,p.id),target=voteTarget(s);
+ const budget=(p.cash/1000).toLocaleString('ru-RU',{maximumFractionDigits:4});
  return `<section class="rp-home">
   <button class="rp-hero" style="--scene:url(${routeArt(p.position)})" ${detail} ${busy?'disabled':''} aria-label="Подробнее — ${esc(title)}">
    <span class="rp-art" aria-hidden="true"></span>
    <i class="rp-info">${icon('info')}</i>
    <span class="rp-address"><span><small>${esc(caption)}</small><b class="rp-name" data-long="${title.length>12}">${esc(title)}</b></span></span>
   </button>
-  ${summary?`<div class="rp-notice" role="status">${summary}</div>`:`<div class="rp-goals">
+  ${summary?`<div class="rp-notice" role="status">${summary}</div>`:`<div class="rp-goals" data-long="${budget.length>5}">
    <div class="rp-rule">Для победы</div>
    ${goalMeter('people','Голоса',votes,target,votes+'%',target+'%')}
-   ${goalMeter('coins','Бюджет',p.cash,15000,(p.cash/1000).toLocaleString('ru-RU',{maximumFractionDigits:2}),'15 млрд ₽')}
+   ${goalMeter('coins','Бюджет',p.cash,15000,budget,'15 млрд ₽')}
   </div>`}
  </section>`;
 }
@@ -341,10 +345,10 @@ function readyBrief(s,ui,content){
 
 function standardBrief(s,busy,rolling,ui,completed){
  const pos=s.players[s.current].position,c=CITY_BY_ID[pos],d=s.decision,kind=AIRPORTS.includes(pos)?'airport':TILE_BY_ID[pos]?.kind;
- const hasCard=['cardChoice','swan','travel'].includes(d?.kind),deck=hasCard&&(d.deck||d.kind);
+ const hasCard=s.phase==='decision'&&['cardChoice','swan','travel'].includes(d?.kind),deck=hasCard&&(d.deck||d.kind);
  const card=completed||(hasCard?d.card:null);
  const title=card?card.name:kind==='airport'?'Аэропорт':deckTileLabel(pos);
- const art=card?.number?deckAsset((completed?'swan':deck)+'-'+String(card.number).padStart(2,'0')):
+ const art=card?.number?(completed||deck==='swan'?swanPainting(card):deckAsset(deck+'-'+String(card.number).padStart(2,'0'))):
   kind==='infra'?'./assets/works/bridge-mobile.webp':
   pos===5?'./assets/reference-v30/yaroslavl-panorama.png':pos===1?'./assets/reference-v16/moscow-panorama.png':
   c?CITY_ICON_ASSETS[pos]:kind==='start'?'./assets/salon/itinerary.webp':DESIGN_ASSETS[kind]||DESIGN_ASSETS.president;
@@ -378,14 +382,16 @@ function standardBrief(s,busy,rolling,ui,completed){
 function turnOrder(s,busy,stagedDice,ui,selected){
  const completed=s.phase==='decision'&&s.decision?.kind==='end'&&SWAN.find(c=>isDieCard(c)&&
   (s.cardRoll?c.id===s.cardRoll.cardId:c.name===s.decision.title));
- const offer=cityOffer(s,{icon,busy});
- const specialized=!offer&&turnBrief(s,{busy,icon,choice:ui.choice});
+ const decision=s.phase==='decision'&&s.decision.kind;
+ const folio=decision==='president'?audiencePanel(s,{icon,busy}):
+  ['lawyer','reaction'].includes(decision)?counselPanel(s,{icon,busy}):cityOffer(s,{icon,busy});
+ const specialized=!folio&&turnBrief(s,{busy,icon,choice:ui.choice});
  const kind=!specialized?'standard':s.decision.kind==='travel'?'journey':s.decision.kind==='cardChoice'?'exchange':'city';
- const key=arrivalIdentity(s);
- const arrival=key?`data-arrival-key="${key}" data-arrival-kind="${arrivalKind(s)}" data-arrival-position="${s.players[s.current].position}"`:'';
+ const scene=arrivalKind(s)||(folio?decision:null),key=arrivalIdentity(s,scene);
+ const arrival=key?`data-arrival-key="${key}" data-arrival-kind="${scene}" data-arrival-position="${s.players[s.current].position}"`:'';
  return `<aside class="order ${kind}" ${arrival} aria-label="Панель хода" aria-busy="${busy}">
   ${turnTitle(s,stagedDice,completed)}
-  ${choosingDestination(s)?destinationBrief(s,selected,busy):offer||specialized||standardBrief(s,busy,!!stagedDice,ui,completed)}
+  ${choosingDestination(s)?destinationBrief(s,selected,busy):folio||specialized||standardBrief(s,busy,!!stagedDice,ui,completed)}
  </aside>`;
 }
 
@@ -441,7 +447,7 @@ function cityInfrastructureSheet(s,position){
  return `<details class="city-infra-sheet"><summary>${icon('hq')}<span>${label}</span><b>К показателям города</b></summary>${infrastructureSummary(s,position)}</details>`;
 }
 
-export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas=!interactive}={}){
+export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas=!interactive,origin}={}){
  const c=CITY_BY_ID[position];
  if(!c){
   const kind=AIRPORTS.includes(position)?'airport':TILE_BY_ID[position]?.kind;
@@ -466,7 +472,8 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  const compare=!atlas&&r&&preview.level!==r.level;
  const current=!atlas&&r?.level===preview.level;
  const tip=showAction?plan.hint:preview.level==='regional_office'?'Нужны штабы во всех городах округа. Николай II может открыть отделение раньше.':preview.level==='headquarters'?'Штаб повышает поддержку и плату за остановку.':r?'Плату за остановку получает владелец города.':'Откройте кампанию при остановке в этом городе.';
- const back=atlas?'cities':'close',backLabel=atlas?'К атласу':'К полю';
+ const back=atlas?'cities':'close';
+ const backLabel=atlas?'К атласу':origin==='scene'?'В кабинет':origin==='ledger'?'К городам':origin==='map'?'К карте':'К полю';
  const priceLabel=preview.level==='base'?'Цена кампании':preview.level==='headquarters'?'Цена штаба':'Цена отделения';
  const stepLabels=['Влияние','Штаб','Отделение'];
  const steps=Object.keys(CITY_LEVEL_NAMES).map((id,i)=>{
@@ -478,6 +485,7 @@ export function cityDetails(s,position,{interactive=true,previewLevel=null,atlas
  <header class="cl-rail">
  <button class="cl-back" data-action="${back}" aria-label="${backLabel}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>${backLabel}</button>
  <div class="cl-brand">${atlas?'Атлас городов':'Развитие города'}</div>
+ ${atlas?'':reviewButton(s,'sheet')}
  ${atlas?'':`<div class="cl-wallet"><img alt="" src="${AVATAR_ASSETS[p.persona]}"><span><small>${actorHeading(s)}</small><b>${esc(p.name)}</b></span><strong>${icon('coins')}${money(p.cash)}</strong><strong>${icon('people')}${total}%</strong></div>`}
  <button class="cl-fit" data-action="toggleFull" aria-label="На весь экран">${icon('fit')}</button>
  </header>

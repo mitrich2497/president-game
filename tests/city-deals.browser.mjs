@@ -25,7 +25,7 @@ async function check(width,height){
   await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
   const bad=await page.locator('.office-deals').evaluate(root=>{
    const errors=[];
-   for(const node of root.querySelectorAll('button, input, .deal-header, .deal-recipient, .deal-badge, .deal-ident, .deal-caption h3, .deal-note, .deal-row, .deal-row strong, .deal-stats, .deal-paper')){
+   for(const node of root.querySelectorAll('button, input, .deal-letter, .mail-who h2, .mail-note, .deal-header, .deal-recipient, .deal-badge, .deal-ident, .deal-caption h3, .deal-note, .deal-row, .deal-row strong, .deal-stats, .deal-paper')){
     const r=node.getBoundingClientRect();
     if(r.left< -1||r.top< -1||r.right>innerWidth+1||r.bottom>innerHeight+1||node.scrollHeight>node.clientHeight+3||node.scrollWidth>node.clientWidth+3)
      errors.push(node.outerHTML.slice(0,100)+' '+[r.left,r.top,r.right,r.bottom,node.scrollWidth,node.clientWidth,node.scrollHeight,node.clientHeight]);
@@ -51,10 +51,15 @@ async function check(width,height){
     rect.y+rect.height<=payment.y||rect.y>=payment.y+payment.height,'Payment notice covers '+key);
   }
   assert.doesNotMatch(await body(),/Омск/);
+  assert.equal(await el('city').inputValue(),'45','Сразу доступен следующий победный выкуп');
   await el('city').selectOption('1');assert.ok(await el('review').isDisabled());
   await press('private');
   await el('price').fill('0');assert.ok(await el('offer').isDisabled());
-  await el('buyer').selectOption('2');await el('price').fill('580');
+  await el('buyer').selectOption('2');await el('price').fill('2001');
+  assert.match(await body(),/До победы.*350 млн.*покупателю не хватает 1 млн/s);
+  assert.doesNotMatch(await body(),/Победа по бюджету/);
+  await el('price').fill('580');
+  assert.match(await body(),/Победа по бюджету/);
   await page.locator('.office-receipt').waitFor({state:'detached'});
   await fit('offer');
   await press('offer');await el('cancel').waitFor();await fit('pending');
@@ -79,9 +84,24 @@ async function check(width,height){
   await scene('deal-inbox');
   await el('reveal').waitFor();
   assert.doesNotMatch(await body(),/Омск|450|Колчак/);
+  assert.match(await body(),/Николай II[\s\S]*игроку\s+2/);
+  assert.equal(await page.locator('[data-deal=accept],[data-deal=decline]').count(),0);
   assert.equal(await page.locator('.deal-panorama').count(),0);
-  await page.keyboard.press('Escape');await press('reveal');
+  await fit('sealed');
+  await page.keyboard.press('Escape');
+  if(width===320&&height===480){
+   // The bottom of the opener and the top of Buy can share one point.
+   // Replaying both clicks in one task makes this independent of test load.
+   const ignored=await el('reveal').evaluate(open=>{
+    const r=open.getBoundingClientRect();
+    const tap=detail=>new MouseEvent('click',{bubbles:true,cancelable:true,clientX:r.right-25,clientY:r.bottom-2,detail});
+    open.dispatchEvent(tap(1));
+    return !document.querySelector('[data-deal=accept]').dispatchEvent(tap(2));
+   });
+   assert.ok(ignored,'Opening a letter must not also agree to buy a city');
+  }else await press('reveal');
   await fit('buy');
+  assert.match(await body(),/Омск/);
   assert.match(await page.locator('.deal-header .deal-recipient').innerText(),/Николай II/);
   await page.keyboard.press('Escape');
   await press('accept');

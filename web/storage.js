@@ -191,7 +191,7 @@ export function parseCampaign(raw){
   }
   if(s.phase==='airport')valid(p.airportPending&&!p.jail&&!p.skip);
   if(s.phase==='jailed')valid(p.jail>0);
-  if(s.phase==='ready')valid(!p.airportPending&&!p.jail&&!p.skip);
+  if(s.phase==='ready')valid(!p.airportPending&&!p.jail);
   if(s.phase==='finished')valid(integer(s.winner,0,last)&&(s.players[s.winner].cash>=15000||getVotes(s,s.winner)>=voteTarget(s)));
   else valid(s.winner===null);
   const result={version:1,players:s.players,current:s.current,round:s.round,phase:s.phase,decision:s.decision,lastDice:s.lastDice,extraRoll:s.extraRoll,regions:s.regions,log:s.log,serial:s.serial,winner:s.winner,mode:s.mode,scenario:s.scenario,decks:{swan:s.decks.swan,travel:s.decks.travel,...(s.decks.edition===2?{edition:2,lawyer:s.decks.lawyer}:{})},...(cardChain?{cardChain}:{}),transition:null};
@@ -213,6 +213,9 @@ export function parseCampaign(raw){
    if(exit)result.lastExit={...exit};
   }
   const atExit=result.phase==='ready'&&result.lastExit?.district&&p.position===result.lastExit.position;
+  // A second or delegated trip can choose a district while the next normal
+  // turn is already forfeited. The roll from «Гибкость» is still due now.
+  if(result.phase==='ready'&&p.skip)valid(atExit&&cardChain?.used.travel.includes('flexibility')&&!s.extraRoll&&!s.lastRoll&&!s.cardRoll);
   if(s.airportDice!==undefined){
    valid(result.airportMode==='classic'&&atExit&&!s.extraRoll&&!s.lastRoll&&!s.cardRoll&&!cardChain);
    valid(Array.isArray(s.airportDice)&&s.airportDice.length===2&&s.airportDice.every((die,i)=>die===s.lastDice[i]));

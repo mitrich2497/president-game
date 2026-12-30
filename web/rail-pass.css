@@ -1,0 +1,156 @@
+/* A ticket fits the remaining panel, even when VK reserves vertical space. */
+.study .rail-pass{--gold:#ffd984;container-name:rail}
+.study .rail-pass .rail-hero{
+ flex:1 1 0;flex-direction:column;justify-content:flex-end;gap:1.55cqh;
+ margin:3px 3px 0;padding:0 3cqw 2.8cqh;overflow:hidden;border-radius:10px 4px 0 0;
+ background:linear-gradient(0deg,#041914 1%,#07140ef0 13%,#0d151293 27%,transparent 44%),
+  var(--rail-art) 50% 43% / cover
+}
+.rail-hero::after,.rail-detail::before{
+ content:"";position:absolute;inset:auto 4% 0;height:1px;
+ background:linear-gradient(90deg,transparent,#bc843a,#ffeeb9,#bc843a,transparent)
+}
+.rail-hero>small{
+ font:700 clamp(11px,3.54cqw,19px)/1 var(--type,Golos,sans-serif);
+ letter-spacing:.1em;text-transform:uppercase;color:#ffe29d;white-space:nowrap
+}
+.rail-hero>strong{
+ font:700 clamp(23px,10.36cqw,62px)/.95 var(--serif);
+ letter-spacing:-.025em;white-space:nowrap
+}
+.rail-hero>strong[data-long=true]{font-size:clamp(20px,9cqw,53px)}
+.rail-hero>.ui-icon{
+ position:absolute;right:5.7cqw;top:min(8.15cqw,4.1cqh);border:1px solid #e8c479;color:#ffdd91;
+ width:clamp(23px,7cqw,40px);height:auto;padding:.1em;
+ border-radius:50%;background:#140e04e8;box-shadow:0 1px 5px #0009
+}
+.rail-receipt{
+ margin:1.85cqh 4.25cqw 0;position:relative;
+ display:grid;flex:none;gap:1.75cqh;filter:drop-shadow(0 3px 5px #0009)
+}
+.rail-paper{
+ --disc:min(13cqw,7.6cqh);
+ position:relative;display:flex;align-items:center;justify-content:space-between;
+ height:min(42cqw,24.5cqh);padding:0 3.3cqw;
+ background:#fff0c1 url(./assets/turn-scenes/rail-paper.webp) 50% 100%/95% 91% no-repeat;
+ color:#321a06;font:700 4.95cqw/1 var(--serif);text-shadow:0 1px #fffa;
+ mask:radial-gradient(circle at left,transparent 2.93cqw,#000 3.08cqw) left/51% 100% no-repeat,
+      radial-gradient(circle at right,transparent 2.93cqw,#000 3.08cqw) right/51% 100% no-repeat;
+ clip-path:polygon(4.5% 0,95.5% 0,97% 5%,100% 10%,100% 90%,97% 95%,95.5% 100%,4.5% 100%,3% 95%,0 90%,0 10%,3% 5%)
+}
+.rail-paper>small{
+ position:absolute;top:6%;left:50%;transform:translateX(-50%);
+ padding:.05em .7em;border-radius:2em;border:1px solid #ad7941;
+ font:700 clamp(11px,4.2cqw,21px)/1 var(--serif);text-transform:uppercase;letter-spacing:.13em;
+ background:linear-gradient(90deg,#fbd59580,#ffedc5,#fbd59580)
+}
+.rail-border{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rail-stop{
+ position:relative;width:42%;min-width:0;margin-top:1.15cqh;text-align:center;
+ display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1.6cqw
+}
+.rail-stop>span{
+ display:block;color:#331806;white-space:nowrap;line-height:.98;
+ text-shadow:0 0 3px #fff3d4,0 0 5px #fff9dd;letter-spacing:-.025em
+}
+.rail-stop>span[data-long=true]{font-size:.92em;white-space:normal;text-wrap:balance}
+.rail-stop>b{
+ display:grid;place-items:center;position:relative;
+ width:var(--disc);height:var(--disc);line-height:1;
+ border:2px solid #ffe6a1;border-radius:50%;color:#ffebaf;
+ font-size:calc(var(--disc)*.58);text-shadow:0 2px 2px #000;
+ background:linear-gradient(120deg,#135039,#062218 58%,#023022);
+ box-shadow:0 0 0 1px #99581d,0 3px 5px #472602a1,inset 0 0 0 1px #502300,inset 0 0 0 2px #ffc261,inset 0 2px 8px #000
+}
+.rail-line{
+ display:grid;place-items:center;position:absolute;top:43%;transform:translateY(-50%);
+ height:var(--disc);inset-inline:29%;color:#223425
+}
+.rail-line>svg:first-child{width:100%;height:50%;margin-top:calc(.16 * var(--disc))}
+.rail-line .rail-train{position:absolute;bottom:15%;width:73%;height:97%;filter:drop-shadow(0 0 2px #fff8cc)}
+.rail-credit{
+ display:flex;align-items:center;justify-content:center;gap:.45em;
+ color:var(--gold);font:500 clamp(13px,4.3cqw,23px)/1.16 var(--type,Golos,sans-serif);
+ white-space:nowrap
+}
+.rail-credit svg{width:1.34em;height:1.34em}
+.rail-credit b{color:#a1ffe5;font-weight:700}
+.rail-pass .rail-detail{
+ flex:none;position:relative;margin:0;
+ padding:2.55cqh 5.2cqw 3cqh;text-align:center;text-wrap:balance;
+ font:500 clamp(14px,min(4.78cqw,3.8cqh),24px)/1.25 var(--type,Golos,sans-serif)
+}
+.rail-detail::before{inset:1.08cqh 19% auto;opacity:.72}
+.rail-pass[data-payment=true] .rail-detail::before{display:none}
+.study .rail-pass .rail-action{flex:none;padding:0 5.1cqw min(5.5cqw,3cqh);display:block}
+.study .rail-pass .rail-action button{
+ justify-content:center;gap:.42em;width:100%;min-height:clamp(45px,10.44cqh,94px);
+ background:linear-gradient(115deg,transparent 26%,#fff7be75 58%,transparent 75%),linear-gradient(#fff5b4,#eec16a 59%,#cc8239);
+ box-shadow:0 3px 5px #000d,0 0 0 1px #51290e,inset 0 0 0 2px #986630,inset 0 0 0 3px #ffe0a2,0 0 16px #f8bf521a;
+ border:2px solid #ffde96;border-radius:.32em;color:#311903;
+ font:700 clamp(16px,6.65cqw,37px)/1 var(--serif);text-shadow:0 1px #fffa
+}
+.rail-action .ui-icon{width:1.13em;height:1.13em;color:#5a3109}
+.study .rail-pass .rail-action button:disabled{filter:saturate(.6)}
+@media(hover:hover){
+ .study .rail-pass button:enabled:hover{filter:brightness(1.09)}
+}
+@container rail (height < 489px) or (aspect-ratio > 1/1){
+ .study .rail-pass .rail-hero{
+  align-items:flex-start;justify-content:center;padding:1.5cqh 2cqw 1.5cqh 41cqw;gap:2.3cqh;
+  background:linear-gradient(90deg,transparent 20%,#0416128f 34%,#021610fe 49%),var(--rail-art) left 42% / 52% auto no-repeat
+ }
+ .rail-hero>small{font-size:clamp(9px,min(2.85cqw,4.05cqh),14px);letter-spacing:.065em}
+ .rail-hero>strong{font-size:clamp(18px,min(7.84cqw,10cqh),35px)}
+ .rail-hero>strong[data-long=true]{font-size:clamp(15px,min(5.91cqw,8.48cqh),32px)}
+ .rail-hero>.ui-icon{top:3cqh;right:3.98cqw;width:clamp(20px,5.84cqw,32px)}
+ .rail-receipt{margin-top:2.5cqh;gap:2.6cqh}
+ .rail-paper{height:min(24.4cqw,28cqh);--disc:min(10.2cqw,12cqh);font-size:min(4.75cqw,6cqh);padding-top:2.25cqh}
+ .rail-paper>small{font-size:clamp(10px,min(3.2cqw,4.25cqh),15px);top:6%}
+ .rail-stop{gap:.93cqw;margin-top:0}
+ .rail-stop b{font-size:calc(var(--disc)*.6)}
+ .rail-border{height:100%}
+ .rail-line{top:47%}
+ .rail-line .rail-train{bottom:3%;width:60%;height:90%}
+ .rail-credit{font-size:clamp(12px,min(4.15cqw,4.85cqh),18px);line-height:1}
+ .rail-credit svg{width:1.15em;height:1.15em}
+ .rail-pass .rail-detail{padding:3.2cqh 5cqw;font-size:clamp(12px,min(4.04cqw,5.4cqh),18px);line-height:1.18}
+ .study .rail-pass .rail-action button{min-height:clamp(44px,16.75cqh,77px);font-size:clamp(17px,min(6.7cqw,8.75cqh),34px)}
+}
+@container rail (height < 300px){
+ .rail-receipt{margin-top:1.82cqh;gap:1.62cqh}
+ .rail-paper{height:min(21cqw,25cqh);--disc:min(9.4cqw,11.4cqh);font-size:clamp(12px,min(4.6cqw,5.9cqh),18px);padding-top:.68cqh}
+ .rail-paper>small{display:none}
+ .rail-line{top:39%}
+ .rail-pass .rail-detail{padding:2.67cqh 3.75cqw}
+ .rail-detail::before{display:none}
+ .rail-hero>.ui-icon{top:1.88cqh}
+}
+@container rail (height < 242px) or ((width < 256px) and (height < 330px)){
+ .rail-receipt{margin:1.85cqh 3.46cqw 0;gap:1.54cqh}
+ .rail-paper{
+  height:clamp(30px,15cqh,44px);--disc:min(7.55cqw,10.2cqh);font-size:clamp(11px,4.32cqw,16px);
+  padding-top:0;justify-content:space-evenly
+ }
+ .rail-stop{width:auto;display:flex;align-items:center;gap:.85cqw}
+ .rail-stop b{font-size:calc(var(--disc)*.58);box-shadow:0 0 0 1px #99581d}
+ .rail-stop>span[data-long=true]{font-size:.96em;white-space:nowrap}
+ .rail-stop:first-of-type>span{display:none}
+ .rail-line{position:relative;inset:auto;transform:none;width:18%;order:1}
+ .rail-line>svg:first-child{display:none}
+ .rail-line .rail-train{bottom:0;height:100%;width:100%}
+ .rail-stop:last-child{order:2}
+ .rail-hero>small{font-size:max(8px,2.77cqw)}
+ .rail-hero>.ui-icon{top:50%;transform:translateY(-50%);left:3cqw;right:auto}
+ .rail-hero>strong{font-size:clamp(17px,7.2cqw,24px)}
+ .study .rail-pass .rail-hero{gap:1.28cqh;padding-block:0}
+ .rail-pass .rail-detail{padding:2.2cqh 3.16cqw;font-size:clamp(11px,3.68cqw,15px);line-height:1.13}
+ .rail-pass .rail-credit{font-size:clamp(11px,3.8cqw,14px)}
+ .study .rail-pass .rail-action button{min-height:clamp(36px,19.5cqh,47px)}
+}
+@container rail (height < 186px){
+ .rail-pass .rail-detail{padding-block:3px}
+ .rail-pass .rail-credit svg{display:none}
+ .rail-hero>small{display:none}
+ .study .rail-pass .rail-action{padding-bottom:4px}
+}

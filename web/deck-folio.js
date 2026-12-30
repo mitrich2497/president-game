@@ -6,6 +6,10 @@ const deckDefinitions=Object.entries(DECK_NAMES);
 const sizes={lawyer:30,swan:30,travel:20};
 const path='./assets/collection-decks/';
 export const deckAsset=name=>name==='travel-14'?'./assets/finale/freedom.webp':path+name+'.webp';
+// The open card, its board preview and the request during movement must
+// agree. Keep the smaller catalogue thumbnails out of this path.
+export const swanPainting=card=>deckAsset(({blizzard:'swan-night',hotline:'swan-hotline',construction:'swan-bridge'})[card.id]||'swan-'+String(card.number).padStart(2,'0'));
+export const railPainting=card=>deckAsset(Number(card.number)===1?'travel-industry':'travel-'+String(card.number).padStart(2,'0'));
 export const deckEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function deckFolio(kind,card){
  return card?.number?String(card.number).padStart(2,'0')+' / '+sizes[kind]:'';
@@ -13,7 +17,8 @@ export function deckFolio(kind,card){
 export function cardArt(kind,card,{scene=false,loading='eager',mount=false}={}){
  const art=card?.number?kind+'-'+String(card.number).padStart(2,'0'):'back-'+kind;
  const cropped=scene?({ 'lawyer-14':['verdict','verdict-wide'],'swan-11':['blizzard','blizzard-tall'],'travel-01':['station','station-wide'] })[art]:null;
- const image='<img src="'+deckAsset(mount&&art==='swan-11'?'blizzard-tall':cropped?.[0]||art)+'" alt="" decoding="async" loading="'+loading+'" draggable="false">';
+ const picture=scene&&art==='swan-03'?'swan-bridge':mount&&art==='swan-11'?'blizzard-tall':cropped?.[0]||art;
+ const image='<img src="'+deckAsset(picture)+'" alt="" decoding="async" loading="'+loading+'" draggable="false">';
  return cropped?'<picture><source media="(max-width:700px) and (orientation:portrait)" srcset="'+deckAsset(cropped[1])+'">'+image+'</picture>':image;
 }
 export function deckBack(kind){

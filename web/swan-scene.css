@@ -1,0 +1,348 @@
+/* A decision card is a spread on a wide screen and a single illustrated page on a phone. */
+#dialog:has(.swan-scene){
+ --sw-top:max(7px,env(safe-area-inset-top));
+ --sw-bottom:max(7px,env(safe-area-inset-bottom));
+ --sw-sides:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+ width:min(1220px,151dvh,100vw - 2*var(--sw-sides));height:min(790px,72vw,100dvh - var(--sw-top) - var(--sw-bottom));
+ inset:var(--sw-top) 0 var(--sw-bottom);margin:auto;max-width:none;max-height:none;isolation:isolate;
+ border:1px solid #fff1b7;border-radius:20px;outline:1px solid #a1723e;background:#041422;
+ box-shadow:0 24px 84px #000b,0 0 0 2px #302010,inset 0 0 0 4px #a97635
+}
+#dialog:has(.swan-scene)::backdrop{background:#010a12c2;backdrop-filter:blur(4px)}
+#dialog:has(.swan-scene)>.metal-frame,#dialog .modal-body:has(>.swan-scene)>.modal-top{display:none}
+#dialog .modal-body:has(>.swan-scene){height:100%;width:100%;max-width:none;max-height:none;padding:0;overflow:hidden}
+#dialog .swan-scene{
+ --sw-font:'Cormorant',Georgia,serif;--sw-honey:#ffe3a1;
+ --sw-thread:linear-gradient(to right,transparent,#dfa85b 32%,#ffe8ab,#dfa85b 68%,transparent);
+ position:relative;isolation:isolate;display:grid;container-type:size;box-sizing:border-box;
+ grid-template-columns:45% minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);
+ grid-template-areas:'art identity tools' 'art body body';height:100%;width:100%;
+ font:500 17px/1.26 Golos,sans-serif;letter-spacing:normal;color:#fff0cd;
+ background:radial-gradient(ellipse at 68% 17%,#0c3657a6,transparent 58%),linear-gradient(115deg,#06162ded,#000911f5),url('./assets/reference-v45/emerald-grain.jpg') center/cover
+}
+#dialog .swan-scene *{box-sizing:border-box;min-width:0;min-height:0}
+#dialog .swan-scene :is(h2,h3,b,strong,p,small){margin:0;padding:0;color:inherit;text-transform:none;letter-spacing:normal;font:inherit}
+#dialog .swan-scene::before,#dialog .swan-scene::after,#dialog .sw-art::after{
+ content:'';position:absolute;inset:4px;pointer-events:none;z-index:3;border:clamp(20px,3.8vmax,52px) solid transparent;border-image:url('./assets/works/corners.svg') 58
+}
+#dialog .swan-scene::before{inset:3px;border:1px solid #ddb268ad;box-shadow:0 0 0 2px #20160ba3;border-radius:15px}
+#dialog .sw-dies{position:absolute;pointer-events:none}
+#dialog .swan-scene .dl-ico{flex:none;display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#dialog .swan-scene button:not(.cr-link){
+ position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0;
+ font:inherit;line-height:1.1;letter-spacing:normal;text-shadow:none;text-transform:none;white-space:normal;
+ touch-action:manipulation;isolation:isolate;-webkit-tap-highlight-color:transparent
+}
+#dialog .swan-scene button:focus-visible{outline:2px solid #fffad9;outline-offset:3px}
+#dialog .swan-scene button>*{pointer-events:none}
+#dialog .swan-scene button:disabled{opacity:.68;cursor:default}
+#dialog .swan-scene button:enabled:hover{filter:brightness(1.11)}
+#dialog .swan-scene .sw-art{
+ position:relative;isolation:isolate;grid-area:art;overflow:hidden;display:grid;align-content:end;
+ background:#04101f;border-right:1px solid #deb576aa
+}
+#dialog .sw-art::after{border-width:5.5cqw;inset:6px}
+#dialog .sw-art .sw-painting{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:48% 41%;z-index:-3}
+#dialog .sw-art .sw-snow{position:absolute;inset:2% 2% auto;width:96%;height:80%;pointer-events:none;z-index:-2}
+#dialog .sw-art::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#020b19 1%,#031021f0 10%,#02102079 29%,transparent 48%,transparent 74%,#060814b0 100%)}
+#dialog .swan-scene .sw-art h3{
+ padding:0 1.65cqw 6.2cqh;color:#fff3d4;text-align:center;text-wrap:balance;
+ font:700 clamp(30px,min(5.35cqw,8.5cqh),66px)/.98 var(--sw-font);letter-spacing:-.03em;
+ text-shadow:0 2px 6px #000,0 5px 26px #0009
+}
+#dialog .swan-scene .sw-fleur{display:grid;position:relative;width:90%;height:.3em;place-items:center;margin:.22em auto 0;color:#ffdd91}
+#dialog .swan-scene .sw-fleur svg{width:.56em;height:.3em;fill:currentColor}
+#dialog .swan-scene .sw-fleur::before{content:'';position:absolute;inset:62% 0 auto;height:1px;background:var(--sw-thread);mask:linear-gradient(90deg,black 43%,transparent 47% 53%,black 57%)}
+#dialog .swan-scene h2.sw-label{
+ grid-area:art;place-self:start;margin:5cqh 0 0 2.45cqw;display:flex;align-items:center;gap:.62em;z-index:1;
+ padding:.24em 1.3em .24em .24em;
+ border:1px solid #cb955581;border-radius:3em;background:linear-gradient(100deg,#030b18f7,#081324cd);
+ text-shadow:0 1px 5px #000;color:#ffe7b0;font:700 clamp(12px,1.56cqw,20px)/1.1 Golos,sans-serif;text-transform:uppercase;letter-spacing:.07em;
+}
+#dialog .swan-scene .sw-label .folio-mark{display:grid;place-items:center;width:2.35em;height:2.35em;background:linear-gradient(#143249,#041322);border:1px solid #f3cb79;box-shadow:inset 0 0 0 2px #070d18,0 2px 3px #000b;border-radius:50%;color:var(--sw-honey)}
+#dialog .swan-scene .folio-mark svg{width:74%;height:74%}
+#dialog .swan-scene .sw-art .cr-link{position:absolute;left:2.6cqw;top:max(18cqh,65px);margin:0;z-index:2;align-self:start;font-size:clamp(11px,1.3cqw,16px);background:#051626ec}
+#dialog .swan-scene .sw-identity,#dialog .swan-scene .sw-tools{
+ grid-area:identity;display:flex;align-items:center;justify-content:center;gap:1.2cqw;
+ padding:clamp(14px,4cqh,32px) .8cqw 0 2.6cqw
+}
+#dialog .swan-scene .sw-identity img{width:clamp(38px,min(8cqw,11cqh),88px);aspect-ratio:1;border:2px solid #ffdc93;box-shadow:0 0 0 3px #7f542a,0 5px 13px #000b;border-radius:50%;object-fit:cover;flex:none}
+#dialog .swan-scene .sw-identity b{font:700 clamp(19px,3cqw,38px)/.95 var(--sw-font);text-wrap:balance;color:#fff1cf}
+#dialog .swan-scene .sw-tools{grid-area:tools;padding:clamp(14px,4cqh,32px) 3.9cqw 0 0;gap:.8cqw}
+#dialog .swan-scene .sw-tools button{
+ width:clamp(39px,4.6cqw,56px);aspect-ratio:1;padding:0;border:1px solid #e4b46a;color:#ffdc91;
+ background:linear-gradient(145deg,#153047,#020d18 65%);box-shadow:inset 0 0 0 2px #051018,0 4px 10px #0006;
+ font-size:clamp(20px,2.4cqw,28px);border-radius:50%
+}
+#dialog .swan-scene .sw-tools button svg{width:1em;height:1em;stroke-width:2}
+#dialog .swan-scene .sw-body{
+ grid-area:body;display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;
+ gap:clamp(7px,1.7cqh,15px);padding:3cqh 3cqw 4cqh;text-align:center
+}
+#dialog .swan-scene .sw-body>*{flex:none}
+#dialog .swan-scene .sw-now{
+ position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;
+ border:1px solid #deb570;border-radius:12px;padding:.46em .1em;background:linear-gradient(155deg,#0d2136,#020913);
+ color:#fff1c8;font:700 clamp(18px,2.35cqw,29px)/1.1 var(--sw-font);
+ box-shadow:0 3px 14px #0005,inset 0 0 0 3px #010811,inset 0 0 0 4px #f4c77833
+}
+#dialog .swan-scene .sw-now span{display:flex;align-items:center;justify-content:center;gap:.5em;white-space:nowrap;font-variant-numeric:lining-nums}
+#dialog .swan-scene .sw-now span+span{border-left:1px solid #e5b26e90}
+#dialog .swan-scene .sw-engraving{display:block;width:1.45em;height:1.16em;flex:none;filter:drop-shadow(0 2px 2px #140b00b3)}
+#dialog .swan-scene .sw-body .sw-prompt{font:650 clamp(20px,min(2.85cqw,4.7cqh),34px)/1.13 var(--sw-font);text-wrap:balance;text-shadow:0 2px 5px #0006}
+#dialog .swan-scene .sw-options{display:grid;gap:clamp(7px,2cqh,18px)}
+#dialog .swan-scene .sw-options .sw-option{
+ display:grid;grid-template-columns:13% minmax(0,1fr) 7%;align-items:center;
+ gap:.25em;padding:clamp(8px,2cqh,18px) .38em;min-height:clamp(54px,13.2cqh,105px);border:2px solid #d5c9a9;border-radius:14px 6px;
+ color:#f8eed3;background:radial-gradient(ellipse at 56% -65%,#377ea18a,transparent 80%),linear-gradient(#27415a,#0c2136 15%,#071321 88%,#112a3e);
+ box-shadow:0 5px 12px #0009,inset 0 0 0 2px #02070c9c,inset 0 0 0 3px #ffe4a05e;
+ font:700 clamp(20px,min(2.9cqw,5.1cqh),37px)/1.05 var(--sw-font);text-align:center;overflow:hidden
+}
+#dialog .swan-scene .sw-options .sw-primary:enabled{
+ color:#241408;border-color:#ffe9ad;background:radial-gradient(ellipse at 50% 20%,#fff5ce80,transparent 85%),linear-gradient(174deg,#fff1b7,#ffda85 34%,#da994e 92%,#fff3be);
+ box-shadow:0 5px 18px #0007,inset 0 -3px 2px #a2621e8a,inset 0 0 0 2px #55320cbb,inset 0 0 0 4px #fff3ccad;text-shadow:0 1px #fff4bf81
+}
+#dialog .swan-scene .sw-option .sw-symbol{border-right:1px solid #be904e85;display:grid;place-items:center;height:90%;padding-right:.25em}
+#dialog .swan-scene .sw-symbol .sw-engraving{width:1.48em;height:1.2em;max-width:100%}
+#dialog .swan-scene .sw-option:not(.sw-primary) .sw-engraving{filter:grayscale(.95) brightness(1.2) drop-shadow(0 2px 2px #01070f)}
+#dialog .swan-scene .sw-option .sw-choice-text{display:grid;gap:.22em}
+#dialog .swan-scene .sw-option .sw-choice-text small{font:650 .61em/1.13 Golos,sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+#dialog .swan-scene .sw-option>.dl-ico{width:.85em}
+#dialog .swan-scene .sw-body .sw-detail,#dialog .swan-scene .sw-body .sw-give{
+ display:flex;align-items:center;justify-content:center;gap:.45em;font:550 clamp(13px,1.78cqw,21px)/1.2 Golos,sans-serif;color:#ffd88b;text-wrap:balance
+}
+#dialog .swan-scene .sw-body .sw-detail svg{width:1.18em;height:1.18em;flex:none}
+#dialog .swan-scene .sw-body .sw-give{align-self:center;border:none;border-bottom:1px solid #ab854b;background:none;box-shadow:none;padding:.38em .7em;min-height:39px;border-radius:0}
+
+/* Keep both outcomes and Milyukov's transfer fully actionable in short webviews. */
+@media(max-height:550px) and (orientation:landscape){
+ #dialog:has(.swan-scene){width:min(180dvh,100vw - 2*var(--sw-sides));height:calc(100dvh - var(--sw-bottom) - var(--sw-top))}
+ #dialog .swan-scene{grid-template-columns:40% minmax(0,1fr) auto}
+ #dialog .swan-scene .sw-body{padding:1cqh 2.45cqw 3.8cqh;gap:1.55cqh}
+ #dialog .swan-scene .sw-body .sw-prompt{font-size:clamp(15px,4.7cqh,23px)}
+ #dialog .swan-scene .sw-tools{padding-top:2.5cqh;padding-right:3cqw}
+ #dialog .swan-scene .sw-identity{padding-top:2.5cqh}
+ #dialog .swan-scene .sw-identity b{font-size:clamp(16px,5.6cqh,25px)}
+ #dialog .swan-scene .sw-identity img{width:clamp(26px,8cqh,40px);border-width:1px;box-shadow:0 0 0 1px #906339}
+ #dialog .swan-scene .sw-tools button{width:clamp(33px,10.5cqh,42px)}
+ #dialog .swan-scene h2.sw-label{font-size:clamp(9px,1.8cqw,14px);gap:.4em;letter-spacing:.03em;padding-right:.8em;margin:4cqh 0 0 2cqw}
+ #dialog .swan-scene .sw-art h3{font-size:min(6cqw,10cqh)}
+ #dialog .swan-scene .sw-art .cr-link{height:30px;font-size:11px;padding-inline:8px;top:17cqh}
+ #dialog .swan-scene .sw-now{padding:.32em 0;font-size:clamp(14px,4.7cqh,20px)}
+ #dialog .swan-scene .sw-options{gap:1.8cqh}
+ #dialog .swan-scene .sw-options .sw-option{min-height:clamp(43px,14cqh,68px);font-size:clamp(16px,5.25cqh,25px);padding:1.3cqh .26em;border-width:1px}
+ #dialog .swan-scene .sw-option .sw-choice-text{gap:.14em}
+ #dialog .swan-scene .sw-option .sw-choice-text small{font-size:max(11px,.64em)}
+ #dialog .swan-scene .sw-body :is(.sw-detail,.sw-give){font-size:clamp(11px,3.8cqh,16px)}
+ #dialog .swan-scene .sw-body .sw-give{min-height:30px;padding:0 10px}
+}
+@media (max-aspect-ratio:11/10){
+ #dialog:has(.swan-scene){height:min(1050px,100dvh - var(--sw-top) - var(--sw-bottom));width:min(100vw - 2*var(--sw-sides),76dvh,690px);border-radius:16px}
+ #dialog .swan-scene{
+  grid-template-areas:'label tools' 'identity identity' 'art art' 'body body';
+  grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr) auto;
+  padding:clamp(8px,1.6dvh,16px) clamp(9px,3vw,24px) clamp(13px,3dvh,25px)
+ }
+ #dialog .swan-scene::before{border-radius:12px}
+ #dialog .swan-scene::after{display:none}
+ #dialog .swan-scene h2.sw-label{
+  grid-area:label;align-self:center;gap:.45em;padding:0;margin:0;font-size:clamp(10px,3.35cqw,18px);letter-spacing:.04em;
+  border:none;background:none;white-space:nowrap;line-height:1
+ }
+ #dialog .swan-scene .sw-tools{padding:0;gap:1.5cqw}
+ #dialog .swan-scene .sw-tools button{width:clamp(37px,12.4cqw,48px);font-size:clamp(20px,7cqw,24px)}
+ #dialog .swan-scene .sw-identity{padding:0 0 1.4cqh;gap:3.3cqw}
+ #dialog .swan-scene .sw-identity img{width:clamp(28px,min(12cqw,5.5cqh),57px);box-shadow:0 0 0 1px #745025,0 3px 4px #000b}
+ #dialog .swan-scene .sw-identity b{font-size:clamp(19px,6.45cqw,32px)}
+ #dialog .swan-scene .sw-art{border:1px solid #deb576bd;border-radius:11px;overflow:visible}
+ #dialog .swan-scene .sw-art .sw-painting,#dialog .swan-scene .sw-art::before{border-radius:10px}
+ #dialog .sw-art::after{border-width:clamp(21px,9cqw,45px);inset:2px}
+ #dialog .sw-art::before{background:linear-gradient(0deg,#020b19f5,#041120be 10%,transparent 34%)}
+ #dialog .swan-scene .sw-art h3{font-size:clamp(27px,min(10cqw,5.7cqh),58px);padding:0 2cqw .15em;position:relative;text-shadow:0 2px 6px #000,1px 2px 3px #010817}
+ #dialog .swan-scene .sw-art .sw-fleur{position:absolute;top:100%;margin:0 auto;width:65%;left:17.5%}
+ #dialog .swan-scene .sw-art .cr-link{top:2cqh;left:4cqw}
+ #dialog .swan-scene .sw-body{gap:clamp(9px,1.9cqh,20px);padding:clamp(16px,3cqh,36px) 2cqw 0}
+ #dialog .swan-scene .sw-now{font-size:clamp(16px,min(5.2cqw,2.4cqh),26px);padding:.43em .04em;border-radius:8px}
+ #dialog .swan-scene .sw-now span{gap:.33em}
+ #dialog .swan-scene .sw-body .sw-prompt{font-size:clamp(18px,min(5.75cqw,2.9cqh),29px);line-height:1.08}
+ #dialog .swan-scene .sw-options{gap:clamp(7px,1.4cqh,14px)}
+ #dialog .swan-scene .sw-options .sw-option{padding:.4em .25em;font-size:clamp(18px,min(6.6cqw,3cqh),31px);min-height:clamp(51px,8.75cqh,90px);border-radius:12px 5px}
+ #dialog .swan-scene .sw-body :is(.sw-detail,.sw-give){font-size:clamp(12px,min(3.9cqw,1.9cqh),19px)}
+ #dialog .swan-scene .sw-body .sw-give{min-height:36px}
+ #dialog .swan-scene:not([data-card=blizzard]) .sw-art .sw-painting{object-position:center 35%}
+ #dialog .swan-scene .sw-body:has(.sw-give){gap:1.25cqh}
+}
+@media(max-aspect-ratio:11/10) and (max-height:710px){
+ #dialog .swan-scene{padding:7px 10px 12px}
+ #dialog .swan-scene .sw-identity{padding:0 0 7px}
+ #dialog .swan-scene .sw-tools button{width:37px}
+ #dialog .swan-scene .sw-body{padding:13px 1.3cqw 0;gap:1.45cqh}
+ #dialog .swan-scene .sw-body .sw-now{padding:.3em .04em}
+ #dialog .swan-scene .sw-body .sw-prompt{font-size:clamp(16px,5.7cqw,20px)}
+ #dialog .swan-scene .sw-body .sw-give{min-height:31px}
+ #dialog .swan-scene .sw-options .sw-option{padding:.26em .15em;min-height:48px}
+ #dialog .swan-scene .sw-option .sw-choice-text small{font-size:12px}
+ #dialog .swan-scene .sw-art h3{font-size:min(9.2cqw,5cqh)}
+}
+@media(max-aspect-ratio:11/10) and (max-width:1090px){
+ body.vk-launch #dialog:has(.swan-scene){--sw-top:max(56px,env(safe-area-inset-top))}
+}
+@media(aspect-ratio>11/10) and (max-width:1090px){
+ /* Only reserve the part of the VK controls over the page itself.
+    A centred spread can already have a generous right gutter. */
+ body.vk-launch #dialog .swan-scene .sw-tools{margin-right:max(0px,calc(var(--vk-menu-width) - (100vw - 100cqw) / 2 - 1cqw))}
+ body.vk-launch #dialog .swan-scene .sw-identity b{font-size:min(3cqw,6cqh)}
+}
+@media(aspect-ratio>11/10) and (max-width:579px){
+ body.vk-launch #dialog .swan-scene .sw-identity{padding-inline:1cqw;text-align:center}
+ body.vk-launch #dialog .swan-scene .sw-identity img{display:none}
+}
+
+
+/* A single outline at the hinge of the spread. */
+@media (aspect-ratio>11/10){
+ #dialog .swan-scene::after{clip-path:inset(0 0 0 50%)}
+ #dialog .sw-art::after{border-width:clamp(23px,4.35cqw,52px);inset:4px}
+ #dialog .swan-scene:not(.ev-swan) .sw-now::after{
+  content:'';position:absolute;inset:auto 11% -2.55cqh;height:1px;background:var(--sw-thread);opacity:.73
+ }
+}
+#dialog .swan-scene.ev-swan .sw-art .sw-painting{object-position:center 25%}
+#dialog .swan-scene.ev-swan[data-card=hotline] .sw-art .sw-painting{object-position:center 18%}
+#dialog .ev-swan .sw-body{padding-top:2cqh;gap:1.55cqh}
+#dialog .ev-swan .ev-lead{display:grid;justify-items:center;gap:1.2cqh}
+#dialog .ev-swan .ev-lead h3{
+ display:flex;align-items:center;gap:.45em;font:700 min(4.05cqw,6.6cqh)/.95 var(--sw-font);
+ color:#fff1cf;text-shadow:0 2px 6px #000b
+}
+#dialog .ev-swan .ev-lead h3::before,#dialog .ev-swan .ev-lead h3::after{
+ content:'';width:1.2em;height:.32em;flex:none;
+ background:var(--sw-thread);clip-path:polygon(0 26%,60% 48%,35% 0,88% 55%,100% 52%,90% 62%,56% 100%,69% 69%,5% 85%,55% 60%)
+}
+#dialog .ev-swan .ev-lead h3::after{transform:scaleX(-1)}
+#dialog .ev-swan .ev-lead .sw-prompt{font-size:clamp(16px,min(2.42cqw,4.15cqh),30px);max-width:35ch}
+#dialog .ev-swan .ev-lead .ev-net{font:600 clamp(12px,min(1.7cqw,2.52cqh),21px)/1.2 Golos,sans-serif;color:var(--sw-honey)}
+#dialog .ev-swan .ev-outcomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.55cqw}
+#dialog .ev-swan .ev-outcome{
+ display:grid;place-items:center;align-content:center;position:relative;
+ border:1px solid #d5a762;border-radius:12px 5px;
+ padding:min(2.15cqh,1.55cqw) 4px .7cqh;color:#fbedcc;
+ background:radial-gradient(ellipse at 30% 0%,#2b4453a3,transparent 65%),linear-gradient(155deg,#101f2a,#020a16);
+ box-shadow:inset 0 0 0 3px #04131180,inset 0 0 0 4px #dca35b51,0 6px 12px #01061388
+}
+#dialog .ev-swan .ev-outcome.ev-bonus{
+ color:#a0ffe1;border-color:#94f8c3;
+ background:radial-gradient(ellipse at 60% 0%,#168e5d,transparent 65%),linear-gradient(150deg,#04352a,#02182a);
+ box-shadow:inset 0 0 0 3px #04131180,inset 0 0 0 4px #dca35b80,0 0 18px #2affc21c
+}
+#dialog .ev-swan .ev-outcome.ev-loss{
+ color:#ffc8af;border-color:#f2947b;background:radial-gradient(ellipse at 60% 0%,#ab482c,transparent 65%),linear-gradient(150deg,#722123,#100f20)
+}
+#dialog .ev-swan .ev-outcome strong{
+ font:700 clamp(16px,min(2.22cqw,3.8cqh),27px)/1.1 var(--sw-font);
+ margin-top:1.85cqh;text-shadow:0 2px 4px #0007
+}
+#dialog .ev-swan .ev-outcome .sw-fleur{font-size:clamp(19px,3cqw,36px);width:80%}
+#dialog .ev-swan .ev-faces{display:flex;align-items:center;justify-content:center;gap:.24em;font-size:min(4.9cqw,7.8cqh)}
+#dialog .ev-swan .ev-faces:has(:nth-child(4)){font-size:min(4.1cqw,6.8cqh);min-height:min(4.9cqw,7.8cqh)}
+#dialog .ev-swan .ev-die{
+ display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:1em;aspect-ratio:1;place-items:center;
+ position:relative;padding:.15em;border-radius:20%;
+ background:linear-gradient(150deg,#fffbe9,#ddbc83);color:#1d120d;
+ box-shadow:inset 0 0 0 1px #fff3d4,inset 0 -.03em .05em #80511563,0 .07em #8a6536,0 .12em .22em #0009
+}
+#dialog .ev-swan .ev-die b{width:.126em;aspect-ratio:1;border-radius:50%;background:currentColor;box-shadow:inset 1px 1px 1px #0009,0 1px #fffa}
+#dialog .ev-swan .ev-bonus .ev-die{background:linear-gradient(145deg,#eeffef,#7ce8c2);color:#00281f;box-shadow:inset 0 0 0 1px #d5ffd9,0 .07em #439b71,0 .12em .22em #000a}
+#dialog .ev-swan .ev-loss .ev-die{background:linear-gradient(145deg,#fff3e2,#fc8d6a);color:#4b0d13}
+#dialog .ev-swan .ev-budget{
+ display:flex;gap:.72em;align-items:center;justify-content:center;font:700 min(2.5cqw,4cqh)/1.16 var(--sw-font);
+ font-variant-numeric:lining-nums
+}
+#dialog .ev-swan .ev-budget strong{color:#ffdc81;white-space:nowrap}
+#dialog .ev-swan .ev-budget::before,#dialog .ev-swan .ev-budget::after{content:'';background:var(--sw-thread);height:1px;flex:1}
+#dialog .swan-scene.ev-swan .sw-options .sw-option{
+ display:flex;justify-content:center;gap:.38em;min-height:clamp(38px,8cqh,68px);
+ padding:.22em .28em;font-size:clamp(16px,min(2.6cqw,4.5cqh),32px);
+ border-radius:11px 6px
+}
+#dialog .swan-scene.ev-swan .sw-options .sw-primary{min-height:clamp(45px,11cqh,85px)}
+#dialog .ev-swan .sw-primary>span{white-space:nowrap}
+#dialog .ev-swan .sw-primary svg{width:1.23em;height:1.23em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media (max-aspect-ratio:11/10){
+ #dialog .swan-scene.ev-swan{grid-template-areas:'art art' 'identity identity' 'body body';grid-template-rows:minmax(0,1fr) auto auto}
+ #dialog .swan-scene.ev-swan h2.sw-label{
+  grid-area:art;place-self:start;margin:3.4cqw 0 0 2.4cqw;padding:2px .7em 2px 2px;font-size:clamp(10px,3.2cqw,17px);
+  border:1px solid #f4c77878;background:#020d19ee;z-index:2
+ }
+ #dialog .swan-scene.ev-swan .sw-tools{grid-area:art;place-self:start end;margin:2.6cqw;z-index:2}
+ #dialog .swan-scene.ev-swan .sw-tools button{width:clamp(34px,10.5cqw,48px)}
+ #dialog .swan-scene.ev-swan .sw-identity{padding:1.9cqh 0 .4cqh}
+ #dialog .swan-scene.ev-swan .sw-identity img{width:clamp(26px,min(11cqw,5.2cqh),56px)}
+ #dialog .swan-scene.ev-swan .sw-art .cr-link{top:calc(42px + 3cqw);z-index:2}
+ #dialog .swan-scene.ev-swan .sw-art h3{padding-bottom:.3em}
+ #dialog .swan-scene.ev-swan .sw-body{gap:1.65cqh;padding:1.15cqh .8cqw 0}
+ #dialog .ev-swan .ev-lead h3{font-size:clamp(22px,min(8.7cqw,4.6cqh),37px)}
+ #dialog .ev-swan .ev-lead .sw-prompt{font-size:clamp(17px,min(5.8cqw,2.63cqh),24px);line-height:1.09}
+ #dialog .ev-swan .ev-lead .ev-net{font-size:clamp(12px,min(3.9cqw,1.84cqh),18px)}
+ #dialog .ev-swan .ev-outcomes{gap:2.15cqw}
+ #dialog .ev-swan .ev-outcome{padding:1.6cqh 1px .88cqh}
+ #dialog .ev-swan .ev-faces{font-size:min(10.3cqw,5cqh,59px)}
+ #dialog .ev-swan .ev-faces:has(:nth-child(4)){font-size:min(8.25cqw,4cqh,50px);min-height:min(10.3cqw,5cqh,59px)}
+ #dialog .ev-swan .ev-outcome strong{margin-top:1.6cqh;font-size:clamp(15px,min(5.05cqw,2.55cqh),24px)}
+ #dialog .ev-swan .ev-outcome .sw-fleur{font-size:clamp(20px,7cqw,32px)}
+ #dialog .ev-swan .ev-budget{font-size:clamp(17px,min(5.9cqw,2.75cqh),27px)}
+ #dialog .swan-scene.ev-swan .sw-options .sw-option{min-height:clamp(40px,6.4cqh,64px);font-size:clamp(18px,min(6.6cqw,3cqh),30px)}
+ #dialog .swan-scene.ev-swan .sw-options .sw-primary{min-height:clamp(44px,7.85cqh,76px)}
+ #dialog .swan-scene.ev-swan .sw-options .sw-primary:has(span){font-size:min(6.1cqw,3cqh)}
+}
+@media (max-aspect-ratio:11/10) and (max-height:665px){
+ #dialog .swan-scene.ev-swan .sw-body{gap:1.22cqh}
+ #dialog .ev-swan .ev-outcome{padding:1.6cqh .2em 1.35cqh}
+ #dialog .ev-swan .ev-lead{gap:.62cqh}
+ #dialog .ev-swan .ev-outcome .sw-fleur{display:none}
+ #dialog .ev-swan .ev-outcome strong{margin-top:1.35cqh;font-size:min(5.3cqw,3cqh)}
+ #dialog .swan-scene.ev-swan .sw-options .sw-primary:has(span){font-size:min(6.24cqw,3.7cqh)}
+ #dialog .swan-scene.ev-swan .sw-tools{margin:2cqw}
+ #dialog .swan-scene.ev-swan .sw-identity b{font-size:min(6cqw,3.55cqh)}
+}
+@media (min-aspect-ratio:11/10) and (max-height:600px),(min-aspect-ratio:11/10) and (max-width:840px){
+ #dialog .swan-scene.ev-swan .sw-body{gap:1.18cqh;padding:1cqh 2.35cqw 3.5cqh}
+ #dialog .ev-swan .ev-lead{gap:.9cqh}
+ #dialog .ev-swan .ev-outcome .sw-fleur{display:none}
+ #dialog .ev-swan .ev-outcome{padding:2cqh 0}
+ #dialog .ev-swan .ev-outcome strong{font-size:min(2.9cqw,4.3cqh);margin-top:1.5cqh}
+ #dialog .ev-swan .ev-lead h3{font-size:min(4.2cqw,7cqh)}
+ #dialog .ev-swan .ev-lead .sw-prompt{font-size:min(3cqw,4.5cqh)}
+ #dialog .ev-swan .ev-lead .ev-net{font-size:clamp(11px,3cqh,16px)}
+ #dialog .ev-swan .sw-options{gap:1.3cqh}
+ #dialog .ev-swan .ev-budget{font-size:min(3cqw,4.2cqh)}
+ #dialog .swan-scene.ev-swan .sw-options .sw-option{padding:.17em .24em;min-height:clamp(32px,9.8cqh,49px);font-size:min(3.6cqw,4.95cqh)}
+ #dialog .swan-scene.ev-swan .sw-options .sw-primary{min-height:clamp(34px,11cqh,57px)}
+}
+@media (min-aspect-ratio:11/10) and (max-height:425px),(max-aspect-ratio:11/10) and (max-height:535px){
+ #dialog .swan-scene.ev-swan .ev-lead h3{display:none}
+ #dialog .swan-scene.ev-swan .sw-identity{padding-top:1.9cqh}
+ #dialog .swan-scene.ev-swan .ev-lead .sw-prompt{font-size:clamp(13px,3.6cqh,16px)}
+ #dialog .swan-scene.ev-swan .ev-outcome{padding:1.35cqh 0}
+ #dialog .swan-scene.ev-swan .sw-now{padding:.28em 0}
+ #dialog .swan-scene.ev-swan .sw-body{gap:1.1cqh}
+}
+@media(aspect-ratio>11/10){
+ #dialog .swan-scene.ev-swan[data-transfer] .sw-body{gap:1cqh;padding-bottom:3.75cqh}
+ #dialog .ev-swan[data-transfer] .ev-lead{gap:.7cqh}
+ #dialog .ev-swan[data-transfer] .ev-outcome{padding-block:1.55cqh 1.38cqh}
+ #dialog .ev-swan[data-transfer] .ev-outcome .sw-fleur{display:none}
+ #dialog .ev-swan[data-transfer] .sw-identity img{width:clamp(26px,8cqh,65px)}
+ #dialog .ev-swan[data-transfer] .sw-options{gap:1.45cqh}
+}
+@media(aspect-ratio>11/10) and (height<710px){
+ #dialog .swan-scene.ev-swan[data-transfer] .ev-lead h3{display:none}
+ #dialog .swan-scene.ev-swan[data-transfer] .sw-body .sw-give{min-height:30px;padding:0 10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .ev-faces .ev-die{animation:ev-place .32s ease-out both}
+ body:not(.reduce-motion) .ev-faces .ev-die:nth-child(2){animation-delay:.045s}
+ body:not(.reduce-motion) .ev-faces .ev-die:nth-child(3){animation-delay:.09s}
+ body:not(.reduce-motion) .ev-faces .ev-die:nth-child(4){animation-delay:.135s}
+}
+@keyframes ev-place{from{opacity:0;transform:translateY(-7px) rotate(9deg)}to{opacity:1;transform:none}}

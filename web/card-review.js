@@ -1,4 +1,4 @@
-import {catalogueCard,infrastructureTurn,money,PERSONAS} from './engine.js';
+import {catalogueCard,infrastructureTurn,money,PERSONAS,swanTravelBlock} from './engine.js';
 import {cardArt,deckEscape,deckMark,DECK_NAMES} from './deck-folio.js';
 import {swanTermsFor} from './swan-terms.js';
 
@@ -62,7 +62,11 @@ export function reviewPage(s,cards,index){
   note=infrastructureNote(s,card);
  }else if(deck==='swan'&&s.players[actor]){
   const terms=swanTermsFor(card,s.players[actor]);
-  if(terms.reverse||terms.note){
+  // Later cards can cause detention after a valid trip. Only this event's
+  // own resolution can say that the trip was unavailable.
+  const blocked=s.decision?.kind==='end'&&s.decision.title===card.name&&swanTravelBlock(card,s.players[actor]);
+  if(blocked)text=blocked;
+  else if(terms.reverse||terms.note){
    text=terms.reverse?terms.board:terms.description;
    note=terms.reverse?'Екатерина I получает бонус вместо штрафа.':terms.note;
   }

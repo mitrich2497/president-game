@@ -29,7 +29,7 @@ function portrait(m,i,room,presence){
  const num=CANDIDATE_ORDER.indexOf(m.persona),name=PERSONAS[m.persona].name;
  const short=name.length<=12?name:PERSONAS[m.persona].short;
  const art='./assets/history/'+m.persona+'.webp',thumb=compactArt(art);
- const status={lost:'Нет связи',ready:'Готов',choosing:'Выбирает'}[presence];
+ const status={lost:'Нет связи',unknown:'Нет данных',ready:'Готов',choosing:'Не готов'}[presence];
  return `<button class="print p${i}${mine?' is-me':''}" data-action="roomFlyer" id="print-${i}" data-persona="${m.persona}" data-hero="${m.persona}"
    style="--name-size:${Math.min(11.25,141/name.length)}cqw" aria-label="${roomEscape(m.name)}${mine?', вы':''}${host?', ведущий':''}. ${name}. ${status}. Открыть листовку">
   <span class="inner">
@@ -37,10 +37,10 @@ function portrait(m,i,room,presence){
     ${room.members.length>1?`<source media="(orientation:portrait)" srcset="${AVATAR_ASSETS[m.persona]}">`:''}
     <img class="grand-portrait" src="${art}" ${art!==thumb?'srcset="'+thumb+' 420w, '+art+' 960w" sizes="(max-width: 700px) 35vw, 21vw"':''} alt="">
    </picture>
-   <span class="person">${host?icon('crown'):''}<b>${roomEscape(m.name)}</b>${mine?'<span>Вы</span>':''}</span>
+   <span class="person">${host?icon('crown'):''}<b title="${roomEscape(m.name)}">${roomEscape(m.name)}</b>${mine?'<span>Вы</span>':''}</span>
    <span class="seal" style="background-position:${num%4*100/3}% ${Math.floor(num/4)*100/3}%"></span>
    <span class="name"><span>${name}</span><span class="short-name">${short}</span></span>
-   <span class="status ${presence}">${icon(presence)}${status}</span>
+   <span class="status ${presence}">${icon(presence==='unknown'?'choosing':presence)}${status}</span>
    <span class="corners"><i></i><i></i><i></i><i></i></span>
   </span>
  </button>`;
@@ -49,13 +49,14 @@ function portrait(m,i,room,presence){
 export function grandLobby(room,connected){
  const {members,you}=room,count=members.length,me=members.find(m=>m.id===you),host=you===room.host;
  const mode=room.airportMode==='political'?'political':'classic';
- const presence=members.map(m=>!m.connected||m.id===you&&!connected?'lost':m.ready?'ready':'choosing');
+ const presence=members.map(m=>!connected?(m.id===you?'lost':'unknown'):!m.connected?'lost':m.ready?'ready':'choosing');
  const readyCount=presence.filter(status=>status==='ready').length;
  const offlineCount=presence.filter(status=>status==='lost').length;
  const canStart=connected&&count>=2&&readyCount===count;
  const confirm=connected&&!me.ready&&room.confirmRoster;
- const totals=`${canStart?'Все готовы':'Готовность'} · ${readyCount} из ${count}`;
- const waiting=canStart?'Ждём ведущего':count<2?'Пригласите друзей':offlineCount?'Ждём восстановления связи':'Ждём остальных игроков';
+ const totals=!connected?'Последний состав':count===1?'Нужно 2–6 игроков':
+  `${canStart?'Все готовы':'Готовность'} · ${readyCount} из ${count}`;
+ const waiting=canStart?'Ждём ведущего':count<2?'Пригласите друзей':offlineCount?'Ждём подключения':'Ждём остальных игроков';
  const ready=`data-action="roomReady" aria-pressed="${!!me.ready}" ${connected?'':'disabled'}`;
  // A single primary action for every seat. Keep undo away from the original
  // tap target so a second tap cannot silently withdraw a player's readiness.
@@ -69,9 +70,9 @@ export function grandLobby(room,connected){
  return `<main class="grand-lobby" data-count="${count}" data-presence="${roomPresence(room)}">
  ${sprite}<img class="salon-art" src="./assets/nomination/room.webp" alt="">
  <header class="hud">
-  <button class="leave" data-action="roomBack" aria-label="Выйти из комнаты">${icon('back')}</button>
+  <button class="leave" data-action="roomBack" aria-label="${connected?'Выйти из комнаты':'Вернуться в меню'}">${icon('back')}</button>
   <img src="./assets/interface-v24/president-crest.png" alt=""><b>ПРЕЗИДЕНТ</b>
-  <span class="space"></span><span class="online${connected?'':' offline'}" role="status">${icon('signal')}${connected?'На связи':'Восстанавливаем связь'}</span>
+  <span class="space"></span><span class="online${connected?'':' offline'}" role="status">${icon('signal')}${connected?'На связи':'Нет связи'}</span>
   <i class="vert"></i><button id="sheets" data-action="roomFlyer" data-persona="${me.persona}" aria-label="Листовки кандидатов">${icon('book')}<span>Листовки</span></button>
  </header>
  <div class="content">
@@ -79,7 +80,8 @@ export function grandLobby(room,connected){
    <div class="title"><small>СЕТЕВАЯ КАМПАНИЯ</small><h1>Игра с друзьями</h1></div>
    <div class="access">
     <button id="copyBtn" class="brass" data-action="roomCode" aria-label="Скопировать код комнаты ${roomEscape(room.code)}">${icon('lock')}<span>${roomEscape(room.code)}</span>${icon('copy')}</button>
-    <i class="vert"></i><button id="inviteBtn" data-action="roomCopy" class="brass">${icon('invite')}Пригласить</button>
+    <i class="vert"></i><button id="inviteBtn" data-action="roomCopy" class="brass"
+     aria-label="${count===6?'Скопировать ссылку для участников':'Пригласить друзей по ссылке'}">${count===6?icon('copy')+'Ссылка':icon('invite')+'Пригласить'}</button>
    </div>
   </section>
   <div class="layout">

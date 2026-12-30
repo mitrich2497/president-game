@@ -3,7 +3,7 @@ import {icon} from './view.js';
 import {roomEscape as esc} from './room-grand.js';
 
 import {pluralRu} from './campaign-ui.js';
-import {cityLocative} from './city-cases.js';
+import {cityAt} from './city-cases.js';
 import {CITY_BY_ID,cityFee,cityVotes,getVotes,money} from './engine.js';
 import {AVATAR_ASSETS,CITY_THUMBNAILS} from './design-assets.js';
 import {ownerReceipts} from './infrastructure-ui.js';
@@ -53,6 +53,18 @@ export function archiveContent(s){
 }
 
 // Old games store prose. Only split out a figure for a complete, known entry.
+// Old saves used a nominative city in every sentence. Fix only recognised
+// templates when displaying them, without rewriting the saved or shared log.
+const legacyPlace=new Map(Object.values(CITY_BY_ID).map(c=>[c.city,cityAt(c.position)]));
+function journalWording(line){
+ return line
+  .replace(/^((?:обычный ход|удвоение), [234]) шагов\.$/,'$1 шага.')
+  .replace(/^закрепляет (.+)$/, (text,city)=>legacyPlace.has(city)?'открывает кампанию '+legacyPlace.get(city):text)
+  .replace(/^(строит штаб|открывает региональное отделение|Плата за остановку|(?:бесплатно )?размещает инфраструктуру) в (?:городе )?([^.:]+)([.:].*)?$/,
+   (text,action,city,tail='')=>legacyPlace.has(city)?action+' '+legacyPlace.get(city)+tail:text)
+  .replace(/^перехватывает (.+?) у ([^.]+)\./, (text,city,owner)=>legacyPlace.has(city)?'перехватывает лидерство '+legacyPlace.get(city)+'. Прежний лидер — '+owner+'.':text)
+  .replace(/^бесплатно убирает один объект (.+) из (.+)\.$/, (text,owner,city)=>legacyPlace.has(city)?'бесплатно убирает объект '+legacyPlace.get(city)+'. Владелец объекта — '+owner+'.':text);
+}
 // A transfer has no sign: the payer and recipient are both named.
 function turnLine(entry,s){
  let line=entry.text,who='',sum='',mark='flag';
@@ -62,18 +74,15 @@ function turnLine(entry,s){
  }else if(actor){
   who=actor.name;
   line=line.slice(who.length).replace(/^[: ·,.]+/,'');
-  const payment=line.match(/^(закрепляет .+|строит штаб в .+): ([\d\s,]+ (?:млн|млрд) ₽)\.$/);
+  const payment=line.match(/^((?:закрепляет|открывает кампанию|строит штаб|открывает региональное отделение) .+): ([\d\s,]+ (?:млн|млрд) ₽)\.$/);
   const income=line.match(/^проход «Старта», (\+[\d\s,]+ (?:млн|млрд) ₽)\.$/);
-  const rent=line.match(/^(→ .+?): ([\d\s,]+ (?:млн|млрд) ₽) (за остановку в [^.]+)\.$/);
+  const rent=line.match(/^(→ .+?): ([\d\s,]+ (?:млн|млрд) ₽) (за остановку во? [^.]+)\.$/);
   const roll=line.match(/^([1-6] \+ [1-6] = \d{1,2})\.$/);
   if(payment){line=payment[1];sum='−'+payment[2];}
   else if(income){line='Проход «Старта»';sum=income[1];}
   else if(rent){who+=' '+rent[1];sum=rent[2];line='Плата '+rent[3];}
   else if(roll){line='Бросок кубиков';sum=roll[1];}
-  if(/^(строит штаб|открывает региональное отделение|Плата за остановку) в /.test(line)){
-   const city=Object.values(CITY_BY_ID).find(c=>line.endsWith(' в '+c.city)||line.endsWith(' в '+c.city+'.'));
-   if(city)line=line.replace(' в '+city.city,' в '+cityLocative[city.position]);
-  }
+  line=journalWording(line);
   line=line.charAt(0).toUpperCase()+line.slice(1);
  }
  if(line.includes('₽')||sum.includes('₽'))mark='coins';

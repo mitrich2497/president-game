@@ -37,10 +37,11 @@ async function readRoom(db,code,now){
  const times=new Map(seen.results.map(x=>[x.member_key,x.seen]));room.members.forEach(m=>m.seen=Math.max(m.seen||0,times.get(m.key)||0));
  return room;
 }
-async function heartbeat(db,code,member,now){
+async function heartbeat(db,{code,revision},member,now){
  // A separate row prevents presence updates from overwriting a concurrent move.
+ // A newer revision may have removed this seat while the poll was in flight.
  if(now-member.seen<4000)return;
- await db.prepare('INSERT INTO room_presence (code, member_key, seen) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM rooms WHERE code=?) ON CONFLICT(code, member_key) DO UPDATE SET seen=MAX(seen, excluded.seen)').bind(code,member.key,now,code).run();
+ await db.prepare('INSERT INTO room_presence (code, member_key, seen) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM rooms WHERE code=? AND revision=?) ON CONFLICT(code, member_key) DO UPDATE SET seen=MAX(seen, excluded.seen)').bind(code,member.key,now,code,revision).run();
 }
 async function cleanExpired(db,now){
  await db.batch([
@@ -86,15 +87,15 @@ async function serveRoomApi(request,env,{now=Date.now(),coreOptions={}}={}){
     const existing=await db.prepare('SELECT data FROM rooms WHERE code=? AND expires>?').bind(room.code,now).first();
     if(existing){
      const saved=await readRoom(db,room.code,now),member=saved.members.find(m=>m.key===room.members[0].key);
-     if(member){await heartbeat(db,room.code,member,now);member.seen=now;return json({...service.snapshot(saved,member),token});}
+     if(member){await heartbeat(db,saved,member,now);member.seen=now;return json({...service.snapshot(saved,member),token});}
      continue;
     }
     if(count>=MAX_ROOMS)fail('Сервер заполнен. Попробуйте позже.',503);
     const stored=await db.prepare('INSERT OR IGNORE INTO rooms (code, revision, data, expires) VALUES (?, ?, ?, ?)').bind(room.code,room.revision,JSON.stringify(room),now+TTL).run();
-    if(stored.meta.changes){await heartbeat(db,room.code,{...room.members[0],seen:0},now);return json(snapshot);}
+    if(stored.meta.changes){await heartbeat(db,room,{...room.members[0],seen:0},now);return json(snapshot);}
     // Another request may have just created this exact room.
     const saved=await readRoom(db,room.code,now),member=saved.members.find(m=>m.key===room.members[0].key);
-    if(member){await heartbeat(db,room.code,member,now);member.seen=now;return json({...service.snapshot(saved,member),token});}
+    if(member){await heartbeat(db,saved,member,now);member.seen=now;return json({...service.snapshot(saved,member),token});}
    }
    fail('Не удалось создать комнату. Попробуйте ещё раз.',503);
   }
@@ -107,12 +108,12 @@ async function serveRoomApi(request,env,{now=Date.now(),coreOptions={}}={}){
     const previousPresence=new Map(room.members.map(m=>[m.id,m.seen]));
     snapshot=service.join(code,body.name,body.seat);
     member=service.get(code).members.find(m=>m.id===snapshot.you);
-    if(snapshot.revision===room.revision)await heartbeat(db,code,{...member,seen:previousPresence.get(member.id)},now);
+    if(snapshot.revision===room.revision)await heartbeat(db,room,{...member,seen:previousPresence.get(member.id)},now);
    }
    else{
     // Authentication may update only this request's in-memory presence.
     const savedSeen=room.members.map(m=>m.seen);member=service.authenticate(room,token);
-    await heartbeat(db,code,{...member,seen:savedSeen[room.members.indexOf(member)]},now);
+    await heartbeat(db,room,{...member,seen:savedSeen[room.members.indexOf(member)]},now);
     if(request.method==='GET'&&!match[2])return json(service.snapshot(room,member,Number(url.searchParams.get('after')??-1)));
     if(request.method!=='POST'||match[2]!=='command')fail('Команда комнаты не найдена.',404);
     snapshot=service.command(code,token,body);
@@ -131,7 +132,7 @@ async function serveRoomApi(request,env,{now=Date.now(),coreOptions={}}={}){
    if(next.revision===room.revision)return json(snapshot);
    const stored=await db.prepare('UPDATE rooms SET revision=?, data=?, expires=? WHERE code=? AND revision=?').bind(next.revision,JSON.stringify(next),now+TTL,code,room.revision).run();
    if(!stored.meta.changes)continue;
-   if(joining)await heartbeat(db,code,{...member,seen:0},now);
+   if(joining)await heartbeat(db,next,{...member,seen:0},now);
    if(snapshot.left)await db.prepare('DELETE FROM room_presence WHERE code=? AND member_key=?').bind(code,member.key).run();
    return json(snapshot);
   }

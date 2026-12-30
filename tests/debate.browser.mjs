@@ -54,6 +54,26 @@ try{
   await doublePress('debateRoll','debateContinue');
   assert.deepEqual(await page.locator('.db-score strong').allTextContents(),['6','5']);
   await page.clock.resume();
+  // On the result screen a strategy medallion used to expand to the full
+  // width of its rule and push the caption across the neighbouring card.
+  await action('debateHelp').click();
+  for(const [w,h] of [[568,320],[360,480],[width,height]]){
+   await page.setViewportSize({width:w,height:h});
+   await page.locator('.db-rules').waitFor();
+   const fit=await page.locator('.db-rules').evaluate(async rules=>{
+    await document.fonts.ready;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const r=rules.getBoundingClientRect();
+    const captions=[...rules.querySelectorAll('.db-cycle .db-panel>span')];
+    return r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&
+     captions.length===3&&captions.every(span=>{
+      const card=span.parentNode.getBoundingClientRect(),text=span.getBoundingClientRect();
+      return text.width>0&&text.left>=card.left-1&&text.right<=card.right+1;
+     });
+   });
+   assert.ok(fit,`Strategy explanations must stay on their cards at ${w}×${h}`);
+  }
+  await page.locator('.db-confirm').click();
   await action('debateContinue').click();
   await page.locator('.nomination').waitFor();
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),saved);

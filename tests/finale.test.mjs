@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,reduce,campaignHistory,voteTarget} from '../web/engine.js';
 import {electionResult,finaleMarkup} from '../web/finale.js';
-import {chartScale,resultBudget,roundRanking} from '../web/round-chart.js';
+import {chartScale,resultBudget,roundRanking,roundChange,victoryReason} from '../web/round-chart.js';
 import {parseCampaign} from '../web/storage.js';
 
 const endByVotes=()=>{
@@ -65,4 +65,30 @@ test('Standings use the selected metric, preserve seats and share tied places',(
  assert.deepEqual(roundRanking([0,0,0]).places,[1,1,1]);
  assert.equal(resultBudget(cash[1]-cash[0]),'800 млн ₽');
  assert.equal(resultBudget(cash[1]),'15,125 млрд ₽');
+});
+
+test('A half-million short is still a win by votes, including in the score and goal label',()=>{
+ const s=endByVotes();
+ s.players[0].cash=14999.5;
+ assert.equal(resultBudget(14999.5),'14,9995 млрд ₽');
+ assert.equal(resultBudget(125.5),'125,5 млн ₽');
+ assert.equal(victoryReason(52,14999.5),'52% поддержки');
+ assert.match(finaleMarkup(s),/По голосам<\/b><span>Цель 51%/);
+ s.players[0].cash=15000;
+ assert.match(finaleMarkup(s),/По бюджету<\/b><span>Цель 15 млрд ₽/);
+ assert.match(victoryReason(52,15000),/15 млрд ₽/);
+});
+
+test('Replay shows the change per seat only for adjacent recorded rounds',()=>{
+ const rows=[
+  {round:0,cash:[2000,2000],votes:[0,0]},
+  {round:4,cash:[4100,2000],votes:[10,13]},
+  {round:5,cash:[3974.5,2020],votes:[12,13]}
+ ];
+ assert.equal(roundChange(rows,0,'finance',0),null);
+ assert.equal(roundChange(rows,1,'support',1),null);
+ assert.equal(roundChange(rows,2,'finance',0),-125.5);
+ assert.equal(roundChange(rows,2,'finance',1),20);
+ assert.equal(roundChange(rows,2,'support',0),2);
+ assert.equal(roundChange(rows,2,'support',1),0);
 });

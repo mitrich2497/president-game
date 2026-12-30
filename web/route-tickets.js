@@ -1,8 +1,10 @@
-import {AIRPORTS,CITY_BY_ID,TILE_BY_ID,PERSONAS,canControl,cardChoice,cityFee,lapIncome,money,planMove,tileName} from './engine.js';
+import {AIRPORTS,CITY_BY_ID,TILE_BY_ID,PERSONAS,airportTransferInfo,canControl,cardChoice,cityFee,lapIncome,money,planMove,tileName} from './engine.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 import {AVATAR_ASSETS} from './design-assets.js';
 import {compactArt} from './asset-variants.js';
 import {cardArt,deckEscape as esc} from './deck-folio.js';
+import {routeBudget} from './city-budget.js';
+import {infrastructureForecast} from './office-advice.js';
 
 const perPage=6;
 const number=n=>String(n).padStart(2,'0');
@@ -18,17 +20,21 @@ function panorama(n,small){
 }
 
 // Preview only public information. Never resolve a random event to predict a tile.
-export function arrivalHint(s,n,income=0){
+export function arrivalHint(s,n,income=0,budget=routeBudget(s,n,income,s.decision.actor)){
  const player=s.players[s.decision.actor],city=CITY_BY_ID[n],region=s.regions[n];
- if(income&&player.cash+income>=15000)return 'Победа по бюджету';
+ if(budget.kind==='victory')return budget.label;
+ if(s.decision.purpose==='visit')return 'Остановка бесплатна';
+ if(budget.rivalWins)return budget.label;
+ if(kind(n)==='airport')return airportTransferInfo(s,s.airportMode,player.id).compact;
+ if(kind(n)==='infra')return infrastructureForecast(s,n,budget.cash,player.id).compact||'Выбор действия';
  if(city){
   if(!region)return 'Свободный город';
   if(region.owner===player.id)return 'Ваш город';
   return 'Плата · '+money(cityFee(s,n));
  }
  return {
-  airport:'Вылет в следующий ход',court:'Возможен иск',lawyer:'Иск или замена карты',
-  infra:'Выбор действия',president:player.persona==='lenin'?'Без пропуска хода':'Пропуск хода',
+  court:'Возможен иск',lawyer:'Иск или замена карты',
+  president:player.persona==='lenin'?'Без пропуска хода':'Пропуск хода',
   swan:'Карта события',travel:'Карта маршрута',start:'Новый круг'
  }[kind(n)];
 }
@@ -41,11 +47,12 @@ function ticket(s,option,visit,i){
  const p=visit?s.players[s.regions[id].owner]:s.players[id],n=visit?id:p.position;
  const steps=(n-actor.position+48)%48;
  const income=steps?planMove(actor.position,steps).startPasses*lapIncome(s,actor.id):0;
- const hint=visit?'Остановка бесплатна':arrivalHint(s,n,income);
+ const budget=routeBudget(s,n,income,actor.id),hint=arrivalHint(s,n,income,budget);
+ const stamp=visit&&budget.kind==='victory'?'Победа +':'Старт +';
  const title=label(n),text=[p.name,title,'клетка '+number(n),income?'За Старт +'+money(income):'',hint].filter(Boolean).join('. ');
  return `<button type="button" class="rt-ticket" data-action="cardChoice" data-value="${esc(option.value)}" data-owner="${p.id}" aria-label="${esc(text)}" style="--accent:${CAMPAIGN_COLORS[p.id]}" ${!canControl(s)||option.disabled?'disabled':''} ${i>=perPage?'hidden':''}>
   <img class="rt-place" src="${panorama(n,visit)}" alt="" draggable="false" ${i>=perPage?'loading="lazy"':''}>
-  <span class="rt-post"><span>№ ${number(n)}</span>${income?`<b>Старт +${money(income)}</b>`:''}</span>
+  <span class="rt-post"><span>№ ${number(n)}</span>${income?`<b>${stamp}${money(income)}</b>`:''}</span>
   <span class="rt-name">${portrait(p)}<small>${esc(PERSONAS[p.persona].short)}</small><span>${esc(p.name)}</span></span>
   <strong>${esc(title)}</strong>
   <span class="rt-fare">${visit?'':esc(hint)}${arrow}</span>

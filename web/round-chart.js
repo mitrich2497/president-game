@@ -1,10 +1,10 @@
 import {playVisual} from './visual-director.js';
-import {PORTRAIT_ASSETS} from './design-assets.js';
+import {AVATAR_ASSETS} from './design-assets.js';
 import {deckEscape as esc} from './deck-folio.js';
-import {PERSONAS} from './engine.js';
+import {PERSONAS,money} from './engine.js';
 import {CAMPAIGN_COLORS} from './campaign-ui.js';
 
-const template=`<link rel="stylesheet" href="./round-chart.css?v=7">
+const template=`<link rel="stylesheet" href="./round-chart.css?v=8">
 <svg aria-hidden="true" width="0" height="0" class="vault">
  <defs>
   <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
@@ -46,6 +46,9 @@ const template=`<link rel="stylesheet" href="./round-chart.css?v=7">
     <svg viewBox="0 0 165 55" class="skyline" aria-hidden="true"><use href="#river"/></svg>
     <button id="before" aria-label="Предыдущий раунд"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M17 2 4 13 17 24" fill="none" stroke="url(#edge)" stroke-width="3"/></svg></button>
     <h2 id="round"></h2>
+    <button id="replay" type="button" aria-label="Воспроизвести партию" aria-controls="graph" aria-pressed="false">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M5 2 22 12 5 22Z"/><path class="pause" d="M4 3H10V21H4ZM14 3H20V21H14Z"/></svg>
+    </button>
     <button id="after" aria-label="Следующий раунд"><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 2 16 13 3 24" fill="none" stroke="url(#edge)" stroke-width="3"/></svg></button>
     <svg viewBox="0 0 165 55" class="skyline" aria-hidden="true"><use href="#river"/></svg>
    </div>
@@ -64,8 +67,19 @@ const template=`<link rel="stylesheet" href="./round-chart.css?v=7">
 `;
 const shapes=['diamond','circle','square','triangle','star','hexagon'];
 const fmt=(n,decimal=false)=>n.toLocaleString('ru-RU',{maximumFractionDigits:decimal?3:0});
-export const resultBudget=n=>Math.abs(n)<1000?fmt(n)+' млн ₽':fmt(n/1000,true)+' млрд ₽';
+// Preserve even a half-million on a bank sale. A rounded total must never
+// suggest that someone below the target has won.
+export const resultBudget=n=>money(n).replaceAll(' ',' ');
 export const victoryReason=(votes,cash)=>cash>=15000?'бюджет '+resultBudget(cash):fmt(votes)+'% поддержки';
+
+// Older saves can have missing rounds. Don't attribute a multi-round change
+// to one turn, or compare the first recorded point with an imaginary zero.
+export function roundChange(rows,index,key,seat){
+ const current=rows[index],previous=rows[index-1];
+ if(!previous||!current||current.round!==previous.round+1)return null;
+ const metric=key==='support'?'votes':'cash';
+ return current[metric][seat]-previous[metric][seat];
+}
 
 // Distances are proportional to actual round numbers, including sparse old samples.
 export function chartScale(rows,metric,goal){
@@ -106,12 +120,13 @@ function roundCurve(values,x,y){
 export function chartSeries(seats,rows,viewer){
  return seats.map(p=>({
   name:p.name,short:['catherine','catherine_i','nicholas'].includes(p.persona)?p.name:PERSONAS[p.persona].short,
-  color:CAMPAIGN_COLORS[p.id],shape:shapes[p.id],photo:PORTRAIT_ASSETS[p.persona],mine:p.id===viewer,
+  color:CAMPAIGN_COLORS[p.id],shape:shapes[p.id],photo:AVATAR_ASSETS[p.persona],mine:p.id===viewer,
   support:rows.map(r=>r.votes[p.id]),finance:rows.map(r=>r.cash[p.id])
  }));
 }
 export function mountHistory(host,seats,rows,goal,winner,viewer){
  host.classList.toggle('vk-layout',document.body.classList.contains('vk-launch'));
+ host.classList.toggle('still-chart',document.body.classList.contains('reduce-motion'));
  const root=host.attachShadow({mode:'open'});
  root.innerHTML=template;
  const players=chartSeries(seats,rows,viewer);
@@ -126,6 +141,43 @@ export function mountHistory(host,seats,rows,goal,winner,viewer){
  const reason=byBudget?'Победа по бюджету':'Победа по голосам';
  el('outcome').textContent=players[winner].short+' · '+reason;
  let key=byBudget?'finance':'support',cursor=count,focus=-1,geometry,dragging=false;
+ const replay=el('replay');
+ const dialog=host.closest('dialog');
+ const recapPanel=root.querySelector('.recap');
+ let timer=null,playing=false;
+ const delay=Math.max(300,Math.min(900,18500/Math.max(1,count)));
+ replay.hidden=!count;
+ replay.disabled=!count;
+ if(!count)graph.setAttribute('aria-disabled','true');
+ function playbackState(){
+  const command=playing?'Приостановить повтор':!cursor||cursor===count?'Воспроизвести партию':'Продолжить повтор';
+  replay.setAttribute('aria-label',command);
+  replay.title=command;
+  replay.setAttribute('aria-pressed',String(playing));
+  recapPanel.setAttribute('aria-live',playing?'off':'polite');
+  host.classList.toggle('replaying',playing);
+ }
+ function pause(){
+  if(!playing)return;
+  clearTimeout(timer);
+  timer=null;playing=false;playbackState();
+ }
+ function advance(){
+  if(!playing||document.hidden||!host.isConnected||!dialog.open){pause();return}
+  current(cursor+1);
+  if(cursor===count)pause();
+  else timer=setTimeout(advance,delay);
+ }
+ function togglePlayback(){
+  if(playing){pause();return}
+  if(!geometry||!count||document.hidden)return;
+  playing=true;playbackState();
+  if(cursor===count)current(0);
+  timer=setTimeout(advance,delay);
+ }
+ function visibility(){if(document.hidden)pause()}
+ replay.addEventListener('click',togglePlayback);
+ document.addEventListener('visibilitychange',visibility);
  const label=n=>key==='support'?fmt(n)+'%':resultBudget(n);
  graph.setAttribute('aria-valuemin',first);
  graph.setAttribute('aria-valuemax',last);
@@ -152,9 +204,9 @@ function drawLegend(){
   '<span class="rank"></span><span class="portrait"><img src="'+p.photo+'" alt="">'+(i===winner?'<span class="winner-label" title="'+reason+'">'+crown+'</span>':'')+(p.mine?'<span class="self-label">Вы</span>':'')+'</span>'+
   '<span class="person"><strong><span class="short">'+esc(p.short)+'</span><span class="full">'+esc(p.name)+'</span></strong><span class="score">'+
   '<svg viewBox="0 0 42 21" aria-hidden="true"><path d="M1 10.5H41" stroke="currentColor" stroke-width="2.5"/>'+
-  marker(p.shape,21,10.5,6.7,p.color)+'</svg><span></span></span></span></button>').join('');
+  marker(p.shape,21,10.5,6.7,p.color)+'</svg><em class="swing" hidden></em><span></span></span></span></button>').join('');
  cards=[...legend.children];
- cards.forEach((btn,i)=>btn.addEventListener('click',()=>selectLine(focus===i?-1:i)));
+ cards.forEach((btn,i)=>btn.addEventListener('click',()=>{pause();selectLine(focus===i?-1:i)}));
 }
 function selectLine(who){
  focus=who;
@@ -227,6 +279,9 @@ function current(t){
  if(!geometry)return;
  cursor=Math.max(0,Math.min(count,t));
  const round=rows[cursor].round;
+ graph.style.setProperty('--until',geometry.x(cursor)+'px');
+ graph.classList.toggle('past',cursor!==count);
+ playbackState();
  el('round').innerHTML=!count?'Итог · раунд '+round:round?'Раунд '+round+' <span>/ '+last+'</span>':'Старт';
  el('before').disabled=cursor===0;
  el('after').disabled=cursor===count;
@@ -256,7 +311,13 @@ function current(t){
   cards[i].querySelector('.rank').textContent=places[i];
   cards[i].classList.toggle('leader',places[i]===1);
   cards[i].querySelector('.score span').textContent=label(v);
-  cards[i].setAttribute('aria-label',places[i]+' место, '+p.name+(p.mine?', вы':'')+(i===winner?', '+reason:'')+', '+label(v));
+  const delta=roundChange(rows,cursor,key,i),swing=cards[i].querySelector('.swing');
+  const change=delta?(delta>0?'+':'−')+(key==='support'?fmt(Math.abs(delta)):resultBudget(Math.abs(delta))):'';
+  swing.hidden=!change;
+  swing.textContent=change;
+  swing.classList.toggle('down',delta<0);
+  const diff=change?', за раунд '+change+(key==='support'?' п. п.':''):'';
+  cards[i].setAttribute('aria-label',places[i]+' место, '+p.name+(p.mine?', вы':'')+(i===winner?', '+reason:'')+', '+label(v)+diff);
   el('dot-'+i).innerHTML=marker(p.shape,x(cursor),y(v),Math.max(3.6,Math.min(7,graph.clientWidth/96)),p.color,'#fff5cd');
  });
  selectLine(focus);
@@ -283,26 +344,28 @@ function recap(){
  el('difference').innerHTML='<small>'+heading+'</small><b>'+(leaders>1&&first?label(most):amount)+'</b>';
 }
 function choose(next){
+ pause();
  key=next;
+ legend.dataset.metric=key;
  for(const id of ['support','finance'])el(id).setAttribute('aria-pressed',String(key===id));
  drawChart();
 }
 for(const id of ['support','finance'])el(id).onclick=()=>choose(id);
-el('before').onclick=()=>current(cursor-1);
-el('after').onclick=()=>current(cursor+1);
+el('before').onclick=()=>{pause();current(cursor-1)};
+el('after').onclick=()=>{pause();current(cursor+1)};
 function point(e){
  if(!geometry)return;
  const offset=e.clientX-graph.getBoundingClientRect().left;
  const closest=rows.reduce((best,row,i)=>Math.abs(offset-geometry.x(i))<Math.abs(offset-geometry.x(best))?i:best,0);
  if(closest!==cursor)current(closest);
 }
-graph.addEventListener('pointerdown',e=>{dragging=true;graph.setPointerCapture(e.pointerId);point(e)});
+graph.addEventListener('pointerdown',e=>{pause();dragging=true;graph.setPointerCapture(e.pointerId);point(e)});
 graph.addEventListener('pointermove',e=>{if(dragging)point(e)});
 graph.addEventListener('lostpointercapture',()=>dragging=false);
 root.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||!geometry)return;
  const t={ArrowLeft:cursor-1,ArrowRight:cursor+1,ArrowDown:cursor-1,ArrowUp:cursor+1,Home:0,End:count}[e.key];
- if(t!==undefined){e.preventDefault();e.stopPropagation();current(t);}
+ if(t!==undefined){e.preventDefault();e.stopPropagation();pause();current(t);}
 });
 drawLegend();
 let frame;
@@ -310,9 +373,10 @@ const observer=new ResizeObserver(()=>{
  cancelAnimationFrame(frame);
  frame=requestAnimationFrame(drawChart);
 });
-const dialog=host.closest('dialog');
 function cleanup(){
  if(host.isConnected&&dialog.open)return;
+ pause();
+ document.removeEventListener('visibilitychange',visibility);
  cancelAnimationFrame(frame);
  observer.disconnect();
  dialog.removeEventListener('close',cleanup);

@@ -144,3 +144,93 @@ test('returning to VK does not initialise audio before interaction or when muted
   sound.dispose();
  }
 });
+
+function firstMenuTap(t){
+ const frames=[],starts=[],saved=[];
+ const install=(key,value)=>{
+  const previous=Object.getOwnPropertyDescriptor(globalThis,key);
+  Object.defineProperty(globalThis,key,{configurable:true,value});
+  t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key]);
+ };
+ let contexts=0;
+ const nav={userActivation:{isActive:true},maxTouchPoints:0};
+ install('navigator',nav);
+ install('requestAnimationFrame',fn=>frames.push(fn));
+ const param=()=>({setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}});
+ install('AudioContext',class{
+  constructor(){contexts++;}
+  state='running';currentTime=1;
+  createGain(){return {gain:param(),connect(){},disconnect(){}};}
+  createOscillator(){return {frequency:param(),connect(){},disconnect(){},start(){starts.push('click');},stop(){}};}
+  async close(){}
+ });
+ t.mock.timers.enable({apis:['Date'],now:1000});
+ const sound=createSoundscape({enabled:true,recordingLoader:()=>null,onChange:value=>saved.push(value)});
+ t.after(()=>sound.dispose());
+ const tap=()=>{const ready=sound.unlock({afterPaint:true});sound.play('click');return ready;};
+ return {sound,nav,frames,tap,starts,saved,contexts:()=>contexts,paint:()=>{frames.shift()();frames.shift()();}};
+}
+
+test('menu opens before audio while preserving the first click and one context',async t=>{
+ const q=firstMenuTap(t);
+ const ready=q.tap();
+ q.frames.shift()();
+ assert.equal(q.contexts(),0);
+ q.frames.shift()();
+ assert.equal(await ready,true);
+ assert.deepEqual(q.starts,['click']);
+ assert.equal(await q.tap(),true);
+ assert.equal(q.frames.length,0);
+ assert.equal(q.contexts(),1);
+});
+
+test('a later tap supersedes the queued click without opening two devices',async t=>{
+ const q=firstMenuTap(t);
+ const old=q.tap();
+ assert.equal(await q.tap(),true);
+ q.paint();
+ assert.equal(await old,false);
+ assert.equal(q.contexts(),1);
+ assert.deepEqual(q.starts,['click']);
+});
+
+test('muting or hiding during the first frame cancels startup and stale effects',async t=>{
+ const q=firstMenuTap(t);
+ const first=q.tap();
+ q.sound.suspend();
+ q.paint();
+ assert.equal(await first,false);
+ await q.sound.restore();
+ const second=q.tap();
+ assert.equal(await q.sound.toggle(),false);
+ q.paint();
+ assert.equal(await second,false);
+ assert.equal(q.contexts(),0);
+ assert.deepEqual(q.starts,[]);
+ assert.deepEqual(q.saved,[false]);
+});
+
+test('expired activation releases the next gesture, slow frames drop late clicks',async t=>{
+ const q=firstMenuTap(t);
+ const first=q.tap();
+ q.nav.userActivation.isActive=false;
+ q.paint();
+ assert.equal(await first,false);
+ assert.equal(q.contexts(),0);
+ q.nav.userActivation.isActive=true;
+ const next=q.tap();
+ t.mock.timers.tick(400);
+ q.paint();
+ assert.equal(await next,true);
+ assert.deepEqual(q.starts,[]);
+});
+
+test('mobile WebKit keeps audio in the original tap',async t=>{
+ const q=firstMenuTap(t);
+ q.nav.maxTouchPoints=1;
+ const ready=q.tap();
+ assert.equal(q.contexts(),1);
+ assert.equal(q.frames.length,0);
+ assert.equal(await ready,true);
+ assert.deepEqual(q.starts,['click']);
+});

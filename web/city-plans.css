@@ -1,0 +1,240 @@
+/* Development offers use the same physical space as the regular turn. */
+.study .city-plans{
+ --cp-font:var(--font,Cormorant,Georgia,serif);--cp-gold:#ffda8b;
+ --cp-step:clamp(5px,min(3.28cqw,1.9cqh),17px);
+ container:plans / size;position:relative;isolation:isolate;
+ display:flex;flex-direction:column;align-items:stretch;min-height:0;
+ margin:1px;overflow:hidden;border:1px solid #edc17a;border-radius:12px 5px;
+ color:#fff1cb;background:linear-gradient(#041613b0,#071b16aa 45%,#011b16bd),url(./assets/collection-airport/panel-leather.webp) 50% 70%/cover;
+ box-shadow:inset 0 0 0 3px #011510,inset 0 0 0 4px #b58c5352,0 6px 21px #0007
+}
+.study .city-plans>.reference-corners{inset:5px;color:var(--cp-gold)}
+.city-plans .ref-corner{width:min(12cqw,6.6cqh,58px);height:auto}
+.study .city-plans button{
+ display:grid;padding:0;box-shadow:none;background:none;border:0;
+ min-height:0;text-shadow:0 2px 3px #000a;touch-action:manipulation;cursor:pointer
+}
+.study .city-plans button>*{pointer-events:none}
+.study .city-plans button:disabled{cursor:default}
+.study .city-plans button:enabled:focus-visible{outline:2px solid #a6ffe4;outline-offset:1px}
+.study .city-plans .cp-scene{
+ position:relative;isolation:isolate;overflow:hidden;flex:1;
+ place-items:center;align-content:start;gap:min(.95cqh,8px);
+ padding:min(4.2cqh,32px) 2.5cqw 0;
+ background:linear-gradient(#03150feb,#03150fe5 min(11cqh,14cqw),transparent min(22cqh,31cqw),transparent 79%,#031712 100%),
+   var(--city-art) center 44%/cover no-repeat;
+ color:#fff2c6
+}
+.study .city-plans .cp-scene:focus-visible{outline-offset:-4px}
+.cp-scene>small{
+ display:flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap;letter-spacing:.085em;
+ color:var(--cp-gold);text-transform:uppercase;font:700 clamp(11px,3.8cqw,18px)/1 var(--cp-font)
+}
+.cp-scene>small::before,.cp-scene>small::after,.city-plans .cp-rule::before,.city-plans .cp-rule::after{
+ content:"";height:1px;width:2em;background:linear-gradient(90deg,transparent,#ffd675)
+}
+.cp-scene>small::after,.city-plans .cp-rule::after{transform:rotate(180deg)}
+.cp-scene>strong{
+ font:700 clamp(22px,min(12.6cqw,7.88cqh),64px)/.93 var(--cp-font);
+ color:#fff2cb;letter-spacing:-.025em;text-wrap:balance;text-shadow:0 1px 3px #000,0 2px 12px #000e
+}
+.city-plans[data-long=true] .cp-scene>strong{font-size:clamp(19px,10.6cqw,51px)}
+.cp-scene>.ui-icon{
+ position:absolute;right:7.3cqw;top:min(4.05cqh,8.35cqw);width:clamp(20px,7cqw,42px);height:auto;
+ padding:.13em;background:#031510e6;border-radius:50%;box-shadow:0 0 0 1px #eeb9657d;
+ color:var(--cp-gold);filter:drop-shadow(0 2px 3px #0009)
+}
+.city-plans .cp-now{
+ display:flex;align-items:center;justify-content:space-evenly;flex:none;white-space:nowrap;
+ height:clamp(28px,6.45cqh,46px);margin:-1cqh 4cqw 0;position:relative;z-index:1;
+ border:1px solid #d6a957;border-radius:.72em;box-shadow:0 3px 6px #000b,inset 0 0 0 2px #001c16;
+ background:linear-gradient(#0c3429,#031410);text-shadow:0 2px 3px #000a;
+ font:600 clamp(12px,4.38cqw,24px)/1 var(--cp-font)
+}
+.cp-now>b{color:var(--cp-gold)}
+.cp-now>span{display:flex;align-items:center;gap:.25em}
+.cp-now .ui-icon{width:1em;height:1em;color:var(--cp-gold)}
+.city-plans .cp-rule{
+ display:flex;align-items:center;justify-content:center;gap:.2em;
+ min-height:clamp(29px,7cqh,52px);white-space:nowrap;color:#ffe7b0;
+ font:700 clamp(17px,6.5cqw,33px)/1 var(--cp-font)
+}
+.city-plans .cp-rule::before,.city-plans .cp-rule::after{flex:1;max-width:1.75em}
+.cp-rule strong{margin-inline:.18em;letter-spacing:-.025em}
+.cp-rule svg{width:1.05em;color:var(--cp-gold)}
+.cp-rule svg:last-child{transform:rotate(180deg)}
+.study .cp-commands{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);
+ justify-items:stretch;gap:var(--cp-step);padding:0 3.25cqw var(--cp-step)
+}
+.study .city-plans .cp-project,.city-plans .cp-result{
+ --cp-ink:#7451209c;
+ position:relative;isolation:isolate;display:grid;
+ grid-template-columns:22% minmax(0,1fr);grid-template-rows:auto auto;
+ align-items:center;align-content:center;
+ min-height:clamp(75px,17.1cqh,147px);
+ padding:2cqh 3.5cqw 2cqh 2.7cqw;column-gap:3.85cqw;
+ border:1px solid #f3c877;border-radius:13px 6px;
+ color:#291401;text-shadow:0 1px #fff9;text-align:left;
+ background:linear-gradient(115deg,#c3762638,transparent 36%,#edbb6b30 90%),linear-gradient(170deg,#ffda94,#fff2ce 35%,#f6d590 79%,#dfb376);
+ box-shadow:inset 0 0 0 2px #fff3cc,inset 0 0 0 3px #864919,inset 0 0 0 4px #fed47c,0 3px 5px #000b,0 0 14px #fabe502b
+}
+.study .city-plans .cp-project:nth-child(2),.city-plans .cp-result{
+ --cp-ink:#d8b15e96;
+ border-color:#ffd783;background:linear-gradient(158deg,#24634fce,#03382cde 46%,#001c16e6),url(./assets/collection-airport/panel-leather.webp) center/cover;
+ color:#fff2c9;text-shadow:0 2px 3px #0007;
+ box-shadow:inset 0 0 0 2px #071f19,inset 0 0 0 3px #ffd9789e,0 3px 8px #0008
+}
+.city-plans .cp-commands img{
+ grid-area:1/1/-1/2;width:100%;height:auto;max-height:14cqh;
+ object-fit:contain;filter:drop-shadow(0 3px 2px #2011006b)
+}
+.cp-title{
+ display:flex;justify-content:space-between;align-items:center;gap:.25em;white-space:nowrap;
+ color:inherit;font:700 clamp(20px,7.8cqw,41px)/1 var(--cp-font);
+ letter-spacing:-.03em;padding-bottom:1.1cqh;border-bottom:1px solid var(--cp-ink)
+}
+.cp-title>b{font-size:.87em}
+.cp-after{
+ display:flex;align-items:center;justify-content:space-between;margin-top:1.1cqh;
+ font:700 clamp(16px,5.3cqw,29px)/1 var(--cp-font);font-variant-numeric:tabular-nums;
+ letter-spacing:-.02em;white-space:nowrap
+}
+.cp-stat{display:grid;gap:.3em}
+@container plans (height >= 485px) and (width >= 330px){
+ .cp-commands .cp-after{font-size:clamp(15px,4.7cqw,26px)}
+ .cp-commands .cp-stat+.cp-stat{padding-left:1.75cqw}
+}
+.cp-stat+.cp-stat{border-left:1px solid var(--cp-ink);padding-left:2cqw}
+.cp-stat small{font:650 clamp(10px,2.77cqw,14px)/1 var(--type,Golos,sans-serif);text-transform:uppercase;letter-spacing:.02em}
+.city-plans .cp-result{
+ grid-template-rows:auto;min-height:clamp(70px,16.3cqh,135px);font:500 clamp(13px,4cqw,22px)/1.16 var(--type,Golos,sans-serif);text-wrap:balance
+}
+.city-plans .cp-result strong{display:block;font:700 clamp(19px,6.8cqw,36px)/1 var(--cp-font);margin-bottom:.21em}
+.city-plans:is([data-kind=rent],[data-kind=short]) .cp-result>span>span{color:#ffcb98}
+.study .city-plans .cp-end{
+ justify-self:center;place-items:center;min-height:clamp(44px,9cqh,70px);width:78%;
+ font:700 clamp(19px,6.4cqw,33px)/1 var(--cp-font);
+ color:#ffeabe;background:linear-gradient(#1a3128,#041813);
+ border:1px solid #e6bc73;border-radius:10px 5px;
+ box-shadow:inset 0 0 0 2px #0f251f,inset 0 0 0 3px #f9cc7c42,0 3px 6px #000c
+}
+.study .city-plans[data-count="0"] .cp-end{
+ width:92%;background:linear-gradient(#fff5c6,#f6d58f 60%,#dfb373);
+ color:#2b1c05;text-shadow:0 1px #fffa;border-color:#ffc761;
+ box-shadow:inset 0 0 0 1px #fff0c1,inset 0 0 0 3px #9f602f,0 3px 6px #0007
+}
+@media(hover:hover){
+ .study .city-plans button:enabled:hover{filter:brightness(1.115)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce-motion) .city-plans button{transition:filter .16s ease,box-shadow .16s ease}
+ body:not(.reduce-motion) .city-plans button:active:enabled{filter:brightness(.93)}
+ body:not(.reduce-motion) .cp-commands img{transition:transform .29s ease}
+ body:not(.reduce-motion) .cp-project:is(:focus-visible,:hover):enabled img{transform:scale(1.045) translateY(-2px)}
+}
+
+/* On a phone the picture becomes a short panorama and the same two choices
+   remain vertically aligned, without a second confirmation or a carousel. */
+@container plans (height < 494px) or (aspect-ratio > 1/1){
+ .study .city-plans .cp-scene{
+  justify-items:start;gap:1.55cqh;text-align:left;padding:1cqh 5.3cqw 2cqh;align-content:center;
+  background:linear-gradient(90deg,#021611,#041915e6 19%,transparent 75%),linear-gradient(0deg,#031712,transparent 30%),
+    var(--city-art) right 42%/72% auto no-repeat
+ }
+ .cp-scene>small{font-size:clamp(10px,3.8cqw,17px)}
+ .cp-scene>small::before{display:none}
+ .cp-scene>strong,.city-plans[data-long=true] .cp-scene>strong{
+  max-width:76%;font-size:clamp(19px,min(9.8cqw,10cqh),42px)
+ }
+ .cp-scene>.ui-icon{top:3cqh;right:4.5cqw}
+ .city-plans .cp-now{height:clamp(22px,7.88cqh,39px);margin-top:-1.6cqh;font-size:clamp(13px,4.52cqw,20px)}
+ .city-plans .cp-rule{min-height:clamp(22px,8.36cqh,36px);font-size:clamp(16px,min(5.58cqw,6.8cqh),29px)}
+ .study .cp-commands{--cp-step:clamp(4px,1.9cqh,10px)}
+ .study .city-plans .cp-project,.city-plans .cp-result{
+  padding:1.8cqh 3.64cqw;min-height:clamp(60px,19.5cqh,97px);border-radius:8px 4px;grid-template-columns:19% minmax(0,1fr);column-gap:3cqw
+ }
+ .city-plans .cp-commands img{max-height:16.5cqh}
+ .cp-title{font-size:clamp(18px,min(6.7cqw,7.48cqh),34px);padding-bottom:.8cqh}
+ .cp-after{font-size:clamp(14px,min(4.85cqw,6.24cqh),23px);margin-top:.92cqh}
+ .cp-stat{gap:.15em}
+ .cp-stat small{font-size:clamp(10px,2.77cqw,13px)}
+ .study .city-plans .cp-end{min-height:clamp(38px,12.4cqh,57px);font-size:clamp(18px,min(6.12cqw,7.8cqh),30px)}
+ .city-plans .cp-result{font-size:clamp(12px,min(3.9cqw,5.1cqh),19px)}
+ .city-plans .cp-result strong{font-size:clamp(18px,min(6.36cqw,7.6cqh),27px)}
+}
+@container plans (width < 340px) or (height < 270px){
+ .cp-now .cp-fee{display:none}
+ .cp-title{font-size:clamp(18px,min(7.5cqw,8.4cqh),28px)}
+ .cp-after{font-size:clamp(14px,min(5.1cqw,6.65cqh),22px)}
+ .cp-stat small{font-size:10px;letter-spacing:0}
+ .study .city-plans .cp-project{grid-template-columns:16% minmax(0,1fr)}
+}
+@container plans (width < 301px) or (height < 218px){
+ .study .city-plans .cp-project{grid-template-columns:minmax(0,1fr);padding-inline:4.64cqw}
+ .city-plans .cp-project>img{display:none}
+ .cp-after{font-size:clamp(14px,min(6.05cqw,7.6cqh),22px)}
+ .cp-stat+.cp-stat{padding-left:2cqw}
+ .cp-title{font-size:clamp(18px,min(8cqw,8.6cqh),25px)}
+ .city-plans .cp-result{grid-template-columns:minmax(0,1fr);text-align:center}
+ .city-plans .cp-result img{display:none}
+}
+@container plans (height < 297px){
+ .city-plans[data-count="2"] .cp-rule{display:none}
+ .city-plans[data-count="2"] .cp-now{margin-bottom:1.5cqh}
+ .cp-scene>strong,.city-plans[data-long=true] .cp-scene>strong{
+  font-size:clamp(18px,min(8.7cqw,9.44cqh),28px);max-width:90%
+ }
+ .study .city-plans .cp-scene{gap:1cqh;padding-bottom:1cqh}
+ .cp-title{line-height:.98}
+ .cp-after{line-height:1}
+ .study .city-plans .cp-project,.city-plans .cp-result{
+  min-height:clamp(56px,23.2cqh,69px);padding-block:1.46cqh
+ }
+ .study .city-plans .cp-end{min-height:clamp(35px,15cqh,44px)}
+ .city-plans .cp-result strong{font-size:18px}
+}
+@container plans (height < 365px){
+ .city-plans[data-count="2"] .cp-rule{display:none}
+ .city-plans[data-count="2"] .cp-now{margin-bottom:1.75cqh}
+ .city-plans[data-long=true] .cp-scene>strong{font-size:clamp(17px,8.7cqw,26px);max-width:85%}
+ .cp-commands .cp-stat small{text-transform:none;font-weight:600;letter-spacing:0}
+}
+@container plans (height < 251px){
+ .city-plans[data-count="2"] .cp-now{display:none}
+ .city-plans .cp-rule{display:none}
+ .city-plans .cp-now{margin-top:0;margin-bottom:1.8cqh}
+ .cp-scene>small{font-size:10px}
+ .cp-scene>.ui-icon{top:50%;transform:translateY(-50%)}
+ .cp-after{margin-top:1.15cqh}
+ .study .city-plans .cp-project{min-height:56px;padding-block:4px}
+ .cp-stat small{font-size:10px}
+ .cp-stat{gap:.05em}
+ .city-plans .cp-result{padding:3px 4cqw;font-size:12px}
+ .cp-rule svg{display:none}
+}
+@container plans (height < 213px){
+ .cp-scene>strong,.city-plans[data-long=true] .cp-scene>strong{
+  font-size:clamp(17px,7.5cqw,22px);max-width:86%;letter-spacing:-.03em
+ }
+ .study .city-plans .cp-end{min-height:36px}
+ .cp-title{border-bottom:0;padding:0}
+ .city-plans[data-count="2"] .cp-scene>small{display:none}
+ .city-plans .cp-commands{--cp-step:3px}
+ .city-plans .cp-now{margin-bottom:3px}
+ .study .city-plans .cp-project{min-height:54px;padding-block:4px}
+ .cp-after{margin-top:.62cqh}
+ .city-plans .cp-result strong{font-size:17px}
+}
+@container plans (height < 225px){
+ .city-plans[data-count="2"] .cp-scene>small{display:none}
+ .city-plans[data-count="2"] .cp-scene>strong{font-size:clamp(17px,8cqh,20px)}
+}
+@container plans (height < 177px){
+ .city-plans .cp-now,.cp-scene>small{display:none}
+ .cp-after{margin:0}
+ .study .city-plans .cp-project{min-height:45px;padding-block:2px}
+ .study .city-plans .cp-end{min-height:38px}
+ .cp-title{font-size:16px}
+ .cp-after{font-size:13px}
+}

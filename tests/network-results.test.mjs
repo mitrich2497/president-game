@@ -100,3 +100,27 @@ test('A city payment can elect someone other than the player who rolled the dice
  verifyResults(room,[start,{round:1,cash:[15149,1850],votes:[2,38]}]);
  assert.equal(electionResult(room.reload(1)).place,2);
 });
+
+test('A private sale can elect the seller on the buyer’s turn, with the same charts after reload',()=>{
+ const dice=[2,3,1,2,1,2,1,3,1,3],room=startRoom(3,()=>dice.shift());
+ const records=[totals(room.game(),0)];
+ const turn=()=>{room.play({type:'ROLL'});room.play({type:'END_TURN'});};
+ for(const type of ['ROLL','BUY','END_TURN'])room.play({type});
+ turn();turn();
+ records.push(totals(room.game(),1));
+ room.game().players[0].cash=14500;
+ room.play({type:'CITY_OFFER',position:5,buyer:2,price:500});
+ assert.equal(room.reload(2).cityOffers,undefined);
+ turn();turn();
+ const [id]=room.reload(2).cityInbox;
+ room.play({type:'CITY_REPLY',id,accept:true});
+ assert.equal(room.game().winner,0);
+ assert.equal(room.game().current,2);
+ assert.equal(room.game().regions[5].owner,2);
+ assert.deepEqual(room.game().players.map(p=>p.cash),[15000,2000,1500]);
+ for(const seat of [0,1,2]){
+  assert.equal(room.reload(seat).cityInbox,undefined);
+  assert.equal(room.reload(seat).cityOffers,undefined);
+ }
+ verifyResults(room,[...records,totals(room.game())]);
+});

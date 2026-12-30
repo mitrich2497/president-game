@@ -10,6 +10,19 @@ try{
  const failures=[];
  page.on('pageerror',err=>failures.push(err.message));
  page.setDefaultTimeout(10000);
+ // Muting as the very first action should not open the system audio device.
+ await page.goto(url.href,{waitUntil:'domcontentloaded'});
+ const sound=page.locator('.palace-menu [data-action="sound"]');
+ await sound.waitFor();
+ await page.evaluate(()=>{
+  window.audioStarts=0;
+  window.AudioContext=class{constructor(){window.audioStarts++;throw Error('Unexpected audio startup');}};
+ });
+ assert.equal(await sound.getAttribute('aria-pressed'),'true');
+ await sound.tap();
+ await page.locator('.palace-menu [data-action="sound"][aria-pressed="false"]').waitFor();
+ assert.equal(await page.evaluate(()=>window.audioStarts),0);
+
  const state=newGame({players:['catherine','nicholas'].map(persona=>({persona,bot:false}))});
  state.players[0].cash=2300;
  state.players[0].bonusVotes=6;

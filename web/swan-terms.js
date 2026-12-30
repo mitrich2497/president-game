@@ -1,9 +1,13 @@
-import {money,actionPlayerId} from './engine.js';
+import {money,actionPlayerId,sabotagePrompt,swanTravelBlock} from './engine.js';
 
 // The recipient, including the player chosen by Milyukov, determines the
 // actual terms. Keep the catalogue copy unchanged for the deck library.
 export function swanTerms(s){
- return swanTermsFor(s.decision.card,s.players[actionPlayerId(s)]);
+ const card=s.decision.card,actor=actionPlayerId(s);
+ const blocked=swanTravelBlock(card,s.players[actor]);
+ if(blocked)return {description:blocked};
+ const terms=swanTermsFor(card,s.players[actor]);
+ return card.effect==='sabotage'?{...terms,description:sabotagePrompt(s,actor,card)}:terms;
 }
 export function swanTermsFor(c,p){
  const bonus=p.persona==='catherine_i';

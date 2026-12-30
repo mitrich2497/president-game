@@ -47,7 +47,7 @@ body dialog .mode-picker button{
  font:500 clamp(13px,3.55vw,16px)/1.32 var(--body);hyphens:none;word-break:normal;overflow-wrap:normal;
 }
 body dialog .mode-picker button:is(:hover,[aria-pressed=true]){background:linear-gradient(110deg,#246d57ba,#04392b66);border-color:#f7d488;box-shadow:inset 0 0 0 3px #011b18, inset 0 0 0 4px #c6994c85}
-.mode-picker .mode-wheel{display:block;aspect-ratio:1;border-radius:50%;background:#000 url('./assets/collection-airport/flight-dial.webp') center/cover;box-shadow:0 0 0 1px #e8bd6b,0 4px 8px #0009}
+.mode-picker .mode-wheel{display:block;aspect-ratio:1;border-radius:50%;background:#000 url('./assets/collection-airport/flight-dial.webp?v=kremlin') center/cover;box-shadow:0 0 0 1px #e8bd6b,0 4px 8px #0009}
 .mode-picker [data-mode=political] .mode-wheel{background-image:url('./assets/collection-airport/political-dial.webp')}
 .mode-picker button small{display:block;font:700 .73em/1.2 var(--body);color:#e0bb71;letter-spacing:.13em;text-transform:uppercase}
 .mode-picker button strong{display:block;font:700 clamp(21px,5.7vw,32px)/1.1 Corm,Georgia,serif;margin:3px 0}

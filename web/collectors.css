@@ -583,6 +583,6 @@
   transform:translateY(-8px) rotateY(calc(var(--angle) * .5)) rotateZ(calc(var(--slant) * .4))
  }
  body:not(.reduce-motion) #dialog .deck-hand-card:is(:hover,:focus-visible) .deck-back{transform:translateY(-4px)}
- body:not(.reduce-motion) #dialog :is(.folio-index-card,.ch-card:not([data-deck=persona]),.lawyer-swap-card,.fr-tile){transition:translate .24s,filter .24s}
- body:not(.reduce-motion) #dialog :is(.folio-index-card,.ch-card:not([data-deck=persona]),.lawyer-swap-card,.fr-tile):is(:hover,:focus-visible,:focus-within){translate:0 -3px}
+ body:not(.reduce-motion) #dialog :is(.folio-index-card,.ch-card:not([data-deck=persona]),.lawyer-swap-card,.fr-tile){transition:filter .24s}
+ body:not(.reduce-motion) #dialog :is(.folio-index-card,.ch-card:not([data-deck=persona]),.lawyer-swap-card,.fr-tile):is(:hover,:focus-visible,:focus-within){filter:brightness(1.09) drop-shadow(0 1px 5px #ffe4a452)}
 }

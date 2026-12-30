@@ -220,18 +220,12 @@
  filter:drop-shadow(0 0 3px #ffe69b) drop-shadow(0 0 11px #ed983739);
 }
 @media(prefers-reduced-motion:no-preference){
- body:not(.reduce-motion) #dialog .ch-grid .ch-card{animation:salon-deal .32s cubic-bezier(.17,.71,.25,1) backwards}
- body:not(.reduce-motion) #dialog .ch-grid .ch-card:nth-child(2){animation-delay:.05s}
- body:not(.reduce-motion) #dialog .ch-grid .ch-card:nth-child(3){animation-delay:.1s}
- body:not(.reduce-motion) #dialog .ch-grid .ch-card:nth-child(4){animation-delay:.15s}
+ body:not(.reduce-motion) #dialog .ch-grid .ch-card:not([data-deck=persona])>.ch-picture{animation:salon-deal .32s cubic-bezier(.17,.71,.25,1) backwards}
+ body:not(.reduce-motion) #dialog .ch-grid .ch-card:nth-child(2)>.ch-picture{animation-delay:.05s}
+ body:not(.reduce-motion) #dialog .ch-grid .ch-card:nth-child(3)>.ch-picture{animation-delay:.1s}
+ body:not(.reduce-motion) #dialog .ch-grid .ch-card:nth-child(4)>.ch-picture{animation-delay:.15s}
 }
-@keyframes salon-deal{from{opacity:.25;translate:0 8%;rotate:-4deg}to{opacity:1;translate:0;rotate:0deg}}
-#effects-layer .vfx-resource{
- background:linear-gradient(135deg,#0c322d,#031916);border-color:#facf81;
- box-shadow:0 0 0 2px #271507,0 0 0 3px #b48138,0 0 22px #ffac342e,0 5px 10px #0007;
-}
-#effects-layer .vfx-resource>small{font:550 11px/1.2 var(--body);color:#ffe2ae}
-#effects-layer .vfx-resource .funds{display:inline-flex;align-items:center;gap:8px}
+@keyframes salon-deal{from{opacity:.46;scale:.92;rotate:-2deg}to{opacity:1;scale:1;rotate:0deg}}
 .funds::before{
  content:'₽';font:700 13px/1 var(--body);color:#603410;display:grid;place-items:center;
  width:21px;height:21px;border-radius:50%;text-shadow:0 1px #fffbd2;border:1px solid #ffe9a6;

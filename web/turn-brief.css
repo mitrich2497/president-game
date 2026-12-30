@@ -62,7 +62,6 @@
  text-shadow:0 3px 9px #0009;
  text-wrap:balance;
 }
-.study .city .brief .place-name {font-size:clamp(22px,calc(12.7 * var(--u)),56px)}
 .study .brief .brief-info {
  position:absolute;
  right:calc(3 * var(--u));
@@ -90,75 +89,6 @@
 .study .trim.t2 {transform:scaleY(-1);top:auto;bottom:5px}
 .study .trim.t3 {transform:scale(-1);top:auto;bottom:5px;left:auto;right:5px}
 .study .picture .t2,.study .picture .t3 {display:none}
-.study .brief .ticket {
- flex:none;
- position:relative;
- background:linear-gradient(105deg,#d9bd88,#f5e1b4 44%,#e0c596);
- color:#392514;
- padding:calc(4.6 * var(--u)) calc(5.9 * var(--u)) calc(4.1 * var(--u));
- border:1px solid #fecf81;
- border-radius:5px;
- box-shadow:inset 0 0 0 4px #53330a11,inset 0 0 0 5px #966733a6,inset 0 0 55px #90684444,0 7px 17px #0005;
- text-shadow:none;
- isolation:isolate;
-}
-.study .brief .ticket::before {
- position:absolute;
- inset:0;
- content:'';
- background:var(--grain) center/550px;
- opacity:.28;
- mix-blend-mode:overlay;
- z-index:-1;
-}
-.study .brief .ticket .trim {color:#9e6d32;filter:none;width:calc(8.2 * var(--u));opacity:.85}
-.study .brief .ticket .cap {
- justify-content:center;
- color:#755225;
- width:100%;
- padding-bottom:calc(2.3 * var(--u));
- font-size:clamp(8px,calc(3.2 * var(--u)),14px);
- letter-spacing:.15em;
-}
-.study .brief .ticket .cap::before,.study .brief .ticket .cap::after {content:'';flex:auto;height:1px;background:#98743e80}
-.study .brief :is(.route,.route-mark,.payment,.prices>div:not(.cap)) {display:flex;align-items:center;justify-content:center}
-.study .brief .route {gap:4px;align-items:flex-start;margin:calc(1.1 * var(--u)) 0 calc(3 * var(--u))}
-.study .brief .route-mark {
- flex:1;
- min-width:0;
- flex-direction:column;
- gap:calc(1.15 * var(--u));
- font:700 clamp(13px,calc(4.55 * var(--u)),20px)/1.08 var(--font);
- text-align:center;
- text-wrap:balance;
-}
-.study .brief .route-mark b {
- flex:none;
- display:grid;
- place-items:center;
- width:calc(8.9 * var(--u));
- aspect-ratio:1;
- border:2px solid #d4ae63;
- border-radius:50%;
- box-shadow:0 0 0 1px #634522,0 2px 4px #3a251959,inset 0 0 12px #020e0c;
- background:#133930;
- color:#ffdea3;
- font:600 clamp(10px,calc(4.1 * var(--u)),18px)/1 var(--type);
-}
-.study .brief .route-compact {display:none}
-.study .brief .travel-path {width:14%;margin-top:calc(3 * var(--u));color:#96692c;flex-shrink:0}
-.study .brief .payment {
- gap:calc(1.6 * var(--u));
- padding-top:calc(2.7 * var(--u));
- border-top:1px solid #99744170;
- font:500 clamp(11px,calc(3.64 * var(--u)),16px)/1.25 var(--type);
-}
-.study .brief :is(.payment,.prices) .ui-icon {
- color:#895c1f;
- width:clamp(12px,calc(5 * var(--u)),22px);
- height:clamp(12px,calc(5 * var(--u)),22px);
-}
-.study .brief .payment b {margin-left:auto;font-size:clamp(11px,calc(3.9 * var(--u)),17px);color:#09513d;white-space:nowrap}
 .study .brief p {
  margin:0;
  padding:0 2%;
@@ -167,9 +97,6 @@
  text-wrap:pretty;
  font:400 clamp(12px,calc(4.55 * var(--u)),20px)/1.4 var(--type);
 }
-.study .brief .details {flex:none}
-.study .brief .details .hr {width:82%;margin:0 auto calc(2.3 * var(--u))}
-.study .brief .details .hr svg {height:calc(3 * var(--u))}
 .study .brief .brief-actions {display:flex;flex-flow:column nowrap;justify-content:end;gap:calc(4 * var(--u));flex:none}
 .study .commit,.study .pass {
  flex-shrink:0;
@@ -216,8 +143,7 @@
  font-size:clamp(15px,calc(5.9 * var(--u,4px)),26px);
  min-height:clamp(27px,calc(12.5 * var(--u,4px)),55px);
 }
-.study .brief-actions small {display:block;margin-top:3px;font:500 min(12px,3.8cqw)/1.1 var(--type)}
-.study .brief-multiple .brief-actions {gap:calc(2.9 * var(--u))}
+.study .exchange .compact-choice {display:none}
 .study .brief .swap-cover {
  flex:1 1 calc(34 * var(--u));
  min-height:32px;
@@ -284,48 +210,10 @@
  text-wrap:pretty;
  margin:calc(1.82 * var(--u)) auto 0;
 }
-.study .brief .prices>div:not(.cap) {
- justify-content:start;
- gap:calc(2.1 * var(--u));
- font:500 clamp(11px,calc(3.64 * var(--u)),16px)/1.4 var(--type);
-}
-.study .brief .prices>div:not(.cap) b {margin-left:auto;text-align:right}
-.study .brief .prices>div:not(.cap) b span {margin:0 2px;color:#80622c}
-.study .brief .prices>div:last-child {
- border-top:1px solid #9668226e;
- margin-top:calc(1.8 * var(--u));
- padding-top:calc(1.6 * var(--u));
-}
-.study .brief .forecast-cash {
- display:flex;
- justify-content:center;
- gap:calc(2.27 * var(--u));
- align-items:center;
- font:500 clamp(11px,calc(3.64 * var(--u)),16px)/1.12 var(--type);
- color:#d8dcc7;
-}
-.study .brief .forecast-cash b {color:#f1d69c;white-space:nowrap}
-.study .brief .lozenge {width:5px;height:5px;transform:rotate(45deg);background:#a08352}
-.study .journey .brief .picture {
- background-size:100% 100%,100% auto;
- background-position:center,center 22%;
- background-repeat:no-repeat;
- background-image:linear-gradient(transparent 19%,#05181140 42%,#051a17 97%),var(--art);
- background-color:#061915;
-}
 .study .exchange .brief-actions {gap:calc(3.5 * var(--u))}
 
 @container order (width < 270px) {
- .study .brief .ticket .cap {
-  padding-bottom:4px;
-  letter-spacing:.09em;
-  text-align:center;
-  gap:4px;
- }
- .study .brief .prices>div:not(.cap) {gap:3px}
- .study .brief .prices>div:not(.cap) b span {margin:0}
- .study .brief .route-mark {font-size:clamp(10px,5.75cqw,12px)}
- .study .brief .ticket .trim,.study .brief .hand-card .hr {display:none}
+ .study .brief .hand-card .hr {display:none}
  .study .brief .hand-card {padding-bottom:5px}
  .study .brief .brief-card-description {font-size:10px;line-height:1.16}
  .study .brief .brief-card-name {margin:4px 0 0;letter-spacing:-.02em}
@@ -342,7 +230,7 @@
   border-radius:8px 8px 3px 3px;
   box-shadow:0 0 0 1px #ecc680,0 0 0 3px #33220b,0 0 0 4px #9f743f,0 5px 13px #0007;
  }
- .study .brief .picture,.study .journey .brief .picture {
+ .study .brief .picture {
   flex-basis:calc(24.5 * var(--u));
   max-height:calc(29 * var(--u));
   justify-content:center;
@@ -360,19 +248,6 @@
  .study .brief .brief-info {right:4%;bottom:calc(1.8 * var(--u));width:20px}
  .study .brief .trim {top:3px;left:3px;width:22px}
  .study .brief .trim.t1 {left:auto;right:3px}
- .study .brief .ticket {
-  padding:calc(2.2 * var(--u)) calc(3 * var(--u)) calc(1.9 * var(--u));
-  box-shadow:inset 0 0 0 2px #53330a11,inset 0 0 0 3px #966733a6,inset 0 0 24px #90684444;
- }
- .study .brief .ticket .trim,.study .brief .ticket .cap,.study .brief .details .hr {display:none}
- .study .brief .route {gap:4px;align-items:center;margin:0 0 calc(1.6 * var(--u))}
- .study .brief .route:last-child {margin:0}
- .study .brief .route-mark {flex:none;flex-direction:row;gap:4px;font-size:clamp(11px,calc(3.85 * var(--u)),15px)}
- .study .brief .route-mark b {width:clamp(17px,calc(6.05 * var(--u)),24px);font-size:clamp(9px,calc(3 * var(--u)),12px);border-width:1px}
- .study .brief .travel-path {margin:0;width:8%}
- .study .brief .payment {font-size:clamp(10px,calc(3.57 * var(--u)),14px);gap:5px;padding-top:calc(1.38 * var(--u))}
- .study .brief .payment b {font-size:clamp(11px,calc(3.85 * var(--u)),15px)}
- .study .brief :is(.payment,.prices) .ui-icon {height:clamp(12px,calc(4.4 * var(--u)),18px);width:clamp(12px,calc(4.4 * var(--u)),18px)}
  .study .brief p {font-size:clamp(11px,calc(3.85 * var(--u)),15px);line-height:1.26}
  .study .brief .brief-actions {gap:calc(3 * var(--u))}
  .study .commit,.study .pass {
@@ -395,15 +270,9 @@
  .study .brief .brief-card-name {font-size:clamp(13px,calc(4.4 * var(--u)),18px);line-height:1.03;margin:4px 0;letter-spacing:-.015em}
  .study .brief .brief-card-description {font-size:clamp(11px,calc(3.3 * var(--u)),13px);line-height:1.17;margin:0}
  .study .exchange .brief .commit {min-height:clamp(32px,calc(11 * var(--u)),44px)}
- .study .brief .prices>div:not(.cap) {font-size:clamp(11px,calc(3.57 * var(--u)),14px);gap:6px}
- .study .brief .prices>div:last-child {padding-top:2px;margin-top:2px}
- .study .brief .forecast-cash {font-size:clamp(11px,calc(3.57 * var(--u)),14px);gap:6px}
 }
 
 @container order (width < 325px) and (height < 310px) {
- .study .brief .route-mark:has(.route-compact)>span:not(.route-compact) {display:none}
- .study .brief .route-compact {display:inline}
- .study .brief .details .hr {display:none}
  .study .brief .brief-card-description {line-height:1.14}
 }
 
@@ -425,17 +294,6 @@
   .study .brief .place-name {font-size:clamp(17px,8cqw,29px)}
   .study .brief .picture .credit {font-size:8px;line-height:1.04;padding:2px 0}
   .study .brief .brief-info {right:3px;bottom:3px;width:17px}
-  .study .brief .ticket {padding:5px 7px}
-  .study .brief .ticket .cap {padding-bottom:4px;line-height:1}
-  .study .brief .ticket .trim {display:none}
-  .study .brief .route {margin-block:2px 4px;gap:3px}
-  .study .brief .route:last-child {margin:0}
-  .study .brief .route-mark {line-height:1.05}
-  .study .brief .route-mark b {border-width:1px}
-  .study .brief .payment {line-height:1.1;padding-top:4px}
-  .study .brief .details .hr {display:none}
-  .study .brief .details p,.study .brief .brief-outcome {font-size:11px;line-height:1.15}
-  .study .brief .forecast-cash {font-size:10px;gap:3px}
   .study .brief-actions .commit,.study .brief-actions .pass {min-height:28px;line-height:1.04;padding:3px 4px}
   .study .brief-actions .ui-icon {width:.9em;height:.9em}
   .study .exchange .brief {gap:5px}
@@ -466,13 +324,6 @@
   .study .brief .picture {flex-basis:37px;min-height:24px;padding-right:17px}
   .study .brief .picture .credit {display:none}
   .study .brief .picture .trim {width:18px}
-  .study .brief .ticket .cap {font-size:8px}
-  .study .brief .prices>div:not(.cap) {font-size:10px;line-height:1.15}
-  .study .brief .prices>div:last-child {margin-top:3px;padding-top:3px}
-  .study .brief .route-mark b {width:16px}
-  .study .brief .route-mark {font-size:10px}
-  .study .brief .payment {font-size:10px}
-  .study .brief .payment b {font-size:10px}
   .study .brief-actions .commit,.study .brief-actions .pass {min-height:24px;font-size:14px}
   .study .exchange .brief .hand-card {grid-template-columns:37px minmax(0,1fr);gap:2px 4px}
  }
@@ -484,7 +335,6 @@
  .study .exchange .brief .swap-cover {max-height:10cqh;min-height:24px;padding:0;justify-content:center}
  .study .exchange .brief .brief-actions {gap:9px}
  @container order (height < 465px) {
-  .study .exchange .brief .swap-note span {display:none}
   .study .exchange .brief .swap-cover {max-height:30px}
   .study .exchange .brief .swap-cover .place-name {font-size:clamp(19px,5.9cqi,23px);line-height:1}
   .study .exchange .brief .hand {margin-block:0}
@@ -503,17 +353,29 @@
 }
 @media (orientation:landscape) {
  @container order (height < 370px) {
-  .study .exchange .brief .swap-note span {display:none}
   .study .exchange .brief .brief-actions .ui-icon {display:none}
-  .study .brief .route-mark {min-width:0;font-size:clamp(10px,4.85cqw,13px)}
-  .study .brief .ticket .route {gap:1px}
-  .study .brief .travel-path {width:8%}
-  .study .brief .ticket .cap {display:none}
  }
- @container order (height < 280px) {
-  .study .exchange .brief .brief-card-description {line-height:1.04}
-  .study .exchange .brief .swap-cover {min-height:21px;flex-basis:21px}
-  .study .exchange .brief .hand-card {padding:3px 2px}
-  .study .exchange .brief .brief-card-name {margin-top:1px;line-height:1}
+}
+/* In a shallow panel, keep the full verdicts and both actions in view.
+   The selected card remains checked and named in the accessible button label. */
+@media (min-aspect-ratio:1/1) {
+ @container order (height < 300px) {
+  .study .exchange .brief {gap:4px;padding-bottom:6px}
+  .study .exchange .brief .swap-note,.study .exchange .full-choice {display:none}
+  .study .exchange .compact-choice {display:inline}
+  .study .exchange .brief .swap-cover {flex:1 0 20px;min-height:20px;max-height:32px}
+  .study .exchange .brief .swap-cover .place-name {font-size:clamp(14px,6cqw,19px);line-height:1}
+  .study .exchange .brief .hand {gap:4px;margin:0}
+  .study .exchange .brief .hand-card {grid-template-columns:37px minmax(0,1fr);gap:1px 5px;padding:3px}
+  .study .exchange .brief .brief-card-name {font-size:clamp(12px,5.35cqw,15px);margin:1px 0 0;line-height:1}
+  .study .exchange .brief .brief-card-description {font-size:11px;line-height:1.09}
+  .study .exchange .brief .brief-actions :is(.commit,.pass) {min-height:34px;font-size:15px}
+ }
+ @container order (height < 250px) and (width < 320px) {
+  .study .exchange .brief .hand-card {padding:3px 5px 4px}
+  .study .exchange .brief .hc-art {grid-row:1;min-height:16px}
+  .study .exchange .brief .hc-art .ch-verdict {top:0;left:0}
+  .study .exchange .brief .hc-art span {top:0;right:0}
+  .study .exchange .brief .brief-card-description {grid-column:1/-1;margin:0 0 1px;font-size:10.75px;line-height:1.05}
  }
 }

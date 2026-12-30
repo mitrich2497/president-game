@@ -123,6 +123,82 @@ test('a revoked seat does not endlessly retry or silently join as another player
  storage.setItem(key+'.'+code,JSON.stringify({code,token:'a'.repeat(48)}));let expired=0;
  const restored=make({roomCode:code,onExpired:()=>expired++});await restored.resume();assert.equal(expired,1);assert.equal(restored.active,false);
 });
+test('a stale tab cannot erase a newly joined seat in the same room',async t=>{
+ for(const restoredFromCache of [false,true]){
+  const service=new RoomService(),api=bridge(service),host=service.create('Хозяин'),browser=memory();
+  const open=()=>{
+   const client=createRoomClient({storage:browser,legacyStorage:memory(),roomCode:host.code,fetcher:api.fetcher});
+   t.after(()=>client.stop());return client;
+  };
+  const live=open();await live.join(host.code,'Друг');
+  const stale=open();await stale.resume();
+  if(restoredFromCache)stale.stop();
+  await live.leave();await live.join(host.code,'Друг');
+  const renewed=browser.getItem(key);
+  if(restoredFromCache)await stale.resume();else await stale.reconnect();
+  assert.equal(stale.active,false);
+  assert.equal(browser.getItem(key),renewed);
+  assert.equal(browser.getItem(key+'.'+host.code),renewed);
+  const fresh=open();await fresh.resume();
+  assert.equal(fresh.snapshot.you,live.snapshot.you);
+  assert.equal(service.get(host.code).members.length,2);
+ }
+});
+test('a cached tab cannot drop an unsent move stored by the same seat in another tab',async t=>{
+ const {client,make,storage,api,service}=await game(t);
+ const stale=make({legacyStorage:memory()});await stale.resume();stale.stop();
+ api.offline=true;
+ assert.equal(await client.play({type:'ROLL'}),false);client.stop();
+ const request=JSON.parse(storage.getItem(key)).command.request;
+ await stale.resume();stale.stop();
+ assert.equal(JSON.parse(storage.getItem(key)).command?.request,request);
+ api.offline=false;
+ const fresh=make({legacyStorage:memory()});await fresh.resume();
+ assert.deepEqual(service.get(client.code).game.lastDice,[2,2]);
+ assert.equal(fresh.pending,false);
+});
+test('a later purchase survives an older unacknowledged roll from another tab',async t=>{
+ for(const mode of ['fresh','quota','cached']){
+  const {client,make,storage,api,service}=await game(t),tab=memory(),dice=[1,2];
+  service.die=()=>dice.shift();
+  const second=make({legacyStorage:tab});await second.resume();
+  api.drop=2;assert.equal(await client.play({type:'ROLL'}),false);client.stop();
+  await second.reconnect();
+  assert.equal(second.snapshot.game.decision.kind,'city');
+  const write=storage.setItem,revision=second.snapshot.revision;
+  if(mode==='quota')storage.setItem=()=>{throw new Error('quota');};
+  api.offline=true;assert.equal(await second.play({type:'BUY'}),false);second.stop();
+  storage.setItem=write;api.offline=false;
+  const fresh=mode==='cached'?client:make({legacyStorage:mode==='quota'?tab:memory()});await fresh.resume();
+  assert.equal(fresh.snapshot.revision,revision+1);
+  assert.equal(fresh.snapshot.game.regions[3].owner,0);
+  assert.equal(api.requests.filter(r=>r.body?.action?.type==='BUY').length,1);
+ }
+});
+test('a stale poll cannot disconnect a confirmed move or reconnect a pending one',async t=>{
+ for(const loseMove of [false,true]){
+  const api=bridge(new RoomService()),release=Promise.withResolvers();
+  const fetcher=async(url,options)=>{
+   if(options.method==='GET'){
+    const response=await api.fetcher(url,options);
+    await release.promise;
+    if(!loseMove)throw new TypeError('poll lost');
+    return response;
+   }
+   return api.fetcher(url,options);
+  };
+  const c=createRoomClient({storage:memory(),fetcher});t.after(()=>c.stop());
+  await c.create('Ведущий');
+  const poll=c.reconnect();
+  api.offline=loseMove;
+  assert.equal(await c.command('ready',{ready:true}),!loseMove);
+  release.resolve();await poll;
+  assert.equal(c.connected,!loseMove);
+  assert.equal(c.pending,loseMove);
+  api.offline=false;await c.reconnect();
+  assert.equal(c.snapshot.members[0].ready,true);
+ }
+});
 test('late responses after leaving the screen cannot reopen the game',async t=>{
  const {client,make,api}=await game(t);client.stop();let release,updates=0;
  const restored=make({fetcher:async(...args)=>{const response=await api.fetcher(...args);await new Promise(r=>release=r);return response;},onUpdate:()=>updates++});
@@ -132,6 +208,37 @@ test('storage denial warns explicitly and keeps the session fallback usable',asy
  const api=bridge(new RoomService()),legacyStorage=memory(),errors=[],blocked={getItem(){throw new Error('denied');},setItem(){throw new Error('denied');},removeItem(){}};
  const client=createRoomClient({storage:blocked,legacyStorage,fetcher:api.fetcher,onError:e=>errors.push(e)});t.after(()=>client.stop());await client.create('A');
  assert(client.active);assert(legacyStorage.getItem(key));assert(errors.some(e=>e.includes('Не закрывайте вкладку')));
+});
+test('a full browser store cannot hide the same tab’s unsent move on reload',async t=>{
+ for(const partial of [false,true]){
+  const {client,make,storage,api,legacyStorage,service}=await game(t);
+  const write=storage.setItem,code=client.code,revision=service.get(code).revision;
+  storage.setItem=(k,v)=>{
+   if(!partial||k===key)throw new Error('quota');
+   write(k,v);
+  };
+  api.offline=true;
+  assert.equal(await client.play({type:'ROLL'}),false);client.stop();
+  const request=JSON.parse(legacyStorage.getItem(key)).command.request;
+  storage.setItem=write;api.offline=false;
+  const fresh=make();await fresh.resume();
+  assert.equal(fresh.snapshot.revision,revision+1);
+  assert.deepEqual(fresh.snapshot.game.lastDice,[2,2]);
+  assert.equal(api.requests.filter(r=>r.body?.request===request).length,1);
+  assert.equal(JSON.parse(legacyStorage.getItem(key)).command,undefined);
+ }
+});
+test('a damaged room shortcut falls back only to a valid record for that same room',async t=>{
+ const service=new RoomService(),api=bridge(service),storage=memory(),host=service.create('Хозяин');
+ const open=roomCode=>{const c=createRoomClient({storage,roomCode,fetcher:api.fetcher});t.after(()=>c.stop());return c;};
+ const guest=open(host.code);await guest.join(host.code,'Друг');guest.stop();
+ storage.setItem(key+'.'+host.code,'{');
+ const other=service.create('Другой');
+ storage.setItem(key+'.'+other.code,'{');
+ assert.equal(open(other.code).active,false);
+ const restored=open(host.code);await restored.resume();
+ assert.equal(restored.snapshot?.you,guest.snapshot.you);
+ assert.equal(api.requests.filter(r=>r.url.endsWith('/join')).length,1);
 });
 test('a guest reload retries a lost join once, without borrowing an account seat',async t=>{
  const service=new RoomService(),api=bridge(service),host=service.create('Ведущий'),tab=memory();

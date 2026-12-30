@@ -139,6 +139,25 @@
  #app .study .order .turnhead .quick-map{font-size:0;width:33px;height:25px;min-height:0;justify-content:center;gap:0;padding:0}
  #app .study .order .turnhead .quick-map svg{display:block;width:16px;height:16px}
 }
+/* Invisible hit areas stay inside the gaps around each control. Keep the
+   board grid and the visible button frames fixed as the viewport changes. */
+#app .study .turnhead .quick-map::before{
+ content:"";position:absolute;
+ inset:calc((100% - var(--turn))/2 - 3px) -7px calc((100% - var(--turn))/2 - 4px) -6px;
+}
+#app .study .legend button::before{content:"";position:absolute;inset:-1px 0 -4px}
+#app .study .legend .mag button::before{inset-block:-2px -5px}
+@media (min-width:971px) and (min-height:551px){
+ #app .study .legend button::before{inset:-3px -3px -7px}
+ #app .study .legend .mag button::before{inset:-4px -3px -8px}
+}
+#app .board-expanded .study .legend button::before{inset:-6px -2px}
+@media (orientation:portrait) and (max-width:480px){
+ #app .board-expanded .study .legend button::before{inset-inline:-4px}
+}
+@media (orientation:landscape) and (max-height:560px) and (min-aspect-ratio:3/2){
+ #app .board-expanded .study .legend button::before{inset:-2px}
+}
 @media(orientation:portrait) and (max-width:760px){
  #app :where(.game-stage:not(.board-expanded)) .study .playarea:not(.focus-turn):has(.rp-panel,.city-offer){
   --turn-edge:7px;--seats:clamp(37px,5.95dvh,54px);--tray:154px;--row-gap:5px;

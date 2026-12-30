@@ -69,6 +69,12 @@ test('Kolchak pays to leave court, previews both destinations and can open a cam
 
 test('the three decisions respect turn control and the cost of each purchase',()=>{
  const jailed=detained('kolchak',249);
+ assert.match(render(jailed),/Бюджет<\/span> <b>249 млн ₽/);
+ assert.match(render(jailed),/Не хватает 1 млн ₽/);
+ const lastAttempt=detained('kolchak',250);
+ lastAttempt.players[0].jail=1;
+ assert.match(render(lastAttempt),/Без дубля движение в следующий ход/);
+ assert.match(render(lastAttempt),/Останется 0 млн ₽/);
  assert.match(button(render(jailed),'jailPay'),/disabled/);
  assert.doesNotMatch(button(render(jailed),'jailTry'),/disabled/);
  const lenin=detained('lenin',0);

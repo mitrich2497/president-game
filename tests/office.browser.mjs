@@ -86,6 +86,18 @@ async function check(width,height,index){
    await open('[data-pin="3"]');
    assert.equal(await page.locator('.city-name').textContent(),'Воронеж');
    await open('.lens');
+   // The atlas deliberately shares the hit area of nearby pins. Its three
+   // named alternatives must each keep an independent 44px touch target.
+   const targets=await page.locator('#atlas .town-choice').evaluateAll(buttons=>buttons.map(button=>{
+    const row=button.parentElement.getBoundingClientRect();
+    const box=button.getBoundingClientRect(),x=box.left+box.width/2;
+    let height=0;
+    for(let y=row.top+.5;y<row.bottom;y++){
+     if(button.contains(document.elementFromPoint(x,y)))height++;
+    }
+    return height;
+   }));
+   assert.ok(targets.length===3&&targets.every(h=>h>=44),`City shortcuts at ${width} × ${height}: ${targets}`);
   }
   if(!mobile){
    await page.locator('[data-pin="29"]').hover();

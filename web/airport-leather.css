@@ -782,6 +782,17 @@
 @media (orientation:portrait) {
  .political-flight .departures-head{font-size:min(3.12cqw,calc(var(--row)*.34))}
 }
+/* The political heading must not widen the grid past its speaker and percentages. */
+@media (orientation:landscape) and (max-width:600px){
+ #dialog .airport-direction .political-flight .departures-head{white-space:normal;letter-spacing:.02em;gap:.38em}
+}
+@media (orientation:landscape) and (max-width:550px){
+ #dialog .airport-direction .flight-manifest .flight-row{
+  grid-template-columns:1.4em minmax(max-content,5.4em) minmax(min-content,1fr) auto;
+  column-gap:.25em;padding-inline:5px
+ }
+ #dialog .airport-direction .flight-manifest .flight-row strong{min-width:auto}
+}
 
 /* Global 0.01ms transitions can keep the previous route's transform and
    layout for an extra frame in a backgrounded WebView. Land immediately. */

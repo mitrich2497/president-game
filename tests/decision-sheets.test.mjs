@@ -35,6 +35,11 @@ test('The Justice exchange requires a deliberate choice on the board and in the 
  const panel=renderScreen(swap,12,1,false,null).split('<aside class="order exchange"').at(-1);
  assert.doesNotMatch(panel,/data-action="chooseLawyer"[^>]*aria-pressed="true"/);
  assert.match(panel,/data-action="cardChoice"[^>]*disabled/);
+ const chosen=turnBrief(swap,{icon:()=>'',choice:0});
+ assert.match(chosen,/aria-label="Заменить «Фальшивые голоса»"[^>]*data-value="0"/);
+ assert.match(chosen,/class="compact-choice">Обмен на случайную карту/);
+ assert.match(chosen,/class="compact-choice" aria-hidden="true">Заменить</);
+ assert.equal(chosen.match(/class="brief-card-description"/g)?.length,2);
  const kept=reduce(swap,{type:'CARD_CHOICE',value:'continue'});
  assert.deepEqual(kept.players[0].hand,start.players[0].hand);
 });
@@ -109,6 +114,8 @@ test('Swan debts lower the campaign forecast without changing the city’s own s
  assert.equal(getVotes(actual,0),0);
  const detail=plain(cityDetails(game,19));
  assert.match(detail,/Голоса города 1% 3%/);
- for(const summary of [detail,plain(brief(game))])assert.match(summary,/После постройки 750 млн ₽ 0%/);
+ assert.match(detail,/После постройки 750 млн ₽ 0%/);
+ assert.match(plain(brief(game)),/После постройки Штаб 250 млн ₽ Голоса 0% Бюджет 750 млн ₽ Плата 500 млн ₽/);
+ assert.match(brief(game),/Голоса города 3%\. Голоса кампании 0%/);
  assert.deepEqual(game,snapshot);
 });
