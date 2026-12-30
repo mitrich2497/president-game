@@ -32,6 +32,48 @@ try{
  async function settle(){
   await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
  }
+ // Start on the action itself. Chromium receives real touch input, including
+ // any compatibility click. WebKit exposes touch events but no drag driver.
+ const cdp=browser.browserType()===chromium?await page.context().newCDPSession(page):null;
+ async function swipe(button,direction,{vertical=false,cancel=false}={}){
+  const box=await button.boundingBox();
+  const dx=vertical?6:direction*box.width*.62,dy=vertical?82:3;
+  for(const [phase,t] of [['start',0],['move',.33],['move',.66],['move',1],[cancel?'cancel':'end',1]]){
+   const x=box.x+box.width/2+dx*(t-.5),y=box.y+box.height/2+dy*t;
+   const down=phase==='start'||phase==='move';
+   if(cdp){
+    const type='touch'+phase[0].toUpperCase()+phase.slice(1);
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:down?[{x,y,id:1}]:[]});
+   }else{
+    const point={clientX:x,clientY:y,pageX:x,pageY:y,identifier:1};
+    await button.dispatchEvent('touch'+phase,{touches:down?[point]:[],changedTouches:[point]});
+   }
+  }
+  await settle();
+ }
+ async function checkPaging(list){
+  const all=page.locator(list+'>:first-child>button');
+  const visible=page.locator(list+'>:first-child>button:not([hidden])');
+  await visible.first().waitFor();await settle();
+  const ids=buttons=>buttons.evaluateAll(nodes=>nodes.map(b=>b.dataset.value??b.dataset.card));
+  const order=await ids(all),first=await ids(visible);
+  assert.ok(order.length>first.length);
+  const second=order.slice(first.length,2*first.length);
+  const before=await saved();
+  await swipe(visible.first(),1);
+  assert.deepEqual(await ids(visible),first,'Right swipe cannot wrap the first page');
+  await swipe(visible.first(),-1,{vertical:true});
+  await swipe(visible.first(),-1,{cancel:true});
+  assert.deepEqual(await ids(visible),first,'Vertical and cancelled gestures leave the page intact');
+  await swipe(visible.first(),-1);
+  assert.deepEqual(await ids(visible),second,list+' left swipe advances exactly one page');
+  await swipe(visible.first(),1);
+  assert.deepEqual(await ids(visible),first,list+' right swipe returns to the first page');
+  await swipe(visible.first(),-1);
+  assert.deepEqual(await saved(),before,'Dragging over a button must not submit the decision');
+  await visible.first().tap();
+  return {value:second[0],index:first.length};
+ }
  async function size(width,height){
   await page.setViewportSize({width,height});
   await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h&&
@@ -70,6 +112,20 @@ try{
   assert.deepEqual(problems,[],selector+' '+JSON.stringify(page.viewportSize())+' '+problems.join(', '));
  }
  await page.goto(url.href,{waitUntil:'domcontentloaded'});
+ await find('[data-action=decks]').tap();
+ await find('.folio-shelf[data-deck=swan]').tap();
+ const card=await checkPaging('.fp-library');
+ await find('.folio-reading[data-index="'+card.index+'"]').waitFor();
+ await swipe(find('.folio-reading'),-1);
+ await find('.folio-reading[data-index="'+(card.index+1)+'"]').waitFor();
+ await swipe(find('.folio-reading'),1);
+ await find('.folio-reading[data-index="'+card.index+'"]').waitFor();
+ await restore(works());
+ const projectState=await saved();
+ const project=await checkPaging('.fp-projects');
+ await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).decision?.kind!=='cardChoice',key);
+ assert.deepEqual((await saved()).regions,reduce(projectState,{type:'CARD_CHOICE',value:project.value}).regions);
+ await cdp?.detach();
  const visit=start();visit.players[0].position=31;
  visit.players[0].hand=['false-votes','voter-bribery'];
  const consult=roll(visit);assert.ok(swapResponder(consult));
@@ -153,5 +209,5 @@ try{
  await find('.rail-pass [data-action=travel]').click();
  await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).players[0].position===14,key);
  assert.deepEqual(errors,[]);
- console.log('Counsel, private hand, reaction, transfer, paging, rotation, ticket and real decisions passed.');
+ console.log('Counsel, private hand, reaction, transfer, paging, swipes, rotation, ticket and real decisions passed.');
 }finally{await browser.close()}

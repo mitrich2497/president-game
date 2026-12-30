@@ -9,6 +9,7 @@ import {emblem} from './emblems.js';
 import {showResults,electionResult} from './finale.js';
 import {openCampaignHand} from './campaign-hand.js';
 import {installFreedom} from './freedom.js';
+import {installListSwipes} from './list-swipes.js';
 import {createRoomClient,createRoomStorage} from './multiplayer-client.js';
 import {verifyVkLaunch} from './vk-launch-validation.js';
 import {createVkPlatform,isLocalTest,isVkLaunch,pastedRoomCode,readRoomInvitation,updateRoomAddress,vkRoomInvite} from './vk-platform.js';
@@ -82,6 +83,7 @@ const testStorage={getItem:key=>testRecords.get(key)??null,setItem:(key,value)=>
 const storage=createCampaignStorage(()=>isolatedTest?testStorage:window.localStorage,()=>{storageAvailable=false;queueMicrotask(()=>toast('Сохранение в браузере недоступно. Партия работает до закрытия вкладки.'));});
 const stored=storage.read(KEY);let state=parseCampaign(stored);
 installFreedom(dialog,()=>state);
+installListSwipes(document);
 if(!state){
  if(stored){storage.write(KEY+'.damaged',stored);state=parseCampaign(storage.read(KEY+'.previous'));const message=state?'Восстановлена предыдущая сохранённая позиция.':'Сохранение повреждено. Открыта новая кампания; исходная запись сохранена отдельно.';queueMicrotask(()=>toast(message));}
  state??=newGame();
