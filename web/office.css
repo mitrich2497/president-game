@@ -110,6 +110,16 @@
 #app .hq-result .winner {color:#ffe5a0;letter-spacing:.032em;font-size:2.6cqw;font-weight:700;}
 #app .hq-result .winner svg {width:3.95cqw;height:3.95cqw;filter:drop-shadow(0 0 5px #ffbc4754);}
 #app .hq-result .ordinary {color:#f3ecdb;font-size:2.45cqw;font-weight:550;}
+/* Keep the title, dice and account line separate in a shallow desktop panel.
+   The decorative rules beside the ability can shrink without wrapping its name. */
+@container maneuver (height >= 490px){
+ #app .maneuver-heading > span {white-space:nowrap;gap:min(2cqw,12px);}
+ #app .maneuver-heading > h2 {font-size:min(6.25cqw,5.5cqh);}
+}
+@container maneuver (490px <= height < 660px){
+ #app .maneuver-hero {gap:1.55cqh;}
+ #app .maneuver-heading > h2 {margin-block:.65cqh;}
+}
 @container maneuver (height < 490px){
  #app .maneuver-hero {height:18cqh;padding:0 5cqw;}
  #app .maneuver-heading >h2 {font-size:5.8cqw;}

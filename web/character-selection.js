@@ -160,6 +160,7 @@ export function characterSelectionScreen(roster,seat,options={}){
   :choice.pending&&owner>=0?'Обменять и начать':'Начать кампанию';
  const era=FACTIONS[choice.faction].name;
  const art=choice.persona==='catherine'?SELECTION_ART.catherine:historyArt(choice.persona);
+ const fullArt=choice.persona==='catherine'?art:`./assets/history/${choice.persona}.webp`;
  const history=`<button class="nom-sheet-history" data-action="heroHistory" data-persona="${choice.persona}" aria-label="История кандидата · ${h.name}">${startIcon('book')}История<span> кандидата</span></button>`;
  return `<main class="nomination${sheet?' sheet':''}" data-seat="${seat}" data-preview-persona="${choice.persona}" data-faction="${choice.faction}">
   <header class="btop">
@@ -195,7 +196,7 @@ export function characterSelectionScreen(roster,seat,options={}){
     ${history}
    </section>
    <div class="nom-sheet" aria-live="polite">
-    <article class="poster" style="--art:url('${art}');--tone:${print.bg};--shade:${print.paper}">
+    <article class="poster" style="--art:url('${art}');--print-art:url('${fullArt}');--tone:${print.bg};--shade:${print.paper}">
      ${startFrame}
      <details class="nom-art">
       <summary aria-label="Листовка · ${h.name}" title="Показать листовку"><small>${choice.faction==='empresses'?'Императрица':era}</small><h2>${h.name}</h2></summary>
